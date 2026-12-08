@@ -37,6 +37,8 @@
 from __future__ import annotations
 
 import json
+import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -273,7 +275,21 @@ def run(bundle, page, proposer, *, rounds: int = 8, patience: int = 3,
         for r in range(1, rounds + 1):
             loop._apply(best.values)                    # 每轮都从当前最优出发渲染
             ctx = _context(best.values, best, ledger, cov, rounds - r + 1)
-            raw = proposer(ctx)
+            try:
+                raw = proposer(ctx)
+            except Exception as exc:                    # 模型超时 / 网关 5xx / 密钥失效
+                bad += 1
+                ledger.add({"round": r, "sig": _sig(best.values), "param": "?",
+                            "to": 0.0, "why": "", "verdict": "rejected",
+                            "reason": f"提案方异常：{type(exc).__name__}", "predErr": None,
+                            "predHit": None})
+                if verbose:
+                    print(f"  第{r}轮 提案方异常（{type(exc).__name__}: {str(exc)[:80]}），跳过。")
+                if bad >= strikes:
+                    return _finish(start, base, best, accepted, ledger, cov,
+                                   "提案方连续异常，中止", r, verbose)
+                stall += 1
+                continue
             prop, reason = parse(raw)
 
             if prop is None:                            # —— 结构闸
@@ -445,6 +461,65 @@ def _finish(start, base, best, accepted, ledger, cov, reason, rounds_run, verbos
     return result
 
 
+SYSTEM_PROMPT = """你在为一个乐谱排版引擎调参。你的任务不是解释，是提出**一个**改动并预言它的效果。
+只输出一个 JSON 对象，不要 Markdown 代码块，不要任何解释文字。
+
+字段：
+  param     必须是 bounds 里的键之一
+  to        数字，必须落在 [lo, hi] 内，且不要贴着边界（贴边说明最优在区间外）
+  why       一句话，必须引用 recentRejects 或 coverage 里的具体内容
+  expected  {"metric": "serious" | "warn" | "sagitta", "delta": 数字, "tolerance": 数字}
+
+硬规则：
+1. 一次只改一个参数。同时改两个，指标一好就说不清是谁的功劳，一坏也说不清该回滚谁。
+2. recentRejects 里已经出现过的「参数=值」不要再提，那个状态试过了。
+3. 每次都要给 expected。预言零变化没有意义：它不可能错，也就什么都没证明。
+4. 宁可提一个你能预言的小改动，也不要提一个你说不清的大改动。预言落空的代价是你的
+   理由从此不被采信。
+5. 如果所有指标都已经无法改善，就诚实一点：提出一个 to 与当前值相同的提案，并在 why
+   里写「已到局部最优」。系统会拒绝它，但那比编一个假改动好。"""
+
+
+def _extract_json(text: str):
+    """从回复里抠出第一个 JSON 对象。
+
+    不抠的话，模型一句「好的，我的提案是：」就能让整轮判成 malformed —— 那不是模型
+    的错，是解析太脆。但抠出来之后仍然要过 `parse()` 的严格校验：宽容解析，严格验收。
+    """
+    s = text.strip()
+    if s.startswith("```"):
+        s = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", s)
+    start, end = s.find("{"), s.rfind("}")
+    if start < 0 or end <= start:
+        return text
+    try:
+        return json.loads(s[start:end + 1])
+    except json.JSONDecodeError:
+        return text
+
+
+def llm_proposer(client, *, model: str | None = None, temperature: float | None = None,
+                 max_tokens: int = 600):
+    """把 LLM 包成 proposer。返回值仍然只是一份**提案**，它没有判决权。
+
+    `client.chat` 失败会抛异常，由 `run()` 兜住并计入 strikes —— 一次网络抖动不该
+    让整轮搜索作废，但连续抖动应该停。
+    """
+    stats = {"calls": 0, "latencyMs": 0, "lastError": ""}
+
+    def propose_one(ctx: dict) -> dict:
+        stats["calls"] += 1
+        reply = client.chat(
+            [{"role": "system", "content": SYSTEM_PROMPT},
+             {"role": "user", "content": json.dumps(ctx, ensure_ascii=False)}],
+            model=model, temperature=temperature, max_tokens=max_tokens)
+        stats["latencyMs"] += reply.latency_ms
+        return _extract_json(reply.content)
+
+    propose_one.stats = stats          # 便于 CLI 打印调用次数与平均延迟
+    return propose_one
+
+
 def demo_proposer(ctx: dict):
     """确定性提案方，不接模型也能把整条链路跑通、写进测试。
 
@@ -468,24 +543,46 @@ def demo_proposer(ctx: dict):
 def main(argv: list[str] | None = None) -> int:
     import argparse
 
-    from . import paginate
+    from . import llm, paginate, profiles
     from .cli import load_bundle
 
     ap = argparse.ArgumentParser(description="提案-验证循环：模型提案，审计判决")
     ap.add_argument("bundle")
     ap.add_argument("--page", default="a4")
+    ap.add_argument("--profile", default="plain", choices=[p.key for p in profiles.ALL],
+                    help="plain=零依赖离线；enhanced=接模型提案（需密钥）")
+    ap.add_argument("--model", default=None, help="覆盖默认模型")
     ap.add_argument("--rounds", type=int, default=8)
     ap.add_argument("--patience", type=int, default=3)
     ap.add_argument("--ledger", default=None)
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 
-    res = run(load_bundle(args.bundle), paginate.get_page(args.page), demo_proposer,
-              rounds=args.rounds, patience=args.patience,
-              ledger_path=args.ledger, verbose=not args.json)
+    want, notes = profiles.resolve(args.profile)
+    proposer = demo_proposer
+    if want.key == "enhanced":
+        client = llm.Client()
+        if not client.available:
+            print("密钥不可用：全部已失效或在冷却。", file=sys.stderr)
+            return 2
+        proposer = llm_proposer(client, model=args.model)
+    if not args.json:
+        print(f"方案：{want.name}（{want.key}）· 提案：{want.proposer}")
+        for n in notes:
+            print(f"  · {n}")
+
+    try:
+        res = run(load_bundle(args.bundle), paginate.get_page(args.page), proposer,
+                  rounds=args.rounds, patience=args.patience,
+                  ledger_path=args.ledger, verbose=not args.json)
+    finally:
+        stats = getattr(proposer, "stats", None)
+        if stats and stats["calls"]:
+            print(f"模型调用 {stats['calls']} 次，平均 {stats['latencyMs'] // stats['calls']}ms")
     if args.json:
         print(json.dumps({k: v for k, v in res.items()
-                          if k not in ("start", "best", "baseline")}, ensure_ascii=False, indent=2))
+                          if k not in ("start", "best", "baseline")},
+                         ensure_ascii=False, indent=2))
     return 0
 
 

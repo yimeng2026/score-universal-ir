@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.5.1",
+  "version": "2.6.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -312,6 +312,40 @@
         "musicxml",
         "ingest"
       ]
+    },
+    "C_llm_pool": {
+      "goal": "把「手上有几把 key，任何一把都可能坏」变成可控的调度问题，而不是把坏 key 的错误直接抛给用户",
+      "implementation": "scoreir/llm.py",
+      "provenance": "架构借鉴 yimeng2026/bloombloomgarden 的 src/lib/provider-pool.ts（per-key 熔断、加权选择、模型级参数开关），未复制其代码；本实现为 Python 同步版，无数据库、无状态端点",
+      "scheduling": "健康 key 中按（在途数 → 累计失败数 → 累计调用数）取最小；并发时轮询会把压力全压到同一把 key，恰好触发限流",
+      "failurePolicy": {
+        "401/403": "永久拉黑该 key（dead），不再参与调度 —— 死了就是死了，重试只是把配额烧在必然失败上",
+        "429/5xx/超时": "指数退避冷却，8s 起、上限 300s，按失败次数翻倍",
+        "空回复": "HTTP 200 但正文为空按失败计 —— 当成功会让解析层拿着空串去猜",
+        "全部不可用": "抛 LLMError，由调用方决定降级；不静默返回空结果"
+      },
+      "modelQuirks": "claude / kimi-k3 系在兼容网关上不接受 temperature，按前缀匹配主动省略该字段；content 兼容字符串 / 分段数组 / null 三种形态",
+      "security": "密钥只从仓库外读取（~/.scoreir/keys.json 或 SCOREIR_LLM_KEYS）；快照、日志、Slot.__repr__ 一律只出掩码；.gitignore 挡住 .env / keys.json / *.key.json"
+    },
+    "E_profiles": {
+      "goal": "同一个项目给两种人用：不想申请账号的人能离线跑完，愿意接模型的人能拿到增量能力，且两边验的是同一把尺",
+      "implementation": "scoreir/profiles.py",
+      "plain": {
+        "who": "只想把谱子做出来的人",
+        "needs": "Python 3.10+；零第三方依赖、零网络、零密钥",
+        "determinism": "字节级可复现：同输入永远得到同一份 SVG/PDF",
+        "proposer": "demo（确定性占位提案）",
+        "cost": "0 元，离线"
+      },
+      "enhanced": {
+        "who": "愿意接一个 OpenAI 兼容端点的人",
+        "needs": "一份密钥 + 出网",
+        "determinism": "不保证字节级复现，保证可判：每次产出过同一套 audit 与测试，不达标即回滚",
+        "proposer": "llm（模型提案 + 强制预言，审计判决）",
+        "cost": "按 token 计费，轮数/token/超时有硬上限"
+      },
+      "invariant": "两档共用同一个判定器（audit + 测试）。增量能力可以叠加，判据不能分叉 —— 判据一分叉，进阶产物就只好看、不好验",
+      "degrade": "enhanced 找不到密钥时明确降级为 plain 并打印原因，不静默跑占位器：静默降级两头都以为自己没问题"
     }
   },
   "directory": {
@@ -395,7 +429,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（281 项，约 42 s）",
+      "tests": "unittest discover -s tests 必须 OK（309 项，约 42 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },

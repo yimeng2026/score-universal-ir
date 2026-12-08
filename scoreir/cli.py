@@ -150,10 +150,14 @@ def main() -> None:
     tu.add_argument("--skip-tests", action="store_true")
     pr = sub.add_parser("propose", help="C: 提案-验证循环（模型提案，审计判决）")
     pr.add_argument("bundle"); pr.add_argument("--page", default="a4")
+    pr.add_argument("--profile", default="plain", choices=["plain", "enhanced"])
+    pr.add_argument("--model", default=None)
     pr.add_argument("--rounds", type=int, default=8)
     pr.add_argument("--patience", type=int, default=3)
     pr.add_argument("--ledger", default=None)
     pr.add_argument("--json", action="store_true")
+    pf = sub.add_parser("profile", help="两档方案：普通用户 / 改造后用户")
+    pf.add_argument("name", nargs="?", choices=["plain", "enhanced"])
     mm = sub.add_parser("expand-macro", help="A: 展开宏指令（pattern / motif_ref / repeat）")
     mm.add_argument("file"); mm.add_argument("--system", required=True)
     mm.add_argument("--beats", type=float); mm.add_argument("--out")
@@ -351,13 +355,31 @@ def main() -> None:
         raise SystemExit(loop.main(argv))
     elif a.cmd == "propose":
         from . import propose
-        argv = [a.bundle, "--page", a.page, "--rounds", str(a.rounds),
-                "--patience", str(a.patience)]
+        argv = [a.bundle, "--page", a.page, "--profile", a.profile,
+                "--rounds", str(a.rounds), "--patience", str(a.patience)]
+        if a.model:
+            argv += ["--model", a.model]
         if a.ledger:
             argv += ["--ledger", a.ledger]
         if a.json:
             argv.append("--json")
         raise SystemExit(propose.main(argv))
+    elif a.cmd == "profile":
+        from . import llm, profiles
+        if a.name:
+            prof, notes = profiles.resolve(a.name)
+            print(f"生效方案：{prof.name}（{prof.key}）")
+            for n in notes:
+                print(f"  · {n}")
+            if a.name == "enhanced":
+                cfg = llm.load_config()
+                print(f"  端点：{cfg.base_url}　密钥：{len(cfg.keys)} 把 {[llm.mask(k) for k in cfg.keys]}")
+        else:
+            print(profiles.describe())
+            cfg = llm.load_config()
+            print(f"当前环境：密钥 {len(cfg.keys)} 把，"
+                  f"{'可直接使用 enhanced' if cfg.ready else '只能使用 plain'}")
+        raise SystemExit(0)
     elif a.cmd == "demo":
         print("A — 无损双向编解码")
         for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):

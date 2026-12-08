@@ -8,6 +8,18 @@
 
 ---
 
+## 2026-12-08 16:52 · 两档方案：普通用户零依赖离线，改造后用户接模型，共用同一判定器
+11 文件 · 309 项测试通过
+
+- scoreir/profiles.py 把「同一个项目两种人用」写成两份可查的契约（谁用/依赖/可复现性/提案来源/闸门/成本），而不是散在 if 里的开关；CLI 加 profile 子命令并排打印。核心不变式：两档共用 audit 与测试，增量能力可叠加、判据不能分叉
+- enhanced 找不到密钥时明确降级为 plain 并打印原因 —— 静默降级最坏：用户以为模型在提方案，日志以为一切正常，实际跑的是占位器
+- scoreir/llm.py 取自参考仓库 bloombloomgarden 的 provider-pool.ts 架构（借架构不借代码）：401 永久拉黑、429/5xx 指数退避、按在途数择 key、模型级省略 temperature、空回复按失败计、content 兼容字符串/分段/null；快照与 repr 只出掩码，密钥只从仓库外读（~/.scoreir/keys.json 或环境变量），.gitignore 挡住 .env/keys.json/*.key.json
+- scoreir/workers.py 把骨架的 --worker 插槽接到模型上：块间不共享上下文，所以 worker 只需读任务返回乐谱文本；判定仍只在 assemble 一处
+- 实测：四把密钥在该网关均返回 Invalid token，随后网关对来源 IP 施加 120s 惩罚，enhanced 端到端暂不可用；降级路径已按此实现并有测试覆盖（无密钥 → plain + 原因）
+- 测试 281→309（+15 密钥池、+7 方案契约、+6 worker）；MANIFEST 2.6.0 新增 C_llm_pool / E_profiles
+
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+
 ## 2026-12-08 16:36 · 提案层：让模型提，不让模型判
 8 文件 · 281 项测试通过
 
