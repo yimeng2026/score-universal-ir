@@ -393,12 +393,22 @@ def _draw_stem_flags(pen: _Pen, x: float, y: float, up: bool, dur: float, lg: fl
     n = _flags(dur) if flags is None else flags
     direction = 1 if up else -1
     for i in range(n):
-        fy = ey + direction * i * 7
+        fy = ey + direction * i * 8
+        # 符尾必须是"填充的实心镰刀"：外缘一条弧、内缘一条弧，闭合后填墨。
+        # 早先用一条 2.4 宽的描边画弧，放大后是一个空心钩子，不像谱。
         if up:
-            d = f"M {ex:.1f} {fy:.1f} C {ex + 12:.1f} {fy + 4:.1f}, {ex + 14:.1f} {fy + 12:.1f}, {ex + 4:.1f} {fy + 18:.1f}"
+            d = (f"M {ex:.1f} {fy:.1f} "
+                 f"C {ex + 10.5:.1f} {fy + 4.0:.1f}, {ex + 13.0:.1f} {fy + 13.0:.1f}, "
+                 f"{ex + 5.6:.1f} {fy + 19.5:.1f} "
+                 f"C {ex + 8.6:.1f} {fy + 12.5:.1f}, {ex + 6.2:.1f} {fy + 7.5:.1f}, "
+                 f"{ex + 0.4:.1f} {fy + 2.6:.1f} Z")
         else:
-            d = f"M {ex:.1f} {fy:.1f} C {ex - 12:.1f} {fy - 4:.1f}, {ex - 14:.1f} {fy - 12:.1f}, {ex - 4:.1f} {fy - 18:.1f}"
-        pen.path(d, 2.4, pen.ink)
+            d = (f"M {ex:.1f} {fy:.1f} "
+                 f"C {ex - 10.5:.1f} {fy - 4.0:.1f}, {ex - 13.0:.1f} {fy - 13.0:.1f}, "
+                 f"{ex - 5.6:.1f} {fy - 19.5:.1f} "
+                 f"C {ex - 8.6:.1f} {fy - 12.5:.1f}, {ex - 6.2:.1f} {fy - 7.5:.1f}, "
+                 f"{ex - 0.4:.1f} {fy - 2.6:.1f} Z")
+        pen.path(d, 1.0, pen.ink, fill=pen.ink)
 
 
 def _beam_groups(events: List["PEvent"]) -> Dict[int, int]:
@@ -445,7 +455,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
     lg = 12.0
     staff_h = 4 * lg
     staff_gap = 78.0
-    sys_top_pad = 36.0
+    sys_top_pad = 46.0  # 小节号写在谱表上方，需给小字留出行距
     sys_h = sys_top_pad + staff_h + staff_gap + staff_h + 52
     per_system = max(2, min(6, int(round(12.0 / max(1.0, score.beats)))))
     n_measures = len(score.measures)
@@ -551,7 +561,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
             x0 = left_col + mi * m_w
             x1 = x0 + m_w
             if meas.number > 1:
-                pen.text(x0 + 3, treble_top - 12, str(meas.number), cls="mnum")
+                pen.text(x0 + 3, treble_top - 28, str(meas.number), cls="mnum")
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
             pen.line(x1, treble_top, x1, treble_bot, 1.4, st.barline_color)
             pen.line(x1, bass_top, x1, bass_bot, 1.4, st.barline_color)

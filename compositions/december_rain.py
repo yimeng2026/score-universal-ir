@@ -120,14 +120,27 @@ def _fmt_dur(beats: float) -> str:
     return mapping[beats]
 
 
-def build_score() -> str:
+def render_piano_text(
+    *,
+    sections: list[tuple[str, list[tuple[str, float]]]],
+    harmony: dict[str, list[str]],
+    texture: dict[str, str],
+    dynamics: dict[int, str],
+    coda: list[tuple[str, list[tuple[str, float]], list[tuple[str, float]], str]],
+    headers: list[tuple[str, str]],
+) -> str:
+    """把「旋律表 + 和声 + 织体 + 尾声」排版成 piano 规则的谱面文本。
+
+    这里只是机械劳动：切小节、校验每小节拍数、展开左手音型。
+    任何一首曲子都可以调它，函数本身不认任何一首具体的曲子。
+    """
     rh_bars: list[list[tuple[str, float, str | None]]] = []
     lh_bars: list[list[tuple[str, float]]] = []
     bar_index = 0
 
-    for name, melody in [("A1", A1), ("A2", A2), ("B1", B1), ("A3", A3)]:
-        harmony = HARMONY[name]
-        texture = TEXTURE[name]
+    for name, melody in sections:
+        section_harmony = harmony[name]
+        section_texture = texture[name]
 
         chunks: list[list[tuple[str, float]]] = []
         acc = 0.0
@@ -140,35 +153,24 @@ def build_score() -> str:
                 current, acc = [], 0.0
         if current or acc > 1e-9:
             raise ValueError(f"{name} 的旋律没有落在小节线上（残留 {acc} 拍）")
-        if len(chunks) != len(harmony):
-            raise ValueError(f"{name} 旋律 {len(chunks)} 小节，和声 {len(harmony)} 小节，不匹配")
+        if len(chunks) != len(section_harmony):
+            raise ValueError(
+                f"{name} 旋律 {len(chunks)} 小节，和声 {len(section_harmony)} 小节，不匹配")
 
-        for chunk, chord in zip(chunks, harmony):
-            dyn = DYNAMICS.get(bar_index)
+        for chunk, chord in zip(chunks, section_harmony):
+            dyn = dynamics.get(bar_index)
             rh_bars.append([(p, d, dyn if i == 0 else None) for i, (p, d) in enumerate(chunk)])
-            lh_ev = _lh_events(chord, texture)
-            lh_bars.append(lh_ev)
+            lh_bars.append(_lh_events(chord, section_texture))
             bar_index += 1
 
-    # 尾声：F - E - Am，收在加九度的主和弦上
-    coda = [
-        ("F", [("F5", 2), ("E5", 1)], [("F2+F3+A3+C4", 3)], "pp"),
-        ("E", [("G#4", 2), ("B4", 1)], [("E2+B2+E3+G#3", 3)]),
-        ("Am", [("A4+C5+E5+A5", 3)], [("A2+E3+A3+C4", 3)]),
-    ]
-    for chord, mel, bass, *dyn in coda:
-        rh_bars.append([(p, d, dyn[0] if i == 0 and dyn else None) for i, (p, d) in enumerate(mel)])
+    for entry in coda:
+        chord, mel, bass = entry[0], entry[1], entry[2]
+        dyn = entry[3] if len(entry) > 3 else ""
+        rh_bars.append([(p, d, dyn if i == 0 and dyn else None) for i, (p, d) in enumerate(mel)])
         lh_bars.append(bass)
 
-    lines = [
-        "# title: 十二月的雨",
-        "# composer: ScoreIR AI",
-        "# key: A minor",
-        "# time: 3/4",
-        "# tempo: Andante cantabile  ♩=72",
-        "# voices: rh,lh",
-        "# voice: rh",
-    ]
+    lines = [f"# {key}: {value}" for key, value in headers]
+    lines.append("# voice: rh")
     for bar in rh_bars:
         total = 0.0
         for pitch, dur, dyn in bar:
@@ -192,6 +194,36 @@ def build_score() -> str:
         lines.append("|")
 
     return "\n".join(lines) + "\n"
+
+
+# 谱头与尾声：两稿共用
+HEADERS: list[tuple[str, str]] = [
+    ("title", "十二月的雨"),
+    ("composer", "ScoreIR AI"),
+    ("key", "A minor"),
+    ("time", "3/4"),
+    ("tempo", "Andante cantabile  ♩=72"),
+    ("voices", "rh,lh"),
+]
+
+# 尾声：F - E - Am，收在加九度的主和弦上
+CODA = [
+    ("F", [("F5", 2), ("E5", 1)], [("F2+F3+A3+C4", 3)], "pp"),
+    ("E", [("G#4", 2), ("B4", 1)], [("E2+B2+E3+G#3", 3)]),
+    ("Am", [("A4+C5+E5+A5", 3)], [("A2+E3+A3+C4", 3)]),
+]
+
+
+def build_score() -> str:
+    """第一稿（初版）：下行的三音叹息动机。"""
+    return render_piano_text(
+        sections=[("A1", A1), ("A2", A2), ("B1", B1), ("A3", A3)],
+        harmony=HARMONY,
+        texture=TEXTURE,
+        dynamics=DYNAMICS,
+        coda=CODA,
+        headers=HEADERS,
+    )
 
 
 def main() -> None:

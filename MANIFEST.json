@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接 + 统一乐谱图片输出",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -143,10 +143,10 @@
   ],
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 45,
+    "scores": 46,
     "systems": 11,
-    "trainingSamples": 232,
-    "vocabTokens": 532,
+    "trainingSamples": 237,
+    "vocabTokens": 536,
     "tasks": [
       "compile",
       "decompile",
@@ -167,6 +167,18 @@
       "measures": 36,
       "license": "CC0",
       "generator": "compositions/december_rain.py"
+    },
+    {
+      "title": "十二月的雨（第二稿）",
+      "file": "corpus/scores/piano/december-rain-v2.txt",
+      "key": "A minor",
+      "meter": "3/4",
+      "tempo": "Andante cantabile ♩=72",
+      "form": "A-A'-B-A''-Coda",
+      "measures": 36,
+      "license": "CC0",
+      "generator": "compositions/december_rain_v2.py",
+      "note": "同一和声骨架改写旋律：上行探问动机、1/8+1/4+3/8 节奏细胞、织体错位（arp/waltz/wide/waltz）、尾声用 E7"
     }
   ]
 }

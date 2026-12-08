@@ -88,7 +88,7 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 
 - **统一 token 词表**：`<SYS:> <RULE:> <EV:> <F:> <A:>`，所有谱式共享一套符号。
 - **跨谱式语义锚点**：同一段 C 大调三音在五线谱 / 工尺谱 / Sargam / 简谱 / TAB 中都标注 `anchor=p.C4`，token 流里出现同一个 `<A:explicit=p.C4>` —— 这是“同时用不同乐谱训练”的机制。
-- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **45 份谱料 / 11 种谱式 / 232 条样本 / 532 个 token**，配 `vocab.json`。
+- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **46 份谱料 / 11 种谱式 / 237 条样本 / 536 个 token**，配 `vocab.json`。
 - **和弦压缩表示**：和弦不展开成 JSON，压成 `<A:chord=c.60-64-67>`；声部只在切换时发 `<V:rh>`，避免每行重复占 token。
 - **创作接口**：`create` 在 IR 层生成并反编译为任意目标谱式；`mutate` 改单个节点并自动还原谱面，两者都写 `realizations`，不覆盖原谱。
 
@@ -158,7 +158,7 @@ scoreir/
   cli.py               主 CLI
   cli_render.py        独立渲染 CLI
 schema/                rule / ir / visual_output / rule_render_extension
-corpus/scores/         原始谱料（字面层源，45 份）
+corpus/scores/         原始谱料（字面层源，46 份）
 corpus/sources.json    每份谱料的来源与许可
 corpus/expand.py       批量写入新谱料并登记许可
 compositions/          创作脚本（可复现的音乐决定）

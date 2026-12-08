@@ -169,7 +169,12 @@
     },
     {
       "file": "piano/december-rain.txt",
-      "source": "《十二月的雨》原创钢琴曲",
+      "source": "《十二月的雨》原创钢琴曲（第一稿，下行叹息动机）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/december-rain-v2.txt",
+      "source": "《十二月的雨》第二稿（同一和声骨架，旋律重写：上行探问动机 + 短-长-更长节奏细胞）",
       "license": "CC0"
     },
     {
