@@ -8,6 +8,20 @@
 
 ---
 
+## 2026-12-08 18:04 · v2.8.0：《夜航》92 小节 + 动机统计：把「连贯」变成可数的数字
+81 文件 · 381 项测试通过
+
+- 新曲《夜航》f 小调夜曲，92 小节 / 725 事件 / 三页 A4，调性弧 f→Ab→Db→c→f→F（皮卡第三度收束），F6 顶点落在第 61 小节（66%）
+- 新增 scoreir/motifs.py 与 cli motifs：原型 / 模进 / 碎片 / 倒影四形态分开数，覆盖率以小节为分母；三部作品对比 94% / 86% / 75%
+- 渲染器四处修正（全是审计量出来的）：弧线按抛物线解出越过中间高音所需拱高、小节号逐小节让位、左手柱式顶音压到 E4、两声部每行最多四小节
+- 审计器修归属 bug：±220px 窗口跨系统收音符，导致 ledger_excess 把别人的低音算成本系统的（一个音挂 18 根加线），八条误报随归属修正一起消失
+- 测试 342 → 381；语料 50 份 / 237 样本 / 623 token
+- 遗留：december-rain-v4.pdf 仍被占用进程锁定，无法替换；其 PNG/SVG 已回滚到与旧 PDF 同一版，三者保持一致
+
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，241 KB，对象图自检通过
+
 ## 2026-12-08 17:32 · 语义审计 + 新曲《琉璃夜》：判意思，不判像素
 30 文件 · 342 项测试通过
 

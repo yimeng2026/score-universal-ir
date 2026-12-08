@@ -156,6 +156,9 @@ def main() -> None:
     pr.add_argument("--patience", type=int, default=3)
     pr.add_argument("--ledger", default=None)
     pr.add_argument("--json", action="store_true")
+    mo = sub.add_parser("motifs", help="B: 动机统计（连贯性：原型 / 模进 / 碎片 / 倒影 + 覆盖率）")
+    mo.add_argument("scores", nargs="+"); mo.add_argument("--voice", default="rh")
+    mo.add_argument("--json", action="store_true")
     sm = sub.add_parser("sem", help="C: 语义审计（连音线 / 圆滑线 / 发卡线 / 换气点）")
     sm.add_argument("scores", nargs="+")
     sm.add_argument("-v", "--verbose", action="store_true")
@@ -386,6 +389,19 @@ def main() -> None:
             cfg = llm.load_config()
             print(f"当前环境：密钥 {len(cfg.keys)} 把，"
                   f"{'可直接使用 enhanced' if cfg.ready else '只能使用 plain'}")
+        raise SystemExit(0)
+    elif a.cmd == "motifs":
+        # 不要在这里 import json：函数内任何 import 都会让 json 变成局部名，
+        # 于是上面那些分支的 json.dumps 全部 UnboundLocalError。
+        from . import motifs
+        out = []
+        for path in a.scores:
+            rep = motifs.report(Path(path).read_text(encoding="utf-8"), a.voice)
+            out.append({"path": str(path), **rep})
+            if not a.json:
+                print(f"{Path(path).name}  {motifs.line(rep)}")
+        if a.json:
+            print(json.dumps(out, ensure_ascii=False, indent=2))
         raise SystemExit(0)
     elif a.cmd == "sem":
         from . import audit_sem

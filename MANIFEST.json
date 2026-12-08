@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -204,7 +204,7 @@
     "C_layout_engine": {
       "goal": "提升音乐美感：弹性时值间距、符杠斜率、每行 2–5 小节的版面分组、A4/Letter 多页分页",
       "implementation": "scoreir/spacing.py + scoreir/paginate.py",
-      "key": "Gordon 式光学间距 W(d)=1+0.65·log2(d/dmin)：全音符是十六分音符的 3.6 倍宽，不是 16 倍；多声部先压成共享时间列再注水分配，保证每列不小于最小间距。符杠落差 ≤ min(1.5 线距, 水平距离/4)。",
+      "key": "Gordon 式光学间距 W(d)=1+0.65·log2(d/dmin)：全音符是十六分音符的 3.6 倍宽，不是 16 倍；多声部先压成共享时间列再注水分配，保证每列不小于最小间距。符杠落差 ≤ min(1.5 线距, 水平距离/4)。 两声部大谱表每行最多四小节：左手是连续八分音型时，第五小节会把两组符杠挤到一起；单声部谱没有这个问题，所以上限按声部数分档，不是全局写死四小节。",
       "commands": [
         "render",
         "render-pages"
@@ -217,7 +217,7 @@
     "C_expression_layer": {
       "goal": "微表情层：圆滑线（Slur）、连音线（Tie）、发卡线（Hairpin）与乐句呼吸点，先成为数据再画出来",
       "implementation": "scoreir/expression.py（字面→跨度） + scoreir/render_piano.py（跨度→曲线）",
-      "key": "expression 层是纯函数，不认识渲染；渲染器只消费跨度。圆滑线用栈配对（可嵌套），发卡线到乐句边界或声部末尾兜底收口，连音线靠后面的同音高配对。渲染时圆滑线**优先留在本行谱表内**，跨系统则切成逐行段（前半句画到行尾、后半句从行首接着画）。",
+      "key": "expression 层是纯函数，不认识渲染；渲染器只消费跨度。圆滑线用栈配对（可嵌套），发卡线到乐句边界或声部末尾兜底收口，连音线靠后面的同音高配对。渲染时圆滑线**优先留在本行谱表内**，跨系统则切成逐行段（前半句画到行尾、后半句从行首接着画）。 弧线要绕开音符：拱高原先只按「跨度 + 两端落差」给，句子中间冒出一个高音时会直接从符头里穿过去 —— 现在按抛物线解出「越过该音所需的最小拱高」，再压小节号带（穿符头是硬缺陷，贴着小节号只是警告，优先级不能反）。",
       "fields": [
         "slurStart",
         "slurEnd",
@@ -227,7 +227,8 @@
         "hairpin",
         "phrase",
         "rubato"
-      ]
+      ],
+      "barNumberPolicy": "小节号逐小节判断是否让位：以前用整行最高音，一行里有一个 C6 就把整行七个小节号全挤掉，翻谱时一个小节号都找不到。让位时弧线反过来可以正常拱起（_cap_bulge 只在字真的画出来时生效）。"
     },
     "C_vector_pdf": {
       "goal": "零依赖多页矢量 PDF：不引入 Pillow / Cairo，也能把多页 SVG 合成一份可打印 PDF",
@@ -245,11 +246,13 @@
         "arc_runs_into_notehead": "弧线**取样点**落进符头外框，端点邻域除外",
         "barnum_arc_close": "小节号字身到弧线取样点 < 3px；相交为硬缺陷",
         "system_overlap": "相邻两个系统的墨迹间隙为负，或 < 8px 记警告",
-        "ledger_excess": "单个音离开最近谱表超过 5 条加线（按几何量，不数加线对象 —— 和弦一列三根加线是三个音各一根）"
+        "ledger_excess": "单个音离开最近谱表超过 5 条加线（按几何量，不数加线对象 —— 和弦一列三根加线是三个音各一根）",
+        "system_crowded": "系统内音高跨度 / 谱表高；阈值 1.9。大谱表上双手各四个八度是正常写法，这条判据只在单行谱上有意义，不参与硬缺陷"
       },
       "gotchas": [
         "弧线必须取样，不能用外框：跨三小节的长弧外框横跨整行、纵跨整个拱高，用外框比会把没碰到的地方全报成硬缺陷",
-        "必须查存量成品而不只查本次改动：渲染器改坏时，上次提交的 PDF 不会自己变红，而它才是对外承诺的那一份"
+        "必须查存量成品而不只查本次改动：渲染器改坏时，上次提交的 PDF 不会自己变红，而它才是对外承诺的那一份",
+        "音符归属按「最近系统的中线」切，不做 ±220 的窗口扩张：行距只有 228px 而窗口有 614px 高，扩张的版本会把上下相邻系统的音符全收进来，于是 ledger_excess 把别人的低音算到自己头上，报出「一个音挂 18 根加线」这种不存在的缺陷"
       ],
       "notMeasured": "「好听」与「好看」一律不判。弧线是否盖住正确的乐句、织体选得对不对，没有判定器；硬凑代理指标只会让系统学会刷分 —— 把 warning 刷成零，曲子写死。",
       "commands": [
@@ -376,6 +379,20 @@
         "小节计数每个声部各算各的：谱面文本里两个声部都从 0 数起"
       ],
       "found": "在已交付的第四稿里查出两处真缺陷：圆滑线跨在两小节全休止上、渐弱线实际从 p 收向 mp（越收越响）；第三稿的发卡线推到末端没有落点。三处都已修"
+    },
+    "B_motif_coherence": {
+      "goal": "把「连贯」变成可数的数字：一部长篇是靠动机展开撑住的，还是靠堆新材料堆出来的",
+      "implementation": "scoreir/motifs.py",
+      "key": "只认音程型与节奏型，四种形态分开数（原型 / 模进 / 碎片 / 倒影），覆盖率的分母是小节总数。混在一起的总数没有信息量 —— 任何下行级进都算「叹息」，那样一首音阶练习曲的连贯性也能刷到满分。",
+      "why": "靠「再来一次 A 段」变长，覆盖率会升但模进与碎片会掉；一段一个新主题，覆盖率会掉。两条一起才锁得住「长而不散」。",
+      "motifs": {
+        "sigh": "叹息：下行大/小二度（sospiro）",
+        "call": "呼唤：上行纯四/纯五度"
+      },
+      "commands": [
+        "motifs"
+      ],
+      "evidence": "三部作品同一把尺：《夜航》92 小节覆盖 94%、密度 2.1 处/小节；《琉璃夜》50 小节 86%；《十二月的雨》77 小节 75%"
     }
   },
   "directory": {
@@ -459,7 +476,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（342 项，约 42 s）",
+      "tests": "unittest discover -s tests 必须 OK（381 项，约 46 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -467,10 +484,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 49,
+    "scores": 50,
     "systems": 11,
-    "trainingSamples": 225,
-    "vocabTokens": 598,
+    "trainingSamples": 237,
+    "vocabTokens": 623,
     "tasks": [
       "compile",
       "decompile",
@@ -479,68 +496,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "48 份谱料为评测集与接口契约，不是训练规模；48 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "50 份谱料为评测集与接口契约，不是训练规模；50 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
-  "compositions": [
-    {
-      "title": "十二月的雨",
-      "file": "corpus/scores/piano/december-rain.txt",
-      "key": "A minor",
-      "meter": "3/4",
-      "tempo": "Andante cantabile ♩=72",
-      "form": "A-A'-B-A''-Coda",
-      "measures": 36,
-      "license": "CC0",
-      "generator": "compositions/december_rain.py"
-    },
-    {
-      "title": "十二月的雨（第二稿）",
-      "file": "corpus/scores/piano/december-rain-v2.txt",
-      "key": "A minor",
-      "meter": "3/4",
-      "tempo": "Andante cantabile ♩=72",
-      "form": "A-A'-B-A''-Coda",
-      "measures": 36,
-      "license": "CC0",
-      "generator": "compositions/december_rain_v2.py",
-      "note": "同一和声骨架改写旋律：上行探问动机、1/8+1/4+3/8 节奏细胞、织体错位（arp/waltz/wide/waltz）、尾声用 E7"
-    },
-    {
-      "title": "十二月的雨（第三稿·表情层）",
-      "file": "corpus/scores/piano/december-rain-v3.txt",
-      "key": "A minor",
-      "meter": "3/4",
-      "tempo": "Andante cantabile ♩=72",
-      "form": "A-A'-B-A''-Coda",
-      "measures": 36,
-      "license": "CC0",
-      "generator": "compositions/december_rain_v3.py",
-      "note": "音符与第二稿逐字一致，只加圆滑线 / 发卡线 / 呼吸点；用于证明表达与内容解耦"
-    },
-    {
-      "title": "十二月的雨（第四稿·三页）",
-      "file": "corpus/scores/piano/december-rain-v4.txt",
-      "key": "A minor",
-      "meter": "3/4",
-      "tempo": "Andante cantabile ♩=72",
-      "form": "Intro-A-A'-B-C-A''-A'''-Coda",
-      "measures": 77,
-      "pages": 3,
-      "license": "CC0",
-      "generator": "compositions/december_rain_v4.py",
-      "note": "从 36 小节扩到 77 小节：补引子、16 小节发展段（最高音 D6 落在 62% 的黄金分割）、八度加厚的再现与 12 小节尾声；一页装不下，所以产物是三页 A4 的 300DPI PNG 与矢量 PDF。三页经 scoreir/audit.py 审计为零几何缺陷。"
-    },
-    {
-      "title": "琉璃夜（Nocturne in C minor）",
-      "file": "corpus/scores/piano/glazed-night.txt",
-      "key": "C minor",
-      "meter": "3/4",
-      "tempo": "Larghetto cantabile ♩=66",
-      "form": "Intro(4)-A(8)-A'(8)-B(12)-A''(8)-Coda(10)",
-      "measures": 50,
-      "license": "CC0",
-      "generator": "compositions/glazed_night.py",
-      "note": "语义审计写出来之后的第一首曲子：表情层先被 audit_sem 的判据约束再生成（圆滑线只在句内、渐强必有落点、休止上不连线）。最高音 Eb6 在第 28 小节（56%），落在黄金分割窗口"
-    }
-  ]
+  "compositions": 6
 }

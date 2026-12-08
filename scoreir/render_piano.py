@@ -513,8 +513,11 @@ def _system_plan(score: PScore, style: UnifiedScoreStyle) -> List[List[int]]:
     weights = _measure_weights(score)
     default = max(2, min(6, int(round(12.0 / max(1.0, score.beats)))))
     budget = default * (sum(weights) / max(1, len(weights))) * 1.15 if weights else 4.0
-    return spacing.plan_systems(weights, budget, min_measures=2,
-                                max_measures=max(2, min(5, default + 1)))
+    # 两声部的大谱表每行最多四小节。左手是连续的八分/十六分音型时，第五小节会把
+    # 两组符杠挤到一起 —— 单声部谱没有这个问题，所以上限按声部数分档，不是全局写死。
+    voices = len([v for v in score.voice_order if v])
+    cap = 4 if voices >= 2 else max(2, min(5, default + 1))
+    return spacing.plan_systems(weights, budget, min_measures=2, max_measures=cap)
 
 
 def _measure_positions(measure: "PMeasure", avail: float) -> Dict[float, float]:
@@ -640,6 +643,10 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     # 高度上，旋律一旦高过它，字和符头就抢同一个位置 —— 字是可以省的，符头不能。
     # 所以先量出每个系统的高音，写到那儿会撞就不写那一个小节号。
     top_ink: Dict[int, float] = {}
+    # 这一行到底有没有写小节号。写了，弧线就得给它让路；没写（旋律太高、
+    # 字已经腾了位置），弧线就不该再按字的位置压 —— 否则音符在小节号带上时，
+    # 弧高会被压到 4px，成一条几乎水平的线，从中间的高音符头里穿过去。
+    barnum_on: Dict[int, bool] = {}
     for si, idxs in enumerate(systems):
         hi = -1e9
         for mi in idxs:
@@ -706,21 +713,26 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             x0 = cursor
             x1 = x0 + m_w
             cursor = x1
-            # 判据是「这一行最高的符头会不会顶到字」：符头上沿要比字基线低。
-            # 换算到相对量（高出谱表底线多少）就是 staff_h + BARNUM_DY - 11。
-            # 弧线不用另算 —— 它已经被 _cap_bulge 钳在字的下方，只有音符自己会顶上去
-            # （第 28 小节的 Eb6 高出谱表 66px，就是它把字挤掉的）。
-            # +20 = 符头半高 6 + 弧线间隙 10 + 弧线最小拱高 4。_cap_bulge 有一道
-            # 「弧高不低于 4px」的地板（宁可贴着小节号也不要压成直线），所以音符够高时
-            # 弧线**必然会**越过字所在的带 —— 这种情况下让步的必须是字，不是弧。
-            if meas.number > 1 and top_ink[sys_idx] + 20.0 < staff_h + BARNUM_DY - 2.6:
-                # 小节号要让开圆滑线：旋律在谱表上方（A5/C6）时，弧线的顶点能
-                # 拱到谱表上方 60px，写在 -28 会被弧线直接穿过去。
-                # 52 是「弧顶实测最高处 + 弧线粗细 + 两个字身」推出来的，不是估的：
-                # 弧顶最高到 treble_top-44，字身下沿比基线低 2.6px，留 4px 余量。
-                # 光靠挪字还不够 —— 高音区的句子弧顶会更高，所以画弧时另有一道
-                # 上限钳位（见 ARC_CLEAR），两边一起才成立。
-                pen.text(x0 + 3, treble_top - BARNUM_DY, str(meas.number), cls="mnum")
+            # 小节号该不该写，要看**本小节**最高的符头会不会顶到字：
+            # 符头上沿必须比字基线低，换算到「高出谱表底线多少」就是
+            # staff_h + BARNUM_DY - 11，再加 20 的余量（符头半高 6 + 弧线间隙
+            # 10 + 弧高下限 4）。
+            #
+            # 以前这里用整行的最高音，一行里只要有一个 C6，这一行七个小节号就
+            # 全被挤掉 —— 一整页翻下来一个小节号都没有，根本没法定位。逐小节量
+            # 之后，高音那一个小节让位，其余照写。
+            if meas.number > 1:
+                row_top = -1e9
+                for _v, _evs in meas.voices.items():
+                    if _voice_clef(_v, score.voice_order) != "treble":
+                        continue
+                    for _e in _evs:
+                        for _n in _e.notes:
+                            if _n.step is not None:
+                                row_top = max(row_top, (_n.step - 30) * (lg / 2))
+                if row_top + 20.0 < staff_h + BARNUM_DY - 2.6:
+                    pen.text(x0 + 3, treble_top - BARNUM_DY, str(meas.number), cls="mnum")
+                    barnum_on[sys_idx] = True
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
             pen.line(x1, treble_top, x1, treble_bot, 1.4, st.barline_color)
             pen.line(x1, bass_top, x1, bass_bot, 1.4, st.barline_color)
@@ -862,7 +874,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
         sys_bounds[sys_idx] = (left_col, left_col + span, bass_bot)
 
     # ---- 表情层：圆滑线 / 连音线 / 发卡线 ----
-    _draw_expression(pen, score, sys_pos_all, sys_bounds, lg)
+    _draw_expression(pen, score, sys_pos_all, sys_bounds, lg, barnum_on)
 
     fy = total_h - 46
     parts.append(f'<line x1="{mx}" y1="{fy - 16}" x2="{W - mx}" y2="{fy - 16}" stroke="{st.rule_divider_color}" stroke-width="1"/>')
@@ -966,7 +978,8 @@ def _segments(pa: "Pos", pb: "Pos",
 
 def _draw_expression(pen: _Pen, score: PScore,
                      positions: Dict[Tuple[str, Tuple[int, int]], "Pos"],
-                     bounds: Dict[int, Tuple[float, float, float]], lg: float) -> None:
+                     bounds: Dict[int, Tuple[float, float, float]], lg: float,
+                     barnum_on: Optional[Dict[int, bool]] = None) -> None:
     """把结构化记号画成符号。规则是"有跨度才画"，没写记号的谱完全不受影响。"""
     for voice in score.voice_order:
         # 高音谱表默认把圆滑线放在上方、低音谱表放下方（朝系统外侧）
@@ -1019,10 +1032,21 @@ def _draw_expression(pen: _Pen, score: PScore,
                                 min(ceiling, (xb - xa) * 0.075 + dy * 0.5))
                 ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
                                  prefer_above, bulge)
+                if span.kind == "slur":
+                    # 先绕开中间的高音，再压小节号。顺序不能反：穿过符头是硬缺陷
+                    # （权重 10），贴着小节号最多是警告（权重 1）。
+                    pts = [(p.x, p.y_top, p.y_bot) for (v, _k), p in positions.items()
+                           if v == voice and p.sys == sys_idx]
+                    grown = _slur_avoid(bulge, xa, xb, ya, yb, above, pts)
+                    if grown > bulge:
+                        bulge = grown
+                        ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
+                                         prefer_above, bulge)
                 if span.kind != "tie":
                     # 端点算完才知道弧顶在哪，所以钳位放在这里、再回算一次端点。
                     # 只压 bulge 不回算，端点仍按旧弧高钳在谱表内侧，弧会整体下沉。
-                    capped = _cap_bulge(bulge, ya, yb, above, bot - lg * 4)
+                    capped = _cap_bulge(bulge, ya, yb, above, bot - lg * 4,
+                                        (barnum_on or {}).get(sys_idx, True))
                     if capped != bulge:
                         bulge = capped
                         ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
@@ -1048,7 +1072,7 @@ def _arc_xy(pen: _Pen, xa: float, xb: float, ya: float, yb: float, above: bool,
 
 
 def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
-               treble_top: float) -> float:
+               treble_top: float, clear_band: bool = True) -> float:
     """弧顶不许钻进小节号所在的那条带。
 
     小节号与小节号上方的圆滑线争的是同一条水平带：字基线在 `treble_top - BARNUM_DY`，
@@ -1063,13 +1087,51 @@ def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
     """
     if not above:
         return bulge
-    band_bottom = treble_top - BARNUM_DY + 2.6          # 13px 字身的下沿
-    limit = band_bottom + ARC_CLEAR
+    if clear_band:
+        band_bottom = treble_top - BARNUM_DY + 2.6      # 13px 字身的下沿
+        limit = band_bottom + ARC_CLEAR
+    else:
+        # 这一行没写小节号（旋律高到把字挤掉了），弧线只受页面空间约束。
+        # 仍留 96px 上限：再往上就要压到上一行的低音了。
+        limit = treble_top - 96.0
     mid = (ya + yb) / 2.0
     apex = mid - bulge
     if apex >= limit:
         return bulge
     return max(4.0, mid - limit)
+
+
+def _slur_avoid(bulge: float, xa: float, xb: float, ya: float, yb: float,
+                above: bool, points: List[Tuple[float, float, float]],
+                clear: float = 5.0, cap: float = 96.0) -> float:
+    """把弧线抬到区间内最高的音符之上，别从符头里穿过去。
+
+    为什么必须做这一步：拱高原先只按「跨度 + 两端落差」给。一句歌唱性的旋律里，
+    两端是中音、中间冒出一个高音（这恰恰是长句最动人的地方），弧线就会正好从
+    那个高音的符头里穿过 —— `audit.arc_runs_into_notehead` 数出来的就是它。
+
+    几何：`_arc_xy` 画的是二次贝塞尔，实际曲线可写成
+        y(t) = lerp(ya, yb, t) - 4·bulge·t(1-t)
+    令 y(t) 越过音高边界，解出该点需要的 bulge，取最大值。
+
+    两端 6% 不参与：那里的音符本来就贴着弧线端点，把它们算进来会把拱高推到
+    荒谬的高度（t→0 时分母趋零）。
+    """
+    t_lo, t_hi = 0.06, 0.94
+    span = xb - xa
+    if span <= 1e-6:
+        return bulge
+    need = bulge
+    for x, y_top, y_bot in points:
+        t = (x - xa) / span
+        if t < t_lo or t > t_hi:
+            continue
+        h = 4.0 * t * (1.0 - t)
+        lerp = ya + (yb - ya) * t
+        req = ((lerp - (y_top - clear)) if above else ((y_bot + clear) - lerp)) / h
+        if req > need:
+            need = req
+    return min(need, cap)
 
 
 def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: float,

@@ -297,8 +297,17 @@ def parse_svg(text: str) -> Doc:
                 o.role = "hline"
 
     systems = _build_systems(raw)
-    for s in systems:
-        s.notes = [o for o in raw if o.role == "notehead" and s.top - 220 <= o.cy <= s.bot + 220]
+    # 音符按**最近系统的中线**归属，不做 ±220 的窗口扩张。
+    # 窗口扩张的版本里，一个系统会把上下相邻系统各六七十个音符全收进来
+    # （行距只有 228px，而窗口有 614px 高），于是 `ledger_excess` 把别人的
+    # 低音算到自己头上，报出"一个音挂 18 根加线"这种不存在的缺陷。
+    mids = [(s.top + s.bot) / 2.0 for s in systems]
+    if mids:
+        for o in raw:
+            if o.role != "notehead":
+                continue
+            k = min(range(len(mids)), key=lambda i: abs(o.cy - mids[i]))
+            systems[k].notes.append(o)
     doc = Doc(width, height, raw, systems, sizes)
     # 弧线采样点挂到 doc 上，避免 Obj 里塞几何细节
     doc.arc_pts = arcs                                     # type: ignore[attr-defined]

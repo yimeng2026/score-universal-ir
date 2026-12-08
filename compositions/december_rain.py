@@ -202,10 +202,19 @@ def render_piano_text(
         lines.append("|")
 
     lines.append("# voice: lh")
-    for bar in lh_bars:
+    for bar_no, bar in enumerate(lh_bars, start=1):
         total = 0.0
-        for pitch, dur in bar:
-            lines.append(f"{pitch} d={_fmt_dur(dur)}")
+        mk = marks.get(bar_no, {})
+        for idx, (pitch, dur) in enumerate(bar):
+            extra = f" d={_fmt_dur(dur)}"
+            # 换气点有时只能落在伴奏上：引子前两小节右手整小节休止，
+            # 呼吸只能记在持续的低音后面。只让右手能标换气，这段就永远
+            # 被判成「段落结束没有换气」。
+            if idx == 0 and mk.get("lhead"):
+                extra += f" {mk['lhead']}"
+            if idx == len(bar) - 1 and mk.get("ltail"):
+                extra += f" {mk['ltail']}"
+            lines.append(f"{pitch}{extra}")
             total += dur
         if abs(total - BEATS_PER_BAR) > 1e-9:
             raise ValueError(f"左手小节拍数 {total} != 3")
