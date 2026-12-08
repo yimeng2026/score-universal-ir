@@ -842,38 +842,37 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     return "\n".join(parts)
 
 
-# 符干比和弦远端多伸出的长度（见上面的 length = (y_bot - y_top) + 40.0）
-STEM_OVER = 40.0
-
-
 def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,
-               staff_top: float, staff_bot: float, pad: float = 24.0) -> bool:
-    """圆滑线该画在上方还是下方。
+               staff_top: float = 0.0, staff_bot: float = 0.0) -> bool:
+    """圆滑线该画在上方还是下方——**放在符干的另一侧**。
 
-    先保证弧线**留在本行谱表里**：音符在本谱表下半部时就只能往上画，在上半部
-    时就只能往下画。只在两侧都放得下（或都放不下）时，才看符干方向——以及
-    "高音谱表偏上、低音谱表偏下"的外侧偏好。
-
-    以前这里只看 `pa.up`，等于把弧线放到符干那一侧；为避开符干又被整体推到
-    谱表外，于是整行的圆滑线全挤在同一高度，像盖了同一枚图章；或者反着扎进
-    两行谱表之间的空隙，跟另一只手的符干缠在一起。
+    以前判据是 `pa.up or 音高偏高`，等于把弧线放到符干那一侧，为了避开符干
+    又整体推到谱表外，整行圆滑线全挤在同一高度；后来改成"优先留在谱表内"，
+    结果高音区一律往下画，全扎进两行谱表之间的空隙里，和另一只手的符干缠在
+    一起。真正的规矩只有一条：**弧线在符干的另一侧**。同一行里偶尔有上下的
+    变化是正常的，那是旋律自己在动。
     """
-    hi = min(pa.y_top, pb.y_top)
-    lo = max(pa.y_bot, pb.y_bot)
-    above_ok = hi - pad >= staff_top - 8.0
-    below_ok = lo + pad <= staff_bot + 8.0
-    if above_ok and not below_ok:
-        return True
-    if below_ok and not above_ok:
-        return False
-    if prefer_above:
-        return not (pa.up and pb.up)
-    return (not pa.up) and (not pb.up)
+    if pa.up and pb.up:
+        return False          # 符干都朝上 → 弧线走下方
+    if not pa.up and not pb.up:
+        return True           # 符干都朝下 → 弧线走上方
+    return prefer_above       # 一上一下：跟着系统外侧走
 
 
 def _mark_y(pa: "Pos", pb: "Pos", seg: Tuple[int, float, float, float, float],
-            above: bool, staff_top: float, staff_bot: float, gap: float) -> float:
-    """一段弧线的高度：贴着该段两端真正的音符，中段才退回"谱表外侧"。"""
+            above: bool, staff_top: float, staff_bot: float, gap: float,
+            prefer_above: bool = True, bulge: float = 0.0) -> float:
+    """一段弧线的高度：贴着该段两端真正的音符。
+
+    只有"内侧"（两行谱表之间那一侧）加一道限制：高音谱表的下方圆滑线不许越过
+    `staff_bot + 10`，低音谱表的上方圆滑线不许越过 `staff_top - 10`。没有这道
+    限制，避让符干会把弧线推到符干末端之外，两小节长的弧线直接沉到两行谱表
+    之间。限制也不能压到音符身上（低音区加线的音本身就在谱表外），所以取
+    "限制点"与"音符外 4px"中较远的那个。
+
+    注意钳位要算上 `bulge`：这里返回的是**端点**高度，弧线最低点还要再坠一个
+    bulge，只钳端点会让整条弧线沉到谱表外一个 bulge 的深度。
+    """
     _sys_idx, _xa, _xb, t0, t1 = seg
     anchors = []
     if t0 <= 1e-9:
@@ -882,16 +881,17 @@ def _mark_y(pa: "Pos", pb: "Pos", seg: Tuple[int, float, float, float, float],
         anchors.append(pb)
 
     if above:
-        y = min(a.y_top for a in anchors) - gap if anchors else staff_top - gap - 8.0
-        for a in anchors:
-            # 混合符干方向时另一根符干仍会顶上来，得让过去
-            if a.up and a.y_top - STEM_OVER < y:
-                y = a.y_top - STEM_OVER - 10.0
+        y = min(a.y_top for a in anchors) - gap if anchors else staff_top - gap
+        if not prefer_above and anchors:            # 低音谱表：上方是内侧
+            limit = min(staff_top - 10.0 + bulge,
+                        min(a.y_top for a in anchors) - 4.0)
+            y = max(y, limit)
         return y
-    y = max(a.y_bot for a in anchors) + gap if anchors else staff_bot + gap + 8.0
-    for a in anchors:
-        if (not a.up) and a.y_bot + STEM_OVER > y:
-            y = a.y_bot + STEM_OVER + 10.0
+    y = max(a.y_bot for a in anchors) + gap if anchors else staff_bot + gap
+    if prefer_above and anchors:                  # 高音谱表：下方是内侧
+        limit = max(staff_bot + 10.0 - bulge,
+                    max(a.y_bot for a in anchors) + 4.0)
+        y = min(y, limit)
     return y
 
 
@@ -947,8 +947,7 @@ def _draw_expression(pen: _Pen, score: PScore,
             # 谱表高度，否则后半句会按前一行的 y 画到页面外
             base = bounds.get(pa.sys, (0.0, 0.0, pa.staff_bot))
             off = pa.staff_bot - base[2]
-            above = _mark_side(pa, pb, prefer_above,
-                               base[2] + off - lg * 4, base[2] + off)
+            above = _mark_side(pa, pb, prefer_above)
             for seg in _segments(pa, pb, bounds):
                 sys_idx, xa, xb, t0, t1 = seg
                 if abs(xb - xa) < 6:
@@ -959,13 +958,14 @@ def _draw_expression(pen: _Pen, score: PScore,
                     continue
                 bot = bounds.get(sys_idx, base)[2] + off
                 gap = 8.0 if span.kind == "tie" else 16.0
-                y = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap)
                 if span.kind == "tie":
                     bulge = 4.0
                 else:
                     # 圆滑线高度随跨度增长但有上限：短的三度连奏要小拱，
                     # 两小节的长句也不能拱到压住上一行
                     bulge = max(7.0, min(20.0, (xb - xa) * 0.09))
+                y = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
+                            prefer_above, bulge)
                 _arc_xy(pen, xa, xb, y, above, bulge,
                         width=2.2 if span.kind == "tie" else 2.0)
 
