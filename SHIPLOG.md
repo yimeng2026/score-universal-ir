@@ -8,6 +8,17 @@
 
 ---
 
+## 2026-12-08 16:59 · 异构密钥池：端点跟着 key 走，并加逐把体检
+6 文件 · 317 项测试通过
+
+- 你给的六张截图实际是同一个文件（md5 相同），画面里只有 4 把 key，且是同一个网关。四把全部 401 Invalid token，所以「六张图都是 API」这条没法落地成更多可用的 key —— 但顺着它查出了一个真问题：我原来的客户端只有一个全局 baseUrl
+- scoreir/llm.py 改成 Entry(key, baseUrl, model, name)，KeyPool 与 Client 都按 key 取端点与模型；配置支持 providers（一站一组 key）/ entries（逐 key 指定）/ 老的 apiKeys 三种写法。理由：手上有多个 API 时，用全局端点去问所有 key，别家的 key 会被发到这一家，回来的是 401 Invalid token —— 这个错和真的鉴权失败长得一模一样，最难查
+- 新增 CLI llm-check：逐把体检，串行、每把只试一次。网关对「多次无效 token」是累加惩罚的，并发探活等于自杀。判定分档：密钥无效 / 地址不对(404，通常是漏了 /v1) / 不是 API(200 但回 HTML) / 被限流 / 连不上
+- 实测：4 把 relayrouter key 0/4 可用（3 把 401、1 把 429），地址 https://api.relayrouter.app/v1 无误，裸域返回的是网页。enhanced 端到端仍不通，需重新签发 key；降级路径与体检本身可用
+- 测试 310→317（+7 异构端点：各走各的端点、全局模型只作兜底、显式模型优先、死 key 不拖累其余、providers 展开、体检不漏明文、连不上也能给原因）；MANIFEST 2.6.1
+
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+
 ## 2026-12-08 16:54 · 补测：提案方崩溃时循环必须中止而不是跟着崩
 4 文件 · 310 项测试通过
 

@@ -134,6 +134,136 @@ class ClientTest(unittest.TestCase):
             client.chat([{"role": "user", "content": "hi"}])
 
 
+class HeterogeneousTest(unittest.TestCase):
+    """手上不止一个 API 站点时的行为。
+
+    这是真实场景：六七个 key 来自不同中转站，端点、模型名、鉴权状态各不相同。
+    全局一个 baseUrl 的写法会把别家的 key 发到这一家去，回来的是 401 Invalid token ——
+    看起来像 key 坏了，实际是地址错了。这类错最难查，所以要测试盯住。
+    """
+
+    def test_each_key_goes_to_its_own_endpoint(self) -> None:
+        cfg = llm.Config(entries=[
+            llm.Entry(key=K1, base_url="https://a.example/v1", model="ma"),
+            llm.Entry(key=K2, base_url="https://b.example/v1", model="mb"),
+        ])
+        client = llm.Client(cfg)
+        urls, bodies = [], []
+
+        def fake(url, headers, body, timeout):
+            urls.append(url)
+            bodies.append(body)
+            return 200, ok_body("ok")
+
+        client._post = fake
+        client.chat([{"role": "user", "content": "hi"}])
+        client.chat([{"role": "user", "content": "hi"}])
+        self.assertEqual(urls, ["https://a.example/v1/chat/completions",
+                                "https://b.example/v1/chat/completions"])
+        # 模型名也得跟着 key 走：用全局模型去问六家，五家会回 404 model_not_found
+        self.assertEqual([b["model"] for b in bodies], ["ma", "mb"])
+
+    def test_global_model_is_the_fallback_not_the_override(self) -> None:
+        cfg = llm.Config(entries=[llm.Entry(key=K1, base_url="https://a.example/v1",
+                                            model="")])
+        cfg.model = "global-m"
+        client = llm.Client(cfg)
+        seen = {}
+
+        def fake(url, headers, body, timeout):
+            seen.update(body)
+            return 200, ok_body("ok")
+
+        client._post = fake
+        client.chat([{"role": "user", "content": "hi"}])
+        self.assertEqual(seen["model"], "global-m")
+
+    def test_explicit_model_argument_still_wins(self) -> None:
+        cfg = llm.Config(entries=[llm.Entry(key=K1, base_url="https://a/v1", model="entry-m")])
+        client = llm.Client(cfg)
+        seen = {}
+
+        def fake(url, headers, body, timeout):
+            seen.update(body)
+            return 200, ok_body("ok")
+
+        client._post = fake
+        client.chat([{"role": "user", "content": "hi"}], model="caller-m")
+        self.assertEqual(seen["model"], "caller-m")
+
+    def test_dead_key_does_not_take_the_others_down(self) -> None:
+        cfg = llm.Config(entries=[
+            llm.Entry(key=K1, base_url="https://a/v1"),
+            llm.Entry(key=K2, base_url="https://b/v1"),
+        ])
+        client = llm.Client(cfg)
+        calls = []
+
+        def fake(url, headers, body, timeout):
+            calls.append(url)
+            if "a.example" in url or url.startswith("https://a/"):
+                raise http_error(401, '{"error":{"message":"Invalid token"}}')
+            return 200, ok_body("ok")
+
+        client._post = fake
+        r = client.chat([{"role": "user", "content": "hi"}])
+        self.assertEqual(r.content, "ok")
+        self.assertEqual(len(calls), 2)          # 第一把 401 后立刻换第二把
+
+    def test_providers_shape_is_flattened_with_names(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "keys.json"
+            p.write_text(json.dumps({
+                "model": "global",
+                "providers": [
+                    {"name": "站A", "baseUrl": "https://a.example/v1", "model": "ma",
+                     "keys": [K1, K2]},
+                    {"name": "站B", "baseUrl": "https://b.example", "keys": [K1]},
+                ],
+            }), encoding="utf-8")
+            cfg = llm.load_config(p)
+            self.assertEqual(len(cfg.entries), 3)
+            self.assertEqual(cfg.entries[0].name, "站A")
+            self.assertEqual(cfg.entries[0].host, "a.example")
+            self.assertEqual(cfg.entries[0].model, "ma")
+            self.assertEqual(cfg.entries[2].model, "")       # 站 B 没写 model → 用全局
+            self.assertNotIn(K1, json.dumps(cfg.redacted(), ensure_ascii=False))
+
+    def test_probe_gives_one_verdict_per_key_and_no_plaintext(self) -> None:
+        cfg = llm.Config(entries=[
+            llm.Entry(key=K1, base_url="https://good.example/v1"),
+            llm.Entry(key=K2, base_url="https://dead.example/v1"),
+            llm.Entry(key=K1, base_url="https://web.example", name="指到网页的"),
+        ])
+        client = llm.Client(cfg)
+
+        def fake(url, headers, body, timeout):
+            if "good" in url:
+                return 200, ok_body("pong")
+            if "dead" in url:
+                raise http_error(401, '{"error":{"message":"Invalid token"}}')
+            return 200, "<!DOCTYPE html><html>not an api</html>"
+
+        client._post = fake
+        rows = client.probe(pause=0)
+        self.assertEqual([r["verdict"] for r in rows], ["ok", "invalid", "not-json"])
+        self.assertEqual([r["host"] for r in rows],
+                         ["good.example", "dead.example", "web.example"])
+        self.assertNotIn(K1, json.dumps(rows, ensure_ascii=False))
+        self.assertNotIn(K2, json.dumps(rows, ensure_ascii=False))
+
+    def test_probe_survives_an_unreachable_host(self) -> None:
+        client = llm.Client(llm.Config(entries=[llm.Entry(key=K1, base_url="https://x/v1")]))
+
+        def fake(url, headers, body, timeout):
+            raise TimeoutError("timed out")
+
+        client._post = fake
+        rows = client.probe(pause=0)
+        self.assertEqual(rows[0]["verdict"], "unreachable")
+        self.assertIn("TimeoutError", rows[0]["note"])
+
+
 class ConfigTest(unittest.TestCase):
     def test_reads_the_file_and_hides_keys_in_summary(self) -> None:
         with tempfile.TemporaryDirectory() as d:

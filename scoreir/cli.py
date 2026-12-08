@@ -156,6 +156,9 @@ def main() -> None:
     pr.add_argument("--patience", type=int, default=3)
     pr.add_argument("--ledger", default=None)
     pr.add_argument("--json", action="store_true")
+    lc = sub.add_parser("llm-check", help="E: 逐把体检 API 密钥（串行一次，报告各自可用性）")
+    lc.add_argument("--config", default=None, help="配置文件路径（默认 ~/.scoreir/keys.json）")
+    lc.add_argument("--timeout", type=float, default=40.0)
     pf = sub.add_parser("profile", help="两档方案：普通用户 / 改造后用户")
     pf.add_argument("name", nargs="?", choices=["plain", "enhanced"])
     mm = sub.add_parser("expand-macro", help="A: 展开宏指令（pattern / motif_ref / repeat）")
@@ -380,6 +383,29 @@ def main() -> None:
             print(f"当前环境：密钥 {len(cfg.keys)} 把，"
                   f"{'可直接使用 enhanced' if cfg.ready else '只能使用 plain'}")
         raise SystemExit(0)
+    elif a.cmd == "llm-check":
+        from . import llm
+        cfg = llm.load_config(a.config)
+        if not cfg.entries:
+            print("没有读到任何密钥。配置路径：~/.scoreir/keys.json 或 SCOREIR_LLM_KEYS")
+            raise SystemExit(2)
+        print(f"逐把体检 {len(cfg.entries)} 个 API（串行、每把只试一次，避免触发网关惩罚）")
+        client = llm.Client(cfg, timeout=a.timeout)
+        rows = client.probe(pause=0.4 if len(cfg.entries) > 1 else 0)
+        mark = {"ok": "可用", "invalid": "密钥无效", "rate-limited": "被限流",
+                "no-such-endpoint": "地址不对", "not-json": "不是 API（返回网页）",
+                "empty": "空回复", "unreachable": "连不上", "http-error": "HTTP 错误"}
+        for r in rows:
+            status = r.get("status") if r.get("status") is not None else "—"
+            print(f"  {r['id']:5s} {r['key']:14s} {r['host']:26s} "
+                  f"{mark.get(r['verdict'], r['verdict']):14s} {str(status):4s} "
+                  f"{r['ms']:5d}ms  {r['note'][:60]}")
+        good = [r for r in rows if r["verdict"] == "ok"]
+        print(f"\n可用 {len(good)}/{len(rows)} 把")
+        if not good:
+            print("没有一把能通。先核对地址是否带 /v1、密钥是否已过期或被吊销 —— "
+                  "清一色的「密钥无效」通常不是 key 坏了，而是请求发到了错的网关。")
+        raise SystemExit(0 if good else 1)
     elif a.cmd == "demo":
         print("A — 无损双向编解码")
         for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):
