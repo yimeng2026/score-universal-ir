@@ -429,7 +429,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（309 项，约 42 s）",
+      "tests": "unittest discover -s tests 必须 OK（310 项，约 42 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },

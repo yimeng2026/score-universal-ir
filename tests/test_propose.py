@@ -171,6 +171,17 @@ class RunTest(unittest.TestCase):
         self.assertEqual(render_piano.BARNUM_DY, 44.0,
                          "循环结束后必须还原入口常数，而不是留下搜到的值")
 
+    def test_a_crashing_proposer_aborts_the_loop(self) -> None:
+        # 网关 502 / 超时 / 密钥全失效都会让 proposer 抛异常。一次抖动不该作废整轮，
+        # 但连续抖动必须停 —— 不能把进程和调用预算一起烧掉。
+        def boom(ctx):
+            raise RuntimeError("网关 502")
+
+        res = propose.run(self.bundle, self.page, boom, rounds=4, patience=9, strikes=2,
+                          ledger_path=self.ledger, verbose=False)
+        self.assertIn("提案方连续异常", res["stopReason"])
+        self.assertEqual(res["accepted"], [])
+
     def test_prediction_is_graded_against_reality(self) -> None:
         render_piano.BARNUM_DY = 44.0
         propose.run(self.bundle, self.page,
