@@ -1,0 +1,7 @@
+# title: 仙翁操片段
+# note: 减字谱不记精确时值，d= 为打谱标注
+大九勾四 d=1/4 anchor=p.C4
+中十挑五 d=1/8 anchor=p.D4
+勾三 d=1/2 anchor=p.E4
+|
+名十一抹六 d=1/4

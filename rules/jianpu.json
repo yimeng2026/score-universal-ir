@@ -1,0 +1,70 @@
+{
+  "id": "jianpu",
+  "version": "1.0.0",
+  "displayName": "简谱（数字谱）",
+  "family": "pitch-relative",
+  "description": "1-7 记相对音级，0 为休止；首调唱名体系，与工尺谱/Sargam 共享 pc.* 锚点。",
+  "nodeType": "numberedNote",
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
+  "vocabularies": {
+    "degree": {
+      "0": {
+        "degree": 0,
+        "solfege": "rest"
+      },
+      "1": {
+        "degree": 1,
+        "solfege": "do"
+      },
+      "2": {
+        "degree": 2,
+        "solfege": "re"
+      },
+      "3": {
+        "degree": 3,
+        "solfege": "mi"
+      },
+      "4": {
+        "degree": 4,
+        "solfege": "fa"
+      },
+      "5": {
+        "degree": 5,
+        "solfege": "sol"
+      },
+      "6": {
+        "degree": 6,
+        "solfege": "la"
+      },
+      "7": {
+        "degree": 7,
+        "solfege": "si"
+      }
+    }
+  },
+  "decoder": {
+    "strategy": "vocab",
+    "vocab": "degree",
+    "field": "symbol"
+  },
+  "encoder": {
+    "template": "{symbol}",
+    "inverse": {}
+  },
+  "anchors": {
+    "pitch": "pc.{degree}"
+  },
+  "aiHints": {
+    "semantics": "首调相对音级；高/低八度点、附点、连线由行属性扩展。",
+    "generationTips": "0 是休止，degree 为 0；其余 1-7。",
+    "examples": [
+      "1 d=1/4 anchor=p.C4",
+      "5 d=1/2",
+      "0 d=1/4"
+    ]
+  }
+}

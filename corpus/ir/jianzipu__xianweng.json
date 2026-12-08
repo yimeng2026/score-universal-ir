@@ -1,0 +1,286 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianzipu",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "jianzipu",
+    "version": "1.0.0",
+    "displayName": "古琴减字谱",
+    "family": "action",
+    "nodeType": "gesture",
+    "strategy": "composite",
+    "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianzipu/xianweng.txt",
+      "mediaType": "text/plain",
+      "sha256": "740c02846901d24dfd3d86f9446edf19eb0d437d320dc806cf8fdf6dacbc896f",
+      "inlineText": "# title: 仙翁操片段\n# note: 减字谱不记精确时值，d= 为打谱标注\n大九勾四 d=1/4 anchor=p.C4\n中十挑五 d=1/8 anchor=p.D4\n勾三 d=1/2 anchor=p.E4\n|\n名十一抹六 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "仙翁操片段"
+      },
+      "surface": "# title: 仙翁操片段",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "减字谱不记精确时值，d= 为打谱标注"
+      },
+      "surface": "# note: 减字谱不记精确时值，d= 为打谱标注",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0003",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "大九勾四",
+        "_literals": {
+          "leftFinger": "大",
+          "hui": "九",
+          "technique": "勾",
+          "string": "四"
+        },
+        "leftFinger": "thumb",
+        "hui": 9,
+        "technique": "gou",
+        "string": 4,
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "大九勾四 d=1/4 anchor=p.C4"
+      },
+      "surface": "大九勾四",
+      "anchor": {
+        "gesture": "g.gou.s4.h9",
+        "string": "s.4",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0004",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "中十挑五",
+        "_literals": {
+          "leftFinger": "中",
+          "hui": "十",
+          "technique": "挑",
+          "string": "五"
+        },
+        "leftFinger": "middle",
+        "hui": 10,
+        "technique": "tiao",
+        "string": 5,
+        "d": "1/8",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "中十挑五 d=1/8 anchor=p.D4"
+      },
+      "surface": "中十挑五",
+      "anchor": {
+        "gesture": "g.tiao.s5.h10",
+        "string": "s.5",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0005",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "勾三",
+        "_literals": {
+          "technique": "勾",
+          "string": "三"
+        },
+        "technique": "gou",
+        "string": 3,
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "勾三 d=1/2 anchor=p.E4"
+      },
+      "surface": "勾三",
+      "anchor": {
+        "gesture": "g.gou.s3.h",
+        "string": "s.3",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0006",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0007",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "名十一抹六",
+        "_literals": {
+          "leftFinger": "名",
+          "hui": "十一",
+          "technique": "抹",
+          "string": "六"
+        },
+        "leftFinger": "ring",
+        "hui": 11,
+        "technique": "mo",
+        "string": 6,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "名十一抹六 d=1/4"
+      },
+      "surface": "名十一抹六",
+      "anchor": {
+        "gesture": "g.mo.s6.h11",
+        "string": "s.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "xianweng",
+    "lineCount": 7
+  }
+}

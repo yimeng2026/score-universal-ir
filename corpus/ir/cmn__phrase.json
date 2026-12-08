@@ -1,0 +1,255 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0",
+    "displayName": "通用五线谱（CMN）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/cmn/phrase.txt",
+      "mediaType": "text/plain",
+      "sha256": "8cc05337bc30b0dd7994c726df1c40c34a4a321397b4c9113b8d1545eb53606b",
+      "inlineText": "# title: 五线谱短句\n# clef: treble\nC4 d=1/4 a=staccato\nE4 d=1/4\nG4 d=1/2\n|\nr d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "五线谱短句"
+      },
+      "surface": "# title: 五线谱短句",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "treble"
+      },
+      "surface": "# clef: treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0003",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/4",
+        "a": "staccato",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "a",
+            "staccato"
+          ]
+        ],
+        "_line": "C4 d=1/4 a=staccato"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0004",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E4 d=1/4"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0005",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G4 d=1/2"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0006",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0007",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "r",
+        "_literals": {},
+        "_fallback": true,
+        "midi": null,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "r d=1/4"
+      },
+      "surface": "r",
+      "anchor": {
+        "pitch": "p.None",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "phrase",
+    "lineCount": 7
+  }
+}

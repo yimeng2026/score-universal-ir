@@ -1,0 +1,181 @@
+"""score-universal-ir 命令行入口。
+
+两件事：
+  A 无损编解码：rules / rule-add / compile / decompile / roundtrip / validate
+  B AI 桥接：tokenize / corpus-build / train / create / tools / schema
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from . import engine, bridge
+from .model import IR_VERSION, IRBundle
+
+ROOT = Path(__file__).resolve().parent.parent
+RULES_DIR = ROOT / "rules"
+SCHEMA_DIR = ROOT / "schema"
+
+
+def registry() -> engine.RuleRegistry:
+    return engine.RuleRegistry(RULES_DIR)
+
+
+def load_bundle(path: str) -> IRBundle:
+    return IRBundle.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def write(path: str | None, text: str) -> None:
+    if path:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        print(json.dumps({"out": str(p)}, ensure_ascii=False))
+    else:
+        print(text)
+
+
+def rule_schema() -> dict:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:scoreir:rule.schema.json",
+        "title": "ScoreIR notation rule",
+        "type": "object",
+        "required": ["id", "version", "displayName", "decoder", "encoder"],
+        "properties": {
+            "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+            "version": {"type": "string"},
+            "displayName": {"type": "string"},
+            "family": {"type": "string"},
+            "description": {"type": "string"},
+            "nodeType": {"type": "string"},
+            "line": {"type": "object"},
+            "vocabularies": {"type": "object"},
+            "decoder": {"type": "object", "properties": {
+                "strategy": {"type": "string", "enum": ["regex", "vocab", "composite", "passthrough"]},
+                "pattern": {"type": "string"}, "fields": {"type": "array"},
+                "parts": {"type": "array"}, "derive": {"type": "array"}, "vocab": {"type": "string"},
+            }},
+            "encoder": {"type": "object", "properties": {
+                "template": {"type": "string"}, "inverse": {"type": "object"},
+            }},
+            "anchors": {"type": "object"},
+            "aiHints": {"type": "object"},
+        },
+    }
+
+
+def ir_schema() -> dict:
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "urn:scoreir:ir.schema.json",
+        "title": "ScoreIR bundle v2",
+        "type": "object",
+        "required": ["irVersion", "profile", "rule", "sources", "nodes"],
+        "properties": {
+            "irVersion": {"type": "string", "const": IR_VERSION},
+            "profile": {"type": "string"}, "createdAt": {"type": "string"},
+            "rule": {"type": "object"}, "sources": {"type": "array"},
+            "nodes": {"type": "array", "items": {"type": "object", "required": ["id", "type", "analysis"]}},
+            "realizations": {"type": "array"}, "metadata": {"type": "object"},
+        },
+    }
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="scoreir", description="通用乐谱 IR：无损编解码 + AI 语料桥接（零依赖）")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    sub.add_parser("about", help="说明两件事的架构与命令分组")
+    sub.add_parser("rules", help="列出全部记谱法规则")
+    q = sub.add_parser("rule-add", help="零代码接入一种新乐谱"); q.add_argument("file")
+    c = sub.add_parser("compile", help="A: 乐谱 -> 通用 IR"); c.add_argument("file"); c.add_argument("--system", required=True); c.add_argument("--out")
+    d = sub.add_parser("decompile", help="A: 通用 IR -> 乐谱"); d.add_argument("bundle"); d.add_argument("--out")
+    r = sub.add_parser("roundtrip", help="A: 双向无损校验"); r.add_argument("file"); r.add_argument("--system", required=True)
+    v = sub.add_parser("validate", help="A: 校验 bundle"); v.add_argument("bundle")
+    t = sub.add_parser("tokenize", help="B: 统一 token 化"); t.add_argument("bundle"); t.add_argument("--out")
+    sub.add_parser("corpus-build", help="B: 构建语料库 / IR / JSONL")
+    tr = sub.add_parser("train", help="B: 查看某类训练样本"); tr.add_argument("--task", required=True); tr.add_argument("--limit", type=int, default=2)
+    mu = sub.add_parser("mutate", help="B: AI 修改 IR 节点并还原为乐谱"); mu.add_argument("bundle"); mu.add_argument("--node", required=True); mu.add_argument("--set", required=True, dest="patch"); mu.add_argument("--out")
+    cr = sub.add_parser("create", help="B: 在 IR 层创作并输出任意谱式"); cr.add_argument("--system", required=True); cr.add_argument("--steps", type=int, default=4); cr.add_argument("--seed", type=int, default=7); cr.add_argument("--out")
+    sub.add_parser("tools", help="B: 输出给大模型的工具定义")
+    s = sub.add_parser("schema", help="输出规则 / IR 的 JSON Schema"); s.add_argument("--kind", default="rule", choices=["rule", "ir"])
+    sub.add_parser("demo", help="跑通两件事的全流程")
+
+    a = p.parse_args()
+    reg = registry()
+
+    if a.cmd == "about":
+        print(json.dumps({
+            "repo": "score-universal-ir", "irVersion": IR_VERSION,
+            "A_lossless_codec": ["rules", "rule-add", "compile", "decompile", "roundtrip", "validate"],
+            "B_ai_bridge": ["tokenize", "corpus-build", "train", "create", "tools", "schema"],
+            "coreInvariant": "surface 原字面 + analysis 结构化语义 + anchor 跨谱式锚点；compile/decompile 确定性且 sha256 可校验",
+            "extend": "新增任意乐谱只需 rules/<id>.json，零代码改动",
+        }, ensure_ascii=False, indent=2))
+    elif a.cmd == "rules":
+        print(json.dumps(reg.list(), ensure_ascii=False, indent=2))
+    elif a.cmd == "rule-add":
+        data = json.loads(Path(a.file).read_text(encoding="utf-8"))
+        errs = reg.validate_rule(data)
+        if errs:
+            print(json.dumps({"ok": False, "errors": errs}, ensure_ascii=False)); return
+        out = RULES_DIR / f"{data['id']}.json"
+        out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(json.dumps({"ok": True, "rule": out.name, "systems": len(reg.list()) + 1}, ensure_ascii=False))
+    elif a.cmd == "compile":
+        text = Path(a.file).read_text(encoding="utf-8")
+        b = engine.compile_score(text, a.system, reg, source_uri=a.file)
+        write(a.out, json.dumps(b.to_dict(), ensure_ascii=False, indent=2))
+        if a.out:
+            print(json.dumps({"system": a.system, "nodes": len(b.nodes)}, ensure_ascii=False))
+    elif a.cmd == "decompile":
+        write(a.out, engine.decompile(load_bundle(a.bundle), reg))
+    elif a.cmd == "roundtrip":
+        text = Path(a.file).read_text(encoding="utf-8")
+        rep = engine.roundtrip(text, a.system, reg)
+        rep.pop("restored", None)
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+    elif a.cmd == "validate":
+        print(json.dumps(engine.validate(load_bundle(a.bundle), reg), ensure_ascii=False, indent=2))
+    elif a.cmd == "tokenize":
+        write(a.out, " ".join(bridge.tokenize(load_bundle(a.bundle))))
+    elif a.cmd == "corpus-build":
+        print(json.dumps(bridge.build_corpus(ROOT, reg), ensure_ascii=False, indent=2))
+    elif a.cmd == "train":
+        path = ROOT / "corpus" / "train" / f"{a.task}.jsonl"
+        rows = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
+        print(json.dumps(rows[:a.limit], ensure_ascii=False, indent=2))
+    elif a.cmd == "mutate":
+        work = bridge.mutate_bundle(load_bundle(a.bundle), reg, a.node, json.loads(a.patch))
+        text = engine.decompile(work, reg)
+        if a.out:
+            Path(a.out).write_text(json.dumps(work.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+            print(json.dumps({"out": a.out, "node": a.node, "realizations": len(work.realizations)}, ensure_ascii=False))
+        print(text)
+    elif a.cmd == "create":
+        seed_path = next((ROOT / "corpus" / "scores" / a.system).glob("*.txt"), None)
+        if not seed_path:
+            print(json.dumps({"error": "该谱式无种子谱料"}, ensure_ascii=False)); return
+        b = engine.compile_score(seed_path.read_text(encoding="utf-8"), a.system, reg, source_uri=str(seed_path))
+        result = bridge.create(b, reg, steps=a.steps, seed=a.seed)
+        write(a.out, result["text"])
+        if a.out:
+            print(json.dumps({"system": a.system, "steps": a.steps, "seed": a.seed}, ensure_ascii=False))
+    elif a.cmd == "tools":
+        print(json.dumps({"systemPrompt": bridge.SYSTEM_PROMPT, "tools": bridge.ai_tools()}, ensure_ascii=False, indent=2))
+    elif a.cmd == "schema":
+        print(json.dumps(rule_schema() if a.kind == "rule" else ir_schema(), ensure_ascii=False, indent=2))
+    elif a.cmd == "demo":
+        print("A — 无损双向编解码")
+        for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):
+            rep = engine.roundtrip(path.read_text(encoding="utf-8"), path.parent.name, reg)
+            print(f"  {path.parent.name:12s} {path.name:16s} ok={rep['ok']} structured={rep['structuredNodes']:2d} fallback={rep['fallbackNodes']}")
+        print("B — AI 语料桥接")
+        print(" ", json.dumps(bridge.build_corpus(ROOT, reg), ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

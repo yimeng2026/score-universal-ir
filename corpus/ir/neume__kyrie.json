@@ -1,0 +1,237 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "neume",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "neume",
+    "version": "1.0.0",
+    "displayName": "纽姆谱",
+    "family": "contour",
+    "nodeType": "neume",
+    "strategy": "vocab",
+    "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/neume/kyrie.txt",
+      "mediaType": "text/plain",
+      "sha256": "4651064db3108d6dd8c05849a0ff246a93250e9d9b94cdf9f98ea785744e7199",
+      "inlineText": "# title: Kyrie 纽姆片段\npunctum syllable=Ky d=1/4\nvirga syllable=ri d=1/4\npes syllable=e d=1/2\nclivis syllable=lei d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "Kyrie 纽姆片段"
+      },
+      "surface": "# title: Kyrie 纽姆片段",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0002",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "punctum",
+        "_literals": {
+          "neume": "punctum"
+        },
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1,
+        "neume": "punctum",
+        "syllable": "Ky",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Ky"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "punctum syllable=Ky d=1/4"
+      },
+      "surface": "punctum",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0003",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "virga",
+        "_literals": {
+          "neume": "virga"
+        },
+        "neumeType": "virga",
+        "contour": "flat",
+        "components": 1,
+        "neume": "virga",
+        "syllable": "ri",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "ri"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "virga syllable=ri d=1/4"
+      },
+      "surface": "virga",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0004",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "pes",
+        "_literals": {
+          "neume": "pes"
+        },
+        "neumeType": "pes",
+        "contour": "up",
+        "components": 2,
+        "neume": "pes",
+        "syllable": "e",
+        "d": "1/2",
+        "_kv": [
+          [
+            "syllable",
+            "e"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "pes syllable=e d=1/2"
+      },
+      "surface": "pes",
+      "anchor": {
+        "contour": "c.up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0005",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "clivis",
+        "_literals": {
+          "neume": "clivis"
+        },
+        "neumeType": "clivis",
+        "contour": "down",
+        "components": 2,
+        "neume": "clivis",
+        "syllable": "lei",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "lei"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "clivis syllable=lei d=1/4"
+      },
+      "surface": "clivis",
+      "anchor": {
+        "contour": "c.down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "kyrie",
+    "lineCount": 5
+  }
+}

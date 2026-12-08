@@ -1,0 +1,51 @@
+{
+  "repo": "yimeng2026/score-universal-ir",
+  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接",
+  "irVersion": "2.0.0",
+  "zeroDependencies": true,
+  "python": ">=3.10",
+  "twoSubsystems": {
+    "A_lossless_codec": {
+      "goal": "任意一种乐谱 ⇄ 通用格式，双向无损；通用格式可无损还原为对应乐谱内容",
+      "implementation": "scoreir/engine.py",
+      "key": "规则即数据。引擎不含任何谱式特判；新增乐谱只需 rules/<id>.json（见 rules/_template.json），零代码改动。",
+      "losslessDefinition": "无损 = 字面谱面逐行/逐点可还原（surface + _line + sha256）+ 记谱意图结构化（analysis）。不指还原成同一种声音。",
+      "guarantee": "解码失败或未知谱式自动 passthrough 字面保底，因此字面层 100% 无损；语义层按规则渐进增强。",
+      "commands": ["rules", "rule-add", "compile", "decompile", "roundtrip", "validate"]
+    },
+    "B_ai_bridge": {
+      "goal": "连接通用语料库与 AI 大模型，使模型直接听懂乐谱、同时使用不同乐谱进行训练和创作",
+      "implementation": "scoreir/bridge.py",
+      "key": "统一 token 词表 + 跨谱式语义锚点 <A:...>。同一 anchor 出现在不同谱式的 token 流中，模型由此学到跨谱式等价。",
+      "trainingTasks": ["compile", "decompile", "translate", "continue", "rule_induction", "anchor_match"],
+      "commands": ["tokenize", "corpus-build", "train", "create", "tools", "schema"]
+    }
+  },
+  "directory": {
+    "scoreir/": "引擎（A）、桥接层（B）、CLI 与数据模型",
+    "rules/": "声明式记谱法规则；_template.json 说明如何零代码新增任意乐谱",
+    "schema/": "规则与 IR 的 JSON Schema",
+    "corpus/scores/": "多谱式原始谱料（字面层，无损源）",
+    "corpus/ir/": "编译后的通用 IR（由 corpus-build 生成）",
+    "corpus/alignments/": "跨谱式语义对齐标注",
+    "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）"
+  },
+  "quickstart": [
+    "python -m scoreir.cli about",
+    "python -m scoreir.cli demo",
+    "python -m scoreir.cli rule-add rules/my-notation.json",
+    "python -m scoreir.cli compile corpus/scores/jianzipu/xianweng.txt --system jianzipu --out out.json",
+    "python -m scoreir.cli decompile out.json",
+    "python -m scoreir.cli corpus-build",
+    "python -m scoreir.cli train --task translate --limit 2",
+    "python -m scoreir.cli tools"
+  ],
+  "externalCorpusSources": [
+    {"name": "IMSLP / Petrucci", "license": "Public Domain 为主，混合 CC BY-SA，需逐份核验"},
+    {"name": "OpenScore (MuseScore + IMSLP)", "license": "CC0", "format": "MusicXML"},
+    {"name": "KernScores / Humdrum **kern", "license": "开放研究用途", "format": "Humdrum"},
+    {"name": "MuseData (CCARH)", "license": "研究用途", "format": "MuseData"},
+    {"name": "github.com/xtykc/guqin", "license": "见仓库", "note": "古琴减字谱本体 / 词表 / KG-RAG"}
+  ],
+  "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。"
+}

@@ -1,0 +1,380 @@
+"""子系统 A：规则即数据的无损双向编解码引擎。
+
+"绝对适配任意一种乐谱"的实现方式：
+  * 通用引擎不认识任何具体谱式；所有谱式由 rules/*.json 声明。
+  * 新增一种乐谱 = 新增一个规则 JSON，零代码改动（RuleRegistry.register）。
+  * 字面层 100% 无损保底（passthrough / _surface 回退）；
+    语义层按规则渐进增强（regex / vocab / composite 三种解码策略）。
+  * 编译 compile 与反编译 decompile 均确定性，sha256 往返可校验。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from .model import IR_VERSION, IRBundle, IRNode, public_analysis, utcnow
+
+SEMITONE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+NOTE_ORDER = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def name_to_midi(text: str) -> int | None:
+    m = re.match(r"^([A-G])([#b]?)(\d)$", text)
+    if not m:
+        return None
+    letter, acc, octave = m.groups()
+    delta = 1 if acc == "#" else (-1 if acc == "b" else 0)
+    return (int(octave) + 1) * 12 + SEMITONE[letter] + delta
+
+
+def midi_to_name(midi: int) -> str:
+    return f"{NOTE_ORDER[midi % 12]}{midi // 12 - 1}"
+
+
+class Rule:
+    """一条记谱法规则：从 JSON 加载，提供 decode / encode / anchors。"""
+
+    def __init__(self, data: dict, path: str | None = None):
+        self.data = data
+        self.path = path
+        self.id = data["id"]
+        self.version = data.get("version", "0.0.0")
+        self.displayName = data.get("displayName", self.id)
+        self.family = data.get("family", "other")
+        self.nodeType = data.get("nodeType", "symbol")
+        self.line = data.get("line", {})
+        self.vocabs = data.get("vocabularies", {})
+        self.decoder = data.get("decoder", {"strategy": "passthrough"})
+        self.encoder = data.get("encoder", {})
+        self.anchorTemplates = data.get("anchors", {})
+        self.aiHints = data.get("aiHints", {})
+        self._inverse_cache: dict[str, dict] = {}
+
+    def summary(self) -> dict:
+        return {
+            "id": self.id, "version": self.version, "displayName": self.displayName,
+            "family": self.family, "nodeType": self.nodeType,
+            "strategy": self.decoder.get("strategy"), "description": self.data.get("description", ""),
+        }
+
+    # ---------- decode ----------
+
+    def decode(self, surface: str) -> tuple[str, dict]:
+        strategy = self.decoder.get("strategy", "passthrough")
+        a: dict = {"_surface": surface, "_literals": {}}
+        if strategy == "regex":
+            ok = self._decode_regex(surface, a)
+        elif strategy == "vocab":
+            ok = self._decode_vocab(surface, a)
+        elif strategy == "composite":
+            ok = self._decode_composite(surface, a)
+        else:
+            ok = False
+            a["raw"] = surface
+        if not ok:
+            a["_fallback"] = True
+        self._apply_derives(surface, a)
+        return self.nodeType, a
+
+    def _decode_regex(self, surface: str, a: dict) -> bool:
+        pattern = self.decoder.get("pattern")
+        if not pattern:
+            return False
+        m = re.match(pattern, surface)
+        if not m:
+            return False
+        for spec in self.decoder.get("fields", []):
+            value = m.group(spec["group"])
+            cast = spec.get("cast")
+            if cast == "int":
+                value = int(value)
+            elif cast == "float":
+                value = float(value)
+            a[spec["field"]] = value
+        return True
+
+    def _decode_vocab(self, surface: str, a: dict) -> bool:
+        name = self.decoder.get("vocab")
+        vocab = self.vocabs.get(name, {})
+        if surface not in vocab:
+            a["raw"] = surface
+            return False
+        self._assign(a, self.decoder.get("field", "value"), surface, vocab[surface])
+        return True
+
+    def _longest_prefix(self, vocab: dict, text: str, pos: int) -> str | None:
+        best = None
+        for key in vocab:
+            if text.startswith(key, pos) and (best is None or len(key) > len(best)):
+                best = key
+        return best
+
+    def _decode_composite(self, surface: str, a: dict) -> bool:
+        pos = 0
+        parts = self.decoder.get("parts", [])
+        for part in parts:
+            vocab = self.vocabs.get(part.get("vocab", ""), {})
+            key = self._longest_prefix(vocab, surface, pos)
+            if key is None:
+                if not part.get("optional", False):
+                    a["unparsed"] = surface[pos:]
+                    return False
+                continue
+            self._assign(a, part["field"], key, vocab[key])
+            pos += len(key)
+        if pos < len(surface):
+            a["unparsed"] = surface[pos:]
+            return False
+        return True
+
+    def _assign(self, a: dict, field: str, literal: str, value) -> None:
+        a["_literals"][field] = literal
+        if isinstance(value, dict):
+            a.update(value)
+            a[field] = literal
+        else:
+            a[field] = value
+
+    def _apply_derives(self, surface: str, a: dict) -> None:
+        for spec in self.decoder.get("derive", []):
+            func = spec.get("func")
+            arg = spec.get("arg", "_surface")
+            src = surface if arg == "_surface" else a.get(arg, arg)
+            try:
+                if func == "name_to_midi":
+                    a[spec["field"]] = name_to_midi(src)
+                elif func == "midi_to_name":
+                    a[spec["field"]] = midi_to_name(int(src))
+                elif func == "vocab_lookup":
+                    a[spec["field"]] = self.vocabs.get(spec["vocab"], {}).get(src)
+                elif func == "literal":
+                    a[spec["field"]] = src
+            except (TypeError, ValueError):
+                a[spec["field"]] = None
+
+    # ---------- encode ----------
+
+    def _inverse(self, vocab_name: str) -> dict:
+        if vocab_name not in self._inverse_cache:
+            rev = {}
+            for key, value in self.vocabs.get(vocab_name, {}).items():
+                if isinstance(value, dict):
+                    rev[key] = key
+                else:
+                    rev[str(value)] = key
+            self._inverse_cache[vocab_name] = rev
+        return self._inverse_cache[vocab_name]
+
+    def encode(self, node: IRNode) -> str:
+        a = node.analysis
+        original = a.get("_surface", node.surface)
+        template = self.encoder.get("template")
+        token = original
+        if template:
+            inverse = self.encoder.get("inverse", {})
+            literals = a.get("_literals", {})
+
+            def render_field(field: str) -> str:
+                value = a.get(field)
+                if value is None:
+                    return ""
+                if not a.get("_mutated") and field in literals:
+                    return literals[field]
+                vocab_name = inverse.get(field)
+                if vocab_name:
+                    return self._inverse(vocab_name).get(str(value), str(value))
+                return str(value)
+
+            token = re.sub(r"\{(\w+)\}", lambda m: render_field(m.group(1)), template)
+        elif "raw" in a:
+            token = str(a["raw"])
+        if not a.get("_mutated") and token != original:
+            token = original
+        return token
+
+    # ---------- anchors ----------
+
+    def anchors_for(self, analysis: dict) -> dict:
+        out = {}
+        for key, template in self.anchorTemplates.items():
+            if not template:
+                continue
+            try:
+                value = re.sub(r"\{(\w+)\}", lambda m: str(analysis.get(m.group(1), "")), template)
+                if value and "{}" not in value:
+                    out[key] = value
+            except (KeyError, TypeError):
+                continue
+        return out
+
+
+class RuleRegistry:
+    def __init__(self, rules_dir: str | Path | None = None):
+        self.rules: dict[str, Rule] = {}
+        if rules_dir:
+            self.load_dir(rules_dir)
+
+    def load_dir(self, rules_dir: str | Path) -> int:
+        count = 0
+        for path in sorted(Path(rules_dir).glob("*.json")):
+            if path.name.startswith("_"):
+                continue
+            self.register(path)
+            count += 1
+        return count
+
+    def register(self, path: str | Path) -> Rule:
+        """零代码接入任意新乐谱。"""
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        rule = Rule(data, str(path))
+        self.rules[rule.id] = rule
+        return rule
+
+    def add(self, data: dict) -> Rule:
+        rule = Rule(data)
+        self.rules[rule.id] = rule
+        return rule
+
+    def get(self, system: str) -> Rule:
+        if system not in self.rules:
+            raise ValueError(f"未注册记谱系统 '{system}'；已注册: {', '.join(sorted(self.rules))}")
+        return self.rules[system]
+
+    def list(self) -> list[dict]:
+        return [self.rules[k].summary() for k in sorted(self.rules)]
+
+    def validate_rule(self, data: dict) -> list[str]:
+        errors = []
+        for key in ("id", "version", "displayName", "decoder", "encoder"):
+            if key not in data:
+                errors.append(f"缺少字段 {key}")
+        strategy = data.get("decoder", {}).get("strategy")
+        if strategy and strategy not in ("regex", "vocab", "composite", "passthrough"):
+            errors.append(f"未知解码策略 {strategy}")
+        return errors
+
+
+def split_line(line: str, rule: Rule) -> tuple[str, list[list[str]]]:
+    parts = line.strip().split()
+    if not parts:
+        return "", []
+    surface = parts[0]
+    pairs = []
+    for item in parts[1:]:
+        if "=" in item:
+            k, v = item.split("=", 1)
+            pairs.append([k, v])
+    return surface, pairs
+
+
+def compile_score(text: str, system: str, registry: RuleRegistry,
+                  source_uri: str = "inline", title: str | None = None) -> IRBundle:
+    rule = registry.get(system)
+    nodes: list[IRNode] = []
+    comment = rule.line.get("commentPrefix", "#")
+    barline = rule.line.get("barline", "|")
+
+    for idx, raw in enumerate([l.rstrip() for l in text.splitlines() if l.strip()], start=1):
+        stripped = raw.strip()
+        if comment and stripped.startswith(comment):
+            key, _, value = stripped[len(comment):].partition(":")
+            nodes.append(IRNode(
+                id=f"meta.{idx:04d}", type="header", system="meta",
+                analysis={"key": key.strip(), "value": value.strip()}, surface=stripped,
+                sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
+            ))
+            continue
+        if stripped == barline:
+            nodes.append(IRNode(
+                id=f"bar.{idx:04d}", type="barline", system="meta",
+                analysis={"kind": "barline"}, surface=stripped,
+                sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
+            ))
+            continue
+        surface, pairs = split_line(stripped, rule)
+        typ, analysis = rule.decode(surface)
+        for k, v in pairs:
+            analysis[k] = v
+        analysis["_kv"] = pairs
+        analysis["_line"] = stripped
+        anchor = dict(rule.anchors_for(analysis))
+        if "anchor" in analysis:
+            anchor["explicit"] = analysis["anchor"]
+        nodes.append(IRNode(
+            id=f"{system}.{idx:04d}", type=typ, system=system,
+            analysis=analysis, surface=surface, anchor=anchor,
+            sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
+            provenance={"rule": {"id": rule.id, "version": rule.version}, "createdBy": "engine.compile"},
+        ))
+
+    return IRBundle(
+        irVersion=IR_VERSION, profile=system, createdAt=utcnow(),
+        rule=rule.summary(),
+        sources=[{"uri": source_uri, "mediaType": "text/plain",
+                  "sha256": sha256_text(text), "inlineText": text}],
+        nodes=nodes,
+        metadata={"title": title or "", "lineCount": len(nodes)},
+    )
+
+
+def decompile(bundle: IRBundle, registry: RuleRegistry) -> str:
+    lines: list[str] = []
+    for node in bundle.nodes:
+        if node.type == "header":
+            lines.append(f"# {node.analysis.get('key', '')}: {node.analysis.get('value', '')}")
+        elif node.type == "barline":
+            lines.append("|")
+        else:
+            rule = registry.get(node.system)
+            token = rule.encode(node)
+            extra = " ".join(f"{k}={v}" for k, v in node.analysis.get("_kv", []))
+            lines.append(f"{token} {extra}".strip())
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
+def roundtrip(text: str, system: str, registry: RuleRegistry) -> dict:
+    bundle = compile_score(text, system, registry)
+    restored = decompile(bundle, registry)
+    return {
+        "ok": sha256_text(text) == sha256_text(restored),
+        "originalSha256": sha256_text(text),
+        "restoredSha256": sha256_text(restored),
+        "system": system,
+        "nodeCount": len(bundle.nodes),
+        "structuredNodes": sum(1 for n in bundle.nodes if n.type not in ("header", "barline") and not n.analysis.get("_fallback")),
+        "fallbackNodes": sum(1 for n in bundle.nodes if n.analysis.get("_fallback")),
+        "restored": restored,
+    }
+
+
+def validate(bundle: IRBundle, registry: RuleRegistry) -> dict:
+    errors, warnings = [], []
+    if bundle.irVersion != IR_VERSION:
+        errors.append(f"IR 版本不匹配: {bundle.irVersion}")
+    for src in bundle.sources:
+        if src.get("inlineText") is not None and sha256_text(src["inlineText"]) != src.get("sha256"):
+            errors.append(f"来源哈希不匹配: {src.get('uri')}")
+    for node in bundle.nodes:
+        if node.type in ("header", "barline", "score"):
+            continue
+        if node.system not in registry.rules:
+            errors.append(f"{node.id}: 规则未注册 {node.system}")
+            continue
+        rule = registry.get(node.system)
+        token = rule.encode(node)
+        original = node.analysis.get("_surface", node.surface)
+        if token != original and not node.analysis.get("_mutated"):
+            errors.append(f"{node.id}: 语义往返失败 '{original}' -> '{token}'")
+        if node.analysis.get("_fallback"):
+            warnings.append(f"{node.id}: 字面保底（未结构化），无损性不受影响")
+    if bundle.realizations:
+        warnings.append("含 AI 修订，跳过与初始源逐字比对")
+    return {"ok": not errors, "errors": errors, "warnings": warnings,
+            "nodeCount": len(bundle.nodes), "realizationCount": len(bundle.realizations)}

@@ -1,0 +1,267 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "graphic",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "graphic",
+    "version": "1.0.0",
+    "displayName": "图形谱",
+    "family": "visual",
+    "nodeType": "graphicPrimitive",
+    "strategy": "vocab",
+    "description": "图元 + 坐标 + 语义区间；视觉层由属性逐点保真，语义层以锚点叠加。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/graphic/texture.txt",
+      "mediaType": "text/plain",
+      "sha256": "e4d382d83ec0eb958d075f4d7bd44fb8df603f1798d290d2ab611a2a81e19f8a",
+      "inlineText": "# title: 图形谱纹理\n# note: 坐标逐点原样保存，语义仅以锚点叠加\nline x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free\ncircle cx=60 cy=40 r=8 pitchBand=low d=free\nrect x1=10 y1=50 x2=90 y2=70 density=0.3 d=free\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "图形谱纹理"
+      },
+      "surface": "# title: 图形谱纹理",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "坐标逐点原样保存，语义仅以锚点叠加"
+      },
+      "surface": "# note: 坐标逐点原样保存，语义仅以锚点叠加",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0003",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "line",
+        "_literals": {
+          "primitive": "line"
+        },
+        "primitive": "line",
+        "shape": "linear",
+        "x1": "0",
+        "y1": "0",
+        "x2": "120",
+        "y2": "30",
+        "pitchBand": "high",
+        "density": "0.6",
+        "d": "free",
+        "_kv": [
+          [
+            "x1",
+            "0"
+          ],
+          [
+            "y1",
+            "0"
+          ],
+          [
+            "x2",
+            "120"
+          ],
+          [
+            "y2",
+            "30"
+          ],
+          [
+            "pitchBand",
+            "high"
+          ],
+          [
+            "density",
+            "0.6"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "line x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free"
+      },
+      "surface": "line",
+      "anchor": {
+        "visual": "v.line",
+        "density": "d.0.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0004",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "circle",
+        "_literals": {
+          "primitive": "circle"
+        },
+        "primitive": "circle",
+        "shape": "point",
+        "cx": "60",
+        "cy": "40",
+        "r": "8",
+        "pitchBand": "low",
+        "d": "free",
+        "_kv": [
+          [
+            "cx",
+            "60"
+          ],
+          [
+            "cy",
+            "40"
+          ],
+          [
+            "r",
+            "8"
+          ],
+          [
+            "pitchBand",
+            "low"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "circle cx=60 cy=40 r=8 pitchBand=low d=free"
+      },
+      "surface": "circle",
+      "anchor": {
+        "visual": "v.circle",
+        "density": "d."
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0005",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "rect",
+        "_literals": {
+          "primitive": "rect"
+        },
+        "primitive": "rect",
+        "shape": "area",
+        "x1": "10",
+        "y1": "50",
+        "x2": "90",
+        "y2": "70",
+        "density": "0.3",
+        "d": "free",
+        "_kv": [
+          [
+            "x1",
+            "10"
+          ],
+          [
+            "y1",
+            "50"
+          ],
+          [
+            "x2",
+            "90"
+          ],
+          [
+            "y2",
+            "70"
+          ],
+          [
+            "density",
+            "0.3"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "rect x1=10 y1=50 x2=90 y2=70 density=0.3 d=free"
+      },
+      "surface": "rect",
+      "anchor": {
+        "visual": "v.rect",
+        "density": "d.0.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "texture",
+    "lineCount": 5
+  }
+}

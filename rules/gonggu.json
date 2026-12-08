@@ -1,0 +1,26 @@
+{
+  "id": "gonggu",
+  "version": "1.0.0",
+  "displayName": "锣鼓经",
+  "family": "percussion",
+  "description": "状声字记打击乐器与节奏口诀，戏曲武场传承载体。",
+  "nodeType": "percussion",
+  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "vocabularies": {
+    "syllable": {
+      "仓": {"syllable": "仓", "instrument": "daluo", "stroke": "heavy"},
+      "才": {"syllable": "才", "instrument": "bo", "stroke": "light"},
+      "台": {"syllable": "台", "instrument": "xiaoluo", "stroke": "light"},
+      "七": {"syllable": "七", "instrument": "naobo", "stroke": "muted"},
+      "乙": {"syllable": "乙", "instrument": "rest", "stroke": "none"}
+    }
+  },
+  "decoder": {"strategy": "vocab", "vocab": "syllable", "field": "syllable"},
+  "encoder": {"template": "{syllable}", "inverse": {}},
+  "anchors": {"instrument": "i.{instrument}", "stroke": "s.{stroke}"},
+  "aiHints": {
+    "semantics": "乐器 + 力度；乙为休止。",
+    "generationTips": "连续 仓 表示密集重击；与 gongche 共享 t.* 时值锚点。",
+    "examples": ["仓 d=1/8", "才 d=1/8", "乙 d=1/4"]
+  }
+}

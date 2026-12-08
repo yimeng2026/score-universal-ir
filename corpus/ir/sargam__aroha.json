@@ -1,0 +1,308 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "sargam",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "sargam",
+    "version": "1.0.0",
+    "displayName": "印度 Sargam",
+    "family": "pitch-relative",
+    "nodeType": "sargamNote",
+    "strategy": "vocab",
+    "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/sargam/aroha.txt",
+      "mediaType": "text/plain",
+      "sha256": "05d903f1d2091ad3cedc64d1c6ebd366a0ae2c8c9095444b3fe100e49176f81b",
+      "inlineText": "# title: Sargam 上行\nSa d=1/4\nRe d=1/4\nGa d=1/4\nMa d=1/4\nPa d=1/2\n|\nNi d=1/2\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "Sargam 上行"
+      },
+      "surface": "# title: Sargam 上行",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0002",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Sa",
+        "_literals": {
+          "syllable": "Sa"
+        },
+        "syllable": "Sa",
+        "scaleStep": 1,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Sa d=1/4"
+      },
+      "surface": "Sa",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0003",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Re",
+        "_literals": {
+          "syllable": "Re"
+        },
+        "syllable": "Re",
+        "scaleStep": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Re d=1/4"
+      },
+      "surface": "Re",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0004",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ga",
+        "_literals": {
+          "syllable": "Ga"
+        },
+        "syllable": "Ga",
+        "scaleStep": 3,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Ga d=1/4"
+      },
+      "surface": "Ga",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0005",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ma",
+        "_literals": {
+          "syllable": "Ma"
+        },
+        "syllable": "Ma",
+        "scaleStep": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Ma d=1/4"
+      },
+      "surface": "Ma",
+      "anchor": {
+        "pitch": "pc.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0006",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Pa",
+        "_literals": {
+          "syllable": "Pa"
+        },
+        "syllable": "Pa",
+        "scaleStep": 5,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "Pa d=1/2"
+      },
+      "surface": "Pa",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0007",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0008",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ni",
+        "_literals": {
+          "syllable": "Ni"
+        },
+        "syllable": "Ni",
+        "scaleStep": 7,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "Ni d=1/2"
+      },
+      "surface": "Ni",
+      "anchor": {
+        "pitch": "pc.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "aroha",
+    "lineCount": 8
+  }
+}

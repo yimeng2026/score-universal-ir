@@ -1,0 +1,5 @@
+# title: C 大调三音（TAB 语义标注）
+# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算
+s5f3 d=1/4 anchor=p.C4
+s5f5 d=1/4 anchor=p.D4
+s4f2 d=1/2 anchor=p.E4

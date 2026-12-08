@@ -1,0 +1,5 @@
+# title: Kyrie 纽姆片段
+punctum syllable=Ky d=1/4
+virga syllable=ri d=1/4
+pes syllable=e d=1/2
+clivis syllable=lei d=1/4

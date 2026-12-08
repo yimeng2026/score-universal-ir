@@ -1,0 +1,26 @@
+{
+  "id": "gongche",
+  "version": "1.0.0",
+  "displayName": "工尺谱",
+  "family": "pitch-relative",
+  "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。",
+  "nodeType": "gongcheChar",
+  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "vocabularies": {
+    "symbol": {"合": "he", "四": "si", "上": "shang", "尺": "chi", "工": "gong", "凡": "fan", "六": "liu", "五": "wu", "乙": "yi", "板": "ban", "眼": "yan"},
+    "step": {"合": 1, "四": 2, "上": 1, "尺": 2, "工": 3, "凡": 4, "六": 5, "五": 6, "乙": 7, "板": 0, "眼": 0}
+  },
+  "decoder": {
+    "strategy": "vocab",
+    "vocab": "symbol",
+    "field": "symbol",
+    "derive": [{"field": "scaleStep", "func": "vocab_lookup", "arg": "_surface", "vocab": "step"}]
+  },
+  "encoder": {"template": "{symbol}", "inverse": {"symbol": "symbol"}},
+  "anchors": {"pitch": "pc.{scaleStep}"},
+  "aiHints": {
+    "semantics": "相对唱名，需结合调门才得绝对音高。",
+    "generationTips": "板/眼是节奏标记，scaleStep 为 0。",
+    "examples": ["上 d=1/4", "工 d=1/2", "板 d=1/4"]
+  }
+}

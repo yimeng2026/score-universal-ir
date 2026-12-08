@@ -1,0 +1,207 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "sargam",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "sargam",
+    "version": "1.0.0",
+    "displayName": "印度 Sargam",
+    "family": "pitch-relative",
+    "nodeType": "sargamNote",
+    "strategy": "vocab",
+    "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/sargam/c-major-3.txt",
+      "mediaType": "text/plain",
+      "sha256": "5ebbb2cc7857c502d7f6afd37295784e0c9476f87bea8bdbaf8034adff6e1d12",
+      "inlineText": "# title: C 大调三音（Sargam）\n# anchor_note: 与工尺谱同为相对音级体系\nSa d=1/4 anchor=p.C4\nRe d=1/4 anchor=p.D4\nGa d=1/2 anchor=p.E4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调三音（Sargam）"
+      },
+      "surface": "# title: C 大调三音（Sargam）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/c-major-3.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "与工尺谱同为相对音级体系"
+      },
+      "surface": "# anchor_note: 与工尺谱同为相对音级体系",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/c-major-3.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0003",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Sa",
+        "_literals": {
+          "syllable": "Sa"
+        },
+        "syllable": "Sa",
+        "scaleStep": 1,
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "Sa d=1/4 anchor=p.C4"
+      },
+      "surface": "Sa",
+      "anchor": {
+        "pitch": "pc.1",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0004",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Re",
+        "_literals": {
+          "syllable": "Re"
+        },
+        "syllable": "Re",
+        "scaleStep": 2,
+        "d": "1/4",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "Re d=1/4 anchor=p.D4"
+      },
+      "surface": "Re",
+      "anchor": {
+        "pitch": "pc.2",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0005",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ga",
+        "_literals": {
+          "syllable": "Ga"
+        },
+        "syllable": "Ga",
+        "scaleStep": 3,
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "Ga d=1/2 anchor=p.E4"
+      },
+      "surface": "Ga",
+      "anchor": {
+        "pitch": "pc.3",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "c-major-3",
+    "lineCount": 5
+  }
+}

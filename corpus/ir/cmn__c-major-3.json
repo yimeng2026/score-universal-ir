@@ -1,0 +1,210 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0",
+    "displayName": "通用五线谱（CMN）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/cmn/c-major-3.txt",
+      "mediaType": "text/plain",
+      "sha256": "82a2c8e746f1e2915bdea14c354803e109abb8602e9df3ef794390f132b45eb0",
+      "inlineText": "# title: C 大调三音\n# anchor_note: anchor= 为显式语义对齐标注，用于跨谱式训练\nC4 d=1/4 anchor=p.C4\nD4 d=1/4 anchor=p.D4\nE4 d=1/2 anchor=p.E4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调三音"
+      },
+      "surface": "# title: C 大调三音",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/c-major-3.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "anchor= 为显式语义对齐标注，用于跨谱式训练"
+      },
+      "surface": "# anchor_note: anchor= 为显式语义对齐标注，用于跨谱式训练",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/c-major-3.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0003",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "C4 d=1/4 anchor=p.C4"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/4",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0004",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "D4",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 4,
+        "midi": 62,
+        "d": "1/4",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "D4 d=1/4 anchor=p.D4"
+      },
+      "surface": "D4",
+      "anchor": {
+        "pitch": "p.62",
+        "time": "t.1/4",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0005",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "E4 d=1/2 anchor=p.E4"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/2",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "c-major-3",
+    "lineCount": 5
+  }
+}

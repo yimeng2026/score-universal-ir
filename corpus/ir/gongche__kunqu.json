@@ -1,0 +1,309 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gongche",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "gongche",
+    "version": "1.0.0",
+    "displayName": "工尺谱",
+    "family": "pitch-relative",
+    "nodeType": "gongcheChar",
+    "strategy": "vocab",
+    "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/gongche/kunqu.txt",
+      "mediaType": "text/plain",
+      "sha256": "484e6c1388ca5390ea88c72524c4e513ea671f1f6193bab4bd74954ea8c1f1de",
+      "inlineText": "# title: 昆曲工尺片段\n# note: 板眼为节奏标记\n上 d=1/4\n尺 d=1/4\n工 d=1/2\n板 d=1/4\n四 d=1/2\n眼 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "昆曲工尺片段"
+      },
+      "surface": "# title: 昆曲工尺片段",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "板眼为节奏标记"
+      },
+      "surface": "# note: 板眼为节奏标记",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0003",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "上",
+        "_literals": {
+          "symbol": "上"
+        },
+        "symbol": "shang",
+        "scaleStep": 1,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "上 d=1/4"
+      },
+      "surface": "上",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0004",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "尺",
+        "_literals": {
+          "symbol": "尺"
+        },
+        "symbol": "chi",
+        "scaleStep": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "尺 d=1/4"
+      },
+      "surface": "尺",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0005",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "工",
+        "_literals": {
+          "symbol": "工"
+        },
+        "symbol": "gong",
+        "scaleStep": 3,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "工 d=1/2"
+      },
+      "surface": "工",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0006",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "板",
+        "_literals": {
+          "symbol": "板"
+        },
+        "symbol": "ban",
+        "scaleStep": 0,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "板 d=1/4"
+      },
+      "surface": "板",
+      "anchor": {
+        "pitch": "pc.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0007",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "四",
+        "_literals": {
+          "symbol": "四"
+        },
+        "symbol": "si",
+        "scaleStep": 2,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "四 d=1/2"
+      },
+      "surface": "四",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0008",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "眼",
+        "_literals": {
+          "symbol": "眼"
+        },
+        "symbol": "yan",
+        "scaleStep": 0,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "眼 d=1/4"
+      },
+      "surface": "眼",
+      "anchor": {
+        "pitch": "pc.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "kunqu",
+    "lineCount": 8
+  }
+}

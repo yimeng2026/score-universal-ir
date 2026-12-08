@@ -1,0 +1,207 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gongche",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "gongche",
+    "version": "1.0.0",
+    "displayName": "工尺谱",
+    "family": "pitch-relative",
+    "nodeType": "gongcheChar",
+    "strategy": "vocab",
+    "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/gongche/c-major-3.txt",
+      "mediaType": "text/plain",
+      "sha256": "878bebb7a3d8e1003234eb52d454c70d02c182139e4c51fb4b392d5d7c32909f",
+      "inlineText": "# title: C 大调三音（工尺）\n# anchor_note: 与 cmn/sargam/tab 共享同一组 anchor\n上 d=1/4 anchor=p.C4\n尺 d=1/4 anchor=p.D4\n工 d=1/2 anchor=p.E4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调三音（工尺）"
+      },
+      "surface": "# title: C 大调三音（工尺）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/c-major-3.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "与 cmn/sargam/tab 共享同一组 anchor"
+      },
+      "surface": "# anchor_note: 与 cmn/sargam/tab 共享同一组 anchor",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/c-major-3.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0003",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "上",
+        "_literals": {
+          "symbol": "上"
+        },
+        "symbol": "shang",
+        "scaleStep": 1,
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "上 d=1/4 anchor=p.C4"
+      },
+      "surface": "上",
+      "anchor": {
+        "pitch": "pc.1",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0004",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "尺",
+        "_literals": {
+          "symbol": "尺"
+        },
+        "symbol": "chi",
+        "scaleStep": 2,
+        "d": "1/4",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "尺 d=1/4 anchor=p.D4"
+      },
+      "surface": "尺",
+      "anchor": {
+        "pitch": "pc.2",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0005",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "工",
+        "_literals": {
+          "symbol": "工"
+        },
+        "symbol": "gong",
+        "scaleStep": 3,
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "工 d=1/2 anchor=p.E4"
+      },
+      "surface": "工",
+      "anchor": {
+        "pitch": "pc.3",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "c-major-3",
+    "lineCount": 5
+  }
+}

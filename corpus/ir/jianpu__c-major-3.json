@@ -1,0 +1,210 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianpu",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "jianpu",
+    "version": "1.0.0",
+    "displayName": "简谱（数字谱）",
+    "family": "pitch-relative",
+    "nodeType": "numberedNote",
+    "strategy": "vocab",
+    "description": "1-7 记相对音级，0 为休止；首调唱名体系，与工尺谱/Sargam 共享 pc.* 锚点。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianpu/c-major-3.txt",
+      "mediaType": "text/plain",
+      "sha256": "74e9f942c63c5c431a3c7e7f8b7c32a2264626874e2389ef5ede3b64246ad217",
+      "inlineText": "# title: C 大调三音（简谱）\n# anchor_note: 通过 rule-add 零代码接入后的首份谱料\n1 d=1/4 anchor=p.C4\n2 d=1/4 anchor=p.D4\n3 d=1/2 anchor=p.E4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调三音（简谱）"
+      },
+      "surface": "# title: C 大调三音（简谱）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/c-major-3.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "通过 rule-add 零代码接入后的首份谱料"
+      },
+      "surface": "# anchor_note: 通过 rule-add 零代码接入后的首份谱料",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/c-major-3.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0003",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "1 d=1/4 anchor=p.C4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0004",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "2",
+        "_literals": {
+          "symbol": "2"
+        },
+        "degree": 2,
+        "solfege": "re",
+        "symbol": "2",
+        "d": "1/4",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "2 d=1/4 anchor=p.D4"
+      },
+      "surface": "2",
+      "anchor": {
+        "pitch": "pc.2",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0005",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "3 d=1/2 anchor=p.E4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "c-major-3",
+    "lineCount": 5
+  }
+}

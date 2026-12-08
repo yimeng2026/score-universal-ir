@@ -1,0 +1,203 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "figuredbass",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "figuredbass",
+    "version": "1.0.0",
+    "displayName": "数字低音 / 通奏低音",
+    "family": "harmony",
+    "nodeType": "figuredBass",
+    "strategy": "regex",
+    "description": "低音音名 + 数字标记；只给和声骨架，填充由演奏者即兴。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/figuredbass/basso.txt",
+      "mediaType": "text/plain",
+      "sha256": "640de2fe85aec9fedf11e84309835b6e5def0c263a7a75d3d49e39c79870cb81",
+      "inlineText": "# title: 通奏低音骨架\nC3 fig=6/4 d=1/2\nG2 fig=7 d=1/2\n|\nC3 fig=5/3 d=1\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "通奏低音骨架"
+      },
+      "surface": "# title: 通奏低音骨架",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/basso.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0002",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "bassNote": "C",
+        "octave": 3,
+        "bassMidi": 48,
+        "fig": "6/4",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "6/4"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 fig=6/4 d=1/2"
+      },
+      "surface": "C3",
+      "anchor": {
+        "bass": "p.48",
+        "harmony": "h.6/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/basso.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0003",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "7",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "7"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=7 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/basso.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0004",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/basso.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0005",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "bassNote": "C",
+        "octave": 3,
+        "bassMidi": 48,
+        "fig": "5/3",
+        "d": "1",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "C3 fig=5/3 d=1"
+      },
+      "surface": "C3",
+      "anchor": {
+        "bass": "p.48",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/basso.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "basso",
+    "lineCount": 5
+  }
+}

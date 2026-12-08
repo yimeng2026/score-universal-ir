@@ -1,0 +1,8 @@
+# title: Sargam 上行
+Sa d=1/4
+Re d=1/4
+Ga d=1/4
+Ma d=1/4
+Pa d=1/2
+|
+Ni d=1/2

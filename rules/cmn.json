@@ -1,0 +1,27 @@
+{
+  "id": "cmn",
+  "version": "1.0.0",
+  "displayName": "通用五线谱（CMN）",
+  "family": "pitch",
+  "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。",
+  "nodeType": "note",
+  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "vocabularies": {},
+  "decoder": {
+    "strategy": "regex",
+    "pattern": "^([A-G])([#b]?)(\\d)$",
+    "fields": [
+      {"group": 1, "field": "noteName"},
+      {"group": 2, "field": "accidental"},
+      {"group": 3, "field": "octave", "cast": "int"}
+    ],
+    "derive": [{"field": "midi", "func": "name_to_midi", "arg": "_surface"}]
+  },
+  "encoder": {"template": "{noteName}{accidental}{octave}", "inverse": {}},
+  "anchors": {"pitch": "p.{midi}", "time": "t.{d}"},
+  "aiHints": {
+    "semantics": "精确音高 + 时值",
+    "generationTips": "改 noteName 或 octave 即可移调；midi 由规则派生，勿手工填错。",
+    "examples": ["C4 d=1/4", "E4 d=1/4 a=staccato"]
+  }
+}

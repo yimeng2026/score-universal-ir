@@ -1,0 +1,5 @@
+# title: 图形谱纹理
+# note: 坐标逐点原样保存，语义仅以锚点叠加
+line x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free
+circle cx=60 cy=40 r=8 pitchBand=low d=free
+rect x1=10 y1=50 x2=90 y2=70 density=0.3 d=free

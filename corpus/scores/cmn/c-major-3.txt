@@ -1,0 +1,5 @@
+# title: C 大调三音
+# anchor_note: anchor= 为显式语义对齐标注，用于跨谱式训练
+C4 d=1/4 anchor=p.C4
+D4 d=1/4 anchor=p.D4
+E4 d=1/2 anchor=p.E4

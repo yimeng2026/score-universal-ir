@@ -1,0 +1,204 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "tab",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "tab",
+    "version": "1.0.0",
+    "displayName": "六线谱 / TAB",
+    "family": "action",
+    "nodeType": "tabEvent",
+    "strategy": "regex",
+    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/tab/c-major-3.txt",
+      "mediaType": "text/plain",
+      "sha256": "7252943c19ace194a9b707abc1243d17e922907ea208ce00b39690842c4961fb",
+      "inlineText": "# title: C 大调三音（TAB 语义标注）\n# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算\ns5f3 d=1/4 anchor=p.C4\ns5f5 d=1/4 anchor=p.D4\ns4f2 d=1/2 anchor=p.E4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调三音（TAB 语义标注）"
+      },
+      "surface": "# title: C 大调三音（TAB 语义标注）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "TAB 记指位，anchor 是显式语义对齐标注，非声学换算"
+      },
+      "surface": "# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0003",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s5f3",
+        "_literals": {},
+        "string": 5,
+        "fret": 3,
+        "d": "1/4",
+        "anchor": "p.C4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.C4"
+          ]
+        ],
+        "_line": "s5f3 d=1/4 anchor=p.C4"
+      },
+      "surface": "s5f3",
+      "anchor": {
+        "gesture": "g.tab.s5.f3",
+        "position": "tab.5.3",
+        "explicit": "p.C4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0004",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s5f5",
+        "_literals": {},
+        "string": 5,
+        "fret": 5,
+        "d": "1/4",
+        "anchor": "p.D4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "anchor",
+            "p.D4"
+          ]
+        ],
+        "_line": "s5f5 d=1/4 anchor=p.D4"
+      },
+      "surface": "s5f5",
+      "anchor": {
+        "gesture": "g.tab.s5.f5",
+        "position": "tab.5.5",
+        "explicit": "p.D4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0005",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s4f2",
+        "_literals": {},
+        "string": 4,
+        "fret": 2,
+        "d": "1/2",
+        "anchor": "p.E4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "anchor",
+            "p.E4"
+          ]
+        ],
+        "_line": "s4f2 d=1/2 anchor=p.E4"
+      },
+      "surface": "s4f2",
+      "anchor": {
+        "gesture": "g.tab.s4.f2",
+        "position": "tab.4.2",
+        "explicit": "p.E4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "c-major-3",
+    "lineCount": 5
+  }
+}

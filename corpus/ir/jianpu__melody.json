@@ -1,0 +1,314 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianpu",
+  "createdAt": "2026-12-08T03:43:23+00:00",
+  "rule": {
+    "id": "jianpu",
+    "version": "1.0.0",
+    "displayName": "简谱（数字谱）",
+    "family": "pitch-relative",
+    "nodeType": "numberedNote",
+    "strategy": "vocab",
+    "description": "1-7 记相对音级，0 为休止；首调唱名体系，与工尺谱/Sargam 共享 pc.* 锚点。"
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianpu/melody.txt",
+      "mediaType": "text/plain",
+      "sha256": "08668d2799268db390fa84550efb7797706219dc48d5ed971264102925024531",
+      "inlineText": "# title: 简谱短句\n1 d=1/4\n1 d=1/4\n5 d=1/4\n5 d=1/4\n|\n6 d=1/2\n0 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "简谱短句"
+      },
+      "surface": "# title: 简谱短句",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0002",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0003",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0004",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "5 d=1/4"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0005",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "5 d=1/4"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0006",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0007",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "6",
+        "_literals": {
+          "symbol": "6"
+        },
+        "degree": 6,
+        "solfege": "la",
+        "symbol": "6",
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "6 d=1/2"
+      },
+      "surface": "6",
+      "anchor": {
+        "pitch": "pc.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0008",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "0",
+        "_literals": {
+          "symbol": "0"
+        },
+        "degree": 0,
+        "solfege": "rest",
+        "symbol": "0",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "0 d=1/4"
+      },
+      "surface": "0",
+      "anchor": {
+        "pitch": "pc.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/melody.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "melody",
+    "lineCount": 8
+  }
+}

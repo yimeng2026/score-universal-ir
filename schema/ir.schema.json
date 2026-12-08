@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scoreir:ir.schema.json",
+  "title": "ScoreIR bundle v2",
+  "type": "object",
+  "required": [
+    "irVersion",
+    "profile",
+    "rule",
+    "sources",
+    "nodes"
+  ],
+  "properties": {
+    "irVersion": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "analysis"
+        ]
+      }
+    },
+    "realizations": {
+      "type": "array"
+    },
+    "metadata": {
+      "type": "object"
+    }
+  }
+}

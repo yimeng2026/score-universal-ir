@@ -1,0 +1,14 @@
+{
+  "id": "c-major-3",
+  "anchor": "p.C4 / p.D4 / p.E4",
+  "description": "同一段 C 大调三音在四种谱式下的表示。anchor= 是显式语义对齐标注（非声学换算），用于让模型学到不同符号指向同一音乐对象。",
+  "members": [
+    {"system": "cmn", "file": "corpus/scores/cmn/c-major-3.txt", "note": "绝对音名"},
+    {"system": "gongche", "file": "corpus/scores/gongche/c-major-3.txt", "note": "汉字相对唱名"},
+    {"system": "sargam", "file": "corpus/scores/sargam/c-major-3.txt", "note": "印度相对唱名"},
+    {"system": "jianpu", "file": "corpus/scores/jianpu/c-major-3.txt", "note": "简谱数字谱，经 rule-add 零代码接入"},
+    {"system": "tab", "file": "corpus/scores/tab/c-major-3.txt", "note": "指位记谱"}
+  ],
+  "sharedAnchorTokens": ["<A:explicit=p.C4>", "<A:explicit=p.D4>", "<A:explicit=p.E4>"],
+  "trainTask": "translate"
+}
