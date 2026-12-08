@@ -691,7 +691,11 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             if meas.number > 1:
                 # 小节号要让开圆滑线：旋律在谱表上方（A5/C6）时，弧线的顶点能
                 # 拱到谱表上方 60px，写在 -28 会被弧线直接穿过去。
-                pen.text(x0 + 3, treble_top - 44, str(meas.number), cls="mnum")
+                # 52 是「弧顶实测最高处 + 弧线粗细 + 两个字身」推出来的，不是估的：
+                # 弧顶最高到 treble_top-44，字身下沿比基线低 2.6px，留 4px 余量。
+                # 光靠挪字还不够 —— 高音区的句子弧顶会更高，所以画弧时另有一道
+                # 上限钳位（见 ARC_CLEAR），两边一起才成立。
+                pen.text(x0 + 3, treble_top - BARNUM_DY, str(meas.number), cls="mnum")
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
             pen.line(x1, treble_top, x1, treble_bot, 1.4, st.barline_color)
             pen.line(x1, bass_top, x1, bass_bot, 1.4, st.barline_color)
@@ -979,9 +983,17 @@ def _draw_expression(pen: _Pen, score: PScore,
                     # 弧高随跨度增长但有上限：三度连奏要小拱，两小节的长句
                     # 也不能拱到压住上一行的加线。跨度按 7.5% 取、封顶 34px，
                     # 再小就成了一条几乎水平的直线（1700px 宽的句子上尤其明显）。
-                    bulge = max(9.0, min(34.0, (xb - xa) * 0.075))
+                    bulge = max(ARC_BULGE_MIN, min(ARC_BULGE_MAX, (xb - xa) * 0.075))
                 ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
                                  prefer_above, bulge)
+                if span.kind != "tie":
+                    # 端点算完才知道弧顶在哪，所以钳位放在这里、再回算一次端点。
+                    # 只压 bulge 不回算，端点仍按旧弧高钳在谱表内侧，弧会整体下沉。
+                    capped = _cap_bulge(bulge, ya, yb, above, bot - lg * 4)
+                    if capped != bulge:
+                        bulge = capped
+                        ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
+                                         prefer_above, bulge)
                 _arc_xy(pen, xa, xb, ya, yb, above, bulge,
                         width=2.2 if span.kind == "tie" else 2.0)
 
@@ -1000,6 +1012,31 @@ def _arc_xy(pen: _Pen, xa: float, xb: float, ya: float, yb: float, above: bool,
     cy = mid - bulge * 2.0 if above else mid + bulge * 2.0
     pen.path(f"M {xa:.1f} {ya:.1f} Q {(xa + xb) / 2:.1f} {cy:.1f} {xb:.1f} {yb:.1f}",
              width, pen.ink, fill="none")
+
+
+def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
+               treble_top: float) -> float:
+    """弧顶不许钻进小节号所在的那条带。
+
+    小节号与小节号上方的圆滑线争的是同一条水平带：字基线在 `treble_top - BARNUM_DY`，
+    而谱表上方一条长句的弧顶恰好也在那附近 —— 结果就是弧线把小节号切成两半
+    （`scoreir/audit.py` 的 `barnum_arc_close` 就是量这个的，改之前实测 0.0px）。
+
+    只挪字解决不了：高音区的句子（A5/C6）弧的起点本身就高，弧顶能越过任何固定基线。
+    所以画弧时压一道上限，让弧顶停在字身下沿 + `ARC_CLEAR` 之下。
+
+    下限保 4px：真压到 4px 以下的时候，宁可让弧线贴着小节号走，也不要变成一条直线 ——
+    直线在长句上看起来更像谱表线，比略微拥挤难看得多。
+    """
+    if not above:
+        return bulge
+    band_bottom = treble_top - BARNUM_DY + 2.6          # 13px 字身的下沿
+    limit = band_bottom + ARC_CLEAR
+    mid = (ya + yb) / 2.0
+    apex = mid - bulge
+    if apex >= limit:
+        return bulge
+    return max(4.0, mid - limit)
 
 
 def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: float,
@@ -1032,9 +1069,20 @@ def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: f
 # 一个系统上下的留白：上方要放小节号（圆滑线的顶点也会拱到谱表上方 60px 左右），
 # 下方要放发卡线（+24）与力度记号（+58）。两处都按"最挤的那一行"给足，
 # 否则小节号会被弧线穿过去、力度记号会压到下一行的小节号。
-SYS_TOP_PAD = 64.0
-SYS_BOT_PAD = 62.0
-STAFF_GAP = 78.0
+SYS_TOP_PAD = 64
+SYS_BOT_PAD = 62
+STAFF_GAP = 78
+
+# 弧线与小节号争的是同一条水平带，所以这几个数字必须一起看：
+#   BARNUM_DY    小节号基线在谱表上方多少
+#   ARC_BULGE_MAX  圆滑线拱高上限（跨度够长时取这个值）
+#   ARC_CLEAR    弧顶与小节号字身之间必须留的空隙
+# 只调其中一个就会重新撞上：把 BARNUM_DY 调大要同时加大 SYS_TOP_PAD，否则字出系统框；
+# 只把 ARC_BULGE_MAX 压小，高音区的句子仍会因为弧的起点本身就高而顶进字身。
+BARNUM_DY = 56
+ARC_BULGE_MIN = 9
+ARC_BULGE_MAX = 38
+ARC_CLEAR = 2
 
 
 def system_height(lg: float = 12.0) -> float:

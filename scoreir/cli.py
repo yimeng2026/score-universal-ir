@@ -140,6 +140,14 @@ def main() -> None:
     rp.add_argument("bundle"); rp.add_argument("-o", "--out-dir", default="artifacts/pages")
     rp.add_argument("--page", default="a4", help="a4 / letter / a4-landscape")
     rp.add_argument("--stem"); rp.add_argument("--width", type=int)
+    au = sub.add_parser("audit", help="C: 审计渲染产物，把几何缺陷数出来")
+    au.add_argument("paths", nargs="+"); au.add_argument("--json", action="store_true")
+    au.add_argument("--verbose", "-v", action="store_true")
+    tu = sub.add_parser("tune", help="C: 版面常数的坐标下降（以审计缺陷为损失）")
+    tu.add_argument("bundle"); tu.add_argument("--page", default="a4")
+    tu.add_argument("--rounds", type=int, default=3)
+    tu.add_argument("--apply", action="store_true", help="把胜出的常数写回源码")
+    tu.add_argument("--skip-tests", action="store_true")
     mm = sub.add_parser("expand-macro", help="A: 展开宏指令（pattern / motif_ref / repeat）")
     mm.add_argument("file"); mm.add_argument("--system", required=True)
     mm.add_argument("--beats", type=float); mm.add_argument("--out")
@@ -321,6 +329,20 @@ def main() -> None:
             data = json.loads(p.read_text(encoding="utf-8"))
             items.append(guard.render_image_payload(data, fmt=a.format, filename_stem=p.stem))
         print(json.dumps({"rendered": len(items), "items": items}, ensure_ascii=False, indent=2))
+    elif a.cmd == "audit":
+        from . import audit as _audit
+        argv = list(a.paths) + (["--json"] if a.json else [])
+        if a.verbose:
+            argv.append("--verbose")
+        raise SystemExit(_audit.main(argv))
+    elif a.cmd == "tune":
+        from . import loop
+        argv = [a.bundle, "--page", a.page, "--rounds", str(a.rounds)]
+        if a.apply:
+            argv.append("--apply")
+        if a.skip_tests:
+            argv.append("--skip-tests")
+        raise SystemExit(loop.main(argv))
     elif a.cmd == "demo":
         print("A — 无损双向编解码")
         for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):

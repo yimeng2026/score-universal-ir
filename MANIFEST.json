@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.4.2",
+  "version": "2.5.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -235,6 +235,43 @@
       "key": "Inkscape 导出矢量 PDF，再在对象层重新编号 + 解析 /Length 间接引用 + 展开 /ObjStm + 重算 xref。结构自检不靠阅读器，直接验对象图：引用可解析、/Count 与 /Kids 一致、每页 /Parent 指回页树、内容流可解压。",
       "gotcha": "保留原文件的 /Pages 对象会让 /Count 与实际页数矛盾（2 页却声明 1），必须跳过它"
     },
+    "C_product_audit": {
+      "goal": "把「谱面看着不对」变成可数的缺陷：符头相撞、记号压符头、弧线扎进音符、小节号被弧线切开、相邻系统墨迹过近、加线过多",
+      "implementation": "scoreir/audit.py",
+      "key": "审计**交付的 SVG**，不审渲染器的内部结构。内部数据正确但产物难看是最常见的失败，而且历史交付件可以直接回扫，不必重新渲染。",
+      "measures": {
+        "notehead_overlap": "两个符头外框相交 > 2 px²（旋转椭圆的近似外框，阈值取这么大是为了让和弦相邻二度不被误报）",
+        "glyph_overlap_notehead": "临时记号 / 休止符 / 谱号与符头相交",
+        "arc_runs_into_notehead": "弧线**取样点**落进符头外框，端点邻域除外",
+        "barnum_arc_close": "小节号字身到弧线取样点 < 3px；相交为硬缺陷",
+        "system_overlap": "相邻两个系统的墨迹间隙为负，或 < 8px 记警告",
+        "ledger_excess": "单个音离开最近谱表超过 5 条加线（按几何量，不数加线对象 —— 和弦一列三根加线是三个音各一根）"
+      },
+      "gotchas": [
+        "弧线必须取样，不能用外框：跨三小节的长弧外框横跨整行、纵跨整个拱高，用外框比会把没碰到的地方全报成硬缺陷",
+        "必须查存量成品而不只查本次改动：渲染器改坏时，上次提交的 PDF 不会自己变红，而它才是对外承诺的那一份"
+      ],
+      "notMeasured": "「好听」与「好看」一律不判。弧线是否盖住正确的乐句、织体选得对不对，没有判定器；硬凑代理指标只会让系统学会刷分 —— 把 warning 刷成零，曲子写死。",
+      "commands": [
+        "audit"
+      ]
+    },
+    "C_param_tuning": {
+      "goal": "在版面常数上做坐标下降，用审计出的缺陷数当损失，把「调参数」从人的手感变成可复核的搜索",
+      "implementation": "scoreir/loop.py",
+      "key": "损失是**字典序**的：先消硬缺陷，再压警告，最后才比拱高均值。最后一项是反对票，防止搜索把弧线压成直线、谱面「合规但难看」。同分一律回滚，否则会在等分平台上来回横跳。",
+      "searchSpace": "BARNUM_DY / ARC_CLEAR / ARC_BULGE_MAX / ARC_BULGE_MIN / SYS_TOP_PAD / SYS_BOT_PAD / STAFF_GAP —— 只放版面几何常数；音乐侧参数（织体、曲式、和声）不进搜索，那些没有判定器",
+      "guards": {
+        "render": "渲染抛异常则该组常数作废",
+        "pages": "页数变化则作废 ——「三页」是对外交付的一部分，不能为省 4px 留白变成四页",
+        "tests": "搜完跑 260 项测试，不绿则全部回滚，一个常数都不改",
+        "restore": "搜索过程靠改模块常数来渲染，退出时必定还原（try/finally），不把试验值留给调用方"
+      },
+      "evidence": "第四稿实测：62 组常数 3 秒评估完，硬缺陷 3→0，拱高均值 30.57→34.75 px；常数已最优时明确输出「没有找到严格更好的组合，不动」",
+      "commands": [
+        "tune"
+      ]
+    },
     "D_ingress": {
       "goal": "任意来源进得来：文字 / MusicXML / 扫描件，且只有合格的才入库",
       "implementation": "scoreir/omr/",
@@ -338,7 +375,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（233 项，约 35 s）",
+      "tests": "unittest discover -s tests 必须 OK（260 项，约 42 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -407,7 +444,7 @@
       "pages": 3,
       "license": "CC0",
       "generator": "compositions/december_rain_v4.py",
-      "note": "从 36 小节扩到 77 小节：补引子、16 小节发展段（最高音 D6 落在 62% 的黄金分割）、八度加厚的再现与 12 小节尾声；一页装不下，所以产物是三页 A4 的 300DPI PNG 与矢量 PDF"
+      "note": "从 36 小节扩到 77 小节：补引子、16 小节发展段（最高音 D6 落在 62% 的黄金分割）、八度加厚的再现与 12 小节尾声；一页装不下，所以产物是三页 A4 的 300DPI PNG 与矢量 PDF。三页经 scoreir/audit.py 审计为零几何缺陷。"
     }
   ]
 }

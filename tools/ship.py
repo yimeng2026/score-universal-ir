@@ -150,8 +150,13 @@ def tracked_pdfs() -> list[str]:
 
 
 def gate_pdfs(paths: list[str]) -> list[dict]:
-    """成品 PDF 必须过对象图自检：xref、悬空引用、/Count 与 /Kids 一致、流可解压。"""
-    targets = sorted({*paths, *tracked_pdfs()})
+    """成品 PDF 必须过对象图自检：xref、悬空引用、/Count 与 /Kids 一致、流可解压。
+
+    只验 `.pdf`。deliverables 里还包括 PNG / SVG，拿 PDF 解析器去验它们是必然失败 ——
+    第一版就这么写过，结果每次交付都被自己的门禁拦住。
+    """
+    targets = sorted({p for p in (*paths, *tracked_pdfs())
+                      if Path(p).suffix.lower() == ".pdf"})
     if not targets:
         return []
     sys.path.insert(0, str(ROOT))
@@ -233,6 +238,25 @@ def append_shiplog(headline: str, bullets: list[str], plan: dict,
 
 # --------------------------------------------------------------- 主流程
 
+def push_with_retry(times: int) -> tuple[bool, str]:
+    """推送带退避重试。
+
+    TLS 握手被重置（`unexpected eof while reading`）通常是链路抖动或代理掐断，
+    重试几次往往就过去了；但 non-fast-forward 是分叉，重试救不了，立刻停手让人处理。
+    """
+    last = ""
+    for attempt in range(max(1, times)):
+        res = git("push", "origin", "HEAD", check=False)
+        if res.returncode == 0:
+            return True, ""
+        last = (res.stderr or res.stdout).strip()
+        if "non-fast-forward" in last or "rejected" in last or "fetch first" in last:
+            break
+        if attempt + 1 < times:
+            time.sleep(3 * (attempt + 1))
+    return False, last
+
+
 def remote_ahead() -> int:
     """本地落后远端多少提交。落后的情况下推送一定被拒，提前说清楚比让 git 报错好。"""
     if git("fetch", "origin", "--quiet", check=False).returncode != 0:
@@ -249,8 +273,20 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="只算不改：列计划、跑门禁、不提交")
     ap.add_argument("--skip-tests", action="store_true", help="跳过测试门禁（仅纯文档改动）")
     ap.add_argument("--no-push", action="store_true", help="只提交，不推送")
+    ap.add_argument("--push-only", action="store_true",
+                    help="不提交，只把已建好的提交推上去（网络恢复后补推用）")
+    ap.add_argument("--retry", type=int, default=3, help="推送重试次数（默认 3）")
     ap.add_argument("--json", action="store_true", help="机器可读输出")
     args = ap.parse_args()
+
+    if args.push_only:
+        ahead = git("rev-list", "--count", "origin/main..HEAD", check=False).stdout.strip() or "?"
+        ok, err = push_with_retry(args.retry)
+        if ok:
+            print(f"已推送 {ahead} 个本地提交到 origin。")
+            return 0
+        print(f"推送失败（本地领先 {ahead} 个提交，提交本身没丢）：\n{err}", file=sys.stderr)
+        return 4
 
     plan = classify()
 
@@ -331,10 +367,11 @@ def main() -> int:
 
     pushed = False
     if not args.no_push:
-        res = git("push", "origin", "HEAD", check=False)
-        pushed = res.returncode == 0
+        pushed, err = push_with_retry(args.retry)
         if not pushed:
-            print(f"提交完成（{sha[:7]}），但推送失败：\n{res.stderr.strip()}", file=sys.stderr)
+            print(f"提交完成（{sha[:7]}），但推送失败：\n{err}", file=sys.stderr)
+            print("提交已在本地，网络恢复后运行 `python tools/ship.py --push-only` 补推。",
+                  file=sys.stderr)
 
     report = {
         "shipped": True, "sha": sha, "pushed": pushed,
