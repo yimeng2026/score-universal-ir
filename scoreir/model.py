@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -14,6 +15,19 @@ IR_VERSION = "2.0.0"
 
 
 def utcnow() -> str:
+    """当前 UTC 时间；设了 SOURCE_DATE_EPOCH 就固定在那一刻。
+
+    语料库里的 IR 是**产物**，不该每跑一次 `corpus-build` 就整批变一次——
+    否则 diff 里全是时间戳，评审时看不出真正的改动。想要可复现的构建，
+    设 `SOURCE_DATE_EPOCH=<unix 秒>` 即可（与 Debian 可复现构建同一约定）。
+    """
+    epoch = os.environ.get("SOURCE_DATE_EPOCH")
+    if epoch:
+        try:
+            return datetime.fromtimestamp(int(epoch), timezone.utc).isoformat(
+                timespec="seconds")
+        except (ValueError, OSError, OverflowError):
+            pass
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 

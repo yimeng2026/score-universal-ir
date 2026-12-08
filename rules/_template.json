@@ -6,29 +6,68 @@
   "family": "pitch | pitch-relative | action | contour | percussion | harmony | visual | other",
   "description": "说明这套谱记的是什么（音高 / 动作 / 轮廓 / 骨架 / 图形）。",
   "nodeType": "eventType",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$",
+    "macroPrefix": "%",
+    "macroTypes": [
+      "pattern",
+      "motif",
+      "motif_ref",
+      "repeat"
+    ]
+  },
   "vocabularies": {
-    "exampleVocab": {"字面": "语义值", "字面2": {"field": "值", "extra": "可展开为多个字段"}}
+    "exampleVocab": {
+      "字面": "语义值",
+      "字面2": {
+        "field": "值",
+        "extra": "可展开为多个字段"
+      }
+    }
   },
   "decoder": {
     "strategy": "vocab",
     "vocab": "exampleVocab",
     "field": "symbol",
-    "derive": [{"field": "extra", "func": "vocab_lookup", "arg": "_surface", "vocab": "otherVocab"}],
+    "derive": [
+      {
+        "field": "extra",
+        "func": "vocab_lookup",
+        "arg": "_surface",
+        "vocab": "otherVocab"
+      }
+    ],
     "__strategy_options": [
       "regex   : pattern + fields(group/cast)，适合结构化字面，如 s6f0",
       "vocab   : 整 token 查词表，字面/对象值均可",
       "composite: 按 parts 顺序最长前缀切分复合字形，适合减字谱这类多部件字形",
       "passthrough: 完全不结构化，仅字面保底（仍 100% 无损）"
     ],
-    "__derive_options": ["name_to_midi", "midi_to_name", "vocab_lookup", "literal"]
+    "__derive_options": [
+      "name_to_midi",
+      "midi_to_name",
+      "vocab_lookup",
+      "literal"
+    ]
   },
-  "encoder": {"template": "{symbol}", "inverse": {"symbol": "exampleVocab"}},
-  "anchors": {"pitch": "pc.{scaleStep}", "__note": "锚点是跨谱式共享的语义坐标，不同谱式用同一 anchor 值即表示同一音乐对象"},
+  "encoder": {
+    "template": "{symbol}",
+    "inverse": {
+      "symbol": "exampleVocab"
+    }
+  },
+  "anchors": {
+    "pitch": "pc.{scaleStep}",
+    "__note": "锚点是跨谱式共享的语义坐标，不同谱式用同一 anchor 值即表示同一音乐对象"
+  },
   "aiHints": {
     "semantics": "用自然语言告诉大模型这套谱的语义边界与不确定性",
     "generationTips": "创作时的取值约束",
-    "examples": ["字面样例 d=1/4 anchor=p.C4"]
+    "examples": [
+      "字面样例 d=1/4 anchor=p.C4"
+    ]
   },
   "__lossless_guarantee": "无论 decoder 是否成功，surface 与整行 _line 原样保存并按 sha256 校验；decompile 确定性重建。因此任意谱式都满足字面无损，语义层按规则渐进增强。"
 }

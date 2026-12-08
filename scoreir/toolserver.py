@@ -107,6 +107,53 @@ TOOL_DEFS: list[dict[str, Any]] = [
         }, "required": ["task"]},
     },
     {
+        "name": "scoreir_expand_macro",
+        "description": "把宏指令（%pattern / %motif_ref / %repeat）展开成逐音符谱面文本，"
+                       "并返回压缩比。宏写法用于一次输出 64–128 小节而不爆上下文。",
+        "parameters": {"type": "object", "properties": {
+            "text": {"type": "string", "description": "含宏指令的谱面文本"},
+            "beats": {"type": "number", "description": "每小节拍数，默认 4"},
+        }, "required": ["text"]},
+    },
+    {
+        "name": "scoreir_render_pages",
+        "description": "按 A4/Letter 分页输出（PNG 集 + 多页矢量 PDF），超长曲目不再是一张细条。",
+        "parameters": {"type": "object", "properties": {
+            "bundle": {"type": "object"},
+            "page": {"type": "string", "enum": ["a4", "letter", "a4-landscape"]},
+            "stem": {"type": "string"},
+        }, "required": ["bundle"]},
+    },
+    {
+        "name": "scoreir_skeleton_plan",
+        "description": "阶段一：把曲式骨架（段落 / 调性 / 逐小节和弦）切成 8–16 小节的任务块，"
+                       "返回每块的任务书与 Token 预算。",
+        "parameters": {"type": "object", "properties": {
+            "skeleton": {"type": "string", "description": "骨架文本，含 # section 与和弦行"},
+            "block": {"type": "integer", "description": "每块小节数，默认 8"},
+        }, "required": ["skeleton"]},
+    },
+    {
+        "name": "scoreir_skeleton_assemble",
+        "description": "阶段二收口：把各块填好的谱面拼成整曲，并检查块数、每块小节数与接缝处的"
+                       "声部进行；不合格返回具体块与原因。",
+        "parameters": {"type": "object", "properties": {
+            "skeleton": {"type": "string"},
+            "blocks": {"type": "array", "items": {"type": "string"},
+                       "description": "各块谱面文本，按块序排列"},
+            "system": {"type": "string", "description": "默认 piano"},
+        }, "required": ["skeleton", "blocks"]},
+    },
+    {
+        "name": "scoreir_theory_rules",
+        "description": "跨文化乐理校验（theory_rules/*.json）：Raga 旋法、Tala 周期、"
+                       "工尺偏音、古琴徽位与弦序等，按谱式自动匹配。",
+        "parameters": {"type": "object", "properties": {
+            "bundle": {"type": "object"},
+            "system": {"type": "string", "description": "缺省用 bundle 自身谱式"},
+        }, "required": ["bundle"]},
+    },
+    {
         "name": "scoreir_edit_and_verify",
         "description": "提交一版修改后的完整谱面文本，一次跑完编译 / 逐字往返 / 乐理校验 / 渲染。"
                        "校验不过会返回具体小节与原因，按提示改完再提交。只有收到 ok=true 才算改谱成功。",
@@ -302,6 +349,47 @@ class ToolServer:
                 limit = int(args.get("limit", 2))
                 lines = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()[:limit]]
                 return {"ok": True, "task": task, "count": len(lines), "samples": lines}
+
+            if name == "scoreir_expand_macro":
+                from . import macro
+                text, report = macro.expand_text(args["text"], beats=float(args.get("beats", 4)))
+                return {"ok": not report.errors, "text": text,
+                        "report": report.to_dict(),
+                        "hint": "把展开后的文本交给 scoreir_edit_and_verify 校验"}
+
+            if name == "scoreir_render_pages":
+                from . import paginate
+                from .render_piano import render_grand_png_pages
+                from .visual_spec import UnifiedScoreStyle
+                bundle = self._bundle(args["bundle"])
+                spec = paginate.get_page(args.get("page", "a4"))
+                stem = args.get("stem") or "page"
+                res = render_grand_png_pages(bundle, UnifiedScoreStyle(),
+                                             self.root / "artifacts" / "pages", spec, stem=stem)
+                return {"ok": bool(res.get("pages")), **res}
+
+            if name == "scoreir_skeleton_plan":
+                from . import skeleton
+                sk = skeleton.parse(args["skeleton"])
+                blocks = skeleton.plan(sk, args.get("block"))
+                return {"ok": bool(blocks), "skeleton": sk.to_dict(),
+                        "blocks": blocks, "estimate": skeleton.estimate(blocks)}
+
+            if name == "scoreir_skeleton_assemble":
+                from . import skeleton
+                sk = skeleton.parse(args["skeleton"])
+                res = skeleton.assemble(args["blocks"], sk, self.registry, strict=True)
+                res.pop("text", None)
+                return res
+
+            if name == "scoreir_theory_rules":
+                from . import theory_rules
+                bundle = self._bundle(args["bundle"])
+                rs = theory_rules.TheoryRuleSet(self.root / "theory_rules")
+                checks = rs.check(bundle, args.get("system") or bundle.profile)
+                return {"ok": all(c.ok for c in checks),
+                        "checks": [c.to_dict() for c in checks],
+                        "summary": theory_rules.summarize(checks)}
 
             if name == "scoreir_edit_and_verify":
                 return self.edit_and_verify(

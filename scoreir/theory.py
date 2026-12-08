@@ -42,6 +42,13 @@ _TEMPLATES: tuple[tuple[str, tuple[int, ...]], ...] = (
     ("dim7", (0, 3, 6, 9)),
     ("min6", (0, 3, 7, 9)),
     ("maj6", (0, 4, 7, 9)),
+    ("dom9", (0, 4, 7, 10, 2)),
+    ("maj9", (0, 4, 7, 11, 2)),
+    ("min9", (0, 3, 7, 10, 2)),
+    ("dom7b9", (0, 4, 7, 10, 1)),
+    ("min11", (0, 3, 7, 10, 5)),
+    ("dom13", (0, 4, 7, 10, 2, 9)),
+    ("add9", (0, 4, 7, 2)),
     ("maj", (0, 4, 7)),
     ("min", (0, 3, 7)),
     ("dim", (0, 3, 6)),
@@ -61,6 +68,10 @@ class Event:
     dur: Fraction
     midis: tuple[int, ...]
     rest: bool = False
+
+    @property
+    def midi_max(self) -> int:
+        return max(self.midis) if self.midis else -1
 
 
 # ---------------------------------------------------------------- 基础换算
@@ -145,9 +156,10 @@ def _match_exact(pcs: frozenset[int]) -> dict[str, Any] | None:
             shape = set(ivs)
             if not offsets <= shape:
                 continue
-            # 特征音必须齐：三和弦要根音与三音，七和弦还要七音。
-            # 否则 C-E-G 会被"省略七音"地匹配成 C7，整份谱都被读成七和弦。
-            need = {ivs[0], ivs[1]} | ({ivs[-1]} if len(ivs) >= 4 else set())
+            # 特征音必须齐：只有五音可以省，根音、三音、七音、延伸音一个都不能少。
+            # 否则 C-E-G 会被"省略七音"地匹配成 C7，整份谱都被读成七和弦；
+            # C-E-G-D 也会被读成 dom9（少了七音就不该叫九和弦）。
+            need = set(ivs) - {7}
             if not need <= offsets:
                 continue
             return {"root": root, "quality": name,
@@ -179,6 +191,63 @@ def identify(pcs: frozenset[int]) -> dict[str, Any] | None:
                     hit["extras"] = [a, b]
                     return hit
     return None
+
+
+_MAJOR_SCALE = {0, 2, 4, 5, 7, 9, 11}
+_MINOR_SCALE = {0, 2, 3, 5, 7, 8, 10, 11}   # 自然小调 + 导音（和声小调）
+
+
+def scale_pcs(tonic_pc: int, mode: str) -> set[int]:
+    base = _MINOR_SCALE if mode == "minor" else _MAJOR_SCALE
+    return {(tonic_pc + x) % 12 for x in base}
+
+
+_DIATONIC_MAJOR = {0: "maj", 2: "min", 4: "min", 5: "maj", 7: "maj", 9: "min", 11: "dim"}
+# 小调按"和声小调"取 V 与 vii°（实际作品里几乎总是这样），其余按自然小调
+_DIATONIC_MINOR = {0: "min", 2: "dim", 3: "maj", 5: "min", 7: "maj", 8: "maj", 10: "maj", 11: "dim"}
+
+_FAMILY = {"maj": "maj", "maj7": "maj", "maj9": "maj", "add9": "maj", "maj6": "maj",
+           "min": "min", "min7": "min", "min9": "min", "min6": "min", "min11": "min",
+           "dim": "dim", "dim7": "dim", "hdim7": "dim",
+           "dom7": "dom", "dom9": "dom", "dom7b9": "dom", "dom13": "dom"}
+
+
+def function_of(root_pc: int, quality: str, tonic_pc: int, mode: str) -> dict[str, Any]:
+    """和弦的功能标记：副属、借用、拿波里。
+
+    判据不能只看"根音在不在音阶里"——C 大调里的 E 是 III 级（应为小三和弦），
+    出现 E 大三和弦时它其实是 V/vi。所以要比对**该级数应有的和弦性质**。
+    """
+    off = (root_pc - tonic_pc) % 12
+    table = _DIATONIC_MINOR if mode == "minor" else _DIATONIC_MAJOR
+    fam = _FAMILY.get(quality, "maj")
+    out: dict[str, Any] = {}
+    if table.get(off) == fam:
+        return out
+    # 属七在任何调式里都算调内（小调用和声小调），不该标成借用
+    if off == 7 and fam == "dom":
+        return out
+
+    scale = scale_pcs(tonic_pc, mode)
+    if off == 1 and fam == "maj":
+        out["neapolitan"] = "N6"
+        return out
+
+    # 副属：根音为某调内级数的上方纯五度，自身是属功能
+    if fam in ("dom", "maj"):
+        target = (root_pc + 5) % 12
+        toff = (target - tonic_pc) % 12
+        # 目标就是主音时不叫副属（那就是本调的 V）；其余按目标的应有性质写级数，
+        # 否则 V/vi 会被写成 V/VI——差一个大小写，意思完全不同。
+        if target in scale and toff != 0:
+            deg = roman(target, table.get(toff, "maj"), tonic_pc, mode)
+            out["secondary"] = f"V/{deg}"
+            return out
+
+    parallel = scale_pcs(tonic_pc, "major" if mode == "minor" else "minor")
+    if root_pc in parallel or fam in ("dom",):
+        out["borrowed"] = True
+    return out
 
 
 def roman(root_pc: int, quality: str, tonic_pc: int, mode: str) -> str:
@@ -284,6 +353,8 @@ def analyze(bundle: IRBundle, strict_bars: bool = False) -> dict[str, Any]:
     slices_total = 0
     parallel_hits: list[str] = []
     parallel_count = 0
+    hidden: list[str] = []
+    resolutions: list[str] = []
 
     order = [v for v in ("rh", "lh") if v in voices] + [v for v in voices if v not in ("rh", "lh")]
     n_measures = max((len(voices[v]) for v in voices), default=0)
@@ -334,6 +405,47 @@ def analyze(bundle: IRBundle, strict_bars: bool = False) -> dict[str, Any]:
                         parallel_hits.append(f"第{m + 1}小节 {o1[0]}/{o1[1]}→{o2[0]}/{o2[1]}（{kind}）")
                     break
 
+        # 隐伏五/八度：同向进行进入纯五/八度，且高声部是跳进。
+        # 与平行五八度不同，这里两声部并非一直保持五/八度，所以只在跳进时判。
+        for (t1, p1), (t2, p2) in zip(sl, sl[1:]):
+            o1, o2 = _outer(p1), _outer(p2)
+            if not o1 or not o2:
+                continue
+            d_hi, d_lo = o2[0] - o1[0], o2[1] - o1[1]
+            if d_hi == 0 or d_lo == 0 or (d_hi > 0) != (d_lo > 0):
+                continue
+            if abs(d_hi) <= 2:
+                continue                      # 级进进入不算隐伏
+            gap2 = o2[0] - o2[1]
+            if gap2 > 12:
+                continue                      # 超过一个八度的复合音程不算隐伏
+            if gap2 % 12 == 7:
+                hidden.append(f"第 {m + 1} 小节：隐伏五度（外声部同向跳进到 {o2[0]}/{o2[1]}）")
+            elif gap2 % 12 == 0 and gap2 != 0:
+                hidden.append(f"第 {m + 1} 小节：隐伏八度（外声部同向跳进到 {o2[0]}/{o2[1]}）")
+
+        # 导音与属七的七音必须按规矩解决：前者上行到主音，后者下行级进。
+        # 只看"属功能 → 主功能"这一处，别处半音进行是自由写法。
+        for (t1, p1), (t2, p2) in zip(sl, sl[1:]):
+            pcs1 = frozenset(x % 12 for ms in p1.values() for x in ms)
+            pcs2 = frozenset(x % 12 for ms in p2.values() for x in ms)
+            if not pcs1 or not pcs2:
+                continue
+            lt = (tonic_pc - 1) % 12
+            is_dominant = bool(pcs1 & {lt}) and (tonic_pc + 7) % 12 in pcs1
+            if not is_dominant or tonic_pc not in pcs2:
+                continue
+            for v, ms in p1.items():
+                if lt not in {x % 12 for x in ms}:
+                    continue
+                nxt = p2.get(v)
+                if not nxt:
+                    continue
+                vt = min((x for x in ms if x % 12 == lt), key=lambda x: x)
+                if all((x - vt) % 12 != 1 for x in nxt):
+                    resolutions.append(
+                        f"第 {m + 1} 小节（{v}）：导音 {_PC_NAME[lt]} 未上行解决到主音")
+
         # 每小节取"占时最长且识别成功"的和弦作代表
         last_roman: str | None = None
         for idx, (t, parts) in enumerate(sl):
@@ -361,7 +473,15 @@ def analyze(bundle: IRBundle, strict_bars: bool = False) -> dict[str, Any]:
                 "bass": _PC_NAME[min(notes) % 12],
                 "extras": [_PC_NAME[x] for x in hit.get("extras", [])],
             }
+            mark.update(function_of(hit["root"], hit["quality"], tonic_pc, mode))
             chords.append(mark)
+
+    # 隐伏五/八度与导音解决属于"对位法层面"的观察：两声部的钢琴织体里，
+    # 双手同向跳到八度是常规写法，不该报警；三声部以上（真正的对位）才提。
+    infos: list[str] = []
+    if len(order) >= 3:
+        infos.extend(hidden[:5])
+    infos.extend(resolutions[:5])
 
     if parallel_count:
         detail = "；".join(parallel_hits)
@@ -406,8 +526,85 @@ def analyze(bundle: IRBundle, strict_bars: bool = False) -> dict[str, Any]:
             "melodic": melodic,
             "unrecognized": unrecognized,
             "parallel": parallel_count,
+            "hidden": len(hidden),
+            "unresolved": len(resolutions),
         },
+        "infos": infos,
+        "form": analyze_form(bundle, voices, chords, n_measures, tonic_pc, mode),
     }
+
+
+GOLDEN = 0.618
+GOLDEN_WINDOW = (0.55, 0.72)
+
+
+def _sections(bundle: IRBundle) -> list[dict[str, Any]]:
+    """读曲式图：metadata.form 可以是段落列表，也可以是 "A(8)-B(8)-A'(8)" 文本。"""
+    raw = (bundle.metadata or {}).get("form")
+    if not raw:
+        return []
+    if isinstance(raw, list):
+        return [x for x in raw if isinstance(x, dict)]
+    if isinstance(raw, str):
+        out: list[dict[str, Any]] = []
+        for part in re.split(r"[-–>→,\s]+", raw):
+            m = re.match(r"^([A-Za-z\u4e00-\u9fff]'*)\((\d+)m?\)$", part.strip())
+            if m:
+                out.append({"label": m.group(1), "measures": int(m.group(2))})
+        return out
+    return []
+
+
+def analyze_form(bundle: IRBundle, voices: dict[str, list[list[Event]]],
+                 chords: list[dict[str, Any]], n_measures: int,
+                 tonic_pc: int, mode: str) -> dict[str, Any]:
+    """曲式层：结构是否闭合、调性是否回归、高潮是否落在黄金分割附近。
+
+    这三件事都不是"对错"，而是"像不像一首完整的曲子"，所以只出 warning / info，
+    不影响 ok。
+    """
+    sections = _sections(bundle)
+    notes: list[str] = []
+    total = max(1, n_measures)
+
+    # 高潮位置：全曲最高音出现在第几小节（按比例）。黄金分割 ≈ 0.618
+    peak_measure, peak_midi = 0, -1.0
+    for mi, bar in enumerate(range(n_measures)):
+        for v in voices:
+            if bar >= len(voices[v]):
+                continue
+            for e in voices[v][bar]:
+                if e.midi_max > peak_midi:
+                    peak_midi, peak_measure = e.midi_max, bar + 1
+    ratio = peak_measure / total if peak_measure else 0.0
+    in_window = GOLDEN_WINDOW[0] <= ratio <= GOLDEN_WINDOW[1]
+    if peak_measure and not in_window and n_measures >= 8:
+        notes.append(f"全曲最高音在第 {peak_measure} 小节（{ratio:.0%}），"
+                     f"不在黄金分割区间 {GOLDEN_WINDOW[0]:.0%}–{GOLDEN_WINDOW[1]:.0%} 内")
+
+    if not sections:
+        return {"sections": [], "peak": {"measure": peak_measure, "ratio": round(ratio, 3),
+                                         "golden": in_window},
+                "notes": notes, "declared": False}
+
+    declared = sum(int(x.get("measures") or 0) for x in sections)
+    if declared and abs(declared - total) > 2:
+        notes.append(f"曲式图声明 {declared} 小节，实际 {total} 小节，两者不符")
+
+    # 调性布局：离开主调后必须回来，否则听起来"没结束"
+    keys = [str(x.get("key") or "").lower() for x in sections]
+    tonic_name = _PC_NAME[tonic_pc].lower()
+    if any(keys) and not any(tonic_name in k for k in keys[-2:]):
+        notes.append("曲式图最后两段没有回到主调，终止感会被削弱")
+
+    # 再现：A 段若有 A'，主题材料应回归（这里只核对标签与位置）
+    labels = [str(x.get("label") or "") for x in sections]
+    if labels and labels[0].rstrip("'") not in [l.rstrip("'") for l in labels[1:]] and len(labels) > 2:
+        notes.append("曲式图里首段材料没有再现，结构可能不平衡")
+
+    return {"sections": sections, "declared": True,
+            "peak": {"measure": peak_measure, "ratio": round(ratio, 3), "golden": in_window},
+            "notes": notes}
 
 
 def _bar_end(measure: dict[str, list[Event]], t: Fraction) -> Fraction:

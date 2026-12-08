@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
-  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 统一乐谱图片输出 + 任意来源入口",
-  "version": "2.3.0",
+  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
+  "version": "2.4.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -23,8 +23,28 @@
       "structExtensions": {
         "decoder.stack": "纵向叠置（和弦）：声明分隔符即可，如 {separator: '+'}，往返用同一分隔符拼回",
         "line.voiceKey": "声部段标记：如 '# voice: rh'，后续事件归属该声部；段标记在反编译时原样还原",
-        "decoder.alternates": "同一记谱单元的第二形态：如休止符 R 产出 nodeType=rest。引擎不认识“休止”这个概念，只知道该字面还有另一种解析方式。"
+        "decoder.alternates": "同一记谱单元的第二形态：如休止符 R 产出 nodeType=rest。引擎不认识“休止”这个概念，只知道该字面还有另一种解析方式。",
+        "line.macroPrefix": "宏指令前缀：如 '%'。以该前缀开头的行编译为宏节点而非音符，decompile 时原文吐回，字面层仍逐字无损",
+        "macroTypes": "允许的宏指令类型：pattern / motif / motif_ref / repeat"
       }
+    },
+    "A_macro_ir": {
+      "goal": "增长一次性输出量：把逐音符平铺压成声明式宏指令，同样的曲长只写十分之一的 token",
+      "implementation": "scoreir/macro.py",
+      "key": "展开发生在**编译前**（文本级），因此展开结果与手写谱面完全同构，引擎不需要任何宏专用分支；字面层（%… 原文）与展开层各带 sha256，两层都能独立校验。没写宏指令的谱走快速通道，一个字节都不动。",
+      "directives": {
+        "%pattern": "织体模板（alberti_bass / broken_chord / block_chord / waltz / arpeggio_updown / pulse）+ 和弦序列",
+        "%motif": "定义一个动机（音名:拍数 列表）",
+        "%motif_ref": "引用动机，支持 transpose / times / variation=retrograde|inversion|diminution|augmentation|ornament|sequence",
+        "%repeat": "复制指定小节段 N 次（线性读法，追加在该声部末尾）"
+      },
+      "compression": "实测 6.3–6.6×（16 小节阿尔贝蒂：128 行逐音符 → 1 行宏）",
+      "commands": [
+        "expand-macro"
+      ],
+      "tools": [
+        "scoreir_expand_macro"
+      ]
     },
     "A_theory_check": {
       "goal": "证明谱子“对”，而不只是“没坏”：和声、终止式、声部进行、小节时值",
@@ -37,12 +57,40 @@
         "外声部平行五/八度",
         "双手倒置（左手高于右手）",
         "终止式：正格 / 变格 / 阻碍 / 半终止",
-        "小节时值超出拍号"
+        "小节时值超出拍号",
+        "高阶和声：九 / 十一 / 十三和弦（特征音必须齐，只有五音可省）",
+        "功能标记：副属（V/V、V7/ii）、同主音借用、拿波里六和弦 —— 判据是「该级数应有的和弦性质」，不是「根音在不在音阶里」",
+        "隐伏五 / 八度：只在 ≥3 声部（真对位）时提示，两声部钢琴织体同向跳八度是常规写法",
+        "导音解决：属七的七音须下行级进解决"
       ],
       "modes": "strict_bars=True 时超拍判错（外部导入用），默认判警告（兼容民歌改编等记谱习惯）",
       "commands": [
         "theory",
         "validate --theory"
+      ],
+      "formAnalysis": {
+        "field": "metadata.form（列表或 A(8)-B(8)-A'(8) 文本）",
+        "rule": "高潮位置应落在黄金分割窗口 GOLDEN_WINDOW=(0.55, 0.72)；只在 ≥8 小节时才提示"
+      }
+    },
+    "A_theory_rules": {
+      "goal": "跨文化「乐理即数据」：古琴、工尺、Sargam 的规矩写进 JSON，引擎只认通用形状",
+      "implementation": "scoreir/theory_rules.py + theory_rules/*.json",
+      "key": "规则文件声明 checks[].kind ∈ degreeRange / scaleSet / moves / strongBeat / range / maxLeap / cycle，引擎不认识「古琴」也不会为它加分支。约定 scaleStep=0 表示「这一格没有音高」（工尺的板、眼），级数跨度按八度环绕（1→7 跨 1 级而不是 6 级）。",
+      "shippedRules": [
+        "sargam",
+        "gongche",
+        "jianpu",
+        "jianzipu",
+        "cpp",
+        "_template"
+      ],
+      "commands": [
+        "theory-rules",
+        "validate --theory"
+      ],
+      "tools": [
+        "scoreir_theory_rules"
       ]
     },
     "B_ai_bridge": {
@@ -85,6 +133,24 @@
         "singleSource": "bridge.ai_tools() 复用同一份定义，不存在两套 schema。"
       }
     },
+    "B_skeleton_fill": {
+      "goal": "骨架-填充两阶段流式管线：先生成曲式骨架，再逐块填充，单次生成量不再受上下文长度约束",
+      "implementation": "scoreir/skeleton.py",
+      "key": "块不跨段（跨段没有统一调性）；按声部数小节线（两个声部各 4 条 | 是 4 小节不是 8）；拼接保留 # voice: 段标记，否则第二块会接在第一块右手后面。",
+      "seamChecks": [
+        "每块每声部小节数 == 任务书",
+        "块数 == 骨架切出的块数",
+        "拼起来的谱子在乐理上成立"
+      ],
+      "commands": [
+        "skeleton plan",
+        "skeleton assemble"
+      ],
+      "tools": [
+        "scoreir_skeleton_plan",
+        "scoreir_skeleton_assemble"
+      ]
+    },
     "C_unified_image_output": {
       "goal": "把 IR 渲染为版式统一、简洁且表示完整的乐谱图片（PNG/SVG），并使大模型只输出图片",
       "implementation": "scoreir/renderer.py + scoreir/visual_spec.py + scoreir/ai_output_guard.py",
@@ -125,6 +191,40 @@
         "render-batch"
       ]
     },
+    "C_layout_engine": {
+      "goal": "提升音乐美感：弹性时值间距、符杠斜率、每行 2–5 小节的版面分组、A4/Letter 多页分页",
+      "implementation": "scoreir/spacing.py + scoreir/paginate.py",
+      "key": "Gordon 式光学间距 W(d)=1+0.65·log2(d/dmin)：全音符是十六分音符的 3.6 倍宽，不是 16 倍；多声部先压成共享时间列再注水分配，保证每列不小于最小间距。符杠落差 ≤ min(1.5 线距, 水平距离/4)。",
+      "commands": [
+        "render",
+        "render-pages"
+      ],
+      "tools": [
+        "scoreir_render",
+        "scoreir_render_pages"
+      ]
+    },
+    "C_expression_layer": {
+      "goal": "微表情层：圆滑线（Slur）、连音线（Tie）、发卡线（Hairpin）与乐句呼吸点，先成为数据再画出来",
+      "implementation": "scoreir/expression.py（字面→跨度） + scoreir/render_piano.py（跨度→曲线）",
+      "key": "expression 层是纯函数，不认识渲染；渲染器只消费跨度。圆滑线用栈配对（可嵌套），发卡线到乐句边界或声部末尾兜底收口，连音线靠后面的同音高配对。渲染时圆滑线**优先留在本行谱表内**，跨系统则切成逐行段（前半句画到行尾、后半句从行首接着画）。",
+      "fields": [
+        "slurStart",
+        "slurEnd",
+        "tie",
+        "cresc",
+        "dim",
+        "hairpin",
+        "phrase",
+        "rubato"
+      ]
+    },
+    "C_vector_pdf": {
+      "goal": "零依赖多页矢量 PDF：不引入 Pillow / Cairo，也能把多页 SVG 合成一份可打印 PDF",
+      "implementation": "scoreir/pdfmerge.py",
+      "key": "Inkscape 导出矢量 PDF，再在对象层重新编号 + 解析 /Length 间接引用 + 展开 /ObjStm + 重算 xref。结构自检不靠阅读器，直接验对象图：引用可解析、/Count 与 /Kids 一致、每页 /Parent 指回页树、内容流可解压。",
+      "gotcha": "保留原文件的 /Pages 对象会让 /Count 与实际页数矛盾（2 页却声明 1），必须跳过它"
+    },
     "D_ingress": {
       "goal": "任意来源进得来：文字 / MusicXML / 扫描件，且只有合格的才入库",
       "implementation": "scoreir/omr/",
@@ -162,9 +262,17 @@
     "corpus/expand.py": "批量写入新谱料并同步登记许可",
     "compositions/": "创作脚本：把明确的音乐决定（调性/曲式/和声/织体）展开为谱面文本",
     "scoreir/theory.py": "A+：和声、终止式、声部进行、小节时值",
-    "scoreir/toolserver.py": "B：12 个 function-calling 工具与改谱闭环",
     "scoreir/omr/": "D：MusicXML 解析、OMR 后端、导入门禁",
-    "corpus/quarantine/": "未过门禁的外部谱（附原因，不参与训练）"
+    "corpus/quarantine/": "未过门禁的外部谱（附原因，不参与训练）",
+    "scoreir/spacing.py": "C：弹性时值间距、系统分组、符杠斜率的纯几何内核",
+    "scoreir/paginate.py": "C：A4 / Letter / 横向的页面预算与分页",
+    "scoreir/pdfmerge.py": "C：零依赖矢量 PDF 合并与结构自检",
+    "scoreir/expression.py": "C：表情记号 → 跨度（纯函数，渲染与 MIDI 共用）",
+    "scoreir/macro.py": "A：宏指令展开（pattern / motif_ref / repeat）",
+    "scoreir/skeleton.py": "B：骨架-填充管线（分块、任务书、接缝校验）",
+    "scoreir/theory_rules.py": "A++：声明式跨文化乐理校验",
+    "theory_rules/": "跨文化乐理规则（JSON，乐理即数据）",
+    "scoreir/toolserver.py": "B：17 个 function-calling 工具与改谱闭环"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -177,7 +285,11 @@
     "python -m scoreir.cli train --task translate --limit 2",
     "python -m scoreir.cli tools",
     "python -m scoreir.cli render out.json -o out_images -f png",
-    "python -m scoreir.cli render-batch corpus/ir -o out_images -f svg"
+    "python -m scoreir.cli render-batch corpus/ir -o out_images -f svg",
+    "python -m scoreir.cli render-pages out.json -o out_pages --page A4",
+    "python -m scoreir.cli expand-macro corpus/scores/piano/macro-demo.txt",
+    "python -m scoreir.cli theory-rules corpus/scores/sargam/aroha.txt --system sargam",
+    "python compositions/december_rain_v3.py"
   ],
   "externalCorpusSources": [
     {
@@ -207,10 +319,10 @@
   ],
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 46,
+    "scores": 47,
     "systems": 11,
-    "trainingSamples": 237,
-    "vocabTokens": 534,
+    "trainingSamples": 261,
+    "vocabTokens": 541,
     "tasks": [
       "compile",
       "decompile",
@@ -219,7 +331,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "46 份谱料为评测集与接口契约，不是训练规模；46 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "47 份谱料为评测集与接口契约，不是训练规模；47 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
   "compositions": [
     {
@@ -244,6 +356,18 @@
       "license": "CC0",
       "generator": "compositions/december_rain_v2.py",
       "note": "同一和声骨架改写旋律：上行探问动机、1/8+1/4+3/8 节奏细胞、织体错位（arp/waltz/wide/waltz）、尾声用 E7"
+    },
+    {
+      "title": "十二月的雨（第三稿·表情层）",
+      "file": "corpus/scores/piano/december-rain-v3.txt",
+      "key": "A minor",
+      "meter": "3/4",
+      "tempo": "Andante cantabile ♩=72",
+      "form": "A-A'-B-A''-Coda",
+      "measures": 36,
+      "license": "CC0",
+      "generator": "compositions/december_rain_v3.py",
+      "note": "音符与第二稿逐字一致，只加圆滑线 / 发卡线 / 呼吸点；用于证明表达与内容解耦"
     }
   ]
 }

@@ -11,3 +11,6 @@ Thumbs.db
 # 渲染产物（图片是可再生结果；仓库只保留 examples/ 下的少量样例）
 artifacts/
 *.svg.tmp
+
+# 临时构建目录（预览图、裁切、组装中间件）
+build/

@@ -128,7 +128,14 @@ def render_piano_text(
     dynamics: dict[int, str],
     coda: list[tuple[str, list[tuple[str, float]], list[tuple[str, float]], str]],
     headers: list[tuple[str, str]],
+    marks: dict[int, dict[str, str]] | None = None,
 ) -> str:
+    """marks: 小节序号（1 起）→ 附加在右手该小节首/末个音上的表情字段。
+
+    例如 {1: {"head": "slurStart=true", "tail": "slurEnd=true"}}。
+    表情层与音符层解耦：同一份旋律表，加不加记号是两次不同的排版。
+    """
+    marks = marks or {}
     """把「旋律表 + 和声 + 织体 + 尾声」排版成 piano 规则的谱面文本。
 
     这里只是机械劳动：切小节、校验每小节拍数、展开左手音型。
@@ -171,12 +178,17 @@ def render_piano_text(
 
     lines = [f"# {key}: {value}" for key, value in headers]
     lines.append("# voice: rh")
-    for bar in rh_bars:
+    for bar_no, bar in enumerate(rh_bars, start=1):
         total = 0.0
-        for pitch, dur, dyn in bar:
+        mk = marks.get(bar_no, {})
+        for idx, (pitch, dur, dyn) in enumerate(bar):
             extra = f" d={_fmt_dur(dur)}"
             if dyn:
                 extra += f" dyn={dyn}"
+            if idx == 0 and mk.get("head"):
+                extra += f" {mk['head']}"
+            if idx == len(bar) - 1 and mk.get("tail"):
+                extra += f" {mk['tail']}"
             lines.append(f"{pitch}{extra}")
             total += dur
         if abs(total - BEATS_PER_BAR) > 1e-9:

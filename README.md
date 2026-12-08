@@ -7,9 +7,14 @@
 | 子系统 | 解决的问题 | 代码 |
 | :--- | :--- | :--- |
 | **A · 无损编解码** | 任意一种乐谱 ⇄ 通用 IR，双向可还原 | `scoreir/engine.py` + `rules/*.json` |
+| **A′ · 宏指令** | 把逐音符平铺压成声明式宏，同样的曲长只写十分之一的 token | `scoreir/macro.py` |
 | **A+ · 乐理校验** | 证明谱子“对”，而不只是“没坏” | `scoreir/theory.py` |
-| **B · AI 桥接** | 统一 token、语义锚点、训练语料、12 个可调用工具与改谱闭环 | `scoreir/bridge.py` + `toolserver.py` |
+| **A++ · 跨文化乐理** | 古琴、工尺、Sargam 的规矩写进 JSON，引擎不认识这些谱式 | `scoreir/theory_rules.py` + `theory_rules/*.json` |
+| **B · AI 桥接** | 统一 token、语义锚点、训练语料、17 个可调用工具与改谱闭环 | `scoreir/bridge.py` + `toolserver.py` |
+| **B′ · 骨架-填充** | 先生成曲式骨架，再逐块填充，单次生成量不再受上下文长度约束 | `scoreir/skeleton.py` |
 | **C · 统一图片输出** | IR → 版式统一的 PNG/SVG，约束模型只输出图片 | `scoreir/renderer.py` + `visual_spec.py` + `ai_output_guard.py` |
+| **C′ · 版面内核** | 弹性时值间距、符杠斜率、每行 2–5 小节、A4/Letter 多页 | `scoreir/spacing.py` + `paginate.py` + `pdfmerge.py` |
+| **C″ · 表情层** | 圆滑线 / 连音线 / 发卡线 / 呼吸点：先成为数据，再画成曲线 | `scoreir/expression.py` + `render_piano.py` |
 | **D · 入口层** | 文字 / MusicXML / 扫描件进得来，且只有合格的才入库 | `scoreir/omr/` |
 
 ## 各层如何衔接
@@ -19,15 +24,16 @@
         │  D: ingest —— 门禁：可编译 · 可往返 · 乐理成立
         ▼
 任意乐谱文本 ──A: compile──▶ ScoreIR (surface + analysis + anchor)
-                                   │
-                    ┌──────────────┼───────────────┐
-                    ▼              ▼               ▼
-              B: tokenize     B: 训练语料      C: render
-              /create /工具    JSONL           PNG / SVG
-                    │              │               │
-                    ▼              ▼               ▼
-              AI 创作/转译    大模型微调      只把图片给用户
-                    └──▶ A+ 乐理校验 ──▶ 再次进入 A / C ◀──┘
+        │                          │
+        │  A′: expand-macro        ┌──────────────┼───────────────┐
+        │  （编译前文本级展开）      ▼              ▼               ▼
+        │                     B: tokenize     B: 训练语料      C: render
+        │                     /create /工具    JSONL          PNG / SVG / PDF
+        │                          │              │               │
+        │                          ▼              ▼               ▼
+        │                     AI 创作/转译    大模型微调      只把图片给用户
+        │                          └──▶ A+ / A++ 乐理校验 ──▶ 再次进入 A / C ◀──┘
+        └── B′: skeleton ──▶ 分块填充 ──▶ assemble（接缝校验）──┘
 ```
 
 - **A 产出 IR，B 消费 IR，C 呈现 IR**。三者共用一份 `IRBundle`，互不越界改写谱面。
@@ -59,6 +65,19 @@ python -m scoreir.cli render-batch corpus/ir -o out_images -f svg
 # A+：乐理校验
 python -m scoreir.cli validate x.json --theory
 python -m scoreir.cli theory x.json --strict-bars
+
+# A++：跨文化乐理（古琴徽位 / 工尺板眼 / Sargam 旋法 / Tala 周期）
+python -m scoreir.cli theory-rules corpus/scores/sargam/aroha.txt --system sargam
+
+# A′：宏指令（pattern / motif_ref / repeat），只写意图，音符由引擎展开
+python -m scoreir.cli expand-macro examples/macro-demo.txt --system piano
+
+# B′：骨架-填充
+python -m scoreir.cli skeleton plan examples/skeleton-demo.txt -o artifacts/blocks
+python -m scoreir.cli skeleton assemble examples/skeleton-demo.txt artifacts/blocks -o out.txt
+
+# C′：出版级分页（A4 / Letter / 横向，PNG 集 + 多页矢量 PDF）
+python -m scoreir.cli render-pages x.json -o out_pages --page A4
 
 # D：入口层（MusicXML / OMR / 入库门禁）
 python -m scoreir.cli omr-status
@@ -109,22 +128,72 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 - **和声识别**：音级集合 → 三/七和弦 → 罗马数字级数。特征音必须齐——三和弦要根音与三音，七和弦还要七音。否则 `C-E-G` 会被“省略七音”读成 `C7`，`A-C-E` 会被“省略五音”读成 `C6`，整份小调谱都会被读成大调。
 - **垂直切片按时间区间取，而不是按 onset 取**：右手长音持续三拍时，左手琶音的每个时间点都必须把它算进去，否则切片不完整、和弦识别全错。
 - **声部进行**：外声部平行五/八度（只看外声部，同声部内部的平行排列是正常写法）、双手倒置。
+- **隐伏五/八度与导音未解决**：判为 `infos` 而不是 `warn`——两声部钢琴织体里双手同向跳八度是常规写法，只有 ≥3 声部（真对位）才值得提。
 - **终止式**：正格 / 变格 / 阻碍 / 半终止，按小节代表和弦的相邻关系判定。
 - **小节时值**：超出拍号为错（`strict_bars=True`），不足为警告（弱起合法）。
+- **高阶和声**：九 / 十一 / 十三和弦（特征音必须齐，只有五音可省）；功能标记给出副属（`V/V`、`V7/ii`）、同主音借用、拿波里六和弦（`N6`）。
+  判据是「**该级数应有的和弦性质**」，不是「根音在不在音阶里」——否则 `V/vi` 会被写成 `V/VI`（把目标级数当成大三和弦了），本调的 `V7` 会被误报成借用和弦。
+- **宏观曲式**：`metadata.form` 可写成 `A(8)-B(8)-A'(8)` 或列表；高潮位置应落在黄金分割窗口 `GOLDEN_WINDOW=(0.55, 0.72)`，只在 ≥8 小节时提示（三小节的练习曲没有“高潮”可言）。
 
-对《十二月的雨》的判定：A 小调，第 35 小节识别为 `V7`（E7 带 D 自然音），第 36 小节 `i`，正格终止成立——与写作时的意图一致。全库 46 份跑完 0.1 秒。
+对《十二月的雨》的判定：A 小调，第 35 小节识别为 `V7`（E7 带 D 自然音），第 36 小节 `i`，正格终止成立——与写作时的意图一致。高潮在第 21 小节 = 58.3%，落在黄金分割窗口内。全库 47 份跑完 0.1 秒。
+
+## A++ · 跨文化乐理：乐理即数据
+
+西洋和声的规则写在代码里还算合理，但**古琴的徽位、工尺的板眼、Sargam 的旋法**不能继续往 `theory.py` 里堆分支——那不是通用，是把 12 种谱式焊死在引擎里。
+
+`theory_rules/<id>.json` 用 7 种通用形状描述任一种乐理：
+
+| `checks[].kind` | 判什么 |
+| :--- | :--- |
+| `degreeRange` | 音级范围（Sargam 只有 1–7 级） |
+| `scaleSet` | 某调式允许哪些音级（Bhoopali 没有 Ma 与 Ni） |
+| `moves` | 相邻音级的合法走法（Yaman 上行绕开 Pa） |
+| `strongBeat` | 偏音不得落在强拍（清角 / 变宫） |
+| `range` / `maxLeap` | 物理约束（琴弦音域、徽位跨度） |
+| `cycle` | 节拍周期（Teentaal 16 拍一轮，全曲必须是整数倍） |
+
+两个来自真实谱料的约定，不写进代码就会一路错下去：
+
+- **`scaleStep = 0` 表示「这一格没有音高」**。工尺的「板」「眼」是节奏标记，不是「第 0 级音」，否则每个板眼都会报越界。
+- **级数跨度按八度环绕**。简谱 `1 → 7` 是下行邻音，跨 1 级而不是 6 级，所以 `maxLeap` 要 `wrap: true`。
+
+规则文件坏掉不会中断流水线：读不动的 JSON 直接跳过，未知 `kind` 忽略。`_template.json` 是照抄就能用的骨架。
+
+## A′ · 宏指令：让一次输出装得下更多
+
+16 小节阿尔贝蒂伴奏逐音符展开是 128 行，模型写到 64 小节就开始截断。解法不是让模型写得更快，而是让**表示层更密**：
+
+```text
+%pattern id=p1 template=alberti_bass chords=C,Am,F,G7 bars=4 voice=lh
+%motif   id=m1 notes=C5:1,E5:1,G5:2
+%motif_ref motif=m1 transpose=2 variation=sequence times=3 voice=rh
+%repeat  bars=1-4 times=2
+```
+
+一条宏 = 一个确定性展开函数。`variation` 支持 `retrograde`（逆行）/ `inversion`（倒影）/ `diminution`（减时）/ `augmentation`（增时）/ `ornament`（加花）/ `sequence`（模进）。
+
+关键在于**展开发生在编译前（文本级）**：
+
+- 展开结果与手写谱面**完全同构**，引擎不需要任何宏专用分支；
+- 宏指令在字面层原样保留，`compile → decompile` 仍逐字相等（字面 sha256 与展开 sha256 各存一份）；
+- 没写宏的谱走快速通道，一个字节都不动。
+
+实测压缩比 **6.3–6.6×**。跨小节的长音会被自动拆段并标 `tie`——注意标记打在**前一段**上，因为 `tie` 的语义是“本音连到下一个音”。
 
 ## B · AI 桥接：让模型“听懂”不同乐谱
 
 - **统一 token 词表**：`<SYS:> <RULE:> <EV:> <F:> <A:>`，所有谱式共享一套符号。
 - **跨谱式语义锚点**：同一段 C 大调三音在五线谱 / 工尺谱 / Sargam / 简谱 / TAB 中都标注 `anchor=p.C4`，token 流里出现同一个 `<A:explicit=p.C4>` —— 这是“同时用不同乐谱训练”的机制。
-- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **46 份谱料 / 11 种谱式 / 237 条样本 / 534 个 token**，配 `vocab.json`。
+- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **47 份谱料 / 11 种谱式 / 261 条样本 / 541 个 token**，配 `vocab.json`。
 - **和弦压缩表示**：和弦不展开成 JSON，压成 `<A:chord=c.60-64-67>`；声部只在切换时发 `<V:rh>`，避免每行重复占 token。
 - **创作接口**：`create` 在 IR 层生成并反编译为任意目标谱式；`mutate` 改单个节点并自动还原谱面，两者都写 `realizations`，不覆盖原谱。
 
 ### 工具调用闭环：改谱必须过验
 
-`scoreir/toolserver.py` 把上述能力包成 11 个标准 function-calling 工具（`scoreir_list_rules` / `compile_text` / `decompile` / `validate` / `theory` / `mutate` / `create` / `render` / `import_musicxml` / `train_batch` / `edit_and_verify`）。
+`scoreir/toolserver.py` 把上述能力包成 17 个标准 function-calling 工具：
+`scoreir_list_rules` / `compile_text` / `decompile` / `add_rule` / `validate` / `theory` / `theory_rules` /
+`mutate` / `create` / `render` / `render_pages` / `expand_macro` / `skeleton_plan` / `skeleton_assemble` /
+`import_musicxml` / `train_batch` / `edit_and_verify`。
 
 关键不是“能调”，而是 `scoreir_edit_and_verify` 把「编译 → 逐字往返 → 乐理校验 → 渲染」封成原子操作：
 
@@ -136,11 +205,64 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 
 无损性因此由代码守住，不由模型的概率守住。
 
+## B′ · 骨架-填充：一次写不完就分块写
+
+长篇一次生成必然截断。分块不是把文本切开那么简单——块与块之间的接缝才是出事的地方：
+
+1. **块不跨段**。跨段的块没有统一调性，填充时必然串味（A 段 C 大调的和声进行推进到 B 段的 G 大调里，写出来的旋律两边都不像）。
+2. **按声部数小节线**。两个声部的块各有 4 条 `|`，是 4 小节不是 8 小节。数错了接缝校验就全失效。
+3. **拼接必须保留 `# voice:` 段标记**。丢了它，第二块会接在第一块右手后面，整曲错位。
+
+`assemble` 因此做三件事：每块每声部小节数是否等于任务书 → 块数是否与骨架一致 → 拼起来的谱子在乐理上是否成立。少写一小节会得到「第 2 块（lh）写了 3 小节，任务书要求 4 小节」而不是一句“校验失败”。
+
 ## C · 统一图片输出：简洁、完整、格式一致
 
 ### 统一版面
 
-所有谱式共享同一套版式：固定画布 1400px、三段式结构（徽章 / 曲名与调拍信息 → 4 小节/行网格 → 极简页脚）、单一点缀色、页脚写入 12 位短哈希。末行小节自动撑满，避免右侧大片空白。
+所有谱式共享同一套版式：固定画布 1400px、三段式结构（徽章 / 曲名与调拍信息 → 小节网格 → 极简页脚）、单一点缀色、页脚写入 12 位短哈希。末行小节自动撑满，避免右侧大片空白。
+
+### 版面内核：不按固定 4 小节切，也不按事件数均分
+
+两条刻谱惯例，靠肉眼很难量化，写错却一眼就看得出来：
+
+**弹性时值间距**。人眼对“更长的音”要求的额外宽度是**对数**增长的：
+
+```text
+W(d) = 1 + 0.65 · log2(d / d_min)      全音符 = 十六分音符的 3.6 倍，不是 16 倍
+```
+
+多声部先压成**共享时间列**（不是按事件队列），再用注水法分配，保证每列不小于最小间距。空间真的不够时（一小节塞 16 个十六分音符、可用宽度只有 100px）就整体等比压缩 —— 宁可挤，也不能把音符摊到小节线外面去；真正的解法在上游，让密集小节占更宽的位置。
+
+**系统分组**。每行 2–5 小节，按小节权重分配宽度：密集小节宽、全音符小节窄。收尾避免“最后一行只剩 1 小节”，从上一行借一小节过来。
+
+**符杠斜率**。由组内首尾符干端点决定，总落差 ≤ `min(1.5 线距, 水平距离/4)`；同音高时也给 2px 固定斜度，否则同音反复显得呆板。符干端点必须落在符杠这条直线上，不能各自按“延伸 40px”拍脑袋。
+
+### 表情层：先成为数据，再画成曲线
+
+`scoreir/expression.py` 只做「字面 → 跨度」，纯函数、不认识渲染；渲染器只消费跨度。这样同一份记号既能画图，也能给 MIDI 试听（呼吸点、rubato）。
+
+| 记号 | 配对规则 |
+| :--- | :--- |
+| `slurStart` / `slurEnd` | 栈式配对，支持嵌套；没写结束记号则兜底到最后 |
+| `tie` | 找后面第一个同音高事件 |
+| `cresc` / `dim` / `hairpin` | 到 `hairpinEnd` 收口；忘了收口就由 `phrase` 边界或声部末尾兜底，不会一直拖到曲末 |
+
+画的时候有三个坑：
+
+- **二次贝塞尔的实际峰值只有控制点偏移的一半**。直接把目标高度当控制点偏移，画出来的弧线只有设定值的一半高——两小节长的圆滑线会被压成一条几乎水平的直线。
+- **圆滑线该往上还是往下**：先保证弧线留在本行谱表里（音符在下半部就只能往上画），再看符干方向与“高音谱表偏上、低音谱表偏下”的外侧偏好。以前只看符干，为了避开符干又被整体推到谱表外，整行圆滑线全挤在同一高度。
+- **跨系统要切成逐行段**：前半句画到行尾、后半句从行首接着画；每段必须取**自己那一行**的谱表高度，否则后半句会按前一行的 y 画到页面外。发卡线的开口宽度按整体进度插值，跨行时两边接得上。
+
+### 出版级分页与零依赖矢量 PDF
+
+`render-pages` 按 A4 / Letter / 横向的页面预算把系统分页，输出 PNG 集 + 多页 PDF。PDF 不用 Pillow（本机装不了），而是让 Inkscape 导出**矢量** PDF 再在对象层合并：
+
+- 重新编号对象、解析 `/Length` 的**间接引用**（`/Length 15 0 R` 直接当字节数会把流截掉末字节，解压时报 `incomplete or truncated stream`）；
+- 展开 `/ObjStm` 压缩对象、重算 xref；
+- **跳过原文件的 `/Pages` 对象**，否则页树 `/Count` 与实际页数矛盾（2 页却声明 1）。
+
+结构自检不靠“某软件能不能打开”，直接验对象图：每个 `n 0 R` 都能解析到真实对象、`/Count` 与 `/Kids` 一致、每页 `/Parent` 指回页树、内容流可解压。矢量 PDF 放大不失真，打印直接用。
+
 
 ### 12 种渲染轨道的信息契约
 
@@ -202,28 +324,47 @@ python -m scoreir.cli validate corpus/ir/piano__december-rain.json
 python -m scoreir.cli render corpus/ir/piano__december-rain.json -o images -f png
 ```
 
+`piano/december-rain-v3.txt` 是第三稿，用于验证**表达与内容解耦**：
+
+```bash
+python compositions/december_rain_v3.py     # 音符与第二稿逐字一致，只加表情层
+python -m scoreir.cli render-pages corpus/ir/piano__december-rain-v3.json -o images/v3 --page A4
+```
+
+两稿的音符、和声、织体完全相同（旋律表直接 import 第二稿，不复制），差异只来自 `marks` 参数：
+每两小节一条圆滑线、B 段第 17 小节起渐强到第 22 小节收顶再渐弱、八个乐句的句尾各标一次呼吸点。
+如果第三稿的谱面和第二稿除了这些记号以外有任何不同，就说明表情层和音符层耦合了。
+
 ## 目录结构
 
 ```text
 rules/                 12 种记谱法规则 + _template.json（零代码扩展模板）
+theory_rules/          A++：跨文化乐理规则（JSON，乐理即数据）
 scoreir/
-  model.py             IR 数据模型
+  model.py             IR 数据模型（sourceDateEpoch 可复现构建）
   engine.py            A：规则加载、编译、反编译、往返校验
-  theory.py            A+：和声识别、终止式、声部进行、小节时值
+  macro.py             A′：宏指令展开（pattern / motif_ref / repeat）
+  theory.py            A+：和声识别（含九/十一/十三）、声部进行、曲式、小节时值
+  theory_rules.py      A++：声明式乐理校验
   bridge.py            B：token、锚点、语料、创作
-  toolserver.py        B：12 个 function-calling 工具与改谱闭环
+  skeleton.py          B′：骨架-填充管线与接缝校验
+  spacing.py           C′：弹性时值间距、系统分组、符杠斜率
+  paginate.py          C′：A4 / Letter / 横向页面预算
+  pdfmerge.py          C′：零依赖矢量 PDF 合并与结构自检
+  expression.py        C″：表情记号 → 跨度
+  toolserver.py        B：17 个 function-calling 工具与改谱闭环
   omr/                 D：MusicXML 解析、OMR 后端适配、导入门禁
     musicxml.py        MusicXML → 字面谱文本
     backends.py        oemer / Audiveris 子进程 + file 后端
     ingest.py          批量导入与三重门禁
   visual_spec.py       C：统一视觉规范与各谱式完整性契约
   renderer.py          C：PNG / SVG 渲染引擎
-  render_piano.py      C：大谱表后端（双声部、和弦、符杠、加线）
+  render_piano.py      C：大谱表后端（双声部、和弦、符杠、加线、圆滑线 / 发卡线）
   ai_output_guard.py   C：仅输出图片契约与拦截器
   cli.py               主 CLI
   cli_render.py        独立渲染 CLI
 schema/                rule / ir / visual_output / rule_render_extension
-corpus/scores/         原始谱料（字面层源，46 份）
+corpus/scores/         原始谱料（字面层源，47 份）
 corpus/quarantine/     未过门禁的外部谱（附拒绝原因，不参与训练）
 corpus/sources.json    每份谱料的来源与许可
 corpus/expand.py       批量写入新谱料并登记许可
@@ -233,7 +374,7 @@ corpus/alignments/     跨谱式语义对齐
 corpus/train/          JSONL 语料 + vocab + prompt + tools
 examples/              5 种谱式样例 bundle、实测渲染图、agent_loop.py 闭环演示
 tests/                 渲染器、拦截器、真实语料回归测试
-docs/                  设计与改进方案
+docs/                  设计与改进方案（含 v2.3→v3.0 演进路线）
 ```
 
 ## 测试
@@ -245,7 +386,7 @@ python -m unittest discover -s tests -v
 覆盖：各谱式 SVG/PNG 渲染、调试字段剥离、旧式 `key/value` 头节点兼容、无小节线自动分小节、规则 `render` 段覆盖、AI 拦截与自动兜底；
 以及和弦栈解码 / 声部归属 / 和弦锚点 / 改和弦后重新编码 / 全库往返 / 许可清单完整性 / 大谱表双谱线与谱号字形 / 和弦符头字距（二度错列、三度不相交、符干贯穿）。
 
-新增三组：**乐理**（七和弦不得吞并三和弦、A-C-E 不得读成 C6、长音必须进入后续切片、平行五度、双手倒置、超拍的严格/宽松两种口径、真曲终止式）、**入口**（和弦合并、休止结构化、调号与变化音、`<duration>` 优先于 `<type>`、`.mxl` 解包、好谱入库与坏谱隔离）、**工具**（function-calling 格式、单一 schema 来源、坏稿必须被拒、回执哈希随版本变化、非法 JSON 不抛异常）。共 64 项。
+再四组：**乐理**（七和弦不得吞并三和弦、A-C-E 不得读成 C6、长音必须进入后续切片、平行五度、双手倒置、超拍的严格/宽松两种口径、真曲终止式）、**入口**（和弦合并、休止结构化、调号与变化音、`<duration>` 优先于 `<type>`、`.mxl` 解包、好谱入库与坏谱隔离）、**工具**（function-calling 格式、单一 schema 来源、坏稿必须被拒、回执哈希随版本变化、非法 JSON 不抛异常）、**版面与表情**（全音符宽度不是十六分音符的 16 倍、注水法在空间不足时等比压缩、每行小节数随疏密变化、符杠落差封顶、A4/Letter 预算、圆滑线栈式配对、发卡线到乐句边界兜底、连音线配对同音高、宏指令六种变体与跨小节 `tie` 落在前一段、骨架块不跨段、少写一小节必须被拒、PDF 对象图 /Count 与 /Kids 一致）。共 **196 项**。
 
 ## 边界
 
@@ -253,5 +394,9 @@ python -m unittest discover -s tests -v
 - OMR 识别本身不在本仓库内：`oemer` 需要 torch、`Audiveris` 需要 JDK，两者都是外部依赖。当前环境两者均未安装，`ingest --backend file` 可直接吃 MusicXML；装好引擎后同一条管线即可处理扫描件，代码无需改动。
 - 乐理校验是**规则层**，判断“是否有明显错误”，不判断风格好坏。经过音、延留音可能被读成七和弦的延伸音——技术上不算错，但别把它当作配器的依据。
 - “任意一种乐谱”靠**规则可插拔**，不是内置 12 种就封顶。
-- 大谱表目前覆盖单音、和弦（含二度错列与符干贯穿）、两行谱表与基本符杠；跨谱表连线、踏板、装饰音、多声部对位（>2 声部）尚未实现。
+- 大谱表目前覆盖单音、和弦（含二度错列与符干贯穿）、两行谱表、符杠（带斜率）、圆滑线 / 连音线 / 发卡线（含跨系统切段）；**踏板、装饰音、跨谱表记谱（左手越到高音谱表）、> 2 声部对位**仍未实现。
+- 表情层只消费 `analysis` 里的 key=value，不做**语义推断**：写了 `slurStart` 才有圆滑线，不会因为“这两个音相距三度”就自动补一条。圆滑线的方向是几条工程规则（留在本谱表内 → 符干方向 → 谱表内外侧）叠出来的，不是真正常见的“避让碰撞”求解。
+- 宏指令的展开是**确定性**的：给定同一份文本与参数，展开结果永远一致。这保证了可复现，但也意味着它做不了“按和声自动配伴奏”这种需要判断的事——那属于生成，不属于展开。
+- 骨架-填充目前是**单线程**版本；`write_tasks` 产出的任务书可以并行喂给多个模型实例，但合并仍由 `assemble` 一次性完成。
+- 版面内核是**贪心**分系统（按权重顺序装填），不保证全局最优行数；真正的 Knuth-Plass 最优断行尚未实现。
 - 外部谱料批量入库前，按 IMSLP / OpenScore(CC0) / KernScores 各自许可过滤，并在 `sources` 中登记来源与 `sha256`。

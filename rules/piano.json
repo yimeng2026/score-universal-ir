@@ -9,7 +9,14 @@
     "commentPrefix": "#",
     "barline": "|",
     "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$",
-    "voiceKey": "voice"
+    "voiceKey": "voice",
+    "macroPrefix": "%",
+    "macroTypes": [
+      "pattern",
+      "motif",
+      "motif_ref",
+      "repeat"
+    ]
   },
   "vocabularies": {},
   "decoder": {

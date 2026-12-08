@@ -13,8 +13,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from html import escape as html_escape
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from . import expression, spacing
 from .visual_spec import UnifiedScoreStyle
 
 LETTER_STEP = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
@@ -62,6 +64,19 @@ class PEvent:
     rest: bool = False
     dynamic: str = ""
     text: str = ""
+    expr: List[str] = field(default_factory=list)   # slur:open / tie / hairpin:cresc …
+
+
+@dataclass(frozen=True)
+class Pos:
+    """一个音在画布上的落点：圆滑线、连音线、发卡线都靠它定位。"""
+
+    sys: int
+    x: float
+    y_top: float
+    y_bot: float
+    up: bool
+    staff_bot: float = 0.0
 
 
 @dataclass
@@ -213,7 +228,8 @@ def build_pscore(bundle: Any) -> PScore:
             on = 0.0
         ev = PEvent(onset=on, dur=dur, notes=notes, rest=rest,
                     dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
-                    text=str(a.get("text") or ""))
+                    text=str(a.get("text") or ""),
+                    expr=expression.tokens(a))
         bars[-1].append(ev)
         onsets[voice] = on + dur
 
@@ -477,10 +493,47 @@ def _draw_brace(pen: _Pen, x: float, top: float, bottom: float):
     pen.path(d, 1.4, pen.ink)
 
 
-def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
+def _measure_weights(score: PScore) -> List[float]:
+    """每小节的版面权重（时值对数宽度之和），既决定每行几小节，也决定小节宽度。"""
+    return [spacing.measure_weight(
+        [(e.onset, e.dur) for evs in m.voices.values() for e in evs])
+        for m in score.measures]
+
+
+def _system_plan(score: PScore, style: UnifiedScoreStyle) -> List[List[int]]:
+    """按每小节的版面权重决定每行放几小节（2–5 小节，不写死 4 小节）。
+
+    权重来自 spacing.measure_weight：十六分音符多的小节重、全音符多的小节轻。
+    这样密集小节不会被挤成一团，稀疏小节也不会空出半个系统。
+    """
+    weights = _measure_weights(score)
+    default = max(2, min(6, int(round(12.0 / max(1.0, score.beats)))))
+    budget = default * (sum(weights) / max(1, len(weights))) * 1.15 if weights else 4.0
+    return spacing.plan_systems(weights, budget, min_measures=2,
+                                max_measures=max(2, min(5, default + 1)))
+
+
+def _measure_positions(measure: "PMeasure", avail: float) -> Dict[float, float]:
+    """一小节内的横向位置：按弹性时值间距算，两个声部共用同一套时间列。
+
+    以前是 onset * (avail / max_onset) 线性缩放，四分音符和十六分音符的
+    视觉宽度差 4 倍；现在走 W(d) = W0·(1 + 0.65·log2(d/d_min))，
+    长音拿到的额外宽度按对数增长，密集处不再相撞。
+    """
+    from . import spacing
+    spans = [(e.onset, e.dur) for evs in measure.voices.values() for e in evs]
+    if not spans:
+        return {}
+    return spacing.elastic_positions(spans, max(avail, 1.0), min_gap=22.0)
+
+
+def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
+                     systems: Optional[List[List[int]]] = None,
+                     page: Any = None, page_index: int = 0,
+                     page_count: int = 1) -> str:
     score = build_pscore(bundle)
     st = style
-    W = st.canvas_width
+    W = int(page.width) if page is not None else st.canvas_width
     mx = st.margin_x
     usable = W - 2 * mx
 
@@ -489,11 +542,24 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
     staff_gap = 78.0
     sys_top_pad = 46.0  # 小节号写在谱表上方，需给小字留出行距
     sys_h = sys_top_pad + staff_h + staff_gap + staff_h + 52
-    per_system = max(2, min(6, int(round(12.0 / max(1.0, score.beats)))))
     n_measures = len(score.measures)
-    n_systems = max(1, (n_measures + per_system - 1) // per_system)
+    weights = _measure_weights(score)
+    plan_all = _system_plan(score, st)
+    systems = plan_all if systems is None else systems
+    n_systems = max(1, len(systems))
 
-    total_h = int(st.margin_top + st.header_height + n_systems * sys_h + (n_systems - 1) * 40 + 110)
+    # 分页时页眉只在首页占满高度，续页用细页眉
+    if page is not None and page_index > 0:
+        header_h = int(page.running_header)
+    else:
+        header_h = st.header_height
+
+    if page is not None:
+        total_h = int(page.height)
+    else:
+        total_h = int(st.margin_top + header_h + n_systems * sys_h
+                      + (n_systems - 1) * 40 + 110)
+
 
     fam = '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif'
     pen = _Pen(st)
@@ -526,40 +592,59 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
     # ---- header ----
     y0 = st.margin_top
     badge_w = max(150, len("PIANO · 大谱表") * 14 + 30)
-    parts.append(f'<rect x="{mx}" y="{y0}" width="{badge_w}" height="32" rx="6" fill="{st.accent_bg}" stroke="{st.accent_border}"/>')
-    parts.append(f'<text x="{mx + 14}" y="{y0 + 22}" class="badge">PIANO · 大谱表</text>')
-    if score.fifths > 0:
-        key_txt = f"{score.fifths} 个升号"
-    elif score.fifths < 0:
-        key_txt = f"{abs(score.fifths)} 个降号"
+    if page is not None and page_index > 0:
+        # 续页：细页眉，只留曲名与页码，把版面让给谱
+        parts.append(f'<text x="{mx}" y="{y0 + 18}" class="meta">'
+                     f'{html_escape(score.title)}　（续）</text>')
+        parts.append(f'<text x="{W - mx}" y="{y0 + 18}" class="composer">'
+                     f'{page_index + 1} / {page_count}</text>')
     else:
-        key_txt = "无升降号"
-    parts.append(f'<text x="{mx + badge_w + 14}" y="{y0 + 22}" class="meta">'
-                 f'{html_escape(score.time_sig)} · {key_txt} · {len(score.voice_order)} 声部</text>')
-    if score.composer:
-        parts.append(f'<text x="{W - mx}" y="{y0 + 22}" class="composer">{html_escape(score.composer)}</text>')
-    parts.append(f'<text x="{W / 2}" y="{y0 + 44}" text-anchor="middle" class="title">{html_escape(score.title)}</text>')
-    div_y = y0 + st.header_height - 12
+        parts.append(f'<rect x="{mx}" y="{y0}" width="{badge_w}" height="32" rx="6" fill="{st.accent_bg}" stroke="{st.accent_border}"/>')
+        parts.append(f'<text x="{mx + 14}" y="{y0 + 22}" class="badge">PIANO · 大谱表</text>')
+        if score.fifths > 0:
+            key_txt = f"{score.fifths} 个升号"
+        elif score.fifths < 0:
+            key_txt = f"{abs(score.fifths)} 个降号"
+        else:
+            key_txt = "无升降号"
+        parts.append(f'<text x="{mx + badge_w + 14}" y="{y0 + 22}" class="meta">'
+                     f'{html_escape(score.time_sig)} · {key_txt} · {len(score.voice_order)} 声部</text>')
+        if score.composer:
+            parts.append(f'<text x="{W - mx}" y="{y0 + 22}" class="composer">{html_escape(score.composer)}</text>')
+        parts.append(f'<text x="{W / 2}" y="{y0 + 44}" text-anchor="middle" class="title">{html_escape(score.title)}</text>')
+    div_y = y0 + header_h - 12
     parts.append(f'<line x1="{mx}" y1="{div_y}" x2="{W - mx}" y2="{div_y}" stroke="{st.rule_divider_color}" stroke-width="2"/>')
 
-    body_y = y0 + st.header_height
+    body_y = y0 + header_h
     time_num, time_den = 4, 4
     m = re.match(r"^(\d+)\s*/\s*(\d+)$", score.time_sig or "4/4")
     if m:
         time_num, time_den = int(m.group(1)), int(m.group(2))
 
-    for sys_idx in range(n_systems):
-        chunk = score.measures[sys_idx * per_system:(sys_idx + 1) * per_system]
-        sy = body_y + sys_idx * (sys_h + 40)
+    # 纵向均分：页面给定高度时，把剩余空间平摊到系统之间，
+    # 否则整页谱会挤在上半页、下面留一大块空白（单张长图不需要，它本来就贴合）
+    bottom_limit = total_h - 96
+    avail_v = max(0.0, bottom_limit - body_y)
+    sys_step = max(sys_h + 24, avail_v / max(1, n_systems))
+
+    # 表情记号要跨小节/跨系统，位置先攒起来，等所有系统画完再统一描线
+    expr_systems: List[Tuple[int, float, float, Dict[Tuple[str, int], "Pos"]]] = []
+    sys_pos_all: Dict[Tuple[str, Tuple[int, int]], Pos] = {}
+    sys_bounds: Dict[int, Tuple[float, float]] = {}
+
+    for sys_idx, m_idxs in enumerate(systems):
+        chunk = [score.measures[i] for i in m_idxs if i < n_measures]
+        if not chunk:
+            continue
+        sy = body_y + sys_idx * sys_step
         treble_top = sy + sys_top_pad
         treble_bot = treble_top + staff_h
         bass_top = treble_bot + staff_gap
         bass_bot = bass_top + staff_h
 
         n_m = len(chunk)
-        # 末行小节数不足时拉伸铺满，避免右侧大片空白
-        m_w = usable / n_m if n_m < per_system else usable / per_system
-        sys_w = m_w * n_m
+        # 每行都铺满可用宽度（各系统小节数可以不同）
+        sys_w = usable
 
         # 五线
         for i in range(5):
@@ -582,16 +667,23 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
             _draw_time_sig(pen, tx, time_num, time_den, treble_bot, lg)
             _draw_time_sig(pen, tx, time_num, time_den, bass_bot, lg)
             if score.tempo:
-                pen.text(mx + 2, treble_top - 22, score.tempo, cls="tempo")
+                pen.text(mx + 2, treble_top - 32, score.tempo, cls="tempo")
 
         # 左侧谱号+调号列在所有小节之前统一预留，保证每小节可用宽度一致
         left_col = max(kx1, kx2) + (42 if sys_idx == 0 else 14)
         span = (mx + sys_w) - left_col
-        m_w = span / n_m if n_m < per_system else span / per_system
+        # 小节宽度按内容权重分配：密集小节宽、全音符小节窄，而不是平均切
+        sys_weights = [max(0.1, weights[i]) for i in m_idxs if i < n_measures]
+        w_sum = sum(sys_weights) or 1.0
+        widths = [span * w / w_sum for w in sys_weights]
+        sys_pos: Dict[Tuple[str, int], "Pos"] = {}
+        cursor = left_col
 
         for mi, meas in enumerate(chunk):
-            x0 = left_col + mi * m_w
+            m_w = widths[mi] if mi < len(widths) else span / max(1, n_m)
+            x0 = cursor
             x1 = x0 + m_w
+            cursor = x1
             if meas.number > 1:
                 pen.text(x0 + 3, treble_top - 28, str(meas.number), cls="mnum")
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
@@ -603,6 +695,20 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
 
             left = x0 + 13
             avail = m_w - 32
+            # 小节内的横向位置：两个声部共用同一套时间列（弹性时值间距）
+            pos = _measure_positions(meas, avail)
+            snap = sorted(pos)
+
+            def _x_of(onset: float) -> float:
+                key = round(float(onset), 6)
+                if key in pos:
+                    return left + pos[key]
+                # 浮点误差兜底：找最近的列
+                if not snap:
+                    return left
+                near = min(snap, key=lambda t: abs(t - float(onset)))
+                return left + pos[near]
+
             for voice, events in meas.voices.items():
                 clef = _voice_clef(voice, score.voice_order)
                 bot = treble_bot if clef == "treble" else bass_bot
@@ -610,11 +716,9 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
                 acc_state: Dict[Tuple[str, int], str] = {}
                 beams = _beam_groups(events)
                 placed: List[Tuple[int, float, bool, float, float]] = []
-                max_on = max((e.onset for e in events), default=0.0)
-                x_scale = (avail * 0.9 / max_on) if max_on > 0 else 0.0
 
                 for i, ev in enumerate(events):
-                    cx = left + (ev.onset * x_scale if max_on > 0 else 0.0)
+                    cx = _x_of(ev.onset)
                     if ev.rest:
                         pen.glyph(cx + 8, bot - 2 * lg + 8, _rest_glyph(ev.dur), size=27)
                         continue
@@ -658,7 +762,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
                         pen.ellipse(cx + max(offsets) + 12, dot_y, 2.2, 2.2, rot=0)
                     placed.append((i, cx, up, y_top, y_bot, ev.dur))
                     if ev.dynamic:
-                        pen.text(cx, bass_bot + 46, ev.dynamic, cls="dyn", anchor="middle")
+                        pen.text(cx, bass_bot + 58, ev.dynamic, cls="dyn", anchor="middle")
 
                 # 成组音符统一符干方向
                 group_dir: Dict[int, bool] = {}
@@ -666,41 +770,306 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
                     gid = beams.get(i)
                     if gid is not None:
                         group_dir[gid] = group_dir.get(gid, False) or (not up)
+
+                # 符杠斜率：由组内首尾符干端点决定，总落差限制在 ±1.5 线距内。
+                # 以前是一条水平线，音高有起伏时符杠会离开符干末端。
+                beam_anchor: Dict[int, Tuple[float, float, float]] = {}
+                buckets: Dict[int, List[Tuple[float, float, float, float]]] = {}
+                for (i, cx, up, y_top, y_bot, dur) in placed:
+                    gid = beams.get(i)
+                    if gid is None:
+                        continue
+                    up2 = not group_dir.get(gid, False)
+                    base = (y_top - 40.0) if up2 else (y_bot + 40.0)
+                    buckets.setdefault(gid, []).append((cx, base, y_top, y_bot))
+                for gid, items in buckets.items():
+                    items.sort()
+                    if len(items) < 2:
+                        continue
+                    x_a, y_a = items[0][0], items[0][1]
+                    x_b, y_b = items[-1][0], items[-1][1]
+                    # 刻谱惯例：符杠可以斜，但落差不超过 1.5 线距，也不超过
+                    # 两端水平距离的 1/4（大跳时否则会斜成一道楼梯）
+                    cap = min(lg * 1.5, max(4.0, abs(x_b - x_a) * 0.25))
+                    slope = spacing.beam_slope(x_a, y_a, x_b, y_b, max_dy=cap)
+                    beam_anchor[gid] = (x_a, y_a, slope)
+
                 for (i, cx, up, y_top, y_bot, dur) in placed:
                     gid = beams.get(i)
                     if gid is not None and gid in group_dir:
                         up = not group_dir[gid]
                     # 符干要贯穿整个和弦：从"离符干远"的那一端起笔，越过另一端再伸 40
                     start = y_bot if up else y_top
+                    length = (y_bot - y_top) + 40.0
+                    if gid is not None and gid in beam_anchor:
+                        x_a, y_a, slope = beam_anchor[gid]
+                        # 符杠是一条直线，符干必须落在线上——不能各自按 40px 拍脑袋
+                        end = y_a + slope * (cx - x_a)
+                        if abs(end - start) < 26.0:
+                            end = start - 26.0 if up else start + 26.0
+                        length = abs(end - start)
                     _draw_stem_flags(pen, cx, start, up, dur, lg,
                                      flags=0 if gid is not None else None,
-                                     length=(y_bot - y_top) + 40.0)
+                                     length=length)
 
-                # 符杠：连接同组符干末端
-                beam_pts: Dict[int, List[Tuple[float, float]]] = {}
+                # 符杠：沿斜线连接首尾符干末端
+                for gid, (x_a, y_a, slope) in beam_anchor.items():
+                    xs = [it[0] for it in buckets[gid]]
+                    pen.line(x_a, y_a, max(xs), y_a + slope * (max(xs) - x_a),
+                             5.6, pen.ink)
+
+                # 记下每个音的落点：圆滑线/连音线/发卡线要跨小节甚至跨系统
                 for (i, cx, up, y_top, y_bot, dur) in placed:
-                    gid = beams.get(i)
-                    if gid is None:
-                        continue
-                    up2 = not group_dir.get(gid, False)
-                    ex = cx + 6.8 if up2 else cx - 6.8
-                    ey = (y_top - 40.0) if up2 else (y_bot + 40.0)
-                    beam_pts.setdefault(gid, []).append((ex, ey))
-                for gid, pts in beam_pts.items():
-                    if len(pts) < 2:
-                        continue
-                    pts.sort()
-                    pen.line(pts[0][0], pts[0][1], pts[-1][0], pts[-1][1], 5.6, pen.ink)
+                    sys_pos[(voice, (m_idxs[mi], i))] = Pos(
+                        sys_idx, cx, y_top, y_bot, up, bot)
+
+        sys_pos_all.update(sys_pos)
+        sys_bounds[sys_idx] = (left_col, left_col + span, bass_bot)
+
+    # ---- 表情层：圆滑线 / 连音线 / 发卡线 ----
+    _draw_expression(pen, score, sys_pos_all, sys_bounds, lg)
 
     fy = total_h - 46
     parts.append(f'<line x1="{mx}" y1="{fy - 16}" x2="{W - mx}" y2="{fy - 16}" stroke="{st.rule_divider_color}" stroke-width="1"/>')
     parts.append(f'<text x="{mx}" y="{fy}" class="foot">Score Universal IR · PIANO · {html_escape(score.time_sig)}</text>')
-    parts.append(f'<text x="{W - mx}" y="{fy}" text-anchor="end" class="foot">'
-                 f'{n_measures} 小节 · {len(score.voice_order)} 声部</text>')
+    tail = f'{n_measures} 小节 · {len(score.voice_order)} 声部'
+    if page is not None and page_count > 1:
+        tail = f'第 {page_index + 1} / {page_count} 页 · ' + tail
+    parts.append(f'<text x="{W - mx}" y="{fy}" text-anchor="end" class="foot">{tail}</text>')
 
     parts.extend(pen.parts)
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+# 符干比和弦远端多伸出的长度（见上面的 length = (y_bot - y_top) + 40.0）
+STEM_OVER = 40.0
+
+
+def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,
+               staff_top: float, staff_bot: float, pad: float = 24.0) -> bool:
+    """圆滑线该画在上方还是下方。
+
+    先保证弧线**留在本行谱表里**：音符在本谱表下半部时就只能往上画，在上半部
+    时就只能往下画。只在两侧都放得下（或都放不下）时，才看符干方向——以及
+    "高音谱表偏上、低音谱表偏下"的外侧偏好。
+
+    以前这里只看 `pa.up`，等于把弧线放到符干那一侧；为避开符干又被整体推到
+    谱表外，于是整行的圆滑线全挤在同一高度，像盖了同一枚图章；或者反着扎进
+    两行谱表之间的空隙，跟另一只手的符干缠在一起。
+    """
+    hi = min(pa.y_top, pb.y_top)
+    lo = max(pa.y_bot, pb.y_bot)
+    above_ok = hi - pad >= staff_top - 8.0
+    below_ok = lo + pad <= staff_bot + 8.0
+    if above_ok and not below_ok:
+        return True
+    if below_ok and not above_ok:
+        return False
+    if prefer_above:
+        return not (pa.up and pb.up)
+    return (not pa.up) and (not pb.up)
+
+
+def _mark_y(pa: "Pos", pb: "Pos", seg: Tuple[int, float, float, float, float],
+            above: bool, staff_top: float, staff_bot: float, gap: float) -> float:
+    """一段弧线的高度：贴着该段两端真正的音符，中段才退回"谱表外侧"。"""
+    _sys_idx, _xa, _xb, t0, t1 = seg
+    anchors = []
+    if t0 <= 1e-9:
+        anchors.append(pa)
+    if t1 >= 1.0 - 1e-9:
+        anchors.append(pb)
+
+    if above:
+        y = min(a.y_top for a in anchors) - gap if anchors else staff_top - gap - 8.0
+        for a in anchors:
+            # 混合符干方向时另一根符干仍会顶上来，得让过去
+            if a.up and a.y_top - STEM_OVER < y:
+                y = a.y_top - STEM_OVER - 10.0
+        return y
+    y = max(a.y_bot for a in anchors) + gap if anchors else staff_bot + gap + 8.0
+    for a in anchors:
+        if (not a.up) and a.y_bot + STEM_OVER > y:
+            y = a.y_bot + STEM_OVER + 10.0
+    return y
+
+
+def _segments(pa: "Pos", pb: "Pos",
+              bounds: Dict[int, Tuple[float, float, float]]
+              ) -> List[Tuple[int, float, float, float, float]]:
+    """把一个跨系统的跨度切成逐系统的段：(系统号, xa, xb, 起始进度, 结束进度)。
+
+    圆滑线跨行时惯例是"前半句画到行尾、后半句从行首接着画"，发卡线同理。
+    以前跨系统直接不画——音符少的段落看不出来，长了就变成"记号凭空消失"。
+    """
+    if pa.sys == pb.sys:
+        return [(pa.sys, pa.x, pb.x, 0.0, 1.0)]
+    out: List[Tuple[int, float, float, float, float]] = []
+    right = bounds.get(pa.sys, (pa.x, pa.x, 0.0))[1]
+    left = bounds.get(pb.sys, (pb.x, pb.x, 0.0))[0]
+    total = max(1.0, (right - pa.x) + (pb.x - left))
+    out.append((pa.sys, pa.x, right, 0.0, (right - pa.x) / total))
+    acc = (right - pa.x) / total
+    for mid in range(pa.sys + 1, pb.sys):
+        b = bounds.get(mid, (left, right, 0.0))
+        seg = max(0.0, (b[1] - b[0]) / total)
+        out.append((mid, b[0], b[1], acc, acc + seg))
+        acc += seg
+    out.append((pb.sys, left, pb.x, acc, 1.0))
+    return out
+
+
+def _draw_expression(pen: _Pen, score: PScore,
+                     positions: Dict[Tuple[str, Tuple[int, int]], "Pos"],
+                     bounds: Dict[int, Tuple[float, float, float]], lg: float) -> None:
+    """把结构化记号画成符号。规则是"有跨度才画"，没写记号的谱完全不受影响。"""
+    for voice in score.voice_order:
+        # 高音谱表默认把圆滑线放在上方、低音谱表放下方（朝系统外侧）
+        prefer_above = _voice_clef(voice, score.voice_order) != "bass"
+        flat: List[Tuple[Tuple[int, int], PEvent]] = []
+        for mi, meas in enumerate(score.measures):
+            for ei, ev in enumerate(meas.voices.get(voice, [])):
+                flat.append(((mi, ei), ev))
+        if not flat:
+            continue
+        events = []
+        for key, ev in flat:
+            events.append({"id": key, "tokens": ev.expr,
+                           "midis": [n.midi for n in ev.notes if n.midi is not None]})
+        for span in expression.collect_spans(events):
+            ka = events[span.start]["id"]
+            kb = events[span.end]["id"]
+            pa, pb = positions.get((voice, ka)), positions.get((voice, kb))
+            if pa is None or pb is None:
+                continue
+            # 同一行里的每个系统，谱表位置各不相同；跨系统时必须逐段取自己那行的
+            # 谱表高度，否则后半句会按前一行的 y 画到页面外
+            base = bounds.get(pa.sys, (0.0, 0.0, pa.staff_bot))
+            off = pa.staff_bot - base[2]
+            above = _mark_side(pa, pb, prefer_above,
+                               base[2] + off - lg * 4, base[2] + off)
+            for seg in _segments(pa, pb, bounds):
+                sys_idx, xa, xb, t0, t1 = seg
+                if abs(xb - xa) < 6:
+                    continue
+                if span.kind == "hairpin":
+                    _hairpin_seg(pen, sys_idx, xa, xb, t0, t1,
+                                 span.label or "cresc", bounds, lg)
+                    continue
+                bot = bounds.get(sys_idx, base)[2] + off
+                gap = 8.0 if span.kind == "tie" else 16.0
+                y = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap)
+                if span.kind == "tie":
+                    bulge = 4.0
+                else:
+                    # 圆滑线高度随跨度增长但有上限：短的三度连奏要小拱，
+                    # 两小节的长句也不能拱到压住上一行
+                    bulge = max(7.0, min(20.0, (xb - xa) * 0.09))
+                _arc_xy(pen, xa, xb, y, above, bulge,
+                        width=2.2 if span.kind == "tie" else 2.0)
+
+
+def _arc_xy(pen: _Pen, xa: float, xb: float, y: float, above: bool,
+            bulge: float, width: float = 2.0) -> None:
+    """`bulge` 是**真实最高点**与端点的距离。
+
+    二次贝塞尔的实际极值只有控制点偏移的一半（Q 的极值在 t=1/2 处，
+    高度 = (y + cy)/2 + …），所以控制点要放两倍远。以前直接拿目标高度当
+    控制点偏移，画出来的圆滑线只有设定值的一半高——2 小节长的弧压成了
+    一条几乎水平的直线。
+    """
+    cy = y - bulge * 2 if above else y + bulge * 2
+    pen.path(f"M {xa:.1f} {y:.1f} Q {(xa + xb) / 2:.1f} {cy:.1f} {xb:.1f} {y:.1f}",
+             width, pen.ink, fill="none")
+
+
+def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: float,
+                 label: str, bounds: Dict[int, Tuple[float, float, float]], lg: float) -> None:
+    """发卡线的一段：开口宽度随整体进度插值，跨系统时两边接得上。"""
+    staff_bot = bounds.get(sys_idx, (0.0, 0.0, 0.0))[2]
+    # 发卡线贴着谱表（+14…+36），力度记号排在它下面（基线 +58）：反过来会让
+    # 楔形开口压住 p/mf/f 的字身
+    y = staff_bot + 24
+    span = 11.0
+    if label == "dim":
+        left, right = span * (1.0 - t0), span * (1.0 - t1)
+    else:
+        left, right = span * t0, span * t1
+    left, right = max(1.0, left), max(1.0, right)
+    pen.line(xa, y - left, xa, y + left, 1.6, pen.ink)
+    pen.line(xa, y - left, xb, y - right, 1.6, pen.ink)
+    pen.line(xa, y + left, xb, y + right, 1.6, pen.ink)
+
+
+SYS_TOP_PAD = 46.0
+STAFF_GAP = 78.0
+
+
+def system_height(lg: float = 12.0) -> float:
+    """一个系统（两行谱表 + 连谱号 + 小节号留白）的像素高度。"""
+    return SYS_TOP_PAD + lg * 4 + STAFF_GAP + lg * 4 + 52
+
+
+def render_grand_pages(bundle: Any, style: UnifiedScoreStyle,
+                       page: Any = None) -> List[str]:
+    """出版级分页：按页面预算把系统分到各页，每页一张独立的 SVG。
+
+    单张无限长图在阅读器里会缩成看不清的细条，也无法打印。这里不画新东西，
+    只是把同一批系统按 A4 的可用高度切开，并给每页配上页眉页脚与页码。
+    """
+    from . import paginate
+
+    spec = page or paginate.A4
+    systems = _system_plan(build_pscore(bundle), style)
+    per_page = spec.systems_per_page(int(system_height()))
+    chunks = paginate.plan_pages(len(systems), per_page)
+    if not chunks:
+        chunks = [(0, 1)]
+    pages: List[str] = []
+    for pi, (a, b) in enumerate(chunks):
+        pages.append(render_grand_svg(
+            bundle, style, systems=systems[a:b], page=spec,
+            page_index=pi, page_count=len(chunks)))
+    return pages
+
+
+def render_grand_png_pages(bundle: Any, style: UnifiedScoreStyle,
+                           out_dir: str | Path, page: Any = None,
+                           stem: str = "score", dpi_width: int | None = None,
+                           pdf: bool = True) -> dict:
+    """输出 PNG 序列 + 多页矢量 PDF。返回 {pages, png[], pdf, verify}。"""
+    from . import paginate, pdfmerge
+    from .renderer import rasterize_svg
+
+    spec = page or paginate.A4
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    svgs = render_grand_pages(bundle, style, spec)
+    width = dpi_width or int(spec.width)
+    pngs: List[str] = []
+    svg_files: List[str] = []
+    for i, svg in enumerate(svgs, start=1):
+        svg_path = out / f"{stem}_p{i}.svg"
+        svg_path.write_text(svg, encoding="utf-8")
+        svg_files.append(str(svg_path))
+        png_path = out / f"{stem}_p{i}.png"
+        if rasterize_svg(svg_path, png_path, width=width):
+            pngs.append(str(png_path))
+        else:
+            pngs.append(str(svg_path))   # 光栅化不可用时保留矢量件，不假装成功
+
+    pdf_path, check = "", {}
+    if pdf:
+        # 页面尺寸 px → pt（PDF 用 1/72 英寸）
+        box = (0.0, 0.0, spec.width / spec.dpi * 72.0, spec.height / spec.dpi * 72.0)
+        res = pdfmerge.merge_svgs(svg_files, out / f"{stem}.pdf",
+                                  work_dir=out, media_box=box)
+        if res.get("ok"):
+            pdf_path, check = res["pdf"], res
+    return {"pages": len(svgs), "png": pngs, "pdf": pdf_path,
+            "page": spec.name, "size": [spec.width, spec.height],
+            "verify": check}
 
 
 def _y_of(step: int, bottom_step: int, bottom_y: float, lg: float) -> float:

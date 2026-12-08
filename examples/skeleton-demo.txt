@@ -1,0 +1,12 @@
+# title: 骨架-填充示例
+# composer: ScoreIR
+# time: 4/4
+# block: 4
+# 曲式骨架：每段只写小节数、调性与和弦进行，音符留给"填充"阶段。
+# 查看分块：python -m scoreir.cli skeleton plan examples/skeleton-demo.txt
+# section: A bars=8 key=C_major
+C | G | Am | F | C | G | F | G
+# section: B bars=8 key=G_major
+G | D | Em | C | G | D | C | D
+# section: A' bars=8 key=C_major
+C | G | Am | F | C | G | C | C

@@ -1,0 +1,32 @@
+{
+  "id": "jianzipu",
+  "title": "古琴减字谱：弦、徽位与指法的物理约束",
+  "appliesTo": [
+    "jianzipu"
+  ],
+  "checks": [
+    {
+      "kind": "range",
+      "field": "string",
+      "min": 1,
+      "max": 7,
+      "label": "弦序",
+      "note": "古琴七弦，没有第八弦。"
+    },
+    {
+      "kind": "range",
+      "field": "hui",
+      "min": 1,
+      "max": 13,
+      "label": "徽位",
+      "note": "十三徽；0 表示散音（空弦），所以下限取 1 且散音用单独的记号。"
+    },
+    {
+      "kind": "maxLeap",
+      "field": "hui",
+      "max": 5,
+      "label": "徽位跨度",
+      "note": "同一句里徽位跨度太大，手来不及移位——这是'弹不出来'而不是'不好听'。"
+    }
+  ]
+}

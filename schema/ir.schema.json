@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:scoreir:ir.schema.json",
-  "title": "ScoreIR bundle v2",
+  "title": "ScoreIR bundle v2.4",
   "type": "object",
   "required": [
     "irVersion",
@@ -19,7 +19,8 @@
       "type": "string"
     },
     "createdAt": {
-      "type": "string"
+      "type": "string",
+      "description": "ISO 8601。设 SOURCE_DATE_EPOCH 时固定为该时刻，语料库可复现构建"
     },
     "rule": {
       "type": "object"
@@ -35,14 +36,108 @@
           "id",
           "type",
           "analysis"
-        ]
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "形如 cmn.0007；宏指令为 macro.0003"
+          },
+          "type": {
+            "type": "string",
+            "description": "规则里 nodeType 的取值；宏指令额外占用 pattern / motif / motif_ref / repeat / macro"
+          },
+          "surface": {
+            "type": "string",
+            "description": "原字面（无损锚）。宏指令保留 %… 原文，decompile 原样吐回"
+          },
+          "analysis": {
+            "type": "object",
+            "description": "结构化语义 + 记谱意图。slurStart / tie / cresc 等只是 key=value，引擎不解释，由 expression 层转成跨度",
+            "properties": {
+              "form": {
+                "description": "宏观曲式：A(8)-B(8)-A'(8) 字符串，或 {label,bars,key} 列表。缺省时按小节数与终止式推断",
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array"
+                  }
+                ]
+              },
+              "_macro": {
+                "type": "boolean",
+                "description": "true 表示这是宏指令节点，不是音符；乐理规则与统计会跳过"
+              },
+              "kind": {
+                "type": "string",
+                "description": "宏指令类型：pattern / motif / motif_ref / repeat"
+              },
+              "params": {
+                "type": "object",
+                "description": "宏指令参数（template / chords / bars / motif / transpose / variation …）",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "tie": {
+                "description": "连音线：值为真时连到后面第一个同音高事件",
+                "type": [
+                  "string",
+                  "boolean",
+                  "number"
+                ]
+              },
+              "slurStart": {
+                "description": "圆滑线起点，用栈配对，可嵌套",
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "slurEnd": {
+                "description": "圆滑线终点",
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "hairpin": {
+                "description": "渐强渐弱发卡线：cresc / dim / end，或符号 < >",
+                "type": "string"
+              },
+              "hairpinEnd": {
+                "description": "发卡线收口；也接受 phrase 边界兜底",
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "phrase": {
+                "description": "乐句呼吸点：渲染器不画，MIDI 层据此换气",
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              },
+              "rubato": {
+                "description": "局部速度系数（1.0 为原速）",
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          }
+        }
       }
     },
     "realizations": {
       "type": "array"
     },
     "metadata": {
-      "type": "object"
+      "type": "object",
+      "description": "自由字段。metadata.expression.{phrases,rubato,voices} 会被表情层读取，缺省时按谱面记号自动归纳"
     }
   }
 }

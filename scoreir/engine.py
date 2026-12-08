@@ -377,6 +377,9 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
     comment = rule.line.get("commentPrefix", "#")
     barline = rule.line.get("barline", "|")
     voice_key = str(rule.line.get("voiceKey", "voice")).lower()
+    macro_prefix = str(rule.line.get("macroPrefix", "") or "")
+    macro_types = tuple(rule.line.get("macroTypes") or
+                        ("pattern", "motif", "motif_ref", "repeat"))
     current_voice: str | None = None
 
     for idx, raw in enumerate([l.rstrip() for l in text.splitlines() if l.strip()], start=1):
@@ -400,6 +403,30 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
                 id=f"bar.{idx:04d}", type="barline", system="meta",
                 analysis={"kind": "barline"}, surface=stripped,
                 sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
+            ))
+            continue
+        if macro_prefix and stripped.startswith(macro_prefix):
+            # 宏指令：一条声明代表一整段音符。节点只存意图（kind + 参数），
+            # 展开是渲染 / 乐理 / 校验前的独立一步，字面层因此逐字不变。
+            body = stripped[len(macro_prefix):].strip()
+            kind, _, rest = body.partition(" ")
+            params: dict[str, str] = {}
+            for item in rest.split():
+                if "=" in item:
+                    k, v = item.split("=", 1)
+                    params[k.strip()] = v.strip()
+            mac_kind = kind.strip().lower()
+            nodes.append(IRNode(
+                id=f"macro.{idx:04d}",
+                type=mac_kind if mac_kind in macro_types else "macro",
+                system=system,
+                analysis={"kind": mac_kind, "params": params, "_macro": True,
+                          "_line": stripped, "voice": current_voice or ""},
+                surface=stripped,
+                anchor={"macro": f"{mac_kind}:" + ",".join(sorted(params.values()))},
+                sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
+                provenance={"rule": {"id": rule.id, "version": rule.version},
+                            "createdBy": "engine.compile.macro"},
             ))
             continue
         surface, pairs = split_line(stripped, rule)
@@ -439,6 +466,9 @@ def decompile(bundle: IRBundle, registry: RuleRegistry) -> str:
             lines.append(f"# {node.analysis.get('key', '')}: {node.analysis.get('value', '')}")
         elif node.type == "barline":
             lines.append("|")
+        elif node.analysis.get("_macro"):
+            # 宏指令原样吐回：字面往返逐字相等，展开层另有 sha256
+            lines.append(node.surface)
         else:
             rule = registry.get(node.system)
             token = rule.encode(node)
@@ -494,5 +524,18 @@ def validate(bundle: IRBundle, registry: RuleRegistry, theory: bool = False,
         errors.extend(t["errors"])
         warnings.extend(t["warnings"])
         report["ok"] = not errors
-        report["theory"] = {k: t[k] for k in ("key", "chords", "cadences", "stats")}
+        report["theory"] = {k: t[k] for k in
+                            ("key", "chords", "cadences", "stats", "infos", "form")}
+
+        # 跨文化乐理（theory_rules/*.json）：按谱式套用对应的音阶/旋法/物理约束
+        from .theory_rules import TheoryRuleSet
+        rules_dir = Path(__file__).resolve().parent.parent / "theory_rules"
+        rs = TheoryRuleSet(rules_dir)
+        checks = rs.check(bundle, bundle.profile)
+        if checks:
+            for c in checks:
+                errors.extend(c.errors)
+                warnings.extend(c.warnings)
+            report["ruleChecks"] = [c.to_dict() for c in checks]
+            report["ok"] = not errors
     return report

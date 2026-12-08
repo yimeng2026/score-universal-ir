@@ -136,6 +136,21 @@ def main() -> None:
     mx = sub.add_parser("musicxml", help="D: 单个 MusicXML → 字面谱文本")
     mx.add_argument("file"); mx.add_argument("--system"); mx.add_argument("--out")
 
+    rp = sub.add_parser("render-pages", help="C: 出版级 A4/Letter 分页输出（PNG 集 + 多页 PDF）")
+    rp.add_argument("bundle"); rp.add_argument("-o", "--out-dir", default="artifacts/pages")
+    rp.add_argument("--page", default="a4", help="a4 / letter / a4-landscape")
+    rp.add_argument("--stem"); rp.add_argument("--width", type=int)
+    mm = sub.add_parser("expand-macro", help="A: 展开宏指令（pattern / motif_ref / repeat）")
+    mm.add_argument("file"); mm.add_argument("--system", required=True)
+    mm.add_argument("--beats", type=float); mm.add_argument("--out")
+    tr2 = sub.add_parser("theory-rules", help="A++: 跨文化乐理规则（theory_rules/*.json）")
+    tr2.add_argument("bundle", nargs="?"); tr2.add_argument("--system")
+    sk = sub.add_parser("skeleton", help="B: 骨架-填充管线")
+    sk_sub = sk.add_subparsers(dest="sk_cmd", required=True)
+    skp = sk_sub.add_parser("plan", help="把骨架切成任务块"); skp.add_argument("file")
+    skp.add_argument("--block", type=int); skp.add_argument("-o", "--out-dir", default="artifacts/blocks")
+    ska = sk_sub.add_parser("assemble", help="拼接各块并检查接缝"); ska.add_argument("file")
+    ska.add_argument("dir"); ska.add_argument("-o", "--out"); ska.add_argument("--system", default="piano")
     sub.add_parser("demo", help="跑通三件事的全流程")
 
     a = p.parse_args()
@@ -202,6 +217,48 @@ def main() -> None:
         if a.out:
             print(json.dumps({"title": doc.title, "key": doc.key, "time": doc.time},
                              ensure_ascii=False))
+    elif a.cmd == "render-pages":
+        from . import paginate
+        from .render_piano import render_grand_png_pages
+        from .visual_spec import UnifiedScoreStyle
+        spec = paginate.get_page(a.page)
+        bundle = load_bundle(a.bundle)
+        res = render_grand_png_pages(bundle, UnifiedScoreStyle(), Path(a.out_dir), spec,
+                                     stem=a.stem or Path(a.bundle).stem, dpi_width=a.width)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    elif a.cmd == "expand-macro":
+        from . import macro
+        text = Path(a.file).read_text(encoding="utf-8")
+        beats = a.beats or 4.0
+        out, report = macro.expand_text(text, beats=beats)
+        write(a.out, out)
+        print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+    elif a.cmd == "theory-rules":
+        from . import theory_rules
+        rs = theory_rules.TheoryRuleSet(ROOT / "theory_rules")
+        if not a.bundle:
+            print(json.dumps({k: {"title": v.get("title"), "appliesTo": v.get("appliesTo")}
+                              for k, v in rs.rules.items()}, ensure_ascii=False, indent=2))
+        else:
+            bundle = load_bundle(a.bundle)
+            checks = rs.check(bundle, a.system or bundle.profile)
+            print(theory_rules.summarize(checks))
+            print(json.dumps([c.to_dict() for c in checks], ensure_ascii=False, indent=2))
+    elif a.cmd == "skeleton":
+        from . import skeleton
+        sk = skeleton.parse(a.file)
+        if a.sk_cmd == "plan":
+            blocks = skeleton.plan(sk, a.block)
+            paths = skeleton.write_tasks(sk, a.out_dir, a.block)
+            print(json.dumps({"skeleton": sk.to_dict(), "blocks": blocks,
+                              "tasks": paths, "estimate": skeleton.estimate(blocks)},
+                             ensure_ascii=False, indent=2))
+        else:
+            files = sorted(Path(a.dir).glob("*.txt"))
+            res = skeleton.assemble([f.read_text(encoding="utf-8") for f in files],
+                                    sk, reg, strict=True)
+            write(a.out, res.pop("text"))
+            print(json.dumps(res, ensure_ascii=False, indent=2))
     elif a.cmd == "tokenize":
         write(a.out, " ".join(bridge.tokenize(load_bundle(a.bundle))))
     elif a.cmd == "corpus-build":

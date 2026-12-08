@@ -1,0 +1,93 @@
+"""出版级分页（子系统 C 的第二个天花板：单张无限长图）。
+
+超长乐谱渲染成一张 2400×20000 的 PNG，任何阅读器都会缩到看不清；打印更不可能。
+本模块只负责"页面预算"这件确定性的事：
+
+  * 标准 A4 / Letter 在给定 DPI 下的像素尺寸与页边距；
+  * 每页能放几个系统（按行高预算算，不是写死）；
+  * 多张 PNG 合成一份多页 PDF（Pillow 就能做，不引入 LaTeX / Cairo）。
+
+排版仍由 render_piano 负责——这里不画一个音符。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Iterable, Sequence
+
+
+@dataclass(frozen=True)
+class PageSpec:
+    name: str = "A4"
+    width: int = 2480          # 210mm @ 300dpi
+    height: int = 3508         # 297mm @ 300dpi
+    margin_x: int = 170
+    margin_top: int = 150
+    margin_bottom: int = 150
+    header_height: int = 230   # 首页标题区
+    running_header: int = 90   # 续页页眉
+    footer_height: int = 90
+    system_gap: int = 46
+    dpi: int = 300
+
+    @property
+    def usable_width(self) -> int:
+        return self.width - 2 * self.margin_x
+
+    def systems_per_page(self, system_height: int) -> int:
+        """一行大谱表要占多高，一页就放几个系统。"""
+        top = self.margin_top + self.header_height
+        bottom = self.height - self.margin_bottom - self.footer_height
+        room = max(0, bottom - top)
+        return max(1, int((room + self.system_gap) // (system_height + self.system_gap)))
+
+
+A4 = PageSpec()
+LETTER = PageSpec("Letter", 2550, 3300, margin_x=160, margin_top=140,
+                  margin_bottom=140, header_height=210)
+A4_LANDSCAPE = PageSpec("A4-landscape", 3508, 2480, margin_x=150, margin_top=120,
+                        margin_bottom=120, header_height=180, running_header=70,
+                        footer_height=80, system_gap=36)
+
+
+def get_page(name: str | None) -> PageSpec:
+    key = str(name or "a4").strip().lower()
+    if key in ("letter", "us-letter"):
+        return LETTER
+    if key in ("a4-landscape", "landscape", "a4l"):
+        return A4_LANDSCAPE
+    return A4
+
+
+def plan_pages(n_systems: int, per_page: int) -> list[tuple[int, int]]:
+    """把系统下标切成页，返回 [(start, end))。最后一页可以不满。"""
+    per_page = max(1, int(per_page))
+    return [(i, min(i + per_page, n_systems)) for i in range(0, max(0, n_systems), per_page)]
+
+
+def write_pdf(png_paths: Sequence[str | Path], pdf_path: str | Path,
+              dpi: int = 300) -> Path:
+    """多页 PDF：每页一张 300dpi 位图，尺寸由图片本身决定。"""
+    from PIL import Image
+
+    paths = [Path(p) for p in png_paths]
+    if not paths:
+        raise ValueError("没有可合成的页面图片")
+    frames = []
+    for p in paths:
+        im = Image.open(p).convert("RGB")
+        frames.append(im)
+    out = Path(pdf_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    frames[0].save(out, format="PDF", save_all=True, append_images=frames[1:],
+                   resolution=float(dpi))
+    return out
+
+
+def summary(page: PageSpec, n_systems: int, system_height: int) -> dict:
+    per = page.systems_per_page(system_height)
+    pages = plan_pages(n_systems, per)
+    return {"page": page.name, "size": [page.width, page.height], "dpi": page.dpi,
+            "systems": n_systems, "systemsPerPage": per, "pages": len(pages),
+            "layout": pages}

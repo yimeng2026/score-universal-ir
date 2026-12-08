@@ -1,0 +1,22 @@
+{
+  "id": "jianpu",
+  "title": "简谱：五声旋法的级数约束",
+  "appliesTo": [
+    "jianpu"
+  ],
+  "checks": [
+    {
+      "kind": "degreeRange",
+      "field": "degree",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "kind": "maxLeap",
+      "field": "degree",
+      "max": 5,
+      "label": "级数跨度",
+      "note": "五声旋律里超过五级的跳进很罕见，多半是记谱或演唱版本的问题。"
+    }
+  ]
+}

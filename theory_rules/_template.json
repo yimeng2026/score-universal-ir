@@ -1,0 +1,21 @@
+{
+  "id": "my-notation",
+  "title": "新记谱法的乐理约束（模板）",
+  "appliesTo": [
+    "my-notation"
+  ],
+  "checks": [
+    {
+      "kind": "degreeRange",
+      "field": "scaleStep",
+      "min": 1,
+      "max": 7
+    },
+    {
+      "kind": "range",
+      "field": "fret",
+      "min": 0,
+      "max": 24
+    }
+  ]
+}
