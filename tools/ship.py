@@ -73,7 +73,11 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
 
 def allowed(path: str) -> bool:
     """白名单判定。故意从严：不在名单里的东西不进历史。"""
-    p = path.replace("\\", "/").lstrip("./")
+    # 注意：不能用 lstrip("./")。lstrip 剥的是**字符集**不是前缀，".gitignore"
+    # 会被剥成 "gitignore"，于是这个文件永远进不了提交 —— 而它恰好是挡凭据的那一道。
+    p = path.replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
     if not p:
         return False
     if p.startswith(("artifacts/", "build/", ".pytest_cache/")):

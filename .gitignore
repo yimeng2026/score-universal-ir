@@ -14,3 +14,10 @@ artifacts/
 
 # 临时构建目录（预览图、裁切、组装中间件）
 build/
+
+# 凭据：绝不入库。这个仓库已经有「PAT 明文进历史」的先例，不能再有第二次。
+.env
+.env.*
+*.key.json
+keys.json
+secrets.json

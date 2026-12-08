@@ -8,6 +8,16 @@
 
 ---
 
+## 2026-12-08 18:06 · 修复白名单的 lstrip 陷阱：.gitignore 一直没能进仓库
+3 文件 · 381 项测试通过
+
+- allowed() 用 lstrip("./") 去前缀，而 lstrip 剥的是字符集 —— ".gitignore" 被剥成 "gitignore"，与白名单里的名字对不上，于是这个文件每次交付都被静默跳过
+- 而它恰好是挡 .env / keys.json 的那一道：一个判据剥错了对象，最该进仓库的文件反而永远进不去
+
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，241 KB，对象图自检通过
+
 ## 2026-12-08 18:04 · v2.8.0：《夜航》92 小节 + 动机统计：把「连贯」变成可数的数字
 81 文件 · 381 项测试通过
 
