@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接 + 统一乐谱图片输出",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -12,28 +12,79 @@
       "key": "规则即数据。引擎不含任何谱式特判；新增乐谱只需 rules/<id>.json（见 rules/_template.json），零代码改动。",
       "losslessDefinition": "无损 = 字面谱面逐行/逐点可还原（surface + _line + sha256）+ 记谱意图结构化（analysis）。不指还原成同一种声音。",
       "guarantee": "解码失败或未知谱式自动 passthrough 字面保底，因此字面层 100% 无损；语义层按规则渐进增强。",
-      "commands": ["rules", "rule-add", "compile", "decompile", "roundtrip", "validate"]
+      "commands": [
+        "rules",
+        "rule-add",
+        "compile",
+        "decompile",
+        "roundtrip",
+        "validate"
+      ],
+      "structExtensions": {
+        "decoder.stack": "纵向叠置（和弦）：声明分隔符即可，如 {separator: '+'}，往返用同一分隔符拼回",
+        "line.voiceKey": "声部段标记：如 '# voice: rh'，后续事件归属该声部；段标记在反编译时原样还原"
+      }
     },
     "B_ai_bridge": {
       "goal": "连接通用语料库与 AI 大模型，使模型直接听懂乐谱、同时使用不同乐谱进行训练和创作",
       "implementation": "scoreir/bridge.py",
       "key": "统一 token 词表 + 跨谱式语义锚点 <A:...>。同一 anchor 出现在不同谱式的 token 流中，模型由此学到跨谱式等价。",
-      "trainingTasks": ["compile", "decompile", "translate", "continue", "rule_induction", "anchor_match"],
-      "commands": ["tokenize", "corpus-build", "train", "create", "tools", "schema"]
+      "trainingTasks": [
+        "compile",
+        "decompile",
+        "translate",
+        "continue",
+        "rule_induction",
+        "anchor_match"
+      ],
+      "commands": [
+        "tokenize",
+        "corpus-build",
+        "train",
+        "create",
+        "tools",
+        "schema"
+      ]
     },
     "C_unified_image_output": {
       "goal": "把 IR 渲染为版式统一、简洁且表示完整的乐谱图片（PNG/SVG），并使大模型只输出图片",
       "implementation": "scoreir/renderer.py + scoreir/visual_spec.py + scoreir/ai_output_guard.py",
-      "key": "一套画布与三段式版面贯穿 10 种记谱法；每种谱式有完整性契约；调试字段永不进入画面，ir_sha256 隐式写入 PNG tEXt / SVG metadata。",
-      "rendererKinds": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"],
-      "notationProfiles": ["cmn", "jianpu", "tab", "jianzipu", "gongche", "gonggu", "figuredbass", "neume", "sargam", "graphic"],
+      "key": "一套画布与三段式版面贯穿 12 种记谱法；每种谱式有完整性契约；调试字段永不进入画面，ir_sha256 隐式写入 PNG tEXt / SVG metadata。大谱表走独立后端。",
+      "rendererKinds": [
+        "staff",
+        "jianpu",
+        "tab",
+        "jianzipu",
+        "grid_symbol",
+        "graphic",
+        "grand"
+      ],
+      "notationProfiles": [
+        "cmn",
+        "jianpu",
+        "tab",
+        "jianzipu",
+        "gongche",
+        "gonggu",
+        "figuredbass",
+        "neume",
+        "sargam",
+        "graphic",
+        "piano"
+      ],
       "imageContract": {
         "systemPrompt": "IMAGE_ONLY_SYSTEM_PROMPT",
-        "tools": ["scoreir_render_score_image", "scoreir_translate_and_render"],
+        "tools": [
+          "scoreir_render_score_image",
+          "scoreir_translate_and_render"
+        ],
         "guard": "AIResponseGuard.enforce_or_recover"
       },
       "pngFallback": "Pillow → Inkscape → rsvg-convert → ImageMagick → SVG（degraded 标记）",
-      "commands": ["render", "render-batch"]
+      "commands": [
+        "render",
+        "render-batch"
+      ]
     }
   },
   "directory": {
@@ -46,12 +97,16 @@
     "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）",
     "examples/": "5 种谱式样例 bundle 与实测 PNG/SVG 渲染图",
     "tests/": "渲染器、AI 拦截器与真实语料回归测试",
-    "docs/": "架构与改进方案"
+    "docs/": "架构与改进方案",
+    "corpus/sources.json": "每份谱料的来源与许可登记（批量入库前的过滤依据）",
+    "corpus/expand.py": "批量写入新谱料并同步登记许可",
+    "compositions/": "创作脚本：把明确的音乐决定（调性/曲式/和声/织体）展开为谱面文本"
   },
   "quickstart": [
     "python -m scoreir.cli about",
     "python -m scoreir.cli demo",
     "python -m scoreir.cli rule-add rules/my-notation.json",
+    "python compositions/december_rain.py",
     "python -m scoreir.cli compile corpus/scores/jianzipu/xianweng.txt --system jianzipu --out out.json",
     "python -m scoreir.cli decompile out.json",
     "python -m scoreir.cli corpus-build",
@@ -61,11 +116,57 @@
     "python -m scoreir.cli render-batch corpus/ir -o out_images -f svg"
   ],
   "externalCorpusSources": [
-    {"name": "IMSLP / Petrucci", "license": "Public Domain 为主，混合 CC BY-SA，需逐份核验"},
-    {"name": "OpenScore (MuseScore + IMSLP)", "license": "CC0", "format": "MusicXML"},
-    {"name": "KernScores / Humdrum **kern", "license": "开放研究用途", "format": "Humdrum"},
-    {"name": "MuseData (CCARH)", "license": "研究用途", "format": "MuseData"},
-    {"name": "github.com/xtykc/guqin", "license": "见仓库", "note": "古琴减字谱本体 / 词表 / KG-RAG"}
+    {
+      "name": "IMSLP / Petrucci",
+      "license": "Public Domain 为主，混合 CC BY-SA，需逐份核验"
+    },
+    {
+      "name": "OpenScore (MuseScore + IMSLP)",
+      "license": "CC0",
+      "format": "MusicXML"
+    },
+    {
+      "name": "KernScores / Humdrum **kern",
+      "license": "开放研究用途",
+      "format": "Humdrum"
+    },
+    {
+      "name": "MuseData (CCARH)",
+      "license": "研究用途",
+      "format": "MuseData"
+    },
+    {
+      "name": "github.com/xtykc/guqin",
+      "license": "见仓库",
+      "note": "古琴减字谱本体 / 词表 / KG-RAG"
+    }
   ],
-  "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。"
+  "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
+  "corpus": {
+    "scores": 45,
+    "systems": 11,
+    "trainingSamples": 232,
+    "vocabTokens": 532,
+    "tasks": [
+      "compile",
+      "decompile",
+      "translate",
+      "continue",
+      "rule_induction",
+      "anchor_match"
+    ]
+  },
+  "compositions": [
+    {
+      "title": "十二月的雨",
+      "file": "corpus/scores/piano/december-rain.txt",
+      "key": "A minor",
+      "meter": "3/4",
+      "tempo": "Andante cantabile ♩=72",
+      "form": "A-A'-B-A''-Coda",
+      "measures": 36,
+      "license": "CC0",
+      "generator": "compositions/december_rain.py"
+    }
+  ]
 }

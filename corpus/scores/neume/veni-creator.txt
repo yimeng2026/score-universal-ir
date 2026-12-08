@@ -1,0 +1,13 @@
+# title: Veni Creator Spiritus（纽姆片段）
+# mode: Dorian
+# clef: Treble
+# note: 纽姆谱只记轮廓与分组，不记绝对音高
+punctum syllable=Ve d=1/4
+pes syllable=ni d=1/2
+clivis syllable=Crea d=1/4
+torculus syllable=tor d=1/2
+|
+virga syllable=Spi d=1/4
+climacus syllable=ri d=1/4
+scandicus syllable=tus d=1/4
+porrectus syllable=Al d=1/4

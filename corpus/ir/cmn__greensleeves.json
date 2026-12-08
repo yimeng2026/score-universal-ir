@@ -1,0 +1,785 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0",
+    "displayName": "通用五线谱（CMN）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "CMN · 五线谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "pitch",
+        "duration",
+        "accidental",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/cmn/greensleeves.txt",
+      "mediaType": "text/plain",
+      "sha256": "a9e70e281923b8d6d7a9f1b288490a059434d9f531b7edc0fed9ed949080d17f",
+      "inlineText": "# title: 绿袖子（民歌改编）\n# key: A minor\n# time: 6/8\n# tempo: ♩.=60\n# clef: treble\n# note: 民歌旋律的记谱示例，非校勘定本\nA4 d=3/8\nC5 d=1/8\nD5 d=1/8\nE5 d=3/8\nF5 d=1/8\nE5 d=1/8\n|\nD5 d=1/8\nB4 d=1/8\nG4 d=3/8\nA4 d=1/8\nB4 d=1/8\nC5 d=1/8\nB4 d=3/8\nA4 d=3/8\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "绿袖子（民歌改编）"
+      },
+      "surface": "# title: 绿袖子（民歌改编）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "A minor"
+      },
+      "surface": "# key: A minor",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "6/8"
+      },
+      "surface": "# time: 6/8",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩.=60"
+      },
+      "surface": "# tempo: ♩.=60",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "treble"
+      },
+      "surface": "# clef: treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "民歌旋律的记谱示例，非校勘定本"
+      },
+      "surface": "# note: 民歌旋律的记谱示例，非校勘定本",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0007",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "A4 d=3/8"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.3/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0008",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C5 d=1/8"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0009",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "D5 d=1/8"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0010",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "E5 d=3/8"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.3/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0011",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F5 d=1/8"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0012",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E5 d=1/8"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0013",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0014",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "D5 d=1/8"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0015",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "B4 d=1/8"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0016",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "G4 d=3/8"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.3/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0017",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A4 d=1/8"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0018",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "B4 d=1/8"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0019",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C5 d=1/8"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0020",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "B4 d=3/8"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.3/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0021",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "A4 d=3/8"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.3/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0022",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/greensleeves.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "greensleeves",
+    "lineCount": 22
+  }
+}

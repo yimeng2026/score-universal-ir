@@ -1,0 +1,580 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "tab",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "tab",
+    "version": "1.0.0",
+    "displayName": "六线谱 / TAB",
+    "family": "action",
+    "nodeType": "tabEvent",
+    "strategy": "regex",
+    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。",
+    "render": {
+      "rendererKind": "tab",
+      "badgeLabel": "TAB · 六线谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "string",
+        "fret",
+        "duration",
+        "technique"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+      "mediaType": "text/plain",
+      "sha256": "df6f45ab71346ad2ab2a369d294ec9ff51962374fc520c15eb41b8e7f108abf9",
+      "inlineText": "# title: 十二小节布鲁斯\n# tuning: E A D G B E\n# time: 4/4\n# tempo: ♩=88\n# note: 原创 RIFF，用于训练把位与技巧标记\ns5f0 d=1/4\ns5f0 d=1/8\ns5f3 d=1/8\ns4f2 d=1/4\ns4f2 d=1/4\n|\ns3f0 d=1/4\ns3f0 d=1/8\ns3f3 d=1/8\ns2f2 d=1/4\ns2f2 d=1/4\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "十二小节布鲁斯"
+      },
+      "surface": "# title: 十二小节布鲁斯",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tuning",
+        "value": "E A D G B E"
+      },
+      "surface": "# tuning: E A D G B E",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=88"
+      },
+      "surface": "# tempo: ♩=88",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "原创 RIFF，用于训练把位与技巧标记"
+      },
+      "surface": "# note: 原创 RIFF，用于训练把位与技巧标记",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0006",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s5f0",
+        "_literals": {},
+        "string": 5,
+        "fret": 0,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s5f0 d=1/4"
+      },
+      "surface": "s5f0",
+      "anchor": {
+        "gesture": "g.tab.s5.f0",
+        "position": "tab.5.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0007",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s5f0",
+        "_literals": {},
+        "string": 5,
+        "fret": 0,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "s5f0 d=1/8"
+      },
+      "surface": "s5f0",
+      "anchor": {
+        "gesture": "g.tab.s5.f0",
+        "position": "tab.5.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0008",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s5f3",
+        "_literals": {},
+        "string": 5,
+        "fret": 3,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "s5f3 d=1/8"
+      },
+      "surface": "s5f3",
+      "anchor": {
+        "gesture": "g.tab.s5.f3",
+        "position": "tab.5.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0009",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s4f2",
+        "_literals": {},
+        "string": 4,
+        "fret": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s4f2 d=1/4"
+      },
+      "surface": "s4f2",
+      "anchor": {
+        "gesture": "g.tab.s4.f2",
+        "position": "tab.4.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0010",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s4f2",
+        "_literals": {},
+        "string": 4,
+        "fret": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s4f2 d=1/4"
+      },
+      "surface": "s4f2",
+      "anchor": {
+        "gesture": "g.tab.s4.f2",
+        "position": "tab.4.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0011",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0012",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s3f0",
+        "_literals": {},
+        "string": 3,
+        "fret": 0,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s3f0 d=1/4"
+      },
+      "surface": "s3f0",
+      "anchor": {
+        "gesture": "g.tab.s3.f0",
+        "position": "tab.3.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0013",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s3f0",
+        "_literals": {},
+        "string": 3,
+        "fret": 0,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "s3f0 d=1/8"
+      },
+      "surface": "s3f0",
+      "anchor": {
+        "gesture": "g.tab.s3.f0",
+        "position": "tab.3.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0014",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s3f3",
+        "_literals": {},
+        "string": 3,
+        "fret": 3,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "s3f3 d=1/8"
+      },
+      "surface": "s3f3",
+      "anchor": {
+        "gesture": "g.tab.s3.f3",
+        "position": "tab.3.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0015",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s2f2",
+        "_literals": {},
+        "string": 2,
+        "fret": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s2f2 d=1/4"
+      },
+      "surface": "s2f2",
+      "anchor": {
+        "gesture": "g.tab.s2.f2",
+        "position": "tab.2.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0016",
+      "type": "tabEvent",
+      "system": "tab",
+      "analysis": {
+        "_surface": "s2f2",
+        "_literals": {},
+        "string": 2,
+        "fret": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "s2f2 d=1/4"
+      },
+      "surface": "s2f2",
+      "anchor": {
+        "gesture": "g.tab.s2.f2",
+        "position": "tab.2.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "tab",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0017",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/twelve-bar-blues.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "twelve-bar-blues",
+    "lineCount": 17
+  }
+}

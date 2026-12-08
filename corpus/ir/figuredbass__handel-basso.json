@@ -1,0 +1,529 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "figuredbass",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "figuredbass",
+    "version": "1.0.0",
+    "displayName": "数字低音 / 通奏低音",
+    "family": "harmony",
+    "nodeType": "figuredBass",
+    "strategy": "regex",
+    "description": "低音音名 + 数字标记；只给和声骨架，填充由演奏者即兴。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "FIGURED BASS · 数字低音",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time"
+      ],
+      "requiredEventFields": [
+        "bass",
+        "figures",
+        "duration"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/figuredbass/handel-basso.txt",
+      "mediaType": "text/plain",
+      "sha256": "7b4ff0cbf901d07afa9f4f713a462bd4e74310bebba59e2c38cd112d3ae8aa49",
+      "inlineText": "# title: 亨德尔式低音骨架\n# key: G Major\n# time: 4/4\n# clef: Bass\n# note: 通奏低音的常见进行（I-vi-IV-V）\nG2 fig=5/3 d=1/2\nD3 fig=5/3 d=1/2\nE3 fig=6 d=1/2\nB2 fig=6/4 d=1/2\n|\nC3 fig=5/3 d=1/2\nG2 fig=5/3 d=1/2\nD3 fig=7 d=1/2\nG2 fig=5/3 d=1/2\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "亨德尔式低音骨架"
+      },
+      "surface": "# title: 亨德尔式低音骨架",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "G Major"
+      },
+      "surface": "# key: G Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "Bass"
+      },
+      "surface": "# clef: Bass",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "通奏低音的常见进行（I-vi-IV-V）"
+      },
+      "surface": "# note: 通奏低音的常见进行（I-vi-IV-V）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0006",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=5/3 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0007",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "bassNote": "D",
+        "octave": 3,
+        "bassMidi": 50,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 fig=5/3 d=1/2"
+      },
+      "surface": "D3",
+      "anchor": {
+        "bass": "p.50",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0008",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "bassNote": "E",
+        "octave": 3,
+        "bassMidi": 52,
+        "fig": "6",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "6"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 fig=6 d=1/2"
+      },
+      "surface": "E3",
+      "anchor": {
+        "bass": "p.52",
+        "harmony": "h.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0009",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "B2",
+        "_literals": {},
+        "bassNote": "B",
+        "octave": 2,
+        "bassMidi": 47,
+        "fig": "6/4",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "6/4"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B2 fig=6/4 d=1/2"
+      },
+      "surface": "B2",
+      "anchor": {
+        "bass": "p.47",
+        "harmony": "h.6/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0010",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0011",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "bassNote": "C",
+        "octave": 3,
+        "bassMidi": 48,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 fig=5/3 d=1/2"
+      },
+      "surface": "C3",
+      "anchor": {
+        "bass": "p.48",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0012",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=5/3 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0013",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "bassNote": "D",
+        "octave": 3,
+        "bassMidi": 50,
+        "fig": "7",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "7"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 fig=7 d=1/2"
+      },
+      "surface": "D3",
+      "anchor": {
+        "bass": "p.50",
+        "harmony": "h.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0014",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=5/3 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/handel-basso.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "handel-basso",
+    "lineCount": 14
+  }
+}

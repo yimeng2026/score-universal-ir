@@ -1,0 +1,523 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "sargam",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "sargam",
+    "version": "1.0.0",
+    "displayName": "印度 Sargam",
+    "family": "pitch-relative",
+    "nodeType": "sargamNote",
+    "strategy": "vocab",
+    "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。",
+    "render": {
+      "rendererKind": "jianpu",
+      "badgeLabel": "SARGAM · 萨尔甘",
+      "requiredHeaderFields": [
+        "title",
+        "raga",
+        "tala",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "swara",
+        "octave",
+        "ornament",
+        "matra"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "syllable": {
+        "Sa": {
+          "syllable": "Sa",
+          "scaleStep": 1
+        },
+        "Re": {
+          "syllable": "Re",
+          "scaleStep": 2
+        },
+        "Ga": {
+          "syllable": "Ga",
+          "scaleStep": 3
+        },
+        "Ma": {
+          "syllable": "Ma",
+          "scaleStep": 4
+        },
+        "Pa": {
+          "syllable": "Pa",
+          "scaleStep": 5
+        },
+        "Dha": {
+          "syllable": "Dha",
+          "scaleStep": 6
+        },
+        "Ni": {
+          "syllable": "Ni",
+          "scaleStep": 7
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/sargam/raga-bhairav.txt",
+      "mediaType": "text/plain",
+      "sha256": "7b961b34f2599049bfd3ab9e4c8de814938eae49632eebb6392650be5bef5d41",
+      "inlineText": "# title: Raga Bhairav 上行\n# raga: Bhairav\n# tala: Teentaal\n# tempo: ♩=72\n# note: 用 Sa Re Ga Ma Pa Dha Ni 记相对音级\nSa d=1/4\nRe d=1/4\nGa d=1/4\nMa d=1/4\n|\nPa d=1/4\nDha d=1/4\nNi d=1/4\nSa d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "Raga Bhairav 上行"
+      },
+      "surface": "# title: Raga Bhairav 上行",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "raga",
+        "value": "Bhairav"
+      },
+      "surface": "# raga: Bhairav",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tala",
+        "value": "Teentaal"
+      },
+      "surface": "# tala: Teentaal",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=72"
+      },
+      "surface": "# tempo: ♩=72",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "用 Sa Re Ga Ma Pa Dha Ni 记相对音级"
+      },
+      "surface": "# note: 用 Sa Re Ga Ma Pa Dha Ni 记相对音级",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0006",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Sa",
+        "_literals": {
+          "syllable": "Sa"
+        },
+        "syllable": "Sa",
+        "scaleStep": 1,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Sa d=1/4"
+      },
+      "surface": "Sa",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0007",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Re",
+        "_literals": {
+          "syllable": "Re"
+        },
+        "syllable": "Re",
+        "scaleStep": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Re d=1/4"
+      },
+      "surface": "Re",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0008",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ga",
+        "_literals": {
+          "syllable": "Ga"
+        },
+        "syllable": "Ga",
+        "scaleStep": 3,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Ga d=1/4"
+      },
+      "surface": "Ga",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0009",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ma",
+        "_literals": {
+          "syllable": "Ma"
+        },
+        "syllable": "Ma",
+        "scaleStep": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Ma d=1/4"
+      },
+      "surface": "Ma",
+      "anchor": {
+        "pitch": "pc.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0010",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0011",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Pa",
+        "_literals": {
+          "syllable": "Pa"
+        },
+        "syllable": "Pa",
+        "scaleStep": 5,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Pa d=1/4"
+      },
+      "surface": "Pa",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0012",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Dha",
+        "_literals": {
+          "syllable": "Dha"
+        },
+        "syllable": "Dha",
+        "scaleStep": 6,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Dha d=1/4"
+      },
+      "surface": "Dha",
+      "anchor": {
+        "pitch": "pc.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0013",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Ni",
+        "_literals": {
+          "syllable": "Ni"
+        },
+        "syllable": "Ni",
+        "scaleStep": 7,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Ni d=1/4"
+      },
+      "surface": "Ni",
+      "anchor": {
+        "pitch": "pc.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0014",
+      "type": "sargamNote",
+      "system": "sargam",
+      "analysis": {
+        "_surface": "Sa",
+        "_literals": {
+          "syllable": "Sa"
+        },
+        "syllable": "Sa",
+        "scaleStep": 1,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "Sa d=1/4"
+      },
+      "surface": "Sa",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/raga-bhairav.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "sargam",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "raga-bhairav",
+    "lineCount": 14
+  }
+}

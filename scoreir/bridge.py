@@ -25,10 +25,15 @@ SYSTEM_PROMPT = """你是通用乐谱 IR 助手。乐谱以统一 IR 表示：
 
 
 def tokenize(bundle: IRBundle) -> list[str]:
-    """把任意谱式的 IR 编成统一 token 流（跨谱式同一词表）。"""
+    """把任意谱式的 IR 编成统一 token 流（跨谱式同一词表）。
+
+    和弦不展开成 JSON，而是压成 `<A:chord=c.60-64-67>` 这样的锚点；
+    声部只在切换时发一个 `<V:rh>`，避免每行重复占 token。
+    """
     tokens: list[str] = [f"<SYS:{bundle.profile}>"]
     rule = bundle.rule or {}
     tokens.append(f"<RULE:{rule.get('version', '0')}>")
+    current_voice = None
     for node in bundle.nodes:
         if node.type == "header":
             tokens.append(f"<HEADER:{node.analysis.get('key', '')}={node.analysis.get('value', '')}>")
@@ -36,10 +41,22 @@ def tokenize(bundle: IRBundle) -> list[str]:
         if node.type == "barline":
             tokens.append("<BAR>")
             continue
-        tokens.append(f"<EV:{node.type}>")
+        voice = node.analysis.get("voice")
+        if voice and voice != current_voice:
+            tokens.append(f"<V:{voice}>")
+            current_voice = voice
+        stacked = bool(node.analysis.get("_stack"))
+        tokens.append("<EV:chord>" if stacked else f"<EV:{node.type}>")
         analysis = public_analysis(node.analysis)
+        skip = {"voice"}
+        if stacked:
+            skip |= {"stack", "midiList", "noteCount"}
         for key in sorted(analysis):
+            if key in skip:
+                continue
             value = analysis[key]
+            if value in ("", None):
+                continue
             if isinstance(value, (dict, list)):
                 value = json.dumps(value, ensure_ascii=False, sort_keys=True)
             tokens.append(f"<F:{key}={value}>")

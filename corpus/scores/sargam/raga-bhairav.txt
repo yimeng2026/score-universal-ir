@@ -1,0 +1,14 @@
+# title: Raga Bhairav 上行
+# raga: Bhairav
+# tala: Teentaal
+# tempo: ♩=72
+# note: 用 Sa Re Ga Ma Pa Dha Ni 记相对音级
+Sa d=1/4
+Re d=1/4
+Ga d=1/4
+Ma d=1/4
+|
+Pa d=1/4
+Dha d=1/4
+Ni d=1/4
+Sa d=1/4

@@ -1,0 +1,506 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianzipu",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "jianzipu",
+    "version": "1.0.0",
+    "displayName": "古琴减字谱",
+    "family": "action",
+    "nodeType": "gesture",
+    "strategy": "composite",
+    "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。",
+    "render": {
+      "rendererKind": "jianzipu",
+      "badgeLabel": "JIANZIPU · 减字谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "mode"
+      ],
+      "requiredEventFields": [
+        "leftFinger",
+        "hui",
+        "technique",
+        "string"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "technique": {
+        "勾": "gou",
+        "挑": "tiao",
+        "抹": "mo",
+        "剔": "ti",
+        "托": "tuo",
+        "擘": "bo",
+        "打": "da",
+        "摘": "zhai"
+      },
+      "leftFinger": {
+        "大": "thumb",
+        "食": "index",
+        "中": "middle",
+        "名": "ring",
+        "无": "pinky"
+      },
+      "numeral": {
+        "一": 1,
+        "二": 2,
+        "三": 3,
+        "四": 4,
+        "五": 5,
+        "六": 6,
+        "七": 7,
+        "八": 8,
+        "九": 9,
+        "十": 10,
+        "十一": 11,
+        "十二": 12,
+        "十三": 13
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+      "mediaType": "text/plain",
+      "sha256": "efcf84d0188d49de58e43e76f32ca1f752e0dcb7780da07d0b93ef306304d798",
+      "inlineText": "# title: 阳关三叠（减字谱片段）\n# tuning: 正调 (C D F G A c d)\n# mode: 商音\n# note: 减字谱只记指法弦徽，不记精确时值；d 为打谱标注\n大九勾四 d=1/4\n中十挑五 d=1/4\n名十一抹六 d=1/2\n|\n食八勾三 d=1/4\n大七挑四 d=1/4\n中九勾五 d=1/4\n名十挑六 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "阳关三叠（减字谱片段）"
+      },
+      "surface": "# title: 阳关三叠（减字谱片段）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tuning",
+        "value": "正调 (C D F G A c d)"
+      },
+      "surface": "# tuning: 正调 (C D F G A c d)",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "商音"
+      },
+      "surface": "# mode: 商音",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "减字谱只记指法弦徽，不记精确时值；d 为打谱标注"
+      },
+      "surface": "# note: 减字谱只记指法弦徽，不记精确时值；d 为打谱标注",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0005",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "大九勾四",
+        "_literals": {
+          "leftFinger": "大",
+          "hui": "九",
+          "technique": "勾",
+          "string": "四"
+        },
+        "leftFinger": "thumb",
+        "hui": 9,
+        "technique": "gou",
+        "string": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "大九勾四 d=1/4"
+      },
+      "surface": "大九勾四",
+      "anchor": {
+        "gesture": "g.gou.s4.h9",
+        "string": "s.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0006",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "中十挑五",
+        "_literals": {
+          "leftFinger": "中",
+          "hui": "十",
+          "technique": "挑",
+          "string": "五"
+        },
+        "leftFinger": "middle",
+        "hui": 10,
+        "technique": "tiao",
+        "string": 5,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "中十挑五 d=1/4"
+      },
+      "surface": "中十挑五",
+      "anchor": {
+        "gesture": "g.tiao.s5.h10",
+        "string": "s.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0007",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "名十一抹六",
+        "_literals": {
+          "leftFinger": "名",
+          "hui": "十一",
+          "technique": "抹",
+          "string": "六"
+        },
+        "leftFinger": "ring",
+        "hui": 11,
+        "technique": "mo",
+        "string": 6,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "名十一抹六 d=1/2"
+      },
+      "surface": "名十一抹六",
+      "anchor": {
+        "gesture": "g.mo.s6.h11",
+        "string": "s.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0008",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0009",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "食八勾三",
+        "_literals": {
+          "leftFinger": "食",
+          "hui": "八",
+          "technique": "勾",
+          "string": "三"
+        },
+        "leftFinger": "index",
+        "hui": 8,
+        "technique": "gou",
+        "string": 3,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "食八勾三 d=1/4"
+      },
+      "surface": "食八勾三",
+      "anchor": {
+        "gesture": "g.gou.s3.h8",
+        "string": "s.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0010",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "大七挑四",
+        "_literals": {
+          "leftFinger": "大",
+          "hui": "七",
+          "technique": "挑",
+          "string": "四"
+        },
+        "leftFinger": "thumb",
+        "hui": 7,
+        "technique": "tiao",
+        "string": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "大七挑四 d=1/4"
+      },
+      "surface": "大七挑四",
+      "anchor": {
+        "gesture": "g.tiao.s4.h7",
+        "string": "s.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0011",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "中九勾五",
+        "_literals": {
+          "leftFinger": "中",
+          "hui": "九",
+          "technique": "勾",
+          "string": "五"
+        },
+        "leftFinger": "middle",
+        "hui": 9,
+        "technique": "gou",
+        "string": 5,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "中九勾五 d=1/4"
+      },
+      "surface": "中九勾五",
+      "anchor": {
+        "gesture": "g.gou.s5.h9",
+        "string": "s.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0012",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "名十挑六",
+        "_literals": {
+          "leftFinger": "名",
+          "hui": "十",
+          "technique": "挑",
+          "string": "六"
+        },
+        "leftFinger": "ring",
+        "hui": 10,
+        "technique": "tiao",
+        "string": 6,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "名十挑六 d=1/4"
+      },
+      "surface": "名十挑六",
+      "anchor": {
+        "gesture": "g.tiao.s6.h10",
+        "string": "s.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/jiuyang-sandie.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "jiuyang-sandie",
+    "lineCount": 12
+  }
+}

@@ -34,6 +34,17 @@ class OutputContractResult:
     ir_sha256: Optional[str] = None
 
 
+def _measure_count(bundle: Any, model: Any) -> int:
+    """大谱表按声部分段书写，通用小节模型会把两手各算一遍，这里按真实小节数返回。"""
+    if getattr(model.profile, "renderer_kind", "") == "grand":
+        try:
+            from .render_piano import build_pscore
+            return len(build_pscore(bundle).measures)
+        except Exception:
+            pass
+    return len(model.measures)
+
+
 class AIResponseGuard:
     """Validates and enforces that AI outputs are unified sheet music images."""
 
@@ -97,7 +108,7 @@ class AIResponseGuard:
             "file_path": str(out_path),
             "rule_id": model.rule_id,
             "title": model.title,
-            "measures": len(model.measures),
+            "measures": _measure_count(bundle, model),
             "ir_sha256": model.ir_sha256,
             "completeness": {
                 "required_header_fields": list(model.profile.required_header_fields),

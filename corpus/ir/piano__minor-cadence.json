@@ -1,0 +1,796 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "piano",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "piano",
+    "version": "1.0.0",
+    "displayName": "钢琴大谱表（双声部 + 和弦）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+    "render": {
+      "rendererKind": "grand",
+      "badgeLabel": "PIANO · 大谱表",
+      "requiredHeaderFields": [
+        "title",
+        "composer",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "noteName",
+        "octave",
+        "duration",
+        "voice"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/piano/minor-cadence.txt",
+      "mediaType": "text/plain",
+      "sha256": "685aef6944736400e97ce313300489d12462c09bbf1f8cc5f3cfd23698bb3304",
+      "inlineText": "# title: 小调终止式\n# composer: ScoreIR\n# key: A minor\n# time: 4/4\n# tempo: Adagio  ♩=60\n# voices: rh,lh\n# note: 检验 G# 的临时升号与低音谱号加线\n# voice: rh\nE5 d=1/2\nD5 d=1/4\nC5 d=1/4\n|\nB4 d=1/2\nG#4 d=1/4\nA4 d=1/4\n|\n# voice: lh\nA2+E3+A3+C4 d=1\n|\nE2+B2+E3+G#3 d=1/2\nA2+E3+A3+C4 d=1/2\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "小调终止式"
+      },
+      "surface": "# title: 小调终止式",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "composer",
+        "value": "ScoreIR"
+      },
+      "surface": "# composer: ScoreIR",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "A minor"
+      },
+      "surface": "# key: A minor",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "Adagio  ♩=60"
+      },
+      "surface": "# tempo: Adagio  ♩=60",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voices",
+        "value": "rh,lh"
+      },
+      "surface": "# voices: rh,lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0007",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "检验 G# 的临时升号与低音谱号加线"
+      },
+      "surface": "# note: 检验 G# 的临时升号与低音谱号加线",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0008",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "rh",
+        "voice": "rh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: rh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0009",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E5 d=1/2",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0010",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0011",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0012",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0013",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B4 d=1/2",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0014",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G#4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 68,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G#4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G#4",
+      "anchor": {
+        "pitch": "p.68",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0015",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0016",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0017",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "lh",
+        "voice": "lh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0018",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2+E3+A3+C4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 2,
+            "midi": 45
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 3,
+            "midi": 52
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 3,
+            "midi": 57
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 4,
+            "midi": 60
+          }
+        ],
+        "noteCount": 4,
+        "midiList": [
+          45,
+          52,
+          57,
+          60
+        ],
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "A2+E3+A3+C4 d=1",
+        "voice": "lh"
+      },
+      "surface": "A2+E3+A3+C4",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1",
+        "chord": "c.45-52-57-60"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0019",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0020",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E2+B2+E3+G#3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 2,
+            "midi": 40
+          },
+          {
+            "noteName": "B",
+            "accidental": "",
+            "octave": 2,
+            "midi": 47
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 3,
+            "midi": 52
+          },
+          {
+            "noteName": "G",
+            "accidental": "#",
+            "octave": 3,
+            "midi": 56
+          }
+        ],
+        "noteCount": 4,
+        "midiList": [
+          40,
+          47,
+          52,
+          56
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 2,
+        "midi": 40,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E2+B2+E3+G#3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E2+B2+E3+G#3",
+      "anchor": {
+        "pitch": "p.40",
+        "time": "t.1/2",
+        "chord": "c.40-47-52-56"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0021",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2+E3+A3+C4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 2,
+            "midi": 45
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 3,
+            "midi": 52
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 3,
+            "midi": 57
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 4,
+            "midi": 60
+          }
+        ],
+        "noteCount": 4,
+        "midiList": [
+          45,
+          52,
+          57,
+          60
+        ],
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2+E3+A3+C4 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2+E3+A3+C4",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2",
+        "chord": "c.45-52-57-60"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0022",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/minor-cadence.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "minor-cadence",
+    "lineCount": 22
+  }
+}

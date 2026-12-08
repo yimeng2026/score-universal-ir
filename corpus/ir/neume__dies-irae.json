@@ -1,0 +1,569 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "neume",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "neume",
+    "version": "1.0.0",
+    "displayName": "纽姆谱",
+    "family": "contour",
+    "nodeType": "neume",
+    "strategy": "vocab",
+    "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "NEUME · 纽姆谱",
+      "requiredHeaderFields": [
+        "title",
+        "mode",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "neumeType",
+        "pitches",
+        "syllable"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "neume": {
+        "punctum": {
+          "neumeType": "punctum",
+          "contour": "flat",
+          "components": 1
+        },
+        "virga": {
+          "neumeType": "virga",
+          "contour": "flat",
+          "components": 1
+        },
+        "pes": {
+          "neumeType": "pes",
+          "contour": "up",
+          "components": 2
+        },
+        "clivis": {
+          "neumeType": "clivis",
+          "contour": "down",
+          "components": 2
+        },
+        "scandicus": {
+          "neumeType": "scandicus",
+          "contour": "up-up",
+          "components": 3
+        },
+        "climacus": {
+          "neumeType": "climacus",
+          "contour": "down",
+          "components": 3
+        },
+        "torculus": {
+          "neumeType": "torculus",
+          "contour": "up-down",
+          "components": 3
+        },
+        "porrectus": {
+          "neumeType": "porrectus",
+          "contour": "down-up",
+          "components": 3
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/neume/dies-irae.txt",
+      "mediaType": "text/plain",
+      "sha256": "865d61da5036e75241d8a76ed16112412beda615fa39ae483802c9766894f049",
+      "inlineText": "# title: Dies Irae（纽姆片段）\n# mode: Dorian\n# clef: Treble\n# note: 纽姆谱只记轮廓与分组，不记绝对音高\npunctum syllable=Di d=1/4\npunctum syllable=es d=1/4\npes syllable=ir d=1/2\nclivis syllable=ae d=1/4\n|\ntorculus syllable=Di d=1/4\nclivis syllable=es d=1/4\nporrectus syllable=il d=1/4\npunctum syllable=la d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "Dies Irae（纽姆片段）"
+      },
+      "surface": "# title: Dies Irae（纽姆片段）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "Dorian"
+      },
+      "surface": "# mode: Dorian",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "Treble"
+      },
+      "surface": "# clef: Treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "纽姆谱只记轮廓与分组，不记绝对音高"
+      },
+      "surface": "# note: 纽姆谱只记轮廓与分组，不记绝对音高",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0005",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "punctum",
+        "_literals": {
+          "neume": "punctum"
+        },
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1,
+        "neume": "punctum",
+        "syllable": "Di",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Di"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "punctum syllable=Di d=1/4"
+      },
+      "surface": "punctum",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0006",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "punctum",
+        "_literals": {
+          "neume": "punctum"
+        },
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1,
+        "neume": "punctum",
+        "syllable": "es",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "es"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "punctum syllable=es d=1/4"
+      },
+      "surface": "punctum",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0007",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "pes",
+        "_literals": {
+          "neume": "pes"
+        },
+        "neumeType": "pes",
+        "contour": "up",
+        "components": 2,
+        "neume": "pes",
+        "syllable": "ir",
+        "d": "1/2",
+        "_kv": [
+          [
+            "syllable",
+            "ir"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "pes syllable=ir d=1/2"
+      },
+      "surface": "pes",
+      "anchor": {
+        "contour": "c.up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0008",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "clivis",
+        "_literals": {
+          "neume": "clivis"
+        },
+        "neumeType": "clivis",
+        "contour": "down",
+        "components": 2,
+        "neume": "clivis",
+        "syllable": "ae",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "ae"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "clivis syllable=ae d=1/4"
+      },
+      "surface": "clivis",
+      "anchor": {
+        "contour": "c.down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0009",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0010",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "torculus",
+        "_literals": {
+          "neume": "torculus"
+        },
+        "neumeType": "torculus",
+        "contour": "up-down",
+        "components": 3,
+        "neume": "torculus",
+        "syllable": "Di",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Di"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "torculus syllable=Di d=1/4"
+      },
+      "surface": "torculus",
+      "anchor": {
+        "contour": "c.up-down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0011",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "clivis",
+        "_literals": {
+          "neume": "clivis"
+        },
+        "neumeType": "clivis",
+        "contour": "down",
+        "components": 2,
+        "neume": "clivis",
+        "syllable": "es",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "es"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "clivis syllable=es d=1/4"
+      },
+      "surface": "clivis",
+      "anchor": {
+        "contour": "c.down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0012",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "porrectus",
+        "_literals": {
+          "neume": "porrectus"
+        },
+        "neumeType": "porrectus",
+        "contour": "down-up",
+        "components": 3,
+        "neume": "porrectus",
+        "syllable": "il",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "il"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "porrectus syllable=il d=1/4"
+      },
+      "surface": "porrectus",
+      "anchor": {
+        "contour": "c.down-up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0013",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "punctum",
+        "_literals": {
+          "neume": "punctum"
+        },
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1,
+        "neume": "punctum",
+        "syllable": "la",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "la"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "punctum syllable=la d=1/4"
+      },
+      "surface": "punctum",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/dies-irae.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "dies-irae",
+    "lineCount": 13
+  }
+}

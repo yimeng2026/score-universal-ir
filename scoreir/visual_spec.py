@@ -141,6 +141,14 @@ NOTATION_PROFILES: Dict[str, NotationVisualProfile] = {
         required_header_fields=("title", "duration", "ensemble"),
         required_event_fields=("shape", "register", "timeSpan", "dynamic"),
     ),
+    "piano": NotationVisualProfile(
+        rule_id="piano",
+        display_name="钢琴大谱表 (Grand Staff)",
+        badge_label="PIANO · 大谱表",
+        renderer_kind="grand",
+        required_header_fields=("title", "key", "time", "tempo", "composer"),
+        required_event_fields=("noteName", "octave", "duration", "voice", "dynamic"),
+    ),
 }
 
 
@@ -153,7 +161,7 @@ _OVERRIDE_FIELDS = {
     "omittedDebugFields": "omitted_debug_fields",
 }
 
-_RENDERER_KINDS = {"staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"}
+_RENDERER_KINDS = {"staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic", "grand"}
 
 
 def profile_from_rule(rule_id: str, render: Dict[str, Any] | None) -> NotationVisualProfile:

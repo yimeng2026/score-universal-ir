@@ -1,0 +1,529 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "figuredbass",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "figuredbass",
+    "version": "1.0.0",
+    "displayName": "数字低音 / 通奏低音",
+    "family": "harmony",
+    "nodeType": "figuredBass",
+    "strategy": "regex",
+    "description": "低音音名 + 数字标记；只给和声骨架，填充由演奏者即兴。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "FIGURED BASS · 数字低音",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time"
+      ],
+      "requiredEventFields": [
+        "bass",
+        "figures",
+        "duration"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/figuredbass/canon-basso.txt",
+      "mediaType": "text/plain",
+      "sha256": "1d7868702cd9190ca5f9c0dd449e7a5f27d187d8ebdb854da1c2a3a4987b22ad",
+      "inlineText": "# title: 卡农低音与数字低音\n# key: D Major\n# time: 4/4\n# clef: Bass\n# note: 数字表示上方三度叠置的骨架，演奏者现场填内声部\nD3 fig=5/3 d=1/2\nA2 fig=5/3 d=1/2\nB2 fig=6 d=1/2\nF#2 fig=6/4 d=1/2\n|\nG2 fig=5/3 d=1/2\nD2 fig=5/3 d=1/2\nG2 fig=5/3 d=1/2\nA2 fig=7 d=1/2\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "卡农低音与数字低音"
+      },
+      "surface": "# title: 卡农低音与数字低音",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "D Major"
+      },
+      "surface": "# key: D Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "Bass"
+      },
+      "surface": "# clef: Bass",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "数字表示上方三度叠置的骨架，演奏者现场填内声部"
+      },
+      "surface": "# note: 数字表示上方三度叠置的骨架，演奏者现场填内声部",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0006",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "bassNote": "D",
+        "octave": 3,
+        "bassMidi": 50,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 fig=5/3 d=1/2"
+      },
+      "surface": "D3",
+      "anchor": {
+        "bass": "p.50",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0007",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "A2",
+        "_literals": {},
+        "bassNote": "A",
+        "octave": 2,
+        "bassMidi": 45,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2 fig=5/3 d=1/2"
+      },
+      "surface": "A2",
+      "anchor": {
+        "bass": "p.45",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0008",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "B2",
+        "_literals": {},
+        "bassNote": "B",
+        "octave": 2,
+        "bassMidi": 47,
+        "fig": "6",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "6"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B2 fig=6 d=1/2"
+      },
+      "surface": "B2",
+      "anchor": {
+        "bass": "p.47",
+        "harmony": "h.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0009",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "F#2",
+        "_literals": {},
+        "bassNote": "F#",
+        "octave": 2,
+        "bassMidi": 42,
+        "fig": "6/4",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "6/4"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F#2 fig=6/4 d=1/2"
+      },
+      "surface": "F#2",
+      "anchor": {
+        "bass": "p.42",
+        "harmony": "h.6/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0010",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0011",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=5/3 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0012",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "D2",
+        "_literals": {},
+        "bassNote": "D",
+        "octave": 2,
+        "bassMidi": 38,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D2 fig=5/3 d=1/2"
+      },
+      "surface": "D2",
+      "anchor": {
+        "bass": "p.38",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0013",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "bassNote": "G",
+        "octave": 2,
+        "bassMidi": 43,
+        "fig": "5/3",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "5/3"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 fig=5/3 d=1/2"
+      },
+      "surface": "G2",
+      "anchor": {
+        "bass": "p.43",
+        "harmony": "h.5/3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "figuredbass.0014",
+      "type": "figuredBass",
+      "system": "figuredbass",
+      "analysis": {
+        "_surface": "A2",
+        "_literals": {},
+        "bassNote": "A",
+        "octave": 2,
+        "bassMidi": 45,
+        "fig": "7",
+        "d": "1/2",
+        "_kv": [
+          [
+            "fig",
+            "7"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2 fig=7 d=1/2"
+      },
+      "surface": "A2",
+      "anchor": {
+        "bass": "p.45",
+        "harmony": "h.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/figuredbass/canon-basso.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "figuredbass",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "canon-basso",
+    "lineCount": 14
+  }
+}

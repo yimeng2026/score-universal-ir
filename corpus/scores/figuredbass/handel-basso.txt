@@ -1,0 +1,14 @@
+# title: 亨德尔式低音骨架
+# key: G Major
+# time: 4/4
+# clef: Bass
+# note: 通奏低音的常见进行（I-vi-IV-V）
+G2 fig=5/3 d=1/2
+D3 fig=5/3 d=1/2
+E3 fig=6 d=1/2
+B2 fig=6/4 d=1/2
+|
+C3 fig=5/3 d=1/2
+G2 fig=5/3 d=1/2
+D3 fig=7 d=1/2
+G2 fig=5/3 d=1/2

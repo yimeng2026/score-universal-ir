@@ -1,0 +1,17 @@
+# title: 十二小节布鲁斯
+# tuning: E A D G B E
+# time: 4/4
+# tempo: ♩=88
+# note: 原创 RIFF，用于训练把位与技巧标记
+s5f0 d=1/4
+s5f0 d=1/8
+s5f3 d=1/8
+s4f2 d=1/4
+s4f2 d=1/4
+|
+s3f0 d=1/4
+s3f0 d=1/8
+s3f3 d=1/8
+s2f2 d=1/4
+s2f2 d=1/4
+|

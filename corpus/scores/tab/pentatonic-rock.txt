@@ -1,0 +1,16 @@
+# title: 五声摇滚 RIFF
+# tuning: Drop D
+# time: 4/4
+# tempo: ♩=132
+# note: 原创 RIFF，检验低音弦与闷音标记
+s6f0 d=1/8
+s6f0 d=1/8
+s5f3 d=1/8
+s6f0 d=1/8
+s6f0 d=1/8
+s5f5 d=1/8
+s5f3 d=1/4
+|
+s6f0 d=1/4
+s5f3 d=1/4
+s5f5 d=1/2

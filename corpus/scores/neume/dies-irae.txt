@@ -1,0 +1,13 @@
+# title: Dies Irae（纽姆片段）
+# mode: Dorian
+# clef: Treble
+# note: 纽姆谱只记轮廓与分组，不记绝对音高
+punctum syllable=Di d=1/4
+punctum syllable=es d=1/4
+pes syllable=ir d=1/2
+clivis syllable=ae d=1/4
+|
+torculus syllable=Di d=1/4
+clivis syllable=es d=1/4
+porrectus syllable=il d=1/4
+punctum syllable=la d=1/4

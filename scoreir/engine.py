@@ -75,8 +75,22 @@ class Rule:
     # ---------- decode ----------
 
     def decode(self, surface: str) -> tuple[str, dict]:
-        strategy = self.decoder.get("strategy", "passthrough")
         a: dict = {"_surface": surface, "_literals": {}}
+        # 可选：和弦 / 叠置记号（规则里声明 stack.separator 即生效，未声明的规则完全不受影响）
+        sep = (self.decoder.get("stack") or {}).get("separator")
+        if sep and sep in surface:
+            ok = self._decode_stack(surface, a, sep)
+            if not ok:
+                a = {"_surface": surface, "_literals": {}}
+                ok = self._decode_single(surface, a)
+        else:
+            ok = self._decode_single(surface, a)
+        if not ok:
+            a["_fallback"] = True
+        return self.nodeType, a
+
+    def _decode_single(self, surface: str, a: dict) -> bool:
+        strategy = self.decoder.get("strategy", "passthrough")
         if strategy == "regex":
             ok = self._decode_regex(surface, a)
         elif strategy == "vocab":
@@ -86,10 +100,35 @@ class Rule:
         else:
             ok = False
             a["raw"] = surface
-        if not ok:
-            a["_fallback"] = True
         self._apply_derives(surface, a)
-        return self.nodeType, a
+        return ok
+
+    def _decode_stack(self, surface: str, a: dict, sep: str) -> bool:
+        """把一个纵向叠置记号（如 C4+E4+G4）拆成有序音符栈。
+
+        只是"把同一个正则跑 N 次"，所以规则里除 separator 之外不需要任何
+        和弦专用语法；编码端用同一 separator 拼回，往返仍然逐字相等。
+        """
+        notes: list[dict] = []
+        for part in surface.split(sep):
+            sub: dict = {"_surface": part, "_literals": {}}
+            if not self._decode_single(part, sub):
+                a["unparsed"] = part
+                return False
+            notes.append({k: v for k, v in sub.items() if not k.startswith("_")})
+        if not notes:
+            return False
+        a["_stack"] = True
+        a["stack"] = notes
+        a["noteCount"] = len(notes)
+        a["midiList"] = [n.get("midi") for n in notes]
+        audible = [n for n in notes if n.get("midi") is not None]
+        if audible:
+            lowest = min(audible, key=lambda n: n["midi"])
+            for k in ("noteName", "accidental", "octave", "midi"):
+                if k in lowest:
+                    a[k] = lowest[k]
+        return True
 
     def _decode_regex(self, surface: str, a: dict) -> bool:
         pattern = self.decoder.get("pattern")
@@ -184,28 +223,41 @@ class Rule:
         a = node.analysis
         original = a.get("_surface", node.surface)
         template = self.encoder.get("template")
+        inverse = self.encoder.get("inverse", {})
+        literals = a.get("_literals", {})
         token = original
-        if template:
-            inverse = self.encoder.get("inverse", {})
-            literals = a.get("_literals", {})
 
-            def render_field(field: str) -> str:
-                value = a.get(field)
-                if value is None:
-                    return ""
-                if not a.get("_mutated") and field in literals:
-                    return literals[field]
-                vocab_name = inverse.get(field)
-                if vocab_name:
-                    return self._inverse(vocab_name).get(str(value), str(value))
-                return str(value)
-
-            token = re.sub(r"\{(\w+)\}", lambda m: render_field(m.group(1)), template)
+        if a.get("_stack") and a.get("stack") and template:
+            # 被 AI 改过的和弦：用同一个模板逐个音符重排，再用原分隔符拼回。
+            sep = (self.decoder.get("stack") or {}).get("separator", "+")
+            if a.get("_mutated"):
+                token = sep.join(
+                    self._fill_template(template, note, inverse, literals) for note in a["stack"]
+                )
+        elif template:
+            token = self._fill_template(template, a, inverse, literals, literals_applied=not a.get("_mutated"))
         elif "raw" in a:
             token = str(a["raw"])
         if not a.get("_mutated") and token != original:
             token = original
         return token
+
+    def _fill_template(self, template: str, values: dict, inverse: dict,
+                       literals: dict, literals_applied: bool = True) -> str:
+        """把字段值填进编码模板；未被修改时优先复用原始字面，保证逐字还原。"""
+
+        def render_field(field: str) -> str:
+            value = values.get(field)
+            if value is None:
+                return ""
+            if literals_applied and field in literals:
+                return literals[field]
+            vocab_name = inverse.get(field)
+            if vocab_name:
+                return self._inverse(vocab_name).get(str(value), str(value))
+            return str(value)
+
+        return re.sub(r"\{(\w+)\}", lambda m: render_field(m.group(1)), template)
 
     # ---------- anchors ----------
 
@@ -288,14 +340,22 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
     nodes: list[IRNode] = []
     comment = rule.line.get("commentPrefix", "#")
     barline = rule.line.get("barline", "|")
+    voice_key = str(rule.line.get("voiceKey", "voice")).lower()
+    current_voice: str | None = None
 
     for idx, raw in enumerate([l.rstrip() for l in text.splitlines() if l.strip()], start=1):
         stripped = raw.strip()
         if comment and stripped.startswith(comment):
             key, _, value = stripped[len(comment):].partition(":")
+            analysis = {"key": key.strip(), "value": value.strip()}
+            if key.strip().lower() == voice_key and value.strip():
+                # 声部段标记：后续事件归属该声部（大谱表据此分上下两行）
+                current_voice = value.strip().lower()
+                analysis["voice"] = current_voice
+                analysis["_voiceMarker"] = True
             nodes.append(IRNode(
                 id=f"meta.{idx:04d}", type="header", system="meta",
-                analysis={"key": key.strip(), "value": value.strip()}, surface=stripped,
+                analysis=analysis, surface=stripped,
                 sourceRefs=[{"uri": source_uri, "locator": f"line:{idx}"}],
             ))
             continue
@@ -312,9 +372,13 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
             analysis[k] = v
         analysis["_kv"] = pairs
         analysis["_line"] = stripped
+        if current_voice:
+            analysis["voice"] = current_voice
         anchor = dict(rule.anchors_for(analysis))
         if "anchor" in analysis:
             anchor["explicit"] = analysis["anchor"]
+        if analysis.get("_stack") and analysis.get("midiList"):
+            anchor["chord"] = "c." + "-".join(str(m) for m in analysis["midiList"] if m is not None)
         nodes.append(IRNode(
             id=f"{system}.{idx:04d}", type=typ, system=system,
             analysis=analysis, surface=surface, anchor=anchor,

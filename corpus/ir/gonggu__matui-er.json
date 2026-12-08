@@ -1,0 +1,598 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gonggu",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "gonggu",
+    "version": "1.0.0",
+    "displayName": "锣鼓经",
+    "family": "percussion",
+    "nodeType": "percussion",
+    "strategy": "vocab",
+    "description": "状声字记打击乐器与节奏口诀，戏曲武场传承载体。",
+    "render": {
+      "rendererKind": "grid_symbol",
+      "badgeLabel": "GONGGU · 锣鼓经",
+      "requiredHeaderFields": [
+        "title",
+        "pattern",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "syllable",
+        "instrument",
+        "duration"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "syllable": {
+        "仓": {
+          "syllable": "仓",
+          "instrument": "daluo",
+          "stroke": "heavy"
+        },
+        "才": {
+          "syllable": "才",
+          "instrument": "bo",
+          "stroke": "light"
+        },
+        "台": {
+          "syllable": "台",
+          "instrument": "xiaoluo",
+          "stroke": "light"
+        },
+        "七": {
+          "syllable": "七",
+          "instrument": "naobo",
+          "stroke": "muted"
+        },
+        "乙": {
+          "syllable": "乙",
+          "instrument": "rest",
+          "stroke": "none"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/gonggu/matui-er.txt",
+      "mediaType": "text/plain",
+      "sha256": "c44ba45704b9886658a79143f0bad8094cbd8198aab47a6bec4abc6d5f037d91",
+      "inlineText": "# title: 马腿儿\n# pattern: 马腿儿\n# tempo: ♩=168\n# note: 武场锣鼓点，乙为休止\n仓 d=1/8\n七 d=1/8\n台 d=1/8\n乙 d=1/8\n仓 d=1/4\n才 d=1/4\n|\n台 d=1/8\n台 d=1/8\n仓 d=1/4\n乙 d=1/2\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "马腿儿"
+      },
+      "surface": "# title: 马腿儿",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "pattern",
+        "value": "马腿儿"
+      },
+      "surface": "# pattern: 马腿儿",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=168"
+      },
+      "surface": "# tempo: ♩=168",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "武场锣鼓点，乙为休止"
+      },
+      "surface": "# note: 武场锣鼓点，乙为休止",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0005",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "仓 d=1/8"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0006",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "七",
+        "_literals": {
+          "syllable": "七"
+        },
+        "syllable": "七",
+        "instrument": "naobo",
+        "stroke": "muted",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "七 d=1/8"
+      },
+      "surface": "七",
+      "anchor": {
+        "instrument": "i.naobo",
+        "stroke": "s.muted"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0007",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "台",
+        "_literals": {
+          "syllable": "台"
+        },
+        "syllable": "台",
+        "instrument": "xiaoluo",
+        "stroke": "light",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "台 d=1/8"
+      },
+      "surface": "台",
+      "anchor": {
+        "instrument": "i.xiaoluo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0008",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "乙",
+        "_literals": {
+          "syllable": "乙"
+        },
+        "syllable": "乙",
+        "instrument": "rest",
+        "stroke": "none",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "乙 d=1/8"
+      },
+      "surface": "乙",
+      "anchor": {
+        "instrument": "i.rest",
+        "stroke": "s.none"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0009",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "仓 d=1/4"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0010",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "才",
+        "_literals": {
+          "syllable": "才"
+        },
+        "syllable": "才",
+        "instrument": "bo",
+        "stroke": "light",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "才 d=1/4"
+      },
+      "surface": "才",
+      "anchor": {
+        "instrument": "i.bo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0011",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0012",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "台",
+        "_literals": {
+          "syllable": "台"
+        },
+        "syllable": "台",
+        "instrument": "xiaoluo",
+        "stroke": "light",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "台 d=1/8"
+      },
+      "surface": "台",
+      "anchor": {
+        "instrument": "i.xiaoluo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0013",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "台",
+        "_literals": {
+          "syllable": "台"
+        },
+        "syllable": "台",
+        "instrument": "xiaoluo",
+        "stroke": "light",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "台 d=1/8"
+      },
+      "surface": "台",
+      "anchor": {
+        "instrument": "i.xiaoluo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0014",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "仓 d=1/4"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0015",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "乙",
+        "_literals": {
+          "syllable": "乙"
+        },
+        "syllable": "乙",
+        "instrument": "rest",
+        "stroke": "none",
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "乙 d=1/2"
+      },
+      "surface": "乙",
+      "anchor": {
+        "instrument": "i.rest",
+        "stroke": "s.none"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/matui-er.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "matui-er",
+    "lineCount": 15
+  }
+}

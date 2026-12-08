@@ -1,0 +1,12 @@
+# title: Raga Des 下行
+# raga: Des
+# tala: Jhaptal
+# tempo: ♩=76
+Ni d=1/4
+Dha d=1/4
+Pa d=1/4
+Ma d=1/4
+|
+Ga d=1/4
+Re d=1/4
+Sa d=1/2

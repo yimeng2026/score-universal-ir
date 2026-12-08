@@ -1,0 +1,29 @@
+# title: 四和弦进行练习
+# composer: ScoreIR
+# key: C Major
+# time: 4/4
+# tempo: Andante  ♩=80
+# voices: rh,lh
+# note: I-V-vi-IV 柱式和弦，检验和弦叠置与双声部对齐
+# voice: rh
+E4+G4+C5 d=1
+|
+D4+F#4+A4 d=1
+|
+E4+G4+C5 d=1
+|
+F4+A4+C5 d=1
+|
+# voice: lh
+C3+G3 d=1/2
+C3+G3 d=1/2
+|
+D3+A3 d=1/2
+D3+A3 d=1/2
+|
+A2+E3 d=1/2
+A2+E3 d=1/2
+|
+F2+C3 d=1/2
+F2+C3 d=1/2
+|

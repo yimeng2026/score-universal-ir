@@ -1,0 +1,23 @@
+# title: 小星星
+# key: C Major
+# time: 4/4
+# tempo: ♩=100
+# clef: treble
+C4 d=1/4
+C4 d=1/4
+G4 d=1/4
+G4 d=1/4
+|
+A4 d=1/4
+A4 d=1/4
+G4 d=1/2
+|
+F4 d=1/4
+F4 d=1/4
+E4 d=1/4
+E4 d=1/4
+|
+D4 d=1/4
+D4 d=1/4
+C4 d=1/2
+|

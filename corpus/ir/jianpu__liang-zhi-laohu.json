@@ -1,0 +1,819 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianpu",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "jianpu",
+    "version": "1.0.0",
+    "displayName": "简谱（数字谱）",
+    "family": "pitch-relative",
+    "nodeType": "numberedNote",
+    "strategy": "vocab",
+    "description": "1-7 记相对音级，0 为休止；首调唱名体系，与工尺谱/Sargam 共享 pc.* 锚点。",
+    "render": {
+      "rendererKind": "jianpu",
+      "badgeLabel": "JIANPU · 简谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "degree",
+        "octave",
+        "duration",
+        "dots",
+        "lyric"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "degree": {
+        "0": {
+          "degree": 0,
+          "solfege": "rest"
+        },
+        "1": {
+          "degree": 1,
+          "solfege": "do"
+        },
+        "2": {
+          "degree": 2,
+          "solfege": "re"
+        },
+        "3": {
+          "degree": 3,
+          "solfege": "mi"
+        },
+        "4": {
+          "degree": 4,
+          "solfege": "fa"
+        },
+        "5": {
+          "degree": 5,
+          "solfege": "sol"
+        },
+        "6": {
+          "degree": 6,
+          "solfege": "la"
+        },
+        "7": {
+          "degree": 7,
+          "solfege": "si"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+      "mediaType": "text/plain",
+      "sha256": "8ed8a6f8a4ac1434a2548c3927c2820baa67be3d9a46742e543e5436dcb62ff8",
+      "inlineText": "# title: 两只老虎\n# key: 1=C\n# time: 4/4\n# tempo: ♩=108\n1 d=1/4\n2 d=1/4\n3 d=1/4\n1 d=1/4\n|\n1 d=1/4\n2 d=1/4\n3 d=1/4\n1 d=1/4\n|\n3 d=1/4\n4 d=1/4\n5 d=1/2\n|\n3 d=1/4\n4 d=1/4\n5 d=1/2\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "两只老虎"
+      },
+      "surface": "# title: 两只老虎",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "1=C"
+      },
+      "surface": "# key: 1=C",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=108"
+      },
+      "surface": "# tempo: ♩=108",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0005",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0006",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "2",
+        "_literals": {
+          "symbol": "2"
+        },
+        "degree": 2,
+        "solfege": "re",
+        "symbol": "2",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "2 d=1/4"
+      },
+      "surface": "2",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0007",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "3 d=1/4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0008",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0009",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0010",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0011",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "2",
+        "_literals": {
+          "symbol": "2"
+        },
+        "degree": 2,
+        "solfege": "re",
+        "symbol": "2",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "2 d=1/4"
+      },
+      "surface": "2",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0012",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "3 d=1/4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0013",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "1 d=1/4"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0014",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0015",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "3 d=1/4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0016",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "4",
+        "_literals": {
+          "symbol": "4"
+        },
+        "degree": 4,
+        "solfege": "fa",
+        "symbol": "4",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "4 d=1/4"
+      },
+      "surface": "4",
+      "anchor": {
+        "pitch": "pc.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0017",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "5 d=1/2"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0018",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0019",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "3 d=1/4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0020",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "4",
+        "_literals": {
+          "symbol": "4"
+        },
+        "degree": 4,
+        "solfege": "fa",
+        "symbol": "4",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "4 d=1/4"
+      },
+      "surface": "4",
+      "anchor": {
+        "pitch": "pc.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0021",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "5 d=1/2"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0022",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/liang-zhi-laohu.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "liang-zhi-laohu",
+    "lineCount": 22
+  }
+}

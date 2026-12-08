@@ -1,0 +1,1733 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "piano",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "piano",
+    "version": "1.0.0",
+    "displayName": "钢琴大谱表（双声部 + 和弦）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+    "render": {
+      "rendererKind": "grand",
+      "badgeLabel": "PIANO · 大谱表",
+      "requiredHeaderFields": [
+        "title",
+        "composer",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "noteName",
+        "octave",
+        "duration",
+        "voice"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/piano/hanon-1.txt",
+      "mediaType": "text/plain",
+      "sha256": "533a35646782423a431b8cbb1cdba6f9b12a5579d096dffef104078c5921f5f9",
+      "inlineText": "# title: 哈农第一条（前四小节）\n# composer: Hanon\n# key: C Major\n# time: 2/4\n# tempo: ♩=72\n# voices: rh,lh\n# note: 原谱为十六分音符练习，此处取前四小节作解码样例\n# voice: rh\nC4 d=1/8\nE4 d=1/8\nF4 d=1/8\nG4 d=1/8\n|\nA4 d=1/8\nG4 d=1/8\nF4 d=1/8\nE4 d=1/8\n|\nD4 d=1/8\nF4 d=1/8\nG4 d=1/8\nA4 d=1/8\n|\nB4 d=1/8\nA4 d=1/8\nG4 d=1/8\nF4 d=1/8\n|\n# voice: lh\nC3 d=1/8\nE3 d=1/8\nF3 d=1/8\nG3 d=1/8\n|\nA3 d=1/8\nG3 d=1/8\nF3 d=1/8\nE3 d=1/8\n|\nD3 d=1/8\nF3 d=1/8\nG3 d=1/8\nA3 d=1/8\n|\nB3 d=1/8\nA3 d=1/8\nG3 d=1/8\nF3 d=1/8\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "哈农第一条（前四小节）"
+      },
+      "surface": "# title: 哈农第一条（前四小节）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "composer",
+        "value": "Hanon"
+      },
+      "surface": "# composer: Hanon",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "2/4"
+      },
+      "surface": "# time: 2/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=72"
+      },
+      "surface": "# tempo: ♩=72",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voices",
+        "value": "rh,lh"
+      },
+      "surface": "# voices: rh,lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0007",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "原谱为十六分音符练习，此处取前四小节作解码样例"
+      },
+      "surface": "# note: 原谱为十六分音符练习，此处取前四小节作解码样例",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0008",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "rh",
+        "voice": "rh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: rh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0009",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0010",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0011",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0012",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0013",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0014",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0015",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0016",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0017",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0018",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0019",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D4",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 4,
+        "midi": 62,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "D4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "D4",
+      "anchor": {
+        "pitch": "p.62",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0020",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0021",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0022",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0023",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:23"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0024",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "B4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:24"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0025",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:25"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0026",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:26"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0027",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F4 d=1/8",
+        "voice": "rh"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:27"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0028",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:28"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0029",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "lh",
+        "voice": "lh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:29"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0030",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:30"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0031",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:31"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0032",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:32"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0033",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:33"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0034",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:34"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0035",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A3",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 3,
+        "midi": 57,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "A3",
+      "anchor": {
+        "pitch": "p.57",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:35"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0036",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:36"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0037",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:37"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0038",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:38"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0039",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:39"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0040",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "D3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:40"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0041",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:41"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0042",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:42"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0043",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A3",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 3,
+        "midi": 57,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "A3",
+      "anchor": {
+        "pitch": "p.57",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:43"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0044",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:44"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0045",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B3",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 3,
+        "midi": 59,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "B3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "B3",
+      "anchor": {
+        "pitch": "p.59",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:45"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0046",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A3",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 3,
+        "midi": 57,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "A3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "A3",
+      "anchor": {
+        "pitch": "p.57",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:46"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0047",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:47"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0048",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "F3 d=1/8",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:48"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0049",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/hanon-1.txt",
+          "locator": "line:49"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "hanon-1",
+    "lineCount": 49
+  }
+}

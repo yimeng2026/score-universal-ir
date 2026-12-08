@@ -1,0 +1,472 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gonggu",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "gonggu",
+    "version": "1.0.0",
+    "displayName": "锣鼓经",
+    "family": "percussion",
+    "nodeType": "percussion",
+    "strategy": "vocab",
+    "description": "状声字记打击乐器与节奏口诀，戏曲武场传承载体。",
+    "render": {
+      "rendererKind": "grid_symbol",
+      "badgeLabel": "GONGGU · 锣鼓经",
+      "requiredHeaderFields": [
+        "title",
+        "pattern",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "syllable",
+        "instrument",
+        "duration"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "syllable": {
+        "仓": {
+          "syllable": "仓",
+          "instrument": "daluo",
+          "stroke": "heavy"
+        },
+        "才": {
+          "syllable": "才",
+          "instrument": "bo",
+          "stroke": "light"
+        },
+        "台": {
+          "syllable": "台",
+          "instrument": "xiaoluo",
+          "stroke": "light"
+        },
+        "七": {
+          "syllable": "七",
+          "instrument": "naobo",
+          "stroke": "muted"
+        },
+        "乙": {
+          "syllable": "乙",
+          "instrument": "rest",
+          "stroke": "none"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/gonggu/sijitou.txt",
+      "mediaType": "text/plain",
+      "sha256": "b4b99237f1b302f85b9421a17a6556b2a93175f23f6b3f85441e01d1e735b1c8",
+      "inlineText": "# title: 四击头\n# pattern: 四击头\n# tempo: ♩=144\n# note: 象声字记打击乐，每字对应一件乐器\n仓 d=1/4\n才 d=1/4\n仓 d=1/4\n才 d=1/4\n|\n仓 d=1/4\n台 d=1/4\n仓 d=1/2\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "四击头"
+      },
+      "surface": "# title: 四击头",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "pattern",
+        "value": "四击头"
+      },
+      "surface": "# pattern: 四击头",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=144"
+      },
+      "surface": "# tempo: ♩=144",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "象声字记打击乐，每字对应一件乐器"
+      },
+      "surface": "# note: 象声字记打击乐，每字对应一件乐器",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0005",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "仓 d=1/4"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0006",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "才",
+        "_literals": {
+          "syllable": "才"
+        },
+        "syllable": "才",
+        "instrument": "bo",
+        "stroke": "light",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "才 d=1/4"
+      },
+      "surface": "才",
+      "anchor": {
+        "instrument": "i.bo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0007",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "仓 d=1/4"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0008",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "才",
+        "_literals": {
+          "syllable": "才"
+        },
+        "syllable": "才",
+        "instrument": "bo",
+        "stroke": "light",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "才 d=1/4"
+      },
+      "surface": "才",
+      "anchor": {
+        "instrument": "i.bo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0009",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0010",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "仓 d=1/4"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0011",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "台",
+        "_literals": {
+          "syllable": "台"
+        },
+        "syllable": "台",
+        "instrument": "xiaoluo",
+        "stroke": "light",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "台 d=1/4"
+      },
+      "surface": "台",
+      "anchor": {
+        "instrument": "i.xiaoluo",
+        "stroke": "s.light"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0012",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "仓 d=1/2"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/sijitou.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "sijitou",
+    "lineCount": 12
+  }
+}

@@ -1,0 +1,867 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0",
+    "displayName": "通用五线谱（CMN）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "CMN · 五线谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "pitch",
+        "duration",
+        "accidental",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/cmn/arpeggio-study.txt",
+      "mediaType": "text/plain",
+      "sha256": "39fa4ec13884db9a47ce20b5c8af9d1fdc34d34af2a31e5b8c7be2b27899d7ba",
+      "inlineText": "# title: C 大调琶音练习\n# key: C Major\n# time: 4/4\n# tempo: ♩=72\n# clef: treble\n# note: 原创技术练习，用于训练分解和弦的音级关系\nC4 d=1/8\nE4 d=1/8\nG4 d=1/8\nC5 d=1/8\nE5 d=1/8\nG5 d=1/8\nE5 d=1/8\nC5 d=1/8\n|\nG4 d=1/8\nE4 d=1/8\nC4 d=1/8\nE4 d=1/8\nG4 d=1/8\nC5 d=1/8\nE5 d=1/8\nG5 d=1/8\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "C 大调琶音练习"
+      },
+      "surface": "# title: C 大调琶音练习",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=72"
+      },
+      "surface": "# tempo: ♩=72",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "treble"
+      },
+      "surface": "# clef: treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "原创技术练习，用于训练分解和弦的音级关系"
+      },
+      "surface": "# note: 原创技术练习，用于训练分解和弦的音级关系",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0007",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C4 d=1/8"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0008",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E4 d=1/8"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0009",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0010",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C5 d=1/8"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0011",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E5 d=1/8"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0012",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G5 d=1/8"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0013",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E5 d=1/8"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0014",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C5 d=1/8"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0015",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0016",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0017",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E4 d=1/8"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0018",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C4 d=1/8"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0019",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E4 d=1/8"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0020",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G4 d=1/8"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0021",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "C5 d=1/8"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0022",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "E5 d=1/8"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0023",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "G5 d=1/8"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/8"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:23"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0024",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/arpeggio-study.txt",
+          "locator": "line:24"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "arpeggio-study",
+    "lineCount": 24
+  }
+}

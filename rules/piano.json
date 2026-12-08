@@ -1,0 +1,85 @@
+{
+  "id": "piano",
+  "version": "1.0.0",
+  "displayName": "钢琴大谱表（双声部 + 和弦）",
+  "family": "pitch",
+  "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+  "nodeType": "note",
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$",
+    "voiceKey": "voice"
+  },
+  "vocabularies": {},
+  "decoder": {
+    "strategy": "regex",
+    "pattern": "^([A-G])([#b]?)(\\d)$",
+    "stack": {
+      "separator": "+"
+    },
+    "fields": [
+      {
+        "group": 1,
+        "field": "noteName"
+      },
+      {
+        "group": 2,
+        "field": "accidental"
+      },
+      {
+        "group": 3,
+        "field": "octave",
+        "cast": "int"
+      }
+    ],
+    "derive": [
+      {
+        "field": "midi",
+        "func": "name_to_midi",
+        "arg": "_surface"
+      }
+    ]
+  },
+  "encoder": {
+    "template": "{noteName}{accidental}{octave}",
+    "inverse": {}
+  },
+  "anchors": {
+    "pitch": "p.{midi}",
+    "time": "t.{d}"
+  },
+  "aiHints": {
+    "semantics": "音名+八度+时值；+ 并联为和弦；# voice: rh/lh 切换声部",
+    "generationTips": "每个声部每小节时值相加须等于拍号；和弦用 C4+E4+G4；左手常用根音+五度+三度的分解音型。",
+    "examples": [
+      "A4 d=1/4",
+      "A3+C4+E4 d=1/2",
+      "E4 d=1/8"
+    ]
+  },
+  "render": {
+    "rendererKind": "grand",
+    "badgeLabel": "PIANO · 大谱表",
+    "requiredHeaderFields": [
+      "title",
+      "composer",
+      "key",
+      "time",
+      "tempo"
+    ],
+    "requiredEventFields": [
+      "noteName",
+      "octave",
+      "duration",
+      "voice"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
+  }
+}

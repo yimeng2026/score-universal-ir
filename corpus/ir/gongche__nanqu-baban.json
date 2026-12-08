@@ -1,0 +1,497 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gongche",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "gongche",
+    "version": "1.0.0",
+    "displayName": "工尺谱",
+    "family": "pitch-relative",
+    "nodeType": "gongcheChar",
+    "strategy": "vocab",
+    "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。",
+    "render": {
+      "rendererKind": "grid_symbol",
+      "badgeLabel": "GONGCHE · 工尺谱",
+      "requiredHeaderFields": [
+        "title",
+        "diao",
+        "ban"
+      ],
+      "requiredEventFields": [
+        "syllable",
+        "banyan",
+        "octave"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "symbol": {
+        "合": "he",
+        "四": "si",
+        "上": "shang",
+        "尺": "chi",
+        "工": "gong",
+        "凡": "fan",
+        "六": "liu",
+        "五": "wu",
+        "乙": "yi",
+        "板": "ban",
+        "眼": "yan"
+      },
+      "step": {
+        "合": 1,
+        "四": 2,
+        "上": 1,
+        "尺": 2,
+        "工": 3,
+        "凡": 4,
+        "六": 5,
+        "五": 6,
+        "乙": 7,
+        "板": 0,
+        "眼": 0
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/gongche/nanqu-baban.txt",
+      "mediaType": "text/plain",
+      "sha256": "8ec381196685e1c8f4e3617fc1c1f577f83a41c036ca5013eb85ba8cc9f5f52b",
+      "inlineText": "# title: 南曲八板（工尺谱示例）\n# diao: 小工调\n# ban: 一板三眼\n# note: 板眼为节奏标记，工尺字为音高记号\n上 d=1/4\n尺 d=1/4\n工 d=1/4\n凡 d=1/4\n|\n六 d=1/4\n五 d=1/4\n乙 d=1/2\n板 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "南曲八板（工尺谱示例）"
+      },
+      "surface": "# title: 南曲八板（工尺谱示例）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "diao",
+        "value": "小工调"
+      },
+      "surface": "# diao: 小工调",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "ban",
+        "value": "一板三眼"
+      },
+      "surface": "# ban: 一板三眼",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "板眼为节奏标记，工尺字为音高记号"
+      },
+      "surface": "# note: 板眼为节奏标记，工尺字为音高记号",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0005",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "上",
+        "_literals": {
+          "symbol": "上"
+        },
+        "symbol": "shang",
+        "scaleStep": 1,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "上 d=1/4"
+      },
+      "surface": "上",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0006",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "尺",
+        "_literals": {
+          "symbol": "尺"
+        },
+        "symbol": "chi",
+        "scaleStep": 2,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "尺 d=1/4"
+      },
+      "surface": "尺",
+      "anchor": {
+        "pitch": "pc.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0007",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "工",
+        "_literals": {
+          "symbol": "工"
+        },
+        "symbol": "gong",
+        "scaleStep": 3,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "工 d=1/4"
+      },
+      "surface": "工",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0008",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "凡",
+        "_literals": {
+          "symbol": "凡"
+        },
+        "symbol": "fan",
+        "scaleStep": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "凡 d=1/4"
+      },
+      "surface": "凡",
+      "anchor": {
+        "pitch": "pc.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0009",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0010",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "六",
+        "_literals": {
+          "symbol": "六"
+        },
+        "symbol": "liu",
+        "scaleStep": 5,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "六 d=1/4"
+      },
+      "surface": "六",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0011",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "五",
+        "_literals": {
+          "symbol": "五"
+        },
+        "symbol": "wu",
+        "scaleStep": 6,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "五 d=1/4"
+      },
+      "surface": "五",
+      "anchor": {
+        "pitch": "pc.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0012",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "乙",
+        "_literals": {
+          "symbol": "乙"
+        },
+        "symbol": "yi",
+        "scaleStep": 7,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "乙 d=1/2"
+      },
+      "surface": "乙",
+      "anchor": {
+        "pitch": "pc.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0013",
+      "type": "gongcheChar",
+      "system": "gongche",
+      "analysis": {
+        "_surface": "板",
+        "_literals": {
+          "symbol": "板"
+        },
+        "symbol": "ban",
+        "scaleStep": 0,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "板 d=1/4"
+      },
+      "surface": "板",
+      "anchor": {
+        "pitch": "pc.0"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/nanqu-baban.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gongche",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "nanqu-baban",
+    "lineCount": 13
+  }
+}

@@ -1,0 +1,1173 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "piano",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "piano",
+    "version": "1.0.0",
+    "displayName": "钢琴大谱表（双声部 + 和弦）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+    "render": {
+      "rendererKind": "grand",
+      "badgeLabel": "PIANO · 大谱表",
+      "requiredHeaderFields": [
+        "title",
+        "composer",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "noteName",
+        "octave",
+        "duration",
+        "voice"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/piano/block-chords.txt",
+      "mediaType": "text/plain",
+      "sha256": "d9b342234eca1f5b9e00f12c6f29f03d3f1594c99f75ade14eb76b8a093edc2a",
+      "inlineText": "# title: 四和弦进行练习\n# composer: ScoreIR\n# key: C Major\n# time: 4/4\n# tempo: Andante  ♩=80\n# voices: rh,lh\n# note: I-V-vi-IV 柱式和弦，检验和弦叠置与双声部对齐\n# voice: rh\nE4+G4+C5 d=1\n|\nD4+F#4+A4 d=1\n|\nE4+G4+C5 d=1\n|\nF4+A4+C5 d=1\n|\n# voice: lh\nC3+G3 d=1/2\nC3+G3 d=1/2\n|\nD3+A3 d=1/2\nD3+A3 d=1/2\n|\nA2+E3 d=1/2\nA2+E3 d=1/2\n|\nF2+C3 d=1/2\nF2+C3 d=1/2\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "四和弦进行练习"
+      },
+      "surface": "# title: 四和弦进行练习",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "composer",
+        "value": "ScoreIR"
+      },
+      "surface": "# composer: ScoreIR",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "Andante  ♩=80"
+      },
+      "surface": "# tempo: Andante  ♩=80",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voices",
+        "value": "rh,lh"
+      },
+      "surface": "# voices: rh,lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0007",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "I-V-vi-IV 柱式和弦，检验和弦叠置与双声部对齐"
+      },
+      "surface": "# note: I-V-vi-IV 柱式和弦，检验和弦叠置与双声部对齐",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0008",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "rh",
+        "voice": "rh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: rh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0009",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4+G4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          64,
+          67,
+          72
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "E4+G4+C5 d=1",
+        "voice": "rh"
+      },
+      "surface": "E4+G4+C5",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1",
+        "chord": "c.64-67-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0010",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0011",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D4+F#4+A4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "D",
+            "accidental": "",
+            "octave": 4,
+            "midi": 62
+          },
+          {
+            "noteName": "F",
+            "accidental": "#",
+            "octave": 4,
+            "midi": 66
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 4,
+            "midi": 69
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          62,
+          66,
+          69
+        ],
+        "noteName": "D",
+        "accidental": "",
+        "octave": 4,
+        "midi": 62,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "D4+F#4+A4 d=1",
+        "voice": "rh"
+      },
+      "surface": "D4+F#4+A4",
+      "anchor": {
+        "pitch": "p.62",
+        "time": "t.1",
+        "chord": "c.62-66-69"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0012",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0013",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4+G4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          64,
+          67,
+          72
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "E4+G4+C5 d=1",
+        "voice": "rh"
+      },
+      "surface": "E4+G4+C5",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1",
+        "chord": "c.64-67-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0014",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0015",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4+A4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "F",
+            "accidental": "",
+            "octave": 4,
+            "midi": 65
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 4,
+            "midi": 69
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          65,
+          69,
+          72
+        ],
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "F4+A4+C5 d=1",
+        "voice": "rh"
+      },
+      "surface": "F4+A4+C5",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1",
+        "chord": "c.65-69-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0016",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0017",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "lh",
+        "voice": "lh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0018",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3+G3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 3,
+            "midi": 48
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 3,
+            "midi": 55
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          48,
+          55
+        ],
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3+G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3+G3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2",
+        "chord": "c.48-55"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0019",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3+G3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 3,
+            "midi": 48
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 3,
+            "midi": 55
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          48,
+          55
+        ],
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3+G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3+G3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2",
+        "chord": "c.48-55"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0020",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0021",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3+A3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "D",
+            "accidental": "",
+            "octave": 3,
+            "midi": 50
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 3,
+            "midi": 57
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          50,
+          57
+        ],
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3+A3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3+A3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2",
+        "chord": "c.50-57"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0022",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3+A3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "D",
+            "accidental": "",
+            "octave": 3,
+            "midi": 50
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 3,
+            "midi": 57
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          50,
+          57
+        ],
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3+A3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3+A3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2",
+        "chord": "c.50-57"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0023",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:23"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0024",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2+E3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 2,
+            "midi": 45
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 3,
+            "midi": 52
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          45,
+          52
+        ],
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2+E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2+E3",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2",
+        "chord": "c.45-52"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:24"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0025",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2+E3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 2,
+            "midi": 45
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 3,
+            "midi": 52
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          45,
+          52
+        ],
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2+E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2+E3",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2",
+        "chord": "c.45-52"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:25"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0026",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:26"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0027",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F2+C3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "F",
+            "accidental": "",
+            "octave": 2,
+            "midi": 41
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 3,
+            "midi": 48
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          41,
+          48
+        ],
+        "noteName": "F",
+        "accidental": "",
+        "octave": 2,
+        "midi": 41,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F2+C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F2+C3",
+      "anchor": {
+        "pitch": "p.41",
+        "time": "t.1/2",
+        "chord": "c.41-48"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:27"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0028",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F2+C3",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "F",
+            "accidental": "",
+            "octave": 2,
+            "midi": 41
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 3,
+            "midi": 48
+          }
+        ],
+        "noteCount": 2,
+        "midiList": [
+          41,
+          48
+        ],
+        "noteName": "F",
+        "accidental": "",
+        "octave": 2,
+        "midi": 41,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F2+C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F2+C3",
+      "anchor": {
+        "pitch": "p.41",
+        "time": "t.1/2",
+        "chord": "c.41-48"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:28"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0029",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/block-chords.txt",
+          "locator": "line:29"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "block-chords",
+    "lineCount": 29
+  }
+}

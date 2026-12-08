@@ -1,0 +1,763 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "createdAt": "2026-12-08T04:37:27+00:00",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0",
+    "displayName": "通用五线谱（CMN）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "CMN · 五线谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "pitch",
+        "duration",
+        "accidental",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/cmn/chromatic-scale.txt",
+      "mediaType": "text/plain",
+      "sha256": "116b4cdb39d8d2e7e3a768769258bfbafa5d8d1624e3d4a9b2a80bbddc2f95e2",
+      "inlineText": "# title: 半音阶上行\n# key: C Major\n# time: 4/4\n# tempo: ♩=60\n# clef: treble\n# note: 用来检验升降号与加线的解码\nC4 d=1/4\nC#4 d=1/4\nD4 d=1/4\nD#4 d=1/4\n|\nE4 d=1/4\nF4 d=1/4\nF#4 d=1/4\nG4 d=1/4\n|\nG#4 d=1/4\nA4 d=1/4\nA#4 d=1/4\nB4 d=1/4\n|\nC5 d=1\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "半音阶上行"
+      },
+      "surface": "# title: 半音阶上行",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=60"
+      },
+      "surface": "# tempo: ♩=60",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "treble"
+      },
+      "surface": "# clef: treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "用来检验升降号与加线的解码"
+      },
+      "surface": "# note: 用来检验升降号与加线的解码",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0007",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C4 d=1/4"
+      },
+      "surface": "C4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0008",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C#4",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 61,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C#4 d=1/4"
+      },
+      "surface": "C#4",
+      "anchor": {
+        "pitch": "p.61",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0009",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "D4",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 4,
+        "midi": 62,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D4 d=1/4"
+      },
+      "surface": "D4",
+      "anchor": {
+        "pitch": "p.62",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0010",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "D#4",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 63,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D#4 d=1/4"
+      },
+      "surface": "D#4",
+      "anchor": {
+        "pitch": "p.63",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0011",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0012",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "E4",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E4 d=1/4"
+      },
+      "surface": "E4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0013",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F4 d=1/4"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0014",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "F#4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 66,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F#4 d=1/4"
+      },
+      "surface": "F#4",
+      "anchor": {
+        "pitch": "p.66",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0015",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0016",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0017",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "G#4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 68,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G#4 d=1/4"
+      },
+      "surface": "G#4",
+      "anchor": {
+        "pitch": "p.68",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0018",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0019",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "A#4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "#",
+        "octave": 4,
+        "midi": 70,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A#4 d=1/4"
+      },
+      "surface": "A#4",
+      "anchor": {
+        "pitch": "p.70",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0020",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0021",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0022",
+      "type": "note",
+      "system": "cmn",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "C5 d=1"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/chromatic-scale.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "cmn",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "chromatic-scale",
+    "lineCount": 22
+  }
+}

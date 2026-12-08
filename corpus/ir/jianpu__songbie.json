@@ -1,0 +1,596 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianpu",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "jianpu",
+    "version": "1.0.0",
+    "displayName": "简谱（数字谱）",
+    "family": "pitch-relative",
+    "nodeType": "numberedNote",
+    "strategy": "vocab",
+    "description": "1-7 记相对音级，0 为休止；首调唱名体系，与工尺谱/Sargam 共享 pc.* 锚点。",
+    "render": {
+      "rendererKind": "jianpu",
+      "badgeLabel": "JIANPU · 简谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "degree",
+        "octave",
+        "duration",
+        "dots",
+        "lyric"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "degree": {
+        "0": {
+          "degree": 0,
+          "solfege": "rest"
+        },
+        "1": {
+          "degree": 1,
+          "solfege": "do"
+        },
+        "2": {
+          "degree": 2,
+          "solfege": "re"
+        },
+        "3": {
+          "degree": 3,
+          "solfege": "mi"
+        },
+        "4": {
+          "degree": 4,
+          "solfege": "fa"
+        },
+        "5": {
+          "degree": 5,
+          "solfege": "sol"
+        },
+        "6": {
+          "degree": 6,
+          "solfege": "la"
+        },
+        "7": {
+          "degree": 7,
+          "solfege": "si"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianpu/songbie.txt",
+      "mediaType": "text/plain",
+      "sha256": "9a4d8fa323f1fc1081bb768bd73b3b180c6102fc80bf54eb01ee868927a9cc5f",
+      "inlineText": "# title: 送别（旋律片段）\n# key: 1=C\n# time: 4/4\n# tempo: ♩=66\n# note: 旋律为公有领域，此处仅作记谱示例\n5 d=1/4\n3 d=1/4\n5 d=3/8\n1 d=1/8\n|\n7 d=1/4\n1 d=1/8\n7 d=1/8\n6 d=1/4\n5 d=1/4\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "送别（旋律片段）"
+      },
+      "surface": "# title: 送别（旋律片段）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "1=C"
+      },
+      "surface": "# key: 1=C",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=66"
+      },
+      "surface": "# tempo: ♩=66",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "旋律为公有领域，此处仅作记谱示例"
+      },
+      "surface": "# note: 旋律为公有领域，此处仅作记谱示例",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0006",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "5 d=1/4"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0007",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "3",
+        "_literals": {
+          "symbol": "3"
+        },
+        "degree": 3,
+        "solfege": "mi",
+        "symbol": "3",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "3 d=1/4"
+      },
+      "surface": "3",
+      "anchor": {
+        "pitch": "pc.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0008",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "3/8",
+        "_kv": [
+          [
+            "d",
+            "3/8"
+          ]
+        ],
+        "_line": "5 d=3/8"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0009",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "1 d=1/8"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0010",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0011",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "7",
+        "_literals": {
+          "symbol": "7"
+        },
+        "degree": 7,
+        "solfege": "si",
+        "symbol": "7",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "7 d=1/4"
+      },
+      "surface": "7",
+      "anchor": {
+        "pitch": "pc.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0012",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "1",
+        "_literals": {
+          "symbol": "1"
+        },
+        "degree": 1,
+        "solfege": "do",
+        "symbol": "1",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "1 d=1/8"
+      },
+      "surface": "1",
+      "anchor": {
+        "pitch": "pc.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0013",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "7",
+        "_literals": {
+          "symbol": "7"
+        },
+        "degree": 7,
+        "solfege": "si",
+        "symbol": "7",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "7 d=1/8"
+      },
+      "surface": "7",
+      "anchor": {
+        "pitch": "pc.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0014",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "6",
+        "_literals": {
+          "symbol": "6"
+        },
+        "degree": 6,
+        "solfege": "la",
+        "symbol": "6",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "6 d=1/4"
+      },
+      "surface": "6",
+      "anchor": {
+        "pitch": "pc.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianpu.0015",
+      "type": "numberedNote",
+      "system": "jianpu",
+      "analysis": {
+        "_surface": "5",
+        "_literals": {
+          "symbol": "5"
+        },
+        "degree": 5,
+        "solfege": "sol",
+        "symbol": "5",
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "5 d=1/4"
+      },
+      "surface": "5",
+      "anchor": {
+        "pitch": "pc.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianpu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0016",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianpu/songbie.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "songbie",
+    "lineCount": 16
+  }
+}

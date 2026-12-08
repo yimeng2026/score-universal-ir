@@ -1,0 +1,9 @@
+# title: 雨的研究（图形谱）
+# duration: 1'20"
+# ensemble: 钢琴与预置电子
+# note: 图形谱只给视觉提示，演奏者决定音高与时长
+line x1=0 y1=10 x2=240 y2=60 pitchBand=high density=0.7 d=free
+circle cx=120 cy=40 r=6 pitchBand=mid density=0.5 d=free
+rect x1=40 y1=80 x2=200 y2=110 density=0.2 d=free
+path points=0,120;60,90;120,130;180,100 pitchBand=low density=0.4 d=free
+text x=210 y=140 value=sempre-dolce d=free

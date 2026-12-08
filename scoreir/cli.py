@@ -52,12 +52,19 @@ def rule_schema() -> dict:
             "family": {"type": "string"},
             "description": {"type": "string"},
             "nodeType": {"type": "string"},
-            "line": {"type": "object"},
+            "line": {"type": "object", "properties": {
+                "commentPrefix": {"type": "string"}, "barline": {"type": "string"},
+                "attribute": {"type": "string"},
+                "voiceKey": {"type": "string",
+                             "description": "可选：把哪个头字段当作声部段标记（如 voice/hand）"},
+            }},
             "vocabularies": {"type": "object"},
             "decoder": {"type": "object", "properties": {
                 "strategy": {"type": "string", "enum": ["regex", "vocab", "composite", "passthrough"]},
                 "pattern": {"type": "string"}, "fields": {"type": "array"},
                 "parts": {"type": "array"}, "derive": {"type": "array"}, "vocab": {"type": "string"},
+                "stack": {"type": "object", "description": "可选：纵向叠置（和弦）记号，如 {separator: \"+\"}",
+                          "properties": {"separator": {"type": "string"}}},
             }},
             "encoder": {"type": "object", "properties": {
                 "template": {"type": "string"}, "inverse": {"type": "object"},
@@ -68,7 +75,7 @@ def rule_schema() -> dict:
                 "type": "object",
                 "description": "可选视觉契约：新增谱式零代码渲染（见 schema/rule_render_extension.schema.json）",
                 "properties": {
-                    "rendererKind": {"type": "string", "enum": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"]},
+                    "rendererKind": {"type": "string", "enum": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic", "grand"]},
                     "badgeLabel": {"type": "string"},
                     "requiredHeaderFields": {"type": "array", "items": {"type": "string"}},
                     "requiredEventFields": {"type": "array", "items": {"type": "string"}},

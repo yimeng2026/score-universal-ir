@@ -1,0 +1,26 @@
+# title: 欢乐颂主题
+# composer: Beethoven
+# key: C Major
+# time: 4/4
+# tempo: ♩=120
+# clef: treble
+E4 d=1/4
+E4 d=1/4
+F4 d=1/4
+G4 d=1/4
+|
+G4 d=1/4
+F4 d=1/4
+E4 d=1/4
+D4 d=1/4
+|
+C4 d=1/4
+C4 d=1/4
+D4 d=1/4
+E4 d=1/4
+|
+E4 d=3/8
+D4 d=1/8
+D4 d=1/2
+r d=1/2
+|

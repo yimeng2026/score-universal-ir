@@ -1,0 +1,460 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianzipu",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "jianzipu",
+    "version": "1.0.0",
+    "displayName": "古琴减字谱",
+    "family": "action",
+    "nodeType": "gesture",
+    "strategy": "composite",
+    "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。",
+    "render": {
+      "rendererKind": "jianzipu",
+      "badgeLabel": "JIANZIPU · 减字谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "mode"
+      ],
+      "requiredEventFields": [
+        "leftFinger",
+        "hui",
+        "technique",
+        "string"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "technique": {
+        "勾": "gou",
+        "挑": "tiao",
+        "抹": "mo",
+        "剔": "ti",
+        "托": "tuo",
+        "擘": "bo",
+        "打": "da",
+        "摘": "zhai"
+      },
+      "leftFinger": {
+        "大": "thumb",
+        "食": "index",
+        "中": "middle",
+        "名": "ring",
+        "无": "pinky"
+      },
+      "numeral": {
+        "一": 1,
+        "二": 2,
+        "三": 3,
+        "四": 4,
+        "五": 5,
+        "六": 6,
+        "七": 7,
+        "八": 8,
+        "九": 9,
+        "十": 10,
+        "十一": 11,
+        "十二": 12,
+        "十三": 13
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+      "mediaType": "text/plain",
+      "sha256": "343201b74f78780099d5ffddcca271ce9a530fe6b2b016069d1601496031055a",
+      "inlineText": "# title: 平沙落雁（减字谱片段）\n# tuning: 正调 (C D F G A c d)\n# mode: 羽音\n# note: 减字谱只记指法弦徽，不记精确时值；d 为打谱标注\n中七勾二 d=1/2\n大九挑三 d=1/4\n食十抹四 d=1/4\n|\n名十挑五 d=1/2\n大十一勾六 d=1/4\n中九挑七 d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "平沙落雁（减字谱片段）"
+      },
+      "surface": "# title: 平沙落雁（减字谱片段）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tuning",
+        "value": "正调 (C D F G A c d)"
+      },
+      "surface": "# tuning: 正调 (C D F G A c d)",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "羽音"
+      },
+      "surface": "# mode: 羽音",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "减字谱只记指法弦徽，不记精确时值；d 为打谱标注"
+      },
+      "surface": "# note: 减字谱只记指法弦徽，不记精确时值；d 为打谱标注",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0005",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "中七勾二",
+        "_literals": {
+          "leftFinger": "中",
+          "hui": "七",
+          "technique": "勾",
+          "string": "二"
+        },
+        "leftFinger": "middle",
+        "hui": 7,
+        "technique": "gou",
+        "string": 2,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "中七勾二 d=1/2"
+      },
+      "surface": "中七勾二",
+      "anchor": {
+        "gesture": "g.gou.s2.h7",
+        "string": "s.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0006",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "大九挑三",
+        "_literals": {
+          "leftFinger": "大",
+          "hui": "九",
+          "technique": "挑",
+          "string": "三"
+        },
+        "leftFinger": "thumb",
+        "hui": 9,
+        "technique": "tiao",
+        "string": 3,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "大九挑三 d=1/4"
+      },
+      "surface": "大九挑三",
+      "anchor": {
+        "gesture": "g.tiao.s3.h9",
+        "string": "s.3"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0007",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "食十抹四",
+        "_literals": {
+          "leftFinger": "食",
+          "hui": "十",
+          "technique": "抹",
+          "string": "四"
+        },
+        "leftFinger": "index",
+        "hui": 10,
+        "technique": "mo",
+        "string": 4,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "食十抹四 d=1/4"
+      },
+      "surface": "食十抹四",
+      "anchor": {
+        "gesture": "g.mo.s4.h10",
+        "string": "s.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0008",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0009",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "名十挑五",
+        "_literals": {
+          "leftFinger": "名",
+          "hui": "十",
+          "technique": "挑",
+          "string": "五"
+        },
+        "leftFinger": "ring",
+        "hui": 10,
+        "technique": "tiao",
+        "string": 5,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "名十挑五 d=1/2"
+      },
+      "surface": "名十挑五",
+      "anchor": {
+        "gesture": "g.tiao.s5.h10",
+        "string": "s.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0010",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "大十一勾六",
+        "_literals": {
+          "leftFinger": "大",
+          "hui": "十一",
+          "technique": "勾",
+          "string": "六"
+        },
+        "leftFinger": "thumb",
+        "hui": 11,
+        "technique": "gou",
+        "string": 6,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "大十一勾六 d=1/4"
+      },
+      "surface": "大十一勾六",
+      "anchor": {
+        "gesture": "g.gou.s6.h11",
+        "string": "s.6"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0011",
+      "type": "gesture",
+      "system": "jianzipu",
+      "analysis": {
+        "_surface": "中九挑七",
+        "_literals": {
+          "leftFinger": "中",
+          "hui": "九",
+          "technique": "挑",
+          "string": "七"
+        },
+        "leftFinger": "middle",
+        "hui": 9,
+        "technique": "tiao",
+        "string": 7,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "中九挑七 d=1/4"
+      },
+      "surface": "中九挑七",
+      "anchor": {
+        "gesture": "g.tiao.s7.h9",
+        "string": "s.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/pingsha-luoyan.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "jianzipu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "pingsha-luoyan",
+    "lineCount": 11
+  }
+}

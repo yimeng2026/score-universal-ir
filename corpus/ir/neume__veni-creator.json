@@ -1,0 +1,569 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "neume",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "neume",
+    "version": "1.0.0",
+    "displayName": "纽姆谱",
+    "family": "contour",
+    "nodeType": "neume",
+    "strategy": "vocab",
+    "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "NEUME · 纽姆谱",
+      "requiredHeaderFields": [
+        "title",
+        "mode",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "neumeType",
+        "pitches",
+        "syllable"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "neume": {
+        "punctum": {
+          "neumeType": "punctum",
+          "contour": "flat",
+          "components": 1
+        },
+        "virga": {
+          "neumeType": "virga",
+          "contour": "flat",
+          "components": 1
+        },
+        "pes": {
+          "neumeType": "pes",
+          "contour": "up",
+          "components": 2
+        },
+        "clivis": {
+          "neumeType": "clivis",
+          "contour": "down",
+          "components": 2
+        },
+        "scandicus": {
+          "neumeType": "scandicus",
+          "contour": "up-up",
+          "components": 3
+        },
+        "climacus": {
+          "neumeType": "climacus",
+          "contour": "down",
+          "components": 3
+        },
+        "torculus": {
+          "neumeType": "torculus",
+          "contour": "up-down",
+          "components": 3
+        },
+        "porrectus": {
+          "neumeType": "porrectus",
+          "contour": "down-up",
+          "components": 3
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/neume/veni-creator.txt",
+      "mediaType": "text/plain",
+      "sha256": "c897859e545f8697c1cce48e735b4f8a077f06492e4ac86f6ec3f3aece963d5f",
+      "inlineText": "# title: Veni Creator Spiritus（纽姆片段）\n# mode: Dorian\n# clef: Treble\n# note: 纽姆谱只记轮廓与分组，不记绝对音高\npunctum syllable=Ve d=1/4\npes syllable=ni d=1/2\nclivis syllable=Crea d=1/4\ntorculus syllable=tor d=1/2\n|\nvirga syllable=Spi d=1/4\nclimacus syllable=ri d=1/4\nscandicus syllable=tus d=1/4\nporrectus syllable=Al d=1/4\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "Veni Creator Spiritus（纽姆片段）"
+      },
+      "surface": "# title: Veni Creator Spiritus（纽姆片段）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "Dorian"
+      },
+      "surface": "# mode: Dorian",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "Treble"
+      },
+      "surface": "# clef: Treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "纽姆谱只记轮廓与分组，不记绝对音高"
+      },
+      "surface": "# note: 纽姆谱只记轮廓与分组，不记绝对音高",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0005",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "punctum",
+        "_literals": {
+          "neume": "punctum"
+        },
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1,
+        "neume": "punctum",
+        "syllable": "Ve",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Ve"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "punctum syllable=Ve d=1/4"
+      },
+      "surface": "punctum",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0006",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "pes",
+        "_literals": {
+          "neume": "pes"
+        },
+        "neumeType": "pes",
+        "contour": "up",
+        "components": 2,
+        "neume": "pes",
+        "syllable": "ni",
+        "d": "1/2",
+        "_kv": [
+          [
+            "syllable",
+            "ni"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "pes syllable=ni d=1/2"
+      },
+      "surface": "pes",
+      "anchor": {
+        "contour": "c.up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0007",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "clivis",
+        "_literals": {
+          "neume": "clivis"
+        },
+        "neumeType": "clivis",
+        "contour": "down",
+        "components": 2,
+        "neume": "clivis",
+        "syllable": "Crea",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Crea"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "clivis syllable=Crea d=1/4"
+      },
+      "surface": "clivis",
+      "anchor": {
+        "contour": "c.down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0008",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "torculus",
+        "_literals": {
+          "neume": "torculus"
+        },
+        "neumeType": "torculus",
+        "contour": "up-down",
+        "components": 3,
+        "neume": "torculus",
+        "syllable": "tor",
+        "d": "1/2",
+        "_kv": [
+          [
+            "syllable",
+            "tor"
+          ],
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "torculus syllable=tor d=1/2"
+      },
+      "surface": "torculus",
+      "anchor": {
+        "contour": "c.up-down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0009",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0010",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "virga",
+        "_literals": {
+          "neume": "virga"
+        },
+        "neumeType": "virga",
+        "contour": "flat",
+        "components": 1,
+        "neume": "virga",
+        "syllable": "Spi",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Spi"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "virga syllable=Spi d=1/4"
+      },
+      "surface": "virga",
+      "anchor": {
+        "contour": "c.flat"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0011",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "climacus",
+        "_literals": {
+          "neume": "climacus"
+        },
+        "neumeType": "climacus",
+        "contour": "down",
+        "components": 3,
+        "neume": "climacus",
+        "syllable": "ri",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "ri"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "climacus syllable=ri d=1/4"
+      },
+      "surface": "climacus",
+      "anchor": {
+        "contour": "c.down"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0012",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "scandicus",
+        "_literals": {
+          "neume": "scandicus"
+        },
+        "neumeType": "scandicus",
+        "contour": "up-up",
+        "components": 3,
+        "neume": "scandicus",
+        "syllable": "tus",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "tus"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "scandicus syllable=tus d=1/4"
+      },
+      "surface": "scandicus",
+      "anchor": {
+        "contour": "c.up-up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0013",
+      "type": "neume",
+      "system": "neume",
+      "analysis": {
+        "_surface": "porrectus",
+        "_literals": {
+          "neume": "porrectus"
+        },
+        "neumeType": "porrectus",
+        "contour": "down-up",
+        "components": 3,
+        "neume": "porrectus",
+        "syllable": "Al",
+        "d": "1/4",
+        "_kv": [
+          [
+            "syllable",
+            "Al"
+          ],
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "porrectus syllable=Al d=1/4"
+      },
+      "surface": "porrectus",
+      "anchor": {
+        "contour": "c.down-up"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/veni-creator.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "neume",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "veni-creator",
+    "lineCount": 13
+  }
+}

@@ -557,8 +557,9 @@ class UnifiedScoreRenderer:
 
     def render_png(self, bundle: Any, output_path: str | Path) -> Path:
         output_path = Path(output_path)
-        if not HAS_PIL:
-            # No Pillow: rasterize the vector backend with a local SVG tool.
+        kind = build_render_model(bundle).profile.renderer_kind
+        if kind == "grand" or not HAS_PIL:
+            # No Pillow (or 大谱表 only has a vector backend): rasterize the SVG.
             svg_path = output_path.with_suffix(".svg")
             self.render_svg(bundle, svg_path)
             if rasterize_svg(svg_path, output_path, width=self.style.canvas_width):
@@ -994,6 +995,17 @@ class UnifiedScoreRenderer:
         """
         model = build_render_model(bundle)
         st = self.style
+
+        if model.profile.renderer_kind == "grand":
+            # 钢琴大谱表：双谱表 + 双声部 + 和弦，走专用排版后端
+            from .render_piano import render_grand_svg
+            svg_str = render_grand_svg(bundle, st)
+            if output_path is not None:
+                out = Path(output_path)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(svg_str, encoding="utf-8")
+            return svg_str
+
         systems = self._compute_systems(model)
         sys_h = self._system_height(model.profile.renderer_kind)
 

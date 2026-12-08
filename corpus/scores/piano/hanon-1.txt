@@ -1,0 +1,49 @@
+# title: 哈农第一条（前四小节）
+# composer: Hanon
+# key: C Major
+# time: 2/4
+# tempo: ♩=72
+# voices: rh,lh
+# note: 原谱为十六分音符练习，此处取前四小节作解码样例
+# voice: rh
+C4 d=1/8
+E4 d=1/8
+F4 d=1/8
+G4 d=1/8
+|
+A4 d=1/8
+G4 d=1/8
+F4 d=1/8
+E4 d=1/8
+|
+D4 d=1/8
+F4 d=1/8
+G4 d=1/8
+A4 d=1/8
+|
+B4 d=1/8
+A4 d=1/8
+G4 d=1/8
+F4 d=1/8
+|
+# voice: lh
+C3 d=1/8
+E3 d=1/8
+F3 d=1/8
+G3 d=1/8
+|
+A3 d=1/8
+G3 d=1/8
+F3 d=1/8
+E3 d=1/8
+|
+D3 d=1/8
+F3 d=1/8
+G3 d=1/8
+A3 d=1/8
+|
+B3 d=1/8
+A3 d=1/8
+G3 d=1/8
+F3 d=1/8
+|

@@ -1,0 +1,22 @@
+# title: 小调终止式
+# composer: ScoreIR
+# key: A minor
+# time: 4/4
+# tempo: Adagio  ♩=60
+# voices: rh,lh
+# note: 检验 G# 的临时升号与低音谱号加线
+# voice: rh
+E5 d=1/2
+D5 d=1/4
+C5 d=1/4
+|
+B4 d=1/2
+G#4 d=1/4
+A4 d=1/4
+|
+# voice: lh
+A2+E3+A3+C4 d=1
+|
+E2+B2+E3+G#3 d=1/2
+A2+E3+A3+C4 d=1/2
+|

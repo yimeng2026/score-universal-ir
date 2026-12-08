@@ -1,0 +1,470 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "graphic",
+  "createdAt": "2026-12-08T04:37:28+00:00",
+  "rule": {
+    "id": "graphic",
+    "version": "1.0.0",
+    "displayName": "图形谱",
+    "family": "visual",
+    "nodeType": "graphicPrimitive",
+    "strategy": "vocab",
+    "description": "图元 + 坐标 + 语义区间；视觉层由属性逐点保真，语义层以锚点叠加。",
+    "render": {
+      "rendererKind": "graphic",
+      "badgeLabel": "GRAPHIC · 图形谱",
+      "requiredHeaderFields": [
+        "title",
+        "duration",
+        "ensemble"
+      ],
+      "requiredEventFields": [
+        "shape",
+        "register",
+        "timeSpan",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "primitive": {
+        "line": {
+          "primitive": "line",
+          "shape": "linear"
+        },
+        "circle": {
+          "primitive": "circle",
+          "shape": "point"
+        },
+        "rect": {
+          "primitive": "rect",
+          "shape": "area"
+        },
+        "text": {
+          "primitive": "text",
+          "shape": "label"
+        },
+        "path": {
+          "primitive": "path",
+          "shape": "free"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/graphic/rain-study.txt",
+      "mediaType": "text/plain",
+      "sha256": "4c58a72882fbc7c99135a0475fd578ac50b53a580e79555276aafeb1df80d9fe",
+      "inlineText": "# title: 雨的研究（图形谱）\n# duration: 1'20\"\n# ensemble: 钢琴与预置电子\n# note: 图形谱只给视觉提示，演奏者决定音高与时长\nline x1=0 y1=10 x2=240 y2=60 pitchBand=high density=0.7 d=free\ncircle cx=120 cy=40 r=6 pitchBand=mid density=0.5 d=free\nrect x1=40 y1=80 x2=200 y2=110 density=0.2 d=free\npath points=0,120;60,90;120,130;180,100 pitchBand=low density=0.4 d=free\ntext x=210 y=140 value=sempre-dolce d=free\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "雨的研究（图形谱）"
+      },
+      "surface": "# title: 雨的研究（图形谱）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "duration",
+        "value": "1'20\""
+      },
+      "surface": "# duration: 1'20\"",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "ensemble",
+        "value": "钢琴与预置电子"
+      },
+      "surface": "# ensemble: 钢琴与预置电子",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "图形谱只给视觉提示，演奏者决定音高与时长"
+      },
+      "surface": "# note: 图形谱只给视觉提示，演奏者决定音高与时长",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0005",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "line",
+        "_literals": {
+          "primitive": "line"
+        },
+        "primitive": "line",
+        "shape": "linear",
+        "x1": "0",
+        "y1": "10",
+        "x2": "240",
+        "y2": "60",
+        "pitchBand": "high",
+        "density": "0.7",
+        "d": "free",
+        "_kv": [
+          [
+            "x1",
+            "0"
+          ],
+          [
+            "y1",
+            "10"
+          ],
+          [
+            "x2",
+            "240"
+          ],
+          [
+            "y2",
+            "60"
+          ],
+          [
+            "pitchBand",
+            "high"
+          ],
+          [
+            "density",
+            "0.7"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "line x1=0 y1=10 x2=240 y2=60 pitchBand=high density=0.7 d=free"
+      },
+      "surface": "line",
+      "anchor": {
+        "visual": "v.line",
+        "density": "d.0.7"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0006",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "circle",
+        "_literals": {
+          "primitive": "circle"
+        },
+        "primitive": "circle",
+        "shape": "point",
+        "cx": "120",
+        "cy": "40",
+        "r": "6",
+        "pitchBand": "mid",
+        "density": "0.5",
+        "d": "free",
+        "_kv": [
+          [
+            "cx",
+            "120"
+          ],
+          [
+            "cy",
+            "40"
+          ],
+          [
+            "r",
+            "6"
+          ],
+          [
+            "pitchBand",
+            "mid"
+          ],
+          [
+            "density",
+            "0.5"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "circle cx=120 cy=40 r=6 pitchBand=mid density=0.5 d=free"
+      },
+      "surface": "circle",
+      "anchor": {
+        "visual": "v.circle",
+        "density": "d.0.5"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0007",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "rect",
+        "_literals": {
+          "primitive": "rect"
+        },
+        "primitive": "rect",
+        "shape": "area",
+        "x1": "40",
+        "y1": "80",
+        "x2": "200",
+        "y2": "110",
+        "density": "0.2",
+        "d": "free",
+        "_kv": [
+          [
+            "x1",
+            "40"
+          ],
+          [
+            "y1",
+            "80"
+          ],
+          [
+            "x2",
+            "200"
+          ],
+          [
+            "y2",
+            "110"
+          ],
+          [
+            "density",
+            "0.2"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "rect x1=40 y1=80 x2=200 y2=110 density=0.2 d=free"
+      },
+      "surface": "rect",
+      "anchor": {
+        "visual": "v.rect",
+        "density": "d.0.2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0008",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "path",
+        "_literals": {
+          "primitive": "path"
+        },
+        "primitive": "path",
+        "shape": "free",
+        "points": "0,120;60,90;120,130;180,100",
+        "pitchBand": "low",
+        "density": "0.4",
+        "d": "free",
+        "_kv": [
+          [
+            "points",
+            "0,120;60,90;120,130;180,100"
+          ],
+          [
+            "pitchBand",
+            "low"
+          ],
+          [
+            "density",
+            "0.4"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "path points=0,120;60,90;120,130;180,100 pitchBand=low density=0.4 d=free"
+      },
+      "surface": "path",
+      "anchor": {
+        "visual": "v.path",
+        "density": "d.0.4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0009",
+      "type": "graphicPrimitive",
+      "system": "graphic",
+      "analysis": {
+        "_surface": "text",
+        "_literals": {
+          "primitive": "text"
+        },
+        "primitive": "text",
+        "shape": "label",
+        "x": "210",
+        "y": "140",
+        "value": "sempre-dolce",
+        "d": "free",
+        "_kv": [
+          [
+            "x",
+            "210"
+          ],
+          [
+            "y",
+            "140"
+          ],
+          [
+            "value",
+            "sempre-dolce"
+          ],
+          [
+            "d",
+            "free"
+          ]
+        ],
+        "_line": "text x=210 y=140 value=sempre-dolce d=free"
+      },
+      "surface": "text",
+      "anchor": {
+        "visual": "v.text",
+        "density": "d."
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/rain-study.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "graphic",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "rain-study",
+    "lineCount": 9
+  }
+}
