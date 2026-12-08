@@ -381,6 +381,7 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
     macro_types = tuple(rule.line.get("macroTypes") or
                         ("pattern", "motif", "motif_ref", "repeat"))
     current_voice: str | None = None
+    headers: dict[str, str] = {}       # 谱头 `# key: value` 全部进 metadata
 
     for idx, raw in enumerate([l.rstrip() for l in text.splitlines() if l.strip()], start=1):
         stripped = raw.strip()
@@ -392,6 +393,13 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
                 current_voice = value.strip().lower()
                 analysis["voice"] = current_voice
                 analysis["_voiceMarker"] = True
+            else:
+                # 曲式（form）、速度、调性这些全局头必须能被下游读到：
+                # `analyze_form` 读 metadata["form"]，以前 compile 只填 title，
+                # 于是写了 form 也永远 declared=false，曲式校验形同虚设。
+                k = key.strip().lower()
+                if k and value.strip() and k not in headers:
+                    headers[k] = value.strip()
             nodes.append(IRNode(
                 id=f"meta.{idx:04d}", type="header", system="meta",
                 analysis=analysis, surface=stripped,
@@ -455,7 +463,7 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
         sources=[{"uri": source_uri, "mediaType": "text/plain",
                   "sha256": sha256_text(text), "inlineText": text}],
         nodes=nodes,
-        metadata={"title": title or "", "lineCount": len(nodes)},
+        metadata={"title": title or "", "lineCount": len(nodes), **headers},
     )
 
 

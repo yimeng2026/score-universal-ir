@@ -346,7 +346,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "texture",
-    "lineCount": 7
+    "title": "图形谱纹理",
+    "lineCount": 7,
+    "duration": "1'30\"",
+    "ensemble": "室内乐团",
+    "note": "坐标逐点原样保存，语义仅以锚点叠加"
   }
 }

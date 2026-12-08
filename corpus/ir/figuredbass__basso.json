@@ -278,7 +278,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "basso",
-    "lineCount": 8
+    "title": "通奏低音骨架",
+    "lineCount": 8,
+    "key": "C Major",
+    "time": "4/4",
+    "clef": "Bass"
   }
 }

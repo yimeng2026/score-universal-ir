@@ -428,7 +428,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "melody",
-    "lineCount": 11
+    "title": "简谱短句",
+    "lineCount": 11,
+    "key": "1=C",
+    "time": "4/4",
+    "tempo": "♩=84"
   }
 }

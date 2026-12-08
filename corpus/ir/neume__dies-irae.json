@@ -563,7 +563,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "dies-irae",
-    "lineCount": 13
+    "title": "Dies Irae（纽姆片段）",
+    "lineCount": 13,
+    "mode": "Dorian",
+    "clef": "Treble",
+    "note": "纽姆谱只记轮廓与分组，不记绝对音高"
   }
 }

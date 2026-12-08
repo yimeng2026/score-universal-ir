@@ -779,7 +779,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "greensleeves",
-    "lineCount": 22
+    "title": "绿袖子（民歌改编）",
+    "lineCount": 22,
+    "key": "A minor",
+    "time": "6/8",
+    "tempo": "♩.=60",
+    "clef": "treble",
+    "note": "民歌旋律的记谱示例，非校勘定本"
   }
 }

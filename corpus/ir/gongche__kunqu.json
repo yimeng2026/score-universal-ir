@@ -392,7 +392,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "kunqu",
-    "lineCount": 10
+    "title": "昆曲工尺片段",
+    "lineCount": 10,
+    "diao": "小工调",
+    "ban": "一板三眼",
+    "note": "板眼为节奏标记"
   }
 }

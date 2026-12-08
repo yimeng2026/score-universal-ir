@@ -574,7 +574,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "twelve-bar-blues",
-    "lineCount": 17
+    "title": "十二小节布鲁斯",
+    "lineCount": 17,
+    "tuning": "E A D G B E",
+    "time": "4/4",
+    "tempo": "♩=88",
+    "note": "原创 RIFF，用于训练把位与技巧标记"
   }
 }

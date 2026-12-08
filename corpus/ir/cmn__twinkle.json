@@ -797,7 +797,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "twinkle",
-    "lineCount": 23
+    "title": "小星星",
+    "lineCount": 23,
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=100",
+    "clef": "treble"
   }
 }

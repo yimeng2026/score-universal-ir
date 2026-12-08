@@ -417,7 +417,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "aroha",
-    "lineCount": 11
+    "title": "Sargam 上行",
+    "lineCount": 11,
+    "raga": "Yaman",
+    "tala": "Teentaal",
+    "tempo": "♩=80"
   }
 }

@@ -1,0 +1,649 @@
+# title: 十二月的雨（第四稿·三页）
+# composer: ScoreIR AI
+# key: A minor
+# time: 3/4
+# tempo: Andante cantabile  ♩=72
+# voices: rh,lh
+# form: Intro(8)-A(8)-A'(8)-B(9)-C(16)-A''(8)-A'''(8)-Coda(12)
+# voice: rh
+R d=3/4 dyn=p slurStart=true
+|
+R d=3/4 slurEnd=true
+|
+E5 d=3/8 dyn=pp slurStart=true
+G5 d=3/8
+|
+D5 d=1/2
+B4 d=1/4 slurEnd=true
+|
+C5 d=1/4 dyn=p slurStart=true
+E5 d=1/4
+A5 d=1/4
+|
+A5 d=3/8
+G5 d=3/8 slurEnd=true
+|
+G#5 d=3/8 slurStart=true
+E5 d=3/8
+|
+A4 d=3/4 slurEnd=true phrase=true
+|
+A4 d=1/8 dyn=mp slurStart=true
+C5 d=1/4
+E5 d=3/8
+|
+F5 d=3/8
+E5 d=1/4
+C5 d=1/8 slurEnd=true
+|
+E5 d=1/8 slurStart=true
+G5 d=1/8
+A5 d=1/4
+G5 d=1/4
+|
+D5 d=1/2
+B4 d=1/4 slurEnd=true
+|
+C5 d=1/4 slurStart=true
+B4 d=1/8
+A4 d=3/8
+|
+D5 d=1/4
+F5 d=1/4
+A5 d=1/4 slurEnd=true
+|
+G#5 d=3/8 slurStart=true
+E5 d=3/8
+|
+A4 d=3/8
+C5 d=3/8 slurEnd=true phrase=true
+|
+C5 d=1/4 dyn=mf slurStart=true
+E5 d=1/4
+A5 d=1/4
+|
+A5 d=3/8
+G5 d=3/8 slurEnd=true
+|
+G5 d=1/8 slurStart=true
+E5 d=1/8
+C5 d=1/4
+E5 d=1/4
+|
+D5 d=1/2
+G5 d=1/4 slurEnd=true
+|
+E5 d=1/4 slurStart=true
+C5 d=1/8
+A4 d=3/8
+|
+F5 d=1/4
+A5 d=1/4
+F5 d=1/4 slurEnd=true
+|
+E5 d=3/8 slurStart=true
+G#5 d=3/8
+|
+A4 d=3/4 slurEnd=true phrase=true
+|
+G4 d=1/8 dyn=f slurStart=true
+C5 d=1/4
+E5 d=3/8
+|
+D5 d=3/8
+B4 d=3/8 slurEnd=true
+|
+C5 d=1/4 slurStart=true
+E5 d=1/4
+A5 d=1/4
+|
+G5 d=1/2
+E5 d=1/4 slurEnd=true
+|
+F5 d=1/8 slurStart=true
+A5 d=1/8
+C6 d=1/4
+A5 d=1/4
+|
+B5 d=3/8
+G5 d=3/8 slurEnd=true
+|
+A5 d=1/4 slurStart=true
+F5 d=1/4
+D5 d=1/4
+|
+B4 d=3/8
+D5 d=3/8 slurEnd=true
+|
+G#5 d=1/4 slurStart=true
+E5 d=1/4
+B4 d=1/4 slurEnd=true phrase=true
+|
+E5 d=1/8 dyn=mf slurStart=true
+G5 d=1/8
+C6 d=1/4
+B5 d=1/4
+|
+A5 d=3/8
+G5 d=1/8
+E5 d=1/4 slurEnd=true
+|
+F5 d=1/8 slurStart=true
+A5 d=1/8
+C6 d=1/4
+A5 d=1/4
+|
+B5 d=1/2
+G5 d=1/4 slurEnd=true
+|
+C6 d=3/8 slurStart=true
+B5 d=3/8
+|
+B5 d=1/4
+A5 d=1/8
+G5 d=3/8 slurEnd=true
+|
+A5 d=1/8 slurStart=true
+C6 d=1/8
+A5 d=1/4
+F5 d=1/4
+|
+G5 d=3/8 dyn=f cresc=true
+B5 d=3/8 slurEnd=true
+|
+C6 d=1/4 slurStart=true
+B5 d=1/8
+A5 d=3/8
+|
+E5 d=1/8
+A5 d=1/8
+C6 d=1/4
+B5 d=1/4 slurEnd=true
+|
+A5 d=3/8 slurStart=true
+C6 d=3/8
+|
+D6 d=1/4 dyn=ff
+C6 d=1/4
+A5 d=1/4 slurEnd=true
+|
+B5 d=3/8 slurStart=true
+G#5 d=3/8
+|
+A5 d=1/4
+E5 d=1/8
+C5 d=3/8 slurEnd=true
+|
+D6 d=3/8 dyn=ff slurStart=true
+B5 d=3/8 hairpinEnd=true
+|
+G#5 d=3/4 slurEnd=true phrase=true
+|
+A4 d=1/8 dyn=p slurStart=true dim=true
+C5 d=1/4
+E5 d=3/8
+|
+F5 d=3/8
+E5 d=3/8 slurEnd=true
+|
+E5 d=1/8 slurStart=true
+G5 d=1/8
+E5 d=1/4
+C5 d=1/4
+|
+D5 d=1/2
+B4 d=1/4 slurEnd=true
+|
+D5 d=1/4 slurStart=true
+F5 d=1/4
+A5 d=1/4
+|
+G#5 d=3/8
+E5 d=3/8 slurEnd=true
+|
+A4 d=3/8 slurStart=true
+C5 d=3/8
+|
+A4 d=3/4 dyn=mp slurEnd=true phrase=true hairpinEnd=true
+|
+C5+C4 d=1/4 dyn=f slurStart=true
+E5+E4 d=1/4
+A5+A4 d=1/4
+|
+A5+A4 d=3/8
+G5 d=3/8 slurEnd=true
+|
+G5+G4 d=1/8 slurStart=true
+E5 d=1/8
+C5 d=1/4
+E5+E4 d=1/4
+|
+D5 d=1/2
+G5+G4 d=1/4 slurEnd=true
+|
+E5+E4 d=1/4 slurStart=true
+C5 d=1/8
+A4 d=3/8
+|
+F5+F4 d=1/4
+A5+A4 d=1/4
+F5+F4 d=1/4 slurEnd=true
+|
+E5+E4 d=3/8 slurStart=true
+G#5+G#4 d=3/8
+|
+A4 d=3/4 slurEnd=true phrase=true
+|
+E5 d=3/8 dyn=mp slurStart=true dim=true
+D5 d=3/8
+|
+C5 d=3/8
+A4 d=3/8 slurEnd=true
+|
+D5 d=1/4 slurStart=true
+F5 d=1/4
+A4 d=1/4
+|
+B4 d=3/8
+G#4 d=3/8 slurEnd=true
+|
+A4 d=1/4 slurStart=true
+C5 d=1/4
+E5 d=1/4
+|
+F5 d=1/2
+E5 d=1/4 slurEnd=true
+|
+D5 d=1/2 slurStart=true
+B4 d=1/4
+|
+G#4 d=1/2
+B4 d=1/4 slurEnd=true
+|
+A4 d=3/4 dyn=pp slurStart=true hairpinEnd=true
+|
+F5 d=3/8
+E5 d=3/8 slurEnd=true
+|
+G#4 d=1/2 slurStart=true
+B4 d=1/4
+|
+A4+C5+E5+A5 d=3/4 slurEnd=true phrase=true
+|
+# voice: lh
+A2 d=1/4
+E3+A3+C4 d=1/2
+|
+F2 d=1/4
+C3+F3+A3 d=1/2
+|
+C3 d=1/8
+G3 d=1/8
+C4 d=1/8
+E4 d=1/8
+G4 d=1/8
+E4 d=1/8
+|
+G2 d=1/8
+D3 d=1/8
+G3 d=1/8
+B3 d=1/8
+D4 d=1/8
+B3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C4 d=1/8
+|
+F2 d=1/8
+C3 d=1/8
+F3 d=1/8
+A3 d=1/8
+C4 d=1/8
+A3 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+E3 d=1/8
+G#3 d=1/8
+B3 d=1/8
+G#3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C4 d=1/8
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+F2 d=1/4
+C3+F3+A3 d=1/4
+C3+F3+A3 d=1/4
+|
+C3 d=1/4
+G3+C4+E4 d=1/4
+G3+C4+E4 d=1/4
+|
+G2 d=1/4
+D3+G3+B3 d=1/4
+D3+G3+B3 d=1/4
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+D3 d=1/4
+A3+D4+F4 d=1/4
+A3+D4+F4 d=1/4
+|
+E2 d=1/4
+B2+E3+G#3 d=1/4
+B2+E3+G#3 d=1/4
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C4 d=1/8
+|
+F2 d=1/8
+C3 d=1/8
+F3 d=1/8
+A3 d=1/8
+C4 d=1/8
+A3 d=1/8
+|
+C3 d=1/8
+G3 d=1/8
+C4 d=1/8
+E4 d=1/8
+G4 d=1/8
+E4 d=1/8
+|
+G2 d=1/8
+D3 d=1/8
+G3 d=1/8
+B3 d=1/8
+D4 d=1/8
+B3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C4 d=1/8
+|
+D3 d=1/8
+A3 d=1/8
+D4 d=1/8
+F4 d=1/8
+A4 d=1/8
+F4 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+E3 d=1/8
+G#3 d=1/8
+B3 d=1/8
+G#3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C4 d=1/8
+|
+C3+C4 d=1/4
+G3+C4+E4 d=1/4
+G3+C4+E4 d=1/4
+|
+B2+B3 d=1/4
+D3+G3+B3 d=1/4
+D3+G3+B3 d=1/4
+|
+A2+A3 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+G2+G3 d=1/4
+B2+E3+G3 d=1/4
+B2+E3+G3 d=1/4
+|
+F2+F3 d=1/4
+C3+F3+A3 d=1/4
+C3+F3+A3 d=1/4
+|
+G2+G3 d=1/4
+C3+E3+G3 d=1/4
+C3+E3+G3 d=1/4
+|
+D3+D4 d=1/4
+A3+D4+F4 d=1/4
+A3+D4+F4 d=1/4
+|
+G2+G3 d=1/4
+D3+G3+B3 d=1/4
+D3+G3+B3 d=1/4
+|
+E2+E3 d=1/4
+B2+E3+G#3 d=1/4
+B2+E3+G#3 d=1/4
+|
+C3 d=1/8
+G3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C5 d=1/8
+E4 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+A4 d=1/8
+C4 d=1/8
+|
+F2 d=1/8
+C3 d=1/8
+F3 d=1/8
+A3 d=1/8
+F4 d=1/8
+A3 d=1/8
+|
+G2 d=1/8
+D3 d=1/8
+G3 d=1/8
+B3 d=1/8
+G4 d=1/8
+B3 d=1/8
+|
+C3 d=1/8
+G3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C5 d=1/8
+E4 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+E3 d=1/8
+G3 d=1/8
+E4 d=1/8
+G3 d=1/8
+|
+F2 d=1/8
+C3 d=1/8
+F3 d=1/8
+A3 d=1/8
+F4 d=1/8
+A3 d=1/8
+|
+G2 d=1/8
+B2 d=1/8
+D3 d=1/8
+F3 d=1/8
+D4 d=1/8
+F3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+A4 d=1/8
+C4 d=1/8
+|
+G2 d=1/8
+A3 d=1/8
+C4 d=1/8
+E4 d=1/8
+C5 d=1/8
+E4 d=1/8
+|
+F2 d=1/8
+C3 d=1/8
+F3 d=1/8
+A3 d=1/8
+F4 d=1/8
+A3 d=1/8
+|
+D3 d=1/8
+A3 d=1/8
+D4 d=1/8
+F4 d=1/8
+D5 d=1/8
+F4 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+D3 d=1/8
+G#3 d=1/8
+D4 d=1/8
+G#3 d=1/8
+|
+A2 d=1/8
+E3 d=1/8
+A3 d=1/8
+C4 d=1/8
+A4 d=1/8
+C4 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+D3 d=1/8
+G#3 d=1/8
+D4 d=1/8
+G#3 d=1/8
+|
+E2 d=1/8
+B2 d=1/8
+E3 d=1/8
+G#3 d=1/8
+E4 d=1/8
+G#3 d=1/8
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+F2 d=1/4
+C3+F3+A3 d=1/4
+C3+F3+A3 d=1/4
+|
+C3 d=1/4
+G3+C4+E4 d=1/4
+G3+C4+E4 d=1/4
+|
+G2 d=1/4
+D3+G3+B3 d=1/4
+D3+G3+B3 d=1/4
+|
+D3 d=1/4
+A3+D4+F4 d=1/4
+A3+D4+F4 d=1/4
+|
+E2 d=1/4
+B2+E3+G#3 d=1/4
+B2+E3+G#3 d=1/4
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+A2 d=1/4
+E3+A3+C4 d=1/4
+E3+A3+C4 d=1/4
+|
+A2+A3 d=3/8
+E3+A3+C4 d=3/8
+|
+F2+F3 d=3/8
+C3+F3+A3 d=3/8
+|
+C3+C4 d=3/8
+G3+C4+E4 d=3/8
+|
+G2+G3 d=3/8
+D3+G3+B3 d=3/8
+|
+A2+A3 d=3/8
+E3+A3+C4 d=3/8
+|
+D3+D4 d=3/8
+A3+D4+F4 d=3/8
+|
+E2+E3 d=3/8
+B2+E3+G#3 d=3/8
+|
+A2+A3 d=3/8
+E3+A3+C4 d=3/8
+|
+A2 d=1/4
+E3+A3+C4 d=1/2
+|
+F2 d=1/4
+C3+F3+A3 d=1/2
+|
+D3 d=1/4
+A3+D4+F4 d=1/2
+|
+E2 d=1/4
+B2+D3+G#3 d=1/2
+|
+A2 d=1/4
+E3+A3+C4 d=1/2
+|
+F2 d=1/4
+C3+F3+A3 d=1/2
+|
+D3 d=1/4
+A3+D4+F4 d=1/2
+|
+E2 d=1/4
+B2+E3+G#3 d=1/2
+|
+A2 d=1/4
+E3+A3+C4 d=1/2
+|
+F2 d=1/4
+C3+E3+A3 d=1/2
+|
+E2 d=1/4
+B2+D3+G#3 d=1/2
+|
+A2 d=1/4
+E3+A3+C4 d=1/2
+|

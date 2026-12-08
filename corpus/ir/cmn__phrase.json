@@ -331,7 +331,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "phrase",
-    "lineCount": 10
+    "title": "五线谱短句",
+    "lineCount": 10,
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=96",
+    "clef": "treble"
   }
 }

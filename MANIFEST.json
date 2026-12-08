@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -134,9 +134,9 @@
       }
     },
     "B_skeleton_fill": {
-      "goal": "骨架-填充两阶段流式管线：先生成曲式骨架，再逐块填充，单次生成量不再受上下文长度约束",
+      "goal": "骨架-填充两阶段流式管线：先出曲式骨架，再**并行**逐块填充，单次生成量不再受上下文长度约束，墙钟时间也不再随块数线性增长",
       "implementation": "scoreir/skeleton.py",
-      "key": "块不跨段（跨段没有统一调性）；按声部数小节线（两个声部各 4 条 | 是 4 小节不是 8）；拼接保留 # voice: 段标记，否则第二块会接在第一块右手后面。",
+      "key": "块不跨段（跨段没有统一调性）；按声部数小节线（两个声部各 4 条 | 是 4 小节不是 8）；拼接保留 # voice: 段标记，否则第二块会接在第一块右手后面。 块与块不共享任何上下文，这正是并行的前提：`fill()` 用线程池跑（worker 通常是网络调用，线程就够，进程反而要序列化整块谱面），结果按骨架顺序收集，谁先跑完都不影响拼接。一个块抛异常只记在它自己的 FillResult 上，其余块照常跑完，最后由 assemble 报「第 N 块填充失败」。",
       "seamChecks": [
         "每块每声部小节数 == 任务书",
         "块数 == 骨架切出的块数",
@@ -144,12 +144,22 @@
       ],
       "commands": [
         "skeleton plan",
-        "skeleton assemble"
+        "skeleton run --worker pkg.mod:func -j 4"
       ],
       "tools": [
         "scoreir_skeleton_plan",
         "scoreir_skeleton_assemble"
-      ]
+      ],
+      "parallel": {
+        "api": [
+          "fill(sk, worker, max_workers=, retries=)",
+          "run(sk, worker, ...)"
+        ],
+        "defaultWorkers": "自动，min(8, 块数)；1 = 顺序跑（调试用）",
+        "measuredSpeedup": "6 块 × 80ms 模拟调用：串行 484ms → 4 路 164ms（2.95×）",
+        "ordering": "按 task.index 收集，不按完成先后",
+        "failureMode": "逐块捕获，失败的块显式报错，不会被当成空块静默拼进去"
+      }
     },
     "C_unified_image_output": {
       "goal": "把 IR 渲染为版式统一、简洁且表示完整的乐谱图片（PNG/SVG），并使大模型只输出图片",
@@ -272,7 +282,8 @@
     "scoreir/skeleton.py": "B：骨架-填充管线（分块、任务书、接缝校验）",
     "scoreir/theory_rules.py": "A++：声明式跨文化乐理校验",
     "theory_rules/": "跨文化乐理规则（JSON，乐理即数据）",
-    "scoreir/toolserver.py": "B：17 个 function-calling 工具与改谱闭环"
+    "scoreir/toolserver.py": "B：17 个 function-calling 工具与改谱闭环",
+    "compositions/december_rain_v4.py": "示范曲第四稿：77 小节三段式 + 引子 + 发展段 + 加厚再现，三页 A4"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -319,10 +330,10 @@
   ],
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 47,
+    "scores": 48,
     "systems": 11,
-    "trainingSamples": 261,
-    "vocabTokens": 541,
+    "trainingSamples": 225,
+    "vocabTokens": 561,
     "tasks": [
       "compile",
       "decompile",
@@ -331,7 +342,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "47 份谱料为评测集与接口契约，不是训练规模；47 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "48 份谱料为评测集与接口契约，不是训练规模；48 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
   "compositions": [
     {
@@ -368,6 +379,19 @@
       "license": "CC0",
       "generator": "compositions/december_rain_v3.py",
       "note": "音符与第二稿逐字一致，只加圆滑线 / 发卡线 / 呼吸点；用于证明表达与内容解耦"
+    },
+    {
+      "title": "十二月的雨（第四稿·三页）",
+      "file": "corpus/scores/piano/december-rain-v4.txt",
+      "key": "A minor",
+      "meter": "3/4",
+      "tempo": "Andante cantabile ♩=72",
+      "form": "Intro-A-A'-B-C-A''-A'''-Coda",
+      "measures": 77,
+      "pages": 3,
+      "license": "CC0",
+      "generator": "compositions/december_rain_v4.py",
+      "note": "从 36 小节扩到 77 小节：补引子、16 小节发展段（最高音 D6 落在 62% 的黄金分割）、八度加厚的再现与 12 小节尾声；一页装不下，所以产物是三页 A4 的 300DPI PNG 与矢量 PDF"
     }
   ]
 }

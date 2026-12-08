@@ -23,10 +23,13 @@
 
 from __future__ import annotations
 
+import importlib
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 
 @dataclass
@@ -128,6 +131,7 @@ def plan(sk: Skeleton, block: int | None = None) -> list[dict[str, Any]]:
             chords = sec.chords[i:i + take] if sec.chords else [""] * take
             out.append({
                 "index": len(out) + 1,
+                "title": sk.title,
                 "section": sec.label,
                 "key": sec.key,
                 "time": sec.time,
@@ -173,6 +177,33 @@ def estimate(blocks: Sequence[dict[str, Any]]) -> dict:
             "singleShotTokens": single,
             "perBlockTokens": per_block,
             "compression": round(single / per_block, 2) if per_block else 1.0}
+
+
+@dataclass
+class FillResult:
+    """一块的填充结果。失败也是一种结果——记下来，别抛，否则一个块挂掉整批就没了。"""
+
+    index: int
+    task: dict[str, Any] = field(default_factory=dict)
+    text: str = ""
+    error: str = ""
+    ms: float = 0.0
+
+    @property
+    def ok(self) -> bool:
+        return not self.error and bool(self.text.strip())
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"index": self.index, "ok": self.ok, "error": self.error,
+                "ms": round(self.ms, 1), "bars": self.task.get("bars", 0),
+                "section": self.task.get("section", ""),
+                "chars": len(self.text)}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> "FillResult":
+        return cls(index=int(d.get("index", 0)), task=d.get("task") or {},
+                   text=str(d.get("text") or ""), error=str(d.get("error") or ""),
+                   ms=float(d.get("ms") or 0.0))
 
 
 def _voice_bars(text: str) -> dict[str, int]:
@@ -234,8 +265,21 @@ def assemble(texts: Sequence[str], sk: Skeleton,
                        f"# key: {blocks[0]['key']}",
                        f"# time: {sk.time}", "# voices: rh,lh"])
 
-    for i, text in enumerate(texts):
+    for i, item in enumerate(texts):
+        # 允许直接传 fill() 的结果：失败块必须显式记成错误，不能被当成"空块"拼进去，
+        # 否则整曲会静默少一段，而错误列表里一个字都没有。
+        if isinstance(item, FillResult) or isinstance(item, dict):
+            res = item if isinstance(item, FillResult) else FillResult.from_dict(item)
+            if res.error:
+                errors.append(f"第 {i + 1} 块填充失败：{res.error}")
+                continue
+            text = res.text
+        else:
+            text = str(item)
         body = _strip_meta(text)
+        if not body:
+            errors.append(f"第 {i + 1} 块是空的")
+            continue
         if i < len(blocks):
             want = blocks[i]["bars"]
             got = _voice_bars(text)
@@ -273,3 +317,172 @@ def write_tasks(sk: Skeleton, out_dir: str | Path, block: int | None = None) -> 
         p.write_text(task_text(sk, task), encoding="utf-8")
         paths.append(str(p))
     return paths
+
+
+# ---------------------------------------------------------------------------
+# 并行填充
+# ---------------------------------------------------------------------------
+
+MAX_PARALLEL = 8
+
+
+def _resolve_workers(max_workers: int | None, n_tasks: int) -> int:
+    """并发度。`None` = 自动（最多 8 路），`1` = 顺序跑（调试与可复现时用）。"""
+    if n_tasks <= 1:
+        return 1
+    if max_workers is None:
+        return min(MAX_PARALLEL, n_tasks)
+    return max(1, min(int(max_workers), n_tasks))
+
+
+def fill(sk: Skeleton, worker: Callable[[dict[str, Any]], str], *,
+         block: int | None = None, max_workers: int | None = None,
+         retries: int = 0, on_done: Callable[[FillResult], None] | None = None,
+         ) -> list[FillResult]:
+    """并行填所有块。**块的独立性正是并行的前提**：每块只带自己的调性、拍号、
+    和弦进行与起始小节号，块与块之间不共享任何上下文——所以谁先跑完都不影响
+    结果，拼回来的顺序永远是骨架顺序（按 index 收集，不按完成先后）。
+
+    worker 的签名是 `worker(task) -> str`，task 就是 `plan()` 吐出的那一块
+    （带 title/key/time/chords/startBar/bars）。它通常是"调一次模型"，是网络
+    I/O，所以用线程而不是进程：进程之间还得把谱面文本序列化一遍，反而更慢。
+
+    一个块抛异常不会带走整批：异常被记进 `FillResult.error`，其余块照常跑完，
+    最后由 `assemble` 把"第 N 块填充失败"报出来。
+    """
+    tasks = plan(sk, block)
+    if not tasks:
+        return []
+    workers = _resolve_workers(max_workers, len(tasks))
+    results: dict[int, FillResult] = {}
+
+    def one(task: dict[str, Any]) -> FillResult:
+        t0 = time.perf_counter()
+        last: FillResult | None = None
+        for _attempt in range(max(0, retries) + 1):
+            try:
+                text = worker(task)
+                if text is None:
+                    raise ValueError("worker 返回 None")
+                if not str(text).strip():
+                    raise ValueError("worker 返回空文本")
+                last = FillResult(index=task["index"], task=task, text=str(text),
+                                  ms=(time.perf_counter() - t0) * 1000.0)
+                break
+            except Exception as exc:                     # noqa: BLE001 - 逐块兜底
+                last = FillResult(index=task["index"], task=task,
+                                  error=f"{type(exc).__name__}: {exc}",
+                                  ms=(time.perf_counter() - t0) * 1000.0)
+        assert last is not None
+        results[task["index"]] = last
+        if on_done is not None:
+            on_done(last)
+        return last
+
+    if workers == 1:
+        for task in tasks:
+            one(task)
+    else:
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="fill") as pool:
+            list(pool.map(one, tasks))       # map 保序，异常已在 one() 内部吃掉
+    return [results[t["index"]] for t in tasks]
+
+
+def run(sk: Skeleton, worker: Callable[[dict[str, Any]], str], *,
+        registry: Any = None, block: int | None = None,
+        max_workers: int | None = None, retries: int = 0,
+        strict: bool = True) -> dict:
+    """填充 + 拼接一条龙，并报告这次并行到底快了多少。
+
+    `speedup` 是"各块耗时之和 / 墙钟时间"。受 GIL 与网络抖动影响，它不会等于
+    并发度；但明显大于 1 就说明并行确实生效了。
+    """
+    tasks = plan(sk, block)
+    workers = _resolve_workers(max_workers, len(tasks))
+    t0 = time.perf_counter()
+    results = fill(sk, worker, block=block, max_workers=max_workers,
+                   retries=retries)
+    wall_ms = (time.perf_counter() - t0) * 1000.0
+    out = assemble(results, sk, registry, strict=strict)
+    sum_ms = sum(r.ms for r in results)
+    out["fill"] = {
+        "blocks": len(results),
+        "succeeded": sum(1 for r in results if r.ok),
+        "maxWorkers": workers,
+        "wallMs": round(wall_ms, 1),
+        "sumMs": round(sum_ms, 1),
+        "speedup": round(sum_ms / wall_ms, 2) if wall_ms > 1e-6 else 1.0,
+    }
+    out["blocks"] = [r.to_dict() for r in results]
+    return out
+
+
+def worker_from_spec(spec: str) -> Callable[[dict[str, Any]], str]:
+    """把 `pkg.mod:func` 变成可调用对象，供 CLI 用。"""
+    mod_name, _, attr = spec.partition(":")
+    if not attr:
+        mod_name, _, attr = spec.rpartition(".")
+    if not mod_name or not attr:
+        raise ValueError(f"worker 说明应为 pkg.mod:func，收到 {spec!r}")
+    fn = getattr(importlib.import_module(mod_name), attr)
+    if not callable(fn):
+        raise TypeError(f"{spec} 不是可调用对象")
+    return fn
+
+
+# ---------------------------------------------------------------------------
+# 参考 worker：不接模型也能把管线跑通
+# ---------------------------------------------------------------------------
+
+_PC = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+
+
+def _chord_tones(symbol: str, octave: int) -> list[str]:
+    base = symbol.split("/")[0].strip() or "C"
+    m = re.match(r"([A-Ga-g])([#b]?)(.*)$", base)
+    if not m:
+        return [f"C{octave}", f"E{octave}", f"G{octave}"]
+    letter, accidental, quality = m.group(1).upper(), m.group(2), m.group(3).lower()
+    pc = (_PC.index(letter) + {"": 0, "#": 1, "b": -1}[accidental]) % 12
+    minor = quality.startswith("m") and not quality.startswith("maj")
+    ivs = [0, 3 if minor else 4, 7]
+    if "maj7" in quality:
+        ivs.append(11)
+    elif "7" in quality:
+        ivs.append(10)
+    out: list[str] = []
+    for iv in ivs:
+        n = pc + iv
+        out.append(f"{_PC[n % 12]}{octave + n // 12}")
+    return out
+
+
+def demo_worker(task: dict[str, Any]) -> str:
+    """一个确定性的"占位填充器"：按和弦音写三拍子，用来跑通管线与测并行。
+
+    它不是作曲——只是让 `skeleton run` 在没有模型的情况下也能端到端产出可编译
+    的谱面，从而让"接缝校验"这件事可被测试。
+    """
+    beats = 3
+    m = re.search(r"(\d+)\s*[/_]\s*(\d+)", str(task.get("time") or "3/4"))
+    if m:
+        beats = int(m.group(1))
+    chords = [c for c in (task.get("chords") or []) if c] or ["C"]
+    rh = ["# voice: rh"]
+    lh = ["# voice: lh"]
+    for ch in chords:
+        hi = _chord_tones(ch, 5)
+        for k in range(beats):
+            rh.append(f"{hi[k % len(hi)]} d=1/4")
+        rh.append("|")
+    for ch in chords:
+        lo = _chord_tones(ch, 3)
+        if beats <= 2:
+            lh.append(f"{lo[0]} d=1/2")
+            lh.append(f"{lo[1]}+{lo[2]} d=1/2")
+        else:
+            lh.append(f"{lo[0]} d=1/4")
+            lh.append(f"{'+'.join(lo)} d=1/2")
+            lh.append(f"{'+'.join(lo)} d=1/4")
+        lh.append("|")
+    return "\n".join(rh + lh) + "\n"

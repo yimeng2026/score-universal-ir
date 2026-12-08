@@ -308,7 +308,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "c-major-3",
-    "lineCount": 9
+    "title": "C 大调三音",
+    "lineCount": 9,
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=96",
+    "clef": "Treble",
+    "anchor_note": "anchor= 为显式语义对齐标注，用于跨谱式训练"
   }
 }

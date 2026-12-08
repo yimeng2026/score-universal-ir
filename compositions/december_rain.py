@@ -129,11 +129,16 @@ def render_piano_text(
     coda: list[tuple[str, list[tuple[str, float]], list[tuple[str, float]], str]],
     headers: list[tuple[str, str]],
     marks: dict[int, dict[str, str]] | None = None,
+    lh_fn=None,
 ) -> str:
     """marks: 小节序号（1 起）→ 附加在右手该小节首/末个音上的表情字段。
 
     例如 {1: {"head": "slurStart=true", "tail": "slurEnd=true"}}。
     表情层与音符层解耦：同一份旋律表，加不加记号是两次不同的排版。
+
+    lh_fn: 可选的左手音型生成器 `lh_fn(chord, texture) -> [(音名, 拍数)]`。
+    大型曲目需要比"柱式 / 分解"更细的织体（八度低音、六连八分、整小节和弦），
+    调用方可以自带一套，而不必改动这个排版器。
     """
     marks = marks or {}
     """把「旋律表 + 和声 + 织体 + 尾声」排版成 piano 规则的谱面文本。
@@ -167,7 +172,8 @@ def render_piano_text(
         for chunk, chord in zip(chunks, section_harmony):
             dyn = dynamics.get(bar_index)
             rh_bars.append([(p, d, dyn if i == 0 else None) for i, (p, d) in enumerate(chunk)])
-            lh_bars.append(_lh_events(chord, section_texture))
+            lh_bars.append(lh_fn(chord, section_texture) if lh_fn
+                           else _lh_events(chord, section_texture))
             bar_index += 1
 
     for entry in coda:

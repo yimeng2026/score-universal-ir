@@ -202,8 +202,12 @@ def build_pscore(bundle: Any) -> PScore:
 
         voice = str(a.get("voice") or current).lower()
         dur = _dur_beats(a.get("d", a.get("duration")))
+        # 休止符有三种写法：结构化字段 rest、音名 R、字面 R/0。字面是大小写不敏感
+        # 的——`R d=3/4` 编译成 type=rest 但 analysis 里不带 rest 字段，只看字段会
+        # 把整小节休止当成"没有音符的事件"画成空白，连休止符都不画。
         rest = bool(a.get("rest")) or str(a.get("noteName", "")).lower() in ("r", "rest") \
-            or (node.get("surface") or "").strip() in ("r", "0")
+            or (node.get("surface") or "").strip().upper() in ("R", "0", "REST") \
+            or (node.get("type") or "").lower() == "rest"
 
         notes: List[PNote] = []
         if a.get("stack"):
@@ -540,8 +544,8 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     lg = 12.0
     staff_h = 4 * lg
     staff_gap = 78.0
-    sys_top_pad = 46.0  # 小节号写在谱表上方，需给小字留出行距
-    sys_h = sys_top_pad + staff_h + staff_gap + staff_h + 52
+    sys_top_pad = SYS_TOP_PAD      # 小节号写在谱表上方，需给小字留出行距
+    sys_h = sys_top_pad + staff_h + staff_gap + staff_h + SYS_BOT_PAD
     n_measures = len(score.measures)
     weights = _measure_weights(score)
     plan_all = _system_plan(score, st)
@@ -685,7 +689,9 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             x1 = x0 + m_w
             cursor = x1
             if meas.number > 1:
-                pen.text(x0 + 3, treble_top - 28, str(meas.number), cls="mnum")
+                # 小节号要让开圆滑线：旋律在谱表上方（A5/C6）时，弧线的顶点能
+                # 拱到谱表上方 60px，写在 -28 会被弧线直接穿过去。
+                pen.text(x0 + 3, treble_top - 44, str(meas.number), cls="mnum")
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
             pen.line(x1, treble_top, x1, treble_bot, 1.4, st.barline_color)
             pen.line(x1, bass_top, x1, bass_bot, 1.4, st.barline_color)
@@ -861,38 +867,36 @@ def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,
 
 def _mark_y(pa: "Pos", pb: "Pos", seg: Tuple[int, float, float, float, float],
             above: bool, staff_top: float, staff_bot: float, gap: float,
-            prefer_above: bool = True, bulge: float = 0.0) -> float:
-    """一段弧线的高度：贴着该段两端真正的音符。
+            prefer_above: bool = True, bulge: float = 0.0) -> Tuple[float, float]:
+    """一段弧线的**两个端点**各自贴着它自己的音符。
 
-    只有"内侧"（两行谱表之间那一侧）加一道限制：高音谱表的下方圆滑线不许越过
-    `staff_bot + 10`，低音谱表的上方圆滑线不许越过 `staff_top - 10`。没有这道
-    限制，避让符干会把弧线推到符干末端之外，两小节长的弧线直接沉到两行谱表
-    之间。限制也不能压到音符身上（低音区加线的音本身就在谱表外），所以取
-    "限制点"与"音符外 4px"中较远的那个。
+    以前这里只返回一个 y（取两端音符的最小/最大值），于是"高音在句首、低音在
+    句尾"的句子会被画成一条两端等高的弧：句尾那一端飘在音符上方二三十像素的
+    空中，看着像断开的。音乐里的圆滑线本来就是从一个音**走到**另一个音，两端
+    高度本来就不同。
 
-    注意钳位要算上 `bulge`：这里返回的是**端点**高度，弧线最低点还要再坠一个
-    bulge，只钳端点会让整条弧线沉到谱表外一个 bulge 的深度。
+    只有"内侧"（两行谱表之间那一侧）加一道限制：高音谱表的下方不许越过
+    `staff_bot + 10`，低音谱表的上方不许越过 `staff_top - 10`；限制不能压到
+    音符本身（低音区加线的音本来就在谱表外），所以取"限制点"与"音符外 4px"
+    中较远的那个。钳位要算上 bulge——返回的是端点高度，弧线还要再拱起一个
+    bulge，只钳端点会让整条弧沉到谱表外一个 bulge 的深度。
     """
     _sys_idx, _xa, _xb, t0, t1 = seg
-    anchors = []
-    if t0 <= 1e-9:
-        anchors.append(pa)
-    if t1 >= 1.0 - 1e-9:
-        anchors.append(pb)
 
-    if above:
-        y = min(a.y_top for a in anchors) - gap if anchors else staff_top - gap
-        if not prefer_above and anchors:            # 低音谱表：上方是内侧
-            limit = min(staff_top - 10.0 + bulge,
-                        min(a.y_top for a in anchors) - 4.0)
-            y = max(y, limit)
-        return y
-    y = max(a.y_bot for a in anchors) + gap if anchors else staff_bot + gap
-    if prefer_above and anchors:                  # 高音谱表：下方是内侧
-        limit = max(staff_bot + 10.0 - bulge,
-                    max(a.y_bot for a in anchors) + 4.0)
-        y = min(y, limit)
-    return y
+    def end_y(p: "Pos") -> float:
+        # 端点贴着音符，但不许越过"内侧"的谱表边界：
+        #   画在上方 → 最低不许低于谱表下沿（否则弧线横到两行谱表之间的空隙里）
+        #   画在下方 → 最高不许高于谱表上沿
+        # 旋律落到谱表下面时（G4、A4 那一类），弧线就贴着下沿走，而不是跟着
+        # 音符一起沉到空隙中央、拉出一条下垂的长蛇。
+        if above:
+            return min(p.y_top - gap, staff_bot - 4.0)
+        return max(p.y_bot + gap, staff_top + 4.0)
+
+    fallback = staff_top - gap - 6.0 if above else staff_bot + gap + 6.0
+    ya = end_y(pa) if t0 <= 1e-9 else fallback
+    yb = end_y(pb) if t1 >= 1.0 - 1e-9 else fallback
+    return ya, yb
 
 
 def _segments(pa: "Pos", pb: "Pos",
@@ -902,21 +906,32 @@ def _segments(pa: "Pos", pb: "Pos",
 
     圆滑线跨行时惯例是"前半句画到行尾、后半句从行首接着画"，发卡线同理。
     以前跨系统直接不画——音符少的段落看不出来，长了就变成"记号凭空消失"。
+
+    进度按**所有段的总长**归一。早先只把首段与尾段算进总长，中间整行当 0，
+    于是第三个系统上的进度能算出 1.11、2.56 这种值，发卡线的开口在跨行处
+    会突然张开一倍再收回去。
     """
     if pa.sys == pb.sys:
         return [(pa.sys, pa.x, pb.x, 0.0, 1.0)]
-    out: List[Tuple[int, float, float, float, float]] = []
+    raw: List[Tuple[int, float, float]] = []
     right = bounds.get(pa.sys, (pa.x, pa.x, 0.0))[1]
-    left = bounds.get(pb.sys, (pb.x, pb.x, 0.0))[0]
-    total = max(1.0, (right - pa.x) + (pb.x - left))
-    out.append((pa.sys, pa.x, right, 0.0, (right - pa.x) / total))
-    acc = (right - pa.x) / total
+    raw.append((pa.sys, pa.x, right))
     for mid in range(pa.sys + 1, pb.sys):
-        b = bounds.get(mid, (left, right, 0.0))
-        seg = max(0.0, (b[1] - b[0]) / total)
-        out.append((mid, b[0], b[1], acc, acc + seg))
-        acc += seg
-    out.append((pb.sys, left, pb.x, acc, 1.0))
+        b = bounds.get(mid)
+        if b is not None:
+            raw.append((mid, b[0], b[1]))
+    left = bounds.get(pb.sys, (pb.x, pb.x, 0.0))[0]
+    raw.append((pb.sys, left, pb.x))
+
+    total = sum(max(0.0, xb - xa) for _s, xa, xb in raw)
+    if total <= 1e-6:
+        return [(raw[0][0], raw[0][1], raw[-1][2], 0.0, 1.0)]
+    out: List[Tuple[int, float, float, float, float]] = []
+    acc = 0.0
+    for sys_idx, xa, xb in raw:
+        w = max(0.0, xb - xa)
+        out.append((sys_idx, xa, xb, acc / total, (acc + w) / total))
+        acc += w
     return out
 
 
@@ -957,30 +972,33 @@ def _draw_expression(pen: _Pen, score: PScore,
                                  span.label or "cresc", bounds, lg)
                     continue
                 bot = bounds.get(sys_idx, base)[2] + off
-                gap = 8.0 if span.kind == "tie" else 16.0
+                gap = 6.0 if span.kind == "tie" else 10.0
                 if span.kind == "tie":
                     bulge = 4.0
                 else:
-                    # 圆滑线高度随跨度增长但有上限：短的三度连奏要小拱，
-                    # 两小节的长句也不能拱到压住上一行
-                    bulge = max(7.0, min(20.0, (xb - xa) * 0.09))
-                y = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
-                            prefer_above, bulge)
-                _arc_xy(pen, xa, xb, y, above, bulge,
+                    # 弧高随跨度增长但有上限：三度连奏要小拱，两小节的长句
+                    # 也不能拱到压住上一行的加线。跨度按 7.5% 取、封顶 34px，
+                    # 再小就成了一条几乎水平的直线（1700px 宽的句子上尤其明显）。
+                    bulge = max(9.0, min(34.0, (xb - xa) * 0.075))
+                ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
+                                 prefer_above, bulge)
+                _arc_xy(pen, xa, xb, ya, yb, above, bulge,
                         width=2.2 if span.kind == "tie" else 2.0)
 
 
-def _arc_xy(pen: _Pen, xa: float, xb: float, y: float, above: bool,
+def _arc_xy(pen: _Pen, xa: float, xb: float, ya: float, yb: float, above: bool,
             bulge: float, width: float = 2.0) -> None:
-    """`bulge` 是**真实最高点**与端点的距离。
+    """`bulge` 是**真实最高点**相对两端中点的距离。
 
-    二次贝塞尔的实际极值只有控制点偏移的一半（Q 的极值在 t=1/2 处，
-    高度 = (y + cy)/2 + …），所以控制点要放两倍远。以前直接拿目标高度当
-    控制点偏移，画出来的圆滑线只有设定值的一半高——2 小节长的弧压成了
-    一条几乎水平的直线。
+    二次贝塞尔在 t=1/2 处的高度是 (ya + yb)/4 + cy/2 + (ya + yb)/4，也就是
+    两端中点与 `cy` 的平均值——所以控制点要放到两倍远，否则画出来的弧只有
+    设定值的一半高，两小节长的圆滑线会压成一条几乎水平的直线。
+
+    两端可以不同高：句子从高音走到低音时，弧线跟着走，而不是悬在半空。
     """
-    cy = y - bulge * 2 if above else y + bulge * 2
-    pen.path(f"M {xa:.1f} {y:.1f} Q {(xa + xb) / 2:.1f} {cy:.1f} {xb:.1f} {y:.1f}",
+    mid = (ya + yb) / 2.0
+    cy = mid - bulge * 2.0 if above else mid + bulge * 2.0
+    pen.path(f"M {xa:.1f} {ya:.1f} Q {(xa + xb) / 2:.1f} {cy:.1f} {xb:.1f} {yb:.1f}",
              width, pen.ink, fill="none")
 
 
@@ -991,24 +1009,37 @@ def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: f
     # 发卡线贴着谱表（+14…+36），力度记号排在它下面（基线 +58）：反过来会让
     # 楔形开口压住 p/mf/f 的字身
     y = staff_bot + 24
-    span = 11.0
+    # 开口半宽 15px：11px 在 300dpi 下只有 1 毫米，跨系统时每段只走一小截锥度，
+    # 看上去就跟谱表线一样是两条平行横线。
+    span = 15.0
     if label == "dim":
         left, right = span * (1.0 - t0), span * (1.0 - t1)
     else:
         left, right = span * t0, span * t1
-    left, right = max(1.0, left), max(1.0, right)
+    # 一段里只走一小截锥度时（一个 8 小节的渐强被切成四行，每行只摊到 25%），
+    # 画出来就是两条平行横线，看着像多画了一条谱表线。这里强制每段至少收/放
+    # 6px：跨行处本来就要断开重起，断开处的宽度不连续比"看不见锥度"好。
+    if label == "dim" and left - right < 6.0:
+        right = left - 6.0
+    elif label != "dim" and right - left < 6.0:
+        right = left + 6.0
+    left, right = max(0.6, left), max(0.6, right)
     pen.line(xa, y - left, xa, y + left, 1.6, pen.ink)
     pen.line(xa, y - left, xb, y - right, 1.6, pen.ink)
     pen.line(xa, y + left, xb, y + right, 1.6, pen.ink)
 
 
-SYS_TOP_PAD = 46.0
+# 一个系统上下的留白：上方要放小节号（圆滑线的顶点也会拱到谱表上方 60px 左右），
+# 下方要放发卡线（+24）与力度记号（+58）。两处都按"最挤的那一行"给足，
+# 否则小节号会被弧线穿过去、力度记号会压到下一行的小节号。
+SYS_TOP_PAD = 64.0
+SYS_BOT_PAD = 62.0
 STAFF_GAP = 78.0
 
 
 def system_height(lg: float = 12.0) -> float:
-    """一个系统（两行谱表 + 连谱号 + 小节号留白）的像素高度。"""
-    return SYS_TOP_PAD + lg * 4 + STAFF_GAP + lg * 4 + 52
+    """一个系统（两行谱表 + 连谱号 + 上下留白）的像素高度。"""
+    return SYS_TOP_PAD + lg * 4 + STAFF_GAP + lg * 4 + SYS_BOT_PAD
 
 
 def render_grand_pages(bundle: Any, style: UnifiedScoreStyle,

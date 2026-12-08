@@ -336,7 +336,9 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "kyrie",
-    "lineCount": 7
+    "title": "Kyrie 纽姆片段",
+    "lineCount": 7,
+    "mode": "Dorian",
+    "clef": "Treble"
   }
 }

@@ -154,6 +154,25 @@ class PageSpecTest(unittest.TestCase):
     def test_plan_pages_handles_empty(self) -> None:
         self.assertEqual(paginate.plan_pages(0, 3), [])
 
+    def test_last_page_is_not_left_nearly_empty(self) -> None:
+        # 21 行、每页 9 行：贪心会切出 9+9+3，最后一页大半张空白
+        chunks = paginate.plan_pages(21, 9)
+        self.assertEqual(len(chunks), 3)
+        self.assertEqual([b - a for a, b in chunks], [7, 7, 7])
+
+    def test_balanced_chunks_still_cover_everything(self) -> None:
+        for n in range(1, 40):
+            chunks = paginate.plan_pages(n, 9)
+            self.assertEqual(chunks[0][0], 0)
+            self.assertEqual(chunks[-1][1], n)
+            for (_a, b), (c, _d) in zip(chunks, chunks[1:]):
+                self.assertEqual(b, c)          # 无缝隙、无重叠
+            self.assertTrue(all(b - a <= 9 for a, b in chunks))
+
+    def test_unbalanced_mode_is_available(self) -> None:
+        self.assertEqual(paginate.plan_pages(21, 9, balance=False),
+                         [(0, 9), (9, 18), (18, 21)])
+
     def test_summary_reports_overflow(self) -> None:
         a4 = paginate.get_page("A4")
         s = paginate.summary(a4, n_systems=20, system_height=600)

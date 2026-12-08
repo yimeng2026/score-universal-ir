@@ -491,7 +491,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "nanqu-baban",
-    "lineCount": 13
+    "title": "南曲八板（工尺谱示例）",
+    "lineCount": 13,
+    "diao": "小工调",
+    "ban": "一板三眼",
+    "note": "板眼为节奏标记，工尺字为音高记号"
   }
 }

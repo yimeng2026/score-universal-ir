@@ -613,7 +613,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "fingerstyle-c",
-    "lineCount": 17
+    "title": "指弹分解型",
+    "lineCount": 17,
+    "tuning": "E A D G B E",
+    "time": "4/4",
+    "tempo": "♩=76"
   }
 }

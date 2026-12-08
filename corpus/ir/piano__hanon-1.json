@@ -1727,7 +1727,13 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "hanon-1",
-    "lineCount": 49
+    "title": "哈农第一条（前四小节）",
+    "lineCount": 49,
+    "composer": "Hanon",
+    "key": "C Major",
+    "time": "2/4",
+    "tempo": "♩=72",
+    "voices": "rh,lh",
+    "note": "原谱为十六分音符练习，此处取前四小节作解码样例"
   }
 }

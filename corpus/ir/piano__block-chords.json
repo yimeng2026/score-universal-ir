@@ -1167,7 +1167,13 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "block-chords",
-    "lineCount": 29
+    "title": "四和弦进行练习",
+    "lineCount": 29,
+    "composer": "ScoreIR",
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "Andante  ♩=80",
+    "voices": "rh,lh",
+    "note": "I-V-vi-IV 柱式和弦，检验和弦叠置与双声部对齐"
   }
 }

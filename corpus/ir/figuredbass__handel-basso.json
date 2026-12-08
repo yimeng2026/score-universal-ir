@@ -523,7 +523,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "handel-basso",
-    "lineCount": 14
+    "title": "亨德尔式低音骨架",
+    "lineCount": 14,
+    "key": "G Major",
+    "time": "4/4",
+    "clef": "Bass",
+    "note": "通奏低音的常见进行（I-vi-IV-V）"
   }
 }

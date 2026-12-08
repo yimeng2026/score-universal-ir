@@ -536,6 +536,9 @@ def analyze(bundle: IRBundle, strict_bars: bool = False) -> dict[str, Any]:
 
 GOLDEN = 0.618
 GOLDEN_WINDOW = (0.55, 0.72)
+# 引子类段落不参与"主题再现"判定：它们本来就不该回来
+_INTRO_LABELS = ("intro", "introduction", "prelude", "overture", "prologue",
+                 "前奏", "引子", "序", "序幕")
 
 
 def _sections(bundle: IRBundle) -> list[dict[str, Any]]:
@@ -548,7 +551,10 @@ def _sections(bundle: IRBundle) -> list[dict[str, Any]]:
     if isinstance(raw, str):
         out: list[dict[str, Any]] = []
         for part in re.split(r"[-–>→,\s]+", raw):
-            m = re.match(r"^([A-Za-z\u4e00-\u9fff]'*)\((\d+)m?\)$", part.strip())
+            # 段落名不限于单个字母：Intro / Coda / 尾声 都得认，否则整张曲式表
+            # 会被悄悄丢掉，只剩 declared=false 一句话都说不出来。
+            m = re.match(r"^([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff']*)\((\d+)m?\)$",
+                         part.strip())
             if m:
                 out.append({"label": m.group(1), "measures": int(m.group(2))})
         return out
@@ -597,10 +603,15 @@ def analyze_form(bundle: IRBundle, voices: dict[str, list[list[Event]]],
     if any(keys) and not any(tonic_name in k for k in keys[-2:]):
         notes.append("曲式图最后两段没有回到主调，终止感会被削弱")
 
-    # 再现：A 段若有 A'，主题材料应回归（这里只核对标签与位置）
+    # 再现：主题段若有再现段，材料应回归（这里只核对标签与位置）。
+    # 找"主题段"时要跳过引子——引子本来就不再现，拿它当 A 段必然误报。
     labels = [str(x.get("label") or "") for x in sections]
-    if labels and labels[0].rstrip("'") not in [l.rstrip("'") for l in labels[1:]] and len(labels) > 2:
-        notes.append("曲式图里首段材料没有再现，结构可能不平衡")
+    norm = [l.strip().rstrip("'").lower() for l in labels]
+    body = [i for i, l in enumerate(norm) if l and l not in _INTRO_LABELS]
+    if len(body) >= 3:
+        i0 = body[0]
+        if norm[i0] not in norm[i0 + 1:]:
+            notes.append("曲式图里主题段材料没有再现，结构可能不平衡")
 
     return {"sections": sections, "declared": True,
             "peak": {"measure": peak_measure, "ratio": round(ratio, 3), "golden": in_window},

@@ -316,7 +316,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "c-major-3",
-    "lineCount": 8
+    "title": "C 大调三音（Sargam）",
+    "lineCount": 8,
+    "raga": "Yaman",
+    "tala": "Teentaal",
+    "tempo": "♩=80",
+    "anchor_note": "与工尺谱同为相对音级体系"
   }
 }

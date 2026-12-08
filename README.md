@@ -11,7 +11,7 @@
 | **A+ · 乐理校验** | 证明谱子“对”，而不只是“没坏” | `scoreir/theory.py` |
 | **A++ · 跨文化乐理** | 古琴、工尺、Sargam 的规矩写进 JSON，引擎不认识这些谱式 | `scoreir/theory_rules.py` + `theory_rules/*.json` |
 | **B · AI 桥接** | 统一 token、语义锚点、训练语料、17 个可调用工具与改谱闭环 | `scoreir/bridge.py` + `toolserver.py` |
-| **B′ · 骨架-填充** | 先生成曲式骨架，再逐块填充，单次生成量不再受上下文长度约束 | `scoreir/skeleton.py` |
+| **B′ · 骨架-填充** | 先生成曲式骨架，再**并行**逐块填充；单次生成量不受上下文长度约束，墙钟时间也不随块数线性增长 | `scoreir/skeleton.py` |
 | **C · 统一图片输出** | IR → 版式统一的 PNG/SVG，约束模型只输出图片 | `scoreir/renderer.py` + `visual_spec.py` + `ai_output_guard.py` |
 | **C′ · 版面内核** | 弹性时值间距、符杠斜率、每行 2–5 小节、A4/Letter 多页 | `scoreir/spacing.py` + `paginate.py` + `pdfmerge.py` |
 | **C″ · 表情层** | 圆滑线 / 连音线 / 发卡线 / 呼吸点：先成为数据，再画成曲线 | `scoreir/expression.py` + `render_piano.py` |
@@ -76,6 +76,9 @@ python -m scoreir.cli expand-macro examples/macro-demo.txt --system piano
 python -m scoreir.cli skeleton plan examples/skeleton-demo.txt -o artifacts/blocks
 python -m scoreir.cli skeleton assemble examples/skeleton-demo.txt artifacts/blocks -o out.txt
 
+# 并行填充 + 拼接一条龙（--worker 指向你自己的模型调用；默认是确定性占位填充器）
+python -m scoreir.cli skeleton run examples/skeleton-demo.txt --worker mypkg.fill:block -j 4 -o out.txt
+
 # C′：出版级分页（A4 / Letter / 横向，PNG 集 + 多页矢量 PDF）
 python -m scoreir.cli render-pages x.json -o out_pages --page A4
 
@@ -135,7 +138,7 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
   判据是「**该级数应有的和弦性质**」，不是「根音在不在音阶里」——否则 `V/vi` 会被写成 `V/VI`（把目标级数当成大三和弦了），本调的 `V7` 会被误报成借用和弦。
 - **宏观曲式**：`metadata.form` 可写成 `A(8)-B(8)-A'(8)` 或列表；高潮位置应落在黄金分割窗口 `GOLDEN_WINDOW=(0.55, 0.72)`，只在 ≥8 小节时提示（三小节的练习曲没有“高潮”可言）。
 
-对《十二月的雨》的判定：A 小调，第 35 小节识别为 `V7`（E7 带 D 自然音），第 36 小节 `i`，正格终止成立——与写作时的意图一致。高潮在第 21 小节 = 58.3%，落在黄金分割窗口内。全库 47 份跑完 0.1 秒。
+对《十二月的雨》的判定：A 小调，第 35 小节识别为 `V7`（E7 带 D 自然音），第 36 小节 `i`，正格终止成立——与写作时的意图一致。高潮在第 21 小节 = 58.3%，落在黄金分割窗口内。全库 48 份跑完 0.1 秒。
 
 ## A++ · 跨文化乐理：乐理即数据
 
@@ -184,7 +187,7 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 
 - **统一 token 词表**：`<SYS:> <RULE:> <EV:> <F:> <A:>`，所有谱式共享一套符号。
 - **跨谱式语义锚点**：同一段 C 大调三音在五线谱 / 工尺谱 / Sargam / 简谱 / TAB 中都标注 `anchor=p.C4`，token 流里出现同一个 `<A:explicit=p.C4>` —— 这是“同时用不同乐谱训练”的机制。
-- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **47 份谱料 / 11 种谱式 / 261 条样本 / 541 个 token**，配 `vocab.json`。
+- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **48 份谱料 / 11 种谱式 / 225 条样本 / 561 个 token**，配 `vocab.json`。
 - **和弦压缩表示**：和弦不展开成 JSON，压成 `<A:chord=c.60-64-67>`；声部只在切换时发 `<V:rh>`，避免每行重复占 token。
 - **创作接口**：`create` 在 IR 层生成并反编译为任意目标谱式；`mutate` 改单个节点并自动还原谱面，两者都写 `realizations`，不覆盖原谱。
 
@@ -214,6 +217,15 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 3. **拼接必须保留 `# voice:` 段标记**。丢了它，第二块会接在第一块右手后面，整曲错位。
 
 `assemble` 因此做三件事：每块每声部小节数是否等于任务书 → 块数是否与骨架一致 → 拼起来的谱子在乐理上是否成立。少写一小节会得到「第 2 块（lh）写了 3 小节，任务书要求 4 小节」而不是一句“校验失败”。
+
+### 并行：块的独立性就是前提
+
+分块本来是为了绕开上下文长度，但 40 块串行调模型同样慢。**块之间不共享任何上下文**，所以它们天然可以同时跑：
+
+- `fill(sk, worker, max_workers=, retries=)` 用线程池跑。worker 通常是网络调用，线程就够——换成进程还得把整块谱面序列化一遍，反而更慢。
+- 结果按 `task.index` 收集，**不按完成先后**。谁先跑完都不影响拼接顺序。
+- 一个块抛异常只记在它自己的 `FillResult.error` 上，其余块照常跑完；最后由 `assemble` 报「第 3 块填充失败：RuntimeError: 429」。失败块不会被当成空块静默拼进去。
+- `run()` 把填充与拼接合成一条，并报告 `speedup = 各块耗时之和 / 墙钟时间`。6 块各 80ms 的模拟调用：串行 484ms → 4 路 164ms。
 
 ## C · 统一图片输出：简洁、完整、格式一致
 
@@ -331,6 +343,18 @@ python compositions/december_rain_v3.py     # 音符与第二稿逐字一致，�
 python -m scoreir.cli render-pages corpus/ir/piano__december-rain-v3.json -o images/v3 --page A4
 ```
 
+`piano/december-rain-v4.txt` 是第四稿：从 36 小节扩到 **77 小节**，补了引子（左手先独自弹两小节分解和弦）、
+16 小节发展段（动机三次模进，最高音 D6 落在第 45 小节 = 58%）、八度加厚的再现与 12 小节尾声。
+一页 A4 装不下 77 小节，所以这一稿的产物不是一张长图，而是**三页 A4（300 DPI PNG + 矢量 PDF）**：
+
+```bash
+python compositions/december_rain_v4.py
+python -m scoreir.cli render-pages corpus/ir/piano__december-rain-v4.json -o images/v4 --page A4
+```
+
+三页是算出来的，不是估的：21 个系统按每页 8 行的预算装不下三整页，`plan_pages` 会**均衡分配**成 7/7/7——
+贪心切法会得到 9+9+3，最后一页只剩三行、大半张空白。
+
 两稿的音符、和声、织体完全相同（旋律表直接 import 第二稿，不复制），差异只来自 `marks` 参数：
 每两小节一条圆滑线、B 段第 17 小节起渐强到第 22 小节收顶再渐弱、八个乐句的句尾各标一次呼吸点。
 如果第三稿的谱面和第二稿除了这些记号以外有任何不同，就说明表情层和音符层耦合了。
@@ -364,7 +388,7 @@ scoreir/
   cli.py               主 CLI
   cli_render.py        独立渲染 CLI
 schema/                rule / ir / visual_output / rule_render_extension
-corpus/scores/         原始谱料（字面层源，47 份）
+corpus/scores/         原始谱料（字面层源，48 份）
 corpus/quarantine/     未过门禁的外部谱（附拒绝原因，不参与训练）
 corpus/sources.json    每份谱料的来源与许可
 corpus/expand.py       批量写入新谱料并登记许可
@@ -386,7 +410,7 @@ python -m unittest discover -s tests -v
 覆盖：各谱式 SVG/PNG 渲染、调试字段剥离、旧式 `key/value` 头节点兼容、无小节线自动分小节、规则 `render` 段覆盖、AI 拦截与自动兜底；
 以及和弦栈解码 / 声部归属 / 和弦锚点 / 改和弦后重新编码 / 全库往返 / 许可清单完整性 / 大谱表双谱线与谱号字形 / 和弦符头字距（二度错列、三度不相交、符干贯穿）。
 
-再四组：**乐理**（七和弦不得吞并三和弦、A-C-E 不得读成 C6、长音必须进入后续切片、平行五度、双手倒置、超拍的严格/宽松两种口径、真曲终止式）、**入口**（和弦合并、休止结构化、调号与变化音、`<duration>` 优先于 `<type>`、`.mxl` 解包、好谱入库与坏谱隔离）、**工具**（function-calling 格式、单一 schema 来源、坏稿必须被拒、回执哈希随版本变化、非法 JSON 不抛异常）、**版面与表情**（全音符宽度不是十六分音符的 16 倍、注水法在空间不足时等比压缩、每行小节数随疏密变化、符杠落差封顶、A4/Letter 预算、圆滑线栈式配对、发卡线到乐句边界兜底、连音线配对同音高、宏指令六种变体与跨小节 `tie` 落在前一段、骨架块不跨段、少写一小节必须被拒、PDF 对象图 /Count 与 /Kids 一致）。共 **196 项**。
+再四组：**乐理**（七和弦不得吞并三和弦、A-C-E 不得读成 C6、长音必须进入后续切片、平行五度、双手倒置、超拍的严格/宽松两种口径、真曲终止式）、**入口**（和弦合并、休止结构化、调号与变化音、`<duration>` 优先于 `<type>`、`.mxl` 解包、好谱入库与坏谱隔离）、**工具**（function-calling 格式、单一 schema 来源、坏稿必须被拒、回执哈希随版本变化、非法 JSON 不抛异常）、**版面与表情**（全音符宽度不是十六分音符的 16 倍、注水法在空间不足时等比压缩、每行小节数随疏密变化、符杠落差封顶、A4/Letter 预算、圆滑线栈式配对、发卡线到乐句边界兜底、连音线配对同音高、宏指令六种变体与跨小节 `tie` 落在前一段、骨架块不跨段、少写一小节必须被拒、PDF 对象图 /Count 与 /Kids 一致）、**并行与分页**（结果按骨架顺序回、4 路并发确实更快、一个块挂掉不带走整批、空块必须报错、21 行按 7/7/7 均衡分页、77 小节排成三页 A4）。共 **233 项**。
 
 ## 边界
 
@@ -397,6 +421,6 @@ python -m unittest discover -s tests -v
 - 大谱表目前覆盖单音、和弦（含二度错列与符干贯穿）、两行谱表、符杠（带斜率）、圆滑线 / 连音线 / 发卡线（含跨系统切段）；**踏板、装饰音、跨谱表记谱（左手越到高音谱表）、> 2 声部对位**仍未实现。
 - 表情层只消费 `analysis` 里的 key=value，不做**语义推断**：写了 `slurStart` 才有圆滑线，不会因为“这两个音相距三度”就自动补一条。圆滑线的方向是几条工程规则（留在本谱表内 → 符干方向 → 谱表内外侧）叠出来的，不是真正常见的“避让碰撞”求解。
 - 宏指令的展开是**确定性**的：给定同一份文本与参数，展开结果永远一致。这保证了可复现，但也意味着它做不了“按和声自动配伴奏”这种需要判断的事——那属于生成，不属于展开。
-- 骨架-填充目前是**单线程**版本；`write_tasks` 产出的任务书可以并行喂给多个模型实例，但合并仍由 `assemble` 一次性完成。
+- 骨架-填充的并行是**线程级**的：适合「每块调一次模型」这种 I/O 密集场景，CPU 密集的本地推理仍需进程池。
 - 版面内核是**贪心**分系统（按权重顺序装填），不保证全局最优行数；真正的 Knuth-Plass 最优断行尚未实现。
 - 外部谱料批量入库前，按 IMSLP / OpenScore(CC0) / KernScores 各自许可过滤，并在 `sources` 中登记来源与 `sha256`。

@@ -517,7 +517,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "raga-bhairav",
-    "lineCount": 14
+    "title": "Raga Bhairav 上行",
+    "lineCount": 14,
+    "raga": "Bhairav",
+    "tala": "Teentaal",
+    "tempo": "♩=72",
+    "note": "用 Sa Re Ga Ma Pa Dha Ni 记相对音级"
   }
 }

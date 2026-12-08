@@ -533,7 +533,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "canon-bass",
-    "lineCount": 16
+    "title": "卡农低音线",
+    "lineCount": 16,
+    "composer": "Pachelbel",
+    "key": "D Major",
+    "time": "4/4",
+    "tempo": "♩=64",
+    "clef": "bass"
   }
 }

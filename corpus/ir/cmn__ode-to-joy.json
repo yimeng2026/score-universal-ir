@@ -895,7 +895,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "ode-to-joy",
-    "lineCount": 26
+    "title": "欢乐颂主题",
+    "lineCount": 26,
+    "composer": "Beethoven",
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=120",
+    "clef": "treble"
   }
 }

@@ -12076,7 +12076,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "december-rain",
-    "lineCount": 294
+    "title": "十二月的雨",
+    "lineCount": 294,
+    "composer": "ScoreIR AI",
+    "key": "A minor",
+    "time": "3/4",
+    "tempo": "Andante cantabile  ♩=72",
+    "voices": "rh,lh"
   }
 }

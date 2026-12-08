@@ -60,10 +60,27 @@ def get_page(name: str | None) -> PageSpec:
     return A4
 
 
-def plan_pages(n_systems: int, per_page: int) -> list[tuple[int, int]]:
-    """把系统下标切成页，返回 [(start, end))。最后一页可以不满。"""
+def plan_pages(n_systems: int, per_page: int, balance: bool = True) -> list[tuple[int, int]]:
+    """把系统下标切成页，返回 [(start, end))。
+
+    默认**均匀分配**：21 个系统、每页 9 行时，贪心会切出 9+9+3，最后一页只剩
+    三行、大半张空白——那是一份印出来很难看的谱。均匀分配给 7+7+7。
+    """
     per_page = max(1, int(per_page))
-    return [(i, min(i + per_page, n_systems)) for i in range(0, max(0, n_systems), per_page)]
+    if n_systems <= 0:
+        return []
+    pages = -(-n_systems // per_page)          # 向上取整
+    if not balance or pages <= 1:
+        return [(i, min(i + per_page, n_systems))
+                for i in range(0, n_systems, per_page)]
+    base, extra = divmod(n_systems, pages)
+    out: list[tuple[int, int]] = []
+    start = 0
+    for p in range(pages):
+        take = base + (1 if p < extra else 0)
+        out.append((start, start + take))
+        start += take
+    return out
 
 
 def write_pdf(png_paths: Sequence[str | Path], pdf_path: str | Path,

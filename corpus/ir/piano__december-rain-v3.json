@@ -12503,7 +12503,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "december-rain-v3",
-    "lineCount": 297
+    "title": "十二月的雨（第三稿·表情层）",
+    "lineCount": 297,
+    "composer": "ScoreIR AI",
+    "key": "A minor",
+    "time": "3/4",
+    "tempo": "Andante cantabile  ♩=72",
+    "voices": "rh,lh"
   }
 }

@@ -555,7 +555,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "pentatonic-rock",
-    "lineCount": 16
+    "title": "五声摇滚 RIFF",
+    "lineCount": 16,
+    "tuning": "Drop D",
+    "time": "4/4",
+    "tempo": "♩=132",
+    "note": "原创 RIFF，检验低音弦与闷音标记"
   }
 }

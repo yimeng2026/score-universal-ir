@@ -523,7 +523,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "canon-basso",
-    "lineCount": 14
+    "title": "卡农低音与数字低音",
+    "lineCount": 14,
+    "key": "D Major",
+    "time": "4/4",
+    "clef": "Bass",
+    "note": "数字表示上方三度叠置的骨架，演奏者现场填内声部"
   }
 }

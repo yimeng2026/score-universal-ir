@@ -281,7 +281,11 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "c-major-3",
-    "lineCount": 8
+    "title": "C 大调三音（TAB 语义标注）",
+    "lineCount": 8,
+    "tuning": "E A D G B E",
+    "time": "4/4",
+    "tempo": "♩=92",
+    "anchor_note": "TAB 记指位，anchor 是显式语义对齐标注，非声学换算"
   }
 }

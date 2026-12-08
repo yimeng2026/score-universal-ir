@@ -151,6 +151,13 @@ def main() -> None:
     skp.add_argument("--block", type=int); skp.add_argument("-o", "--out-dir", default="artifacts/blocks")
     ska = sk_sub.add_parser("assemble", help="拼接各块并检查接缝"); ska.add_argument("file")
     ska.add_argument("dir"); ska.add_argument("-o", "--out"); ska.add_argument("--system", default="piano")
+    skr = sk_sub.add_parser("run", help="并行填充 + 拼接（一条龙）")
+    skr.add_argument("file")
+    skr.add_argument("--worker", default="scoreir.skeleton:demo_worker",
+                     help="pkg.mod:func，签名 worker(task)->str；默认是确定性占位填充器")
+    skr.add_argument("-j", "--jobs", type=int, default=None, help="并发度，默认自动（≤8）")
+    skr.add_argument("--block", type=int); skr.add_argument("--retries", type=int, default=0)
+    skr.add_argument("-o", "--out")
     sub.add_parser("demo", help="跑通三件事的全流程")
 
     a = p.parse_args()
@@ -253,6 +260,14 @@ def main() -> None:
             print(json.dumps({"skeleton": sk.to_dict(), "blocks": blocks,
                               "tasks": paths, "estimate": skeleton.estimate(blocks)},
                              ensure_ascii=False, indent=2))
+        elif a.sk_cmd == "run":
+            worker = skeleton.worker_from_spec(a.worker)
+            res = skeleton.run(sk, worker, registry=reg, block=a.block,
+                               max_workers=a.jobs, retries=a.retries)
+            write(a.out, res.pop("text"))
+            if a.out:
+                res["out"] = a.out
+            print(json.dumps(res, ensure_ascii=False, indent=2))
         else:
             files = sorted(Path(a.dir).glob("*.txt"))
             res = skeleton.assemble([f.read_text(encoding="utf-8") for f in files],

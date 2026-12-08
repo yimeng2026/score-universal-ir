@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
@@ -195,6 +197,152 @@ class AssembleTest(unittest.TestCase):
         rep = skeleton.assemble([block_text(4) for _ in range(3)], self.sk, REG)
         self.assertEqual(rep["text"].count("# title:"), 1)
         self.assertEqual(rep["text"].count("# key:"), 1)
+
+
+class ParallelFillTest(unittest.TestCase):
+    """并行填块。块的独立性是前提，所以断言要盯"结果与顺序无关、失败不拖累别人"。"""
+
+    def setUp(self) -> None:
+        self.sk = skeleton.parse(SK_TEXT)
+
+    def test_results_come_back_in_skeleton_order(self) -> None:
+        # 让**后面的**块先跑完：如果按完成顺序收集，拼接会把 B 段接到 A 段前面
+        def worker(task):
+            time.sleep(0.01 * (4 - task["index"]))
+            return block_text(task["bars"])
+
+        res = skeleton.fill(self.sk, worker, max_workers=4)
+        self.assertEqual([r.index for r in res], [1, 2, 3])
+        self.assertEqual([r.task["section"] for r in res], ["A", "A", "B"])
+
+    def test_parallel_is_actually_faster(self) -> None:
+        def worker(task):
+            time.sleep(0.05)
+            return block_text(task["bars"])
+
+        t0 = time.perf_counter()
+        skeleton.fill(self.sk, worker, max_workers=1)
+        serial = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        skeleton.fill(self.sk, worker, max_workers=4)
+        parallel = time.perf_counter() - t0
+        self.assertLess(parallel, serial * 0.75,
+                        f"4 路并发没有提速：串行 {serial:.2f}s / 并行 {parallel:.2f}s")
+
+    def test_block_runs_on_several_threads(self) -> None:
+        seen: set[str] = set()
+        lock = threading.Lock()
+
+        def worker(task):
+            with lock:
+                seen.add(threading.current_thread().name)
+            time.sleep(0.03)
+            return block_text(task["bars"])
+
+        skeleton.fill(self.sk, worker, max_workers=4)
+        self.assertGreater(len(seen), 1, f"全部跑在同一个线程上：{seen}")
+
+    def test_one_failing_block_does_not_take_down_the_batch(self) -> None:
+        def worker(task):
+            if task["index"] == 2:
+                raise RuntimeError("模型超时")
+            return block_text(task["bars"])
+
+        res = skeleton.fill(self.sk, worker, max_workers=4)
+        self.assertEqual([r.ok for r in res], [True, False, True])
+        self.assertIn("模型超时", res[1].error)
+
+    def test_failed_block_is_reported_not_silently_dropped(self) -> None:
+        def worker(task):
+            if task["index"] == 3:
+                raise RuntimeError("429 Too Many Requests")
+            return block_text(task["bars"])
+
+        rep = skeleton.assemble(skeleton.fill(self.sk, worker, max_workers=4),
+                                self.sk, REG)
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("第 3 块填充失败" in e for e in rep["errors"]),
+                        rep["errors"])
+
+    def test_empty_block_is_an_error(self) -> None:
+        rep = skeleton.assemble(["", block_text(4), block_text(4)],
+                                self.sk, REG, strict=False)
+        self.assertFalse(rep["ok"])
+        self.assertTrue(any("空的" in e for e in rep["errors"]), rep["errors"])
+
+    def test_retry_recovers_transient_failure(self) -> None:
+        calls: dict[int, int] = {}
+
+        def worker(task):
+            n = calls[task["index"]] = calls.get(task["index"], 0) + 1
+            if task["index"] == 2 and n == 1:
+                raise RuntimeError("网络抖了一下")
+            return block_text(task["bars"])
+
+        res = skeleton.fill(self.sk, worker, max_workers=2, retries=1)
+        self.assertTrue(all(r.ok for r in res), [r.error for r in res])
+        self.assertEqual(calls[2], 2)
+
+    def test_worker_returning_none_is_an_error_not_a_crash(self) -> None:
+        res = skeleton.fill(self.sk, lambda t: None, max_workers=2)
+        self.assertTrue(all(not r.ok for r in res))
+        self.assertIn("None", res[0].error)
+
+    def test_max_workers_is_capped_by_block_count(self) -> None:
+        self.assertEqual(skeleton._resolve_workers(32, 4), 4)
+        self.assertEqual(skeleton._resolve_workers(None, 100), skeleton.MAX_PARALLEL)
+        self.assertEqual(skeleton._resolve_workers(1, 4), 1)
+
+    def test_run_reports_speedup_and_assembles(self) -> None:
+        def worker(task):
+            time.sleep(0.04)
+            return skeleton.demo_worker(task)
+
+        rep = skeleton.run(self.sk, worker, registry=REG, max_workers=4)
+        self.assertTrue(rep["ok"], rep["errors"])
+        self.assertEqual(rep["fill"]["blocks"], 3)
+        self.assertEqual(rep["fill"]["succeeded"], 3)
+        self.assertGreater(rep["fill"]["speedup"], 1.5, rep["fill"])
+        self.assertIn("# voices: rh,lh", rep["text"])
+
+    def test_run_keeps_text_out_of_block_reports(self) -> None:
+        # 报告里只放统计，不放整块谱面：否则一次 40 块的运行会打印出上万行
+        rep = skeleton.run(self.sk, skeleton.demo_worker, max_workers=2)
+        self.assertNotIn("text", rep["blocks"][0])
+        self.assertIn("chars", rep["blocks"][0])
+
+    def test_worker_from_spec_loads_callable(self) -> None:
+        fn = skeleton.worker_from_spec("scoreir.skeleton:demo_worker")
+        self.assertTrue(callable(fn))
+        self.assertIn("# voice: rh", fn(skeleton.plan(self.sk)[0]))
+
+    def test_worker_from_spec_rejects_bad_spec(self) -> None:
+        with self.assertRaises(ValueError):
+            skeleton.worker_from_spec("no_colon_here")
+        with self.assertRaises((ImportError, AttributeError)):
+            skeleton.worker_from_spec("scoreir.skeleton:not_a_function")
+
+
+class DemoWorkerTest(unittest.TestCase):
+    """参考 worker 必须产出**可编译**的谱面，否则接缝校验无从谈起。"""
+
+    def test_output_is_compilable_and_bar_aligned(self) -> None:
+        sk = skeleton.parse(SK_TEXT)
+        task = skeleton.plan(sk)[0]
+        text = skeleton.demo_worker(task)
+        self.assertEqual(skeleton._voice_bars(text), {"rh": 4, "lh": 4})
+        bundle = engine.compile_score(text, "piano", REG)
+        self.assertTrue(bundle.nodes)
+
+    def test_chord_tones_follow_quality(self) -> None:
+        self.assertEqual(skeleton._chord_tones("C", 4), ["C4", "E4", "G4"])
+        self.assertEqual(skeleton._chord_tones("Am", 4), ["A4", "C5", "E5"])
+        self.assertEqual(skeleton._chord_tones("G7", 4), ["G4", "B4", "D5", "F5"])
+        # 斜杠低音只影响左手最低音，和弦本体按斜杠前的部分算
+        self.assertEqual(skeleton._chord_tones("Em/G", 4), ["E4", "G4", "B4"])
+
+    def test_flat_root_wraps_octave(self) -> None:
+        self.assertEqual(skeleton._chord_tones("Bb", 3), ["A#3", "D4", "F4"])
 
 
 if __name__ == "__main__":

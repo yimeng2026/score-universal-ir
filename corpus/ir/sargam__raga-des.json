@@ -457,7 +457,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "raga-des",
-    "lineCount": 12
+    "title": "Raga Des 下行",
+    "lineCount": 12,
+    "raga": "Des",
+    "tala": "Jhaptal",
+    "tempo": "♩=76"
   }
 }

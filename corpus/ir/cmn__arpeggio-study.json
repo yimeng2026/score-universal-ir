@@ -861,7 +861,12 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "arpeggio-study",
-    "lineCount": 24
+    "title": "C 大调琶音练习",
+    "lineCount": 24,
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=72",
+    "clef": "treble",
+    "note": "原创技术练习，用于训练分解和弦的音级关系"
   }
 }

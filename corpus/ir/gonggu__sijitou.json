@@ -466,7 +466,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "sijitou",
-    "lineCount": 12
+    "title": "四击头",
+    "lineCount": 12,
+    "pattern": "四击头",
+    "tempo": "♩=144",
+    "note": "象声字记打击乐，每字对应一件乐器"
   }
 }

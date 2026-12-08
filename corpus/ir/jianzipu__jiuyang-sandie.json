@@ -500,7 +500,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "jiuyang-sandie",
-    "lineCount": 12
+    "title": "阳关三叠（减字谱片段）",
+    "lineCount": 12,
+    "tuning": "正调 (C D F G A c d)",
+    "mode": "商音",
+    "note": "减字谱只记指法弦徽，不记精确时值；d 为打谱标注"
   }
 }

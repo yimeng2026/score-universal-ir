@@ -790,7 +790,13 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "minor-cadence",
-    "lineCount": 22
+    "title": "小调终止式",
+    "lineCount": 22,
+    "composer": "ScoreIR",
+    "key": "A minor",
+    "time": "4/4",
+    "tempo": "Adagio  ♩=60",
+    "voices": "rh,lh",
+    "note": "检验 G# 的临时升号与低音谱号加线"
   }
 }

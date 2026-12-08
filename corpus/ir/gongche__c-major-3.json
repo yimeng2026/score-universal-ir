@@ -290,7 +290,10 @@
   ],
   "realizations": [],
   "metadata": {
-    "title": "c-major-3",
-    "lineCount": 7
+    "title": "C 大调三音（工尺）",
+    "lineCount": 7,
+    "diao": "小工调",
+    "ban": "一板三眼",
+    "anchor_note": "与 cmn/sargam/tab 共享同一组 anchor"
   }
 }
