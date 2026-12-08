@@ -256,6 +256,21 @@
       "file": "piano/evening-star.txt",
       "source": "原创《长庚》，compositions/evening_star.py 生成",
       "license": "CC0"
+    },
+    {
+      "file": "piano/invention-c.txt",
+      "source": "原创结构示例：C 大调二部创意曲（主题 / 答题 / 间插 / 密接）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/blues-12.txt",
+      "source": "原创结构示例：十二小节布鲁斯和声方格与蓝调音",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/etude-ostinato.txt",
+      "source": "原创结构示例：固定节奏型练习曲",
+      "license": "CC0"
     }
   ]
 }

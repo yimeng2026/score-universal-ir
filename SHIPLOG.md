@@ -8,6 +8,24 @@
 
 ---
 
+## 2026-12-08 21:19 · v3.0.0：曲类档位与结构审计 —— 不同篇幅 / 内容 / 风格 / 种类各有一套结构与尺子
+35 文件 · 472 项测试通过
+
+- 新增 scoreir/forms.py：四维词表（篇幅/内容/风格/种类）+ 12 个曲类档位。每档自带可缩放段落蓝图（最大余数法摊到任意总长）、篇幅区间与编制，以及**默认全关**的 16 条结构判据 —— 不写 checks 就不会被夜曲的旧尺子偷偷量。蓝图对《长庚》212 小节、《夜航》92 小节逐段精确还原，旧谱一个字都不用改。
+- 新增 scoreir/structure.py：在语义（读文本）与几何（读像素）之外补上结构层，按 FormSpec 编排 audit_sem/motifs 与 10 条新判据（蓝图、单顶点、调性弧共同音数、主题进入、变奏低音、和声方格、音型贯穿、歌词句读、音域、终止式）。16 条逐条配了能触发它的样本。
+- 推断不是审判：未声明 # form-spec 的谱面只跑通用判据，体裁阈值降为 advisory（不扣分），也不核对蓝图；否则 50 小节早期小品被推断成「中型夜曲」后会立刻被 92 小节那首的覆盖率阈值判成缺陷。豁免必须显式且只豁免指定 code：blues-12 关闭 cross_relation，谱面里真的写出 8 处蓝调 ♭3/♮3 同响。
+- 三首可运行证明（compositions/three_forms.py）：二部创意曲 24 小节（主题/答题/密接，无单顶点）、十二小节布鲁斯（和声方格）、固定音型练习曲 16 小节（动机覆盖率必须关）。四维组合与启用判据集两两不同；把 nocturne-medium 硬套回去，三首全部报错。各 1 页 A4 PDF，结构/语义/几何全零缺陷。
+- 顺带修掉三个真 bug：① d=1 整全音符在 audit_sem 被解析成 dur=0（所有「同时发声」判据在柱式和弦上集体空转）、在 render_piano 被当成 1 拍（分数写法是 ×4，每小节只画一拍）；现在字面/语义/渲染三层同一套换算，语料 5 份谱受影响。② tonal_arc 原判「交集非空」，但两个七声音阶 7+7>12 必有交集，判据永远报零；改为数共同音个数（C→G 有 6、C→F# 只有 2）。③ variation_bass 拿绝对小节号 join 两段低音，全部落空报假缺陷；改按段内相对位置比。
+- CLI 新增 forms / structure；README 新增 C⁶ 章；MANIFEST 3.0.0（20 子系统 / 10 部作品）。测试 417→472；语料 51→54 份 / 255 样本 / 661 token。
+
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+
 ## 2026-12-08 20:22 · v2.9.0：《长庚》212 小节；交叉关系判据；字形锚点与字号按字形实测
 107 文件 · 417 项测试通过
 

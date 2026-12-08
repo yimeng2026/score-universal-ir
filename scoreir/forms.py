@@ -1,0 +1,571 @@
+"""曲类档位：不同篇幅 / 内容 / 风格 / 种类的乐谱，各有各的结构与尺子。
+
+为什么需要这一层
+----------------
+到 v2.9 为止，语料有 11 种谱式，但**结构只有一套**：四部自创作品全是 3/4、
+rh/lh、小调夜曲，全部拿「调性弧 + 黄金分割单顶点 + 动机覆盖率 ≥90% + 密度 ≥1.5
++ 交叉关系」这一把尺子量。这把尺子量夜曲是对的，量别的就是前几轮反复踩的坑
+——**判据算错对象，比判据算错数更危险**：
+
+  * 音阶练习曲靠「下行二度」能把动机覆盖率刷到满分；
+  * 赋格有多个高点、主题在属调反复进入，按「单顶点」判全是缺陷；
+  * 布鲁斯的 ♭3 与 ♮3 同时响是蓝调音，不是交叉关系；
+  * 纽姆谱没有小节，「密度 ≥1.5 处/小节」这句话本身没有意义。
+
+所以这里不做「一个更通用的判据」，而是把**结构契约**显式写下来：一个档位声明
+它是什么（四维）、长什么样（段落蓝图）、以及**用它自己的哪几条判据**。
+
+两条纪律
+--------
+1. **判据默认全关。** 档位必须逐条显式启用，没有「继承夜曲默认值」这回事。
+   这样新增一种乐谱时，不写 checks 就不会被旧尺子偷偷量一遍。
+2. **蓝图是配方，不是描述。** 只有谱面自己声明 `# form-spec:` 时才严格核对段落；
+   靠自动推断认出来的谱面只跑通用判据，并明确说出「未声明，跳过蓝图核对」。
+   不声明就不该被配方审判 —— 这和「没有密钥不许静默降级」是同一条规矩。
+
+四维
+----
+    Scale   篇幅    miniature ≤16 / short 17–48 / medium 49–120 / long 121–240 / cyclic >240
+    Genre   内容    夜曲 / 创意曲 / 赋格 / 变奏曲 / 练习曲 / 布鲁斯 / 众赞歌 / 圣咏 / 曲牌 / 套曲 …
+    Style   风格    共性写作 / 巴洛克 / 浪漫 / 爵士蓝调 / 五声 / 中古调式 / 图形谱 …
+    Medium  种类    大谱表 / 单谱表 / 多声部 / 通奏低音 / TAB / 简谱 / 工尺 / 纽姆 / 锣鼓经 / 图形 …
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Mapping, Sequence
+
+# ---------------------------------------------------------------- 四维词表
+
+SCALE_RANGES: dict[str, tuple[int, int]] = {
+    "miniature": (1, 16),
+    "short": (17, 48),
+    "medium": (49, 120),
+    "long": (121, 240),
+    "cyclic": (241, 100_000),
+}
+
+GENRES: frozenset[str] = frozenset({
+    "character-piece", "invention", "fugue", "variation", "etude",
+    "blues", "chorale", "plainchant", "qupai", "suite", "generic",
+})
+STYLES: frozenset[str] = frozenset({
+    "common-practice", "baroque", "romantic", "jazz-blues",
+    "pentatonic", "modal", "modern-graphic", "generic",
+})
+MEDIA: frozenset[str] = frozenset({
+    "grand-staff", "single-staff", "polyphonic", "figured-bass",
+    "tab", "jianpu", "gongche", "gonggu", "neume", "graphic", "generic",
+})
+
+# 结构判据全集。**默认全关**，档位只写自己要开的那几条。
+# 具体判定在 structure.py；这张表是「测量覆盖」的分母，写死，不从结果推。
+CHECK_CODES: tuple[str, ...] = (
+    "semantic",            # 语义审计 12 条（可按 code 单独关掉）
+    "scale_in_range",      # 小节数落在本档篇幅区间
+    "blueprint",           # 段落序列与蓝图配方逐段相符
+    "voices_match",        # 声部配置与本档编制相符
+    "density",             # 事件密度 ≥ 阈值
+    "single_climax",       # 全曲最高音只出现一次且落在黄金窗口
+    "tonal_arc",           # 转调段之间必须有共同音，不许硬切
+    "motif_coverage",      # 动机覆盖率 ≥ 阈值（练习曲 / 圣咏 / 布鲁斯关闭）
+    "theme_entries",       # 主题进入次数 + 答题在属调
+    "variation_bass",      # 各变奏段低音骨架与主题一致
+    "harmonic_grid",       # 逐小节和声方格固定
+    "figure_persistence",  # 同一节奏型贯穿（练习曲）
+    "text_phrase",         # 换气点落在歌词句读
+    "cross_relation",      # 交叉关系（爵士 / 五声 / 中古调式关闭）
+    "register_range",      # 音域符合编制
+    "cadence",             # 段落末尾落主和弦
+)
+
+
+def _checks(**kw) -> dict[str, dict]:
+    """把「只写要开的那几条」展开成完整判据表，其余一律 off。"""
+    out: dict[str, dict] = {c: {"level": "off"} for c in CHECK_CODES}
+    for code, cfg in kw.items():
+        if code not in out:
+            raise KeyError(f"未知结构判据：{code}")
+        out[code] = {"level": cfg} if isinstance(cfg, str) else dict(cfg)
+        out[code].setdefault("level", "hard")
+    return out
+
+
+# ---------------------------------------------------------------- 蓝图
+
+@dataclass(frozen=True)
+class Blueprint:
+    """一段配方。weight 是相对权重，不是固定小节数 —— 同一档位可以写 24 小节也可以写 212。
+
+    role           结构角色（theme / answer / episode / variation / figure / text / coda …）
+    key_relation   相对主调的关系，非空表示「这里要转调」，tonal_arc 只查这些边界
+    texture        织体提示，给人看也给生成器用
+    """
+
+    label: str
+    weight: float
+    role: str = "statement"
+    key_relation: str = ""
+    texture: str = ""
+
+
+def _bp(*rows: tuple) -> tuple[Blueprint, ...]:
+    return tuple(Blueprint(*r) for r in rows)
+
+
+@dataclass(frozen=True)
+class Planned:
+    """按总小节数摊出来的实际段落。start / end 是 0 起闭区间。"""
+
+    label: str
+    bars: int
+    start: int
+    end: int
+    role: str
+    key_relation: str
+    texture: str
+
+    def as_dict(self) -> dict:
+        return {"label": self.label, "bars": self.bars, "start": self.start,
+                "end": self.end, "role": self.role,
+                "keyRelation": self.key_relation, "texture": self.texture}
+
+
+# ---------------------------------------------------------------- 档位契约
+
+@dataclass(frozen=True)
+class FormSpec:
+    key: str
+    name: str
+    scale: str
+    genre: str
+    style: str
+    medium: str
+    blueprint: tuple[Blueprint, ...]
+    checks: dict[str, dict]
+    voices: tuple[str, ...] = ("rh", "lh")
+    time: str = "3/4"
+    description: str = ""
+    movements: tuple[str, ...] = ()       # 套曲：各乐章引用的档位 key
+    note: str = ""                        # 为什么这套判据，写给人看
+
+    @property
+    def bar_range(self) -> tuple[int, int]:
+        return SCALE_RANGES[self.scale]
+
+    @property
+    def weight(self) -> float:
+        return sum(b.weight for b in self.blueprint)
+
+    def enabled(self) -> list[str]:
+        return [c for c in CHECK_CODES if self.checks[c]["level"] != "off"]
+
+    def level(self, code: str) -> str:
+        return self.checks.get(code, {"level": "off"})["level"]
+
+    def param(self, code: str, key: str, default=None):
+        return self.checks.get(code, {}).get(key, default)
+
+    def sections(self, total_bars: int) -> list[Planned]:
+        """按权重把 total_bars 摊到各段，用最大余数法保证总和精确。
+
+        余数补给权重最大的段（长段多一两小节听不出来，短段多两小节会变形）。
+        这一步是纯确定性的，同一档位 + 同一总长永远得到同一张配方。
+        """
+        if not self.blueprint or total_bars < len(self.blueprint):
+            return []
+        w = self.weight
+        raw = [total_bars * b.weight / w for b in self.blueprint]
+        base = [int(x) for x in raw]
+        out = [max(1, n) for n in base]
+        # 先把「至少一小节」的补足扣回来，再按小数部分从大到小派发余数
+        while sum(out) > total_bars:
+            i = max(range(len(out)), key=lambda j: out[j] - raw[j])
+            out[i] -= 1
+        rest = total_bars - sum(out)
+        order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - int(raw[i])), -raw[i]))
+        for i in order[:rest]:
+            out[i] += 1
+        sections: list[Planned] = []
+        cur = 0
+        for b, n in zip(self.blueprint, out):
+            sections.append(Planned(b.label, n, cur, cur + n - 1,
+                                    b.role, b.key_relation, b.texture))
+            cur += n
+        return sections
+
+    def as_dict(self) -> dict:
+        return {"key": self.key, "name": self.name, "scale": self.scale,
+                "genre": self.genre, "style": self.style, "medium": self.medium,
+                "barRange": list(self.bar_range), "voices": list(self.voices),
+                "time": self.time, "enabledChecks": self.enabled(),
+                "blueprint": [{"label": b.label, "weight": b.weight,
+                               "role": b.role, "keyRelation": b.key_relation,
+                               "texture": b.texture} for b in self.blueprint],
+                "movements": list(self.movements),
+                "description": self.description, "note": self.note}
+
+
+# ---------------------------------------------------------------- 内置档位
+
+NOCTURNE_LONG = FormSpec(
+    key="nocturne-long", name="长篇夜曲 / 特性小品",
+    scale="long", genre="character-piece", style="romantic", medium="grand-staff",
+    blueprint=_bp(
+        ("Prelude", 4, "intro", "tonic", "drone"),
+        ("Prelude'", 10, "intro", "tonic", "hush"),
+        ("A", 20, "statement", "tonic", "nocturne"),
+        ("A'", 16, "statement", "tonic", "wide"),
+        ("T", 8, "transition", "relative", "deep"),
+        ("B", 20, "statement", "relative", "chorale"),
+        ("B'", 14, "development", "subdominant", "waves"),
+        ("E", 14, "episode", "", "bell"),
+        ("D1", 24, "development", "dominant-pedal", "surge"),
+        ("D2", 18, "development", "dominant-pedal", "octaves"),
+        ("A''", 20, "recap", "tonic", "deep"),
+        ("B''", 14, "recap", "parallel", "chorale"),
+        ("Coda", 8, "coda", "tonic", "hush"),
+        ("Coda'", 8, "coda", "tonic", "bell"),
+        ("Coda''", 8, "coda", "tonic", "nocturne"),
+        ("Coda'''", 6, "coda", "parallel", "finale"),
+    ),
+    checks=_checks(
+        semantic="hard",
+        scale_in_range="hard", blueprint="hard", voices_match="hard",
+        density={"level": "hard", "min": 1.5},
+        single_climax={"level": "hard", "window": (0.55, 0.72), "max_events": 4},
+        tonal_arc="warn", motif_coverage={"level": "hard", "min": 0.90},
+        cross_relation="hard", register_range={"level": "warn", "lo": 28, "hi": 96},
+    ),
+    description="《长庚》212 小节的配方：十六段、调性弧、唯一顶点落在 66%。",
+    note="单顶点只对「一条旋律线拱起来」的主题性长篇成立；赋格与布鲁斯不适用。",
+)
+
+NOCTURNE_MEDIUM = FormSpec(
+    key="nocturne-medium", name="中型夜曲 / 特性小品",
+    scale="medium", genre="character-piece", style="romantic", medium="grand-staff",
+    blueprint=_bp(
+        ("Intro", 2, "intro", "tonic"), ("Intro'", 4, "intro", "tonic"),
+        ("A", 12, "statement", "tonic"), ("A'", 8, "statement", "tonic"),
+        ("T", 4, "transition", "relative"), ("B", 12, "statement", "relative"),
+        ("B'", 10, "development", "subdominant"), ("P", 6, "episode", ""),
+        ("P'", 6, "episode", ""), ("A''", 12, "recap", "tonic"),
+        ("Coda", 16, "coda", "parallel"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        density={"level": "hard", "min": 1.5},
+        single_climax={"level": "hard", "window": (0.55, 0.72), "max_events": 4},
+        motif_coverage={"level": "hard", "min": 0.90},
+        cross_relation="hard", register_range={"level": "warn", "lo": 28, "hi": 96},
+    ),
+    description="《夜航》92 小节的配方；同档位也覆盖 50 / 77 小节的《琉璃夜》《十二月的雨》。",
+    note="未声明 form-spec 的旧谱靠自动推断落到这一档，只跑通用判据，不核对蓝图。",
+)
+
+INVENTION = FormSpec(
+    key="invention", name="二部创意曲",
+    scale="short", genre="invention", style="baroque", medium="polyphonic",
+    time="4/4",
+    blueprint=_bp(
+        ("Exposition", 4, "theme", "tonic", "subject"),
+        ("Answer", 4, "answer", "dominant", "subject"),
+        ("Episode1", 4, "episode", "", "sequence"),
+        ("Statement", 4, "theme", "dominant", "subject"),
+        ("Episode2", 4, "episode", "", "sequence"),
+        ("Stretto", 2, "stretto", "tonic", "overlap"),
+        ("Coda", 2, "coda", "tonic", "cadence"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        density={"level": "warn", "min": 2.0},
+        theme_entries={"level": "hard", "min": 2, "answer_interval": 7},
+        tonal_arc="warn", cadence="warn", cross_relation="hard",
+        register_range={"level": "warn", "lo": 40, "hi": 84},
+    ),
+    description="主题在主调、答题在属调，间插段用模进，密接和应收束。",
+    note="**不开 single_climax、不开 motif_coverage**：对位曲靠主题进入次数成结构，"
+         "多个高点与下行二度模进都是常态，拿夜曲的尺子量会把正确写法判成缺陷。",
+)
+
+FUGUE = FormSpec(
+    key="fugue", name="赋格",
+    scale="medium", genre="fugue", style="baroque", medium="polyphonic",
+    time="4/4", voices=("s", "a", "t", "b"),
+    blueprint=_bp(
+        ("Exposition", 12, "theme", "tonic"),
+        ("CounterExposition", 8, "answer", "dominant"),
+        ("Episode1", 8, "episode", ""),
+        ("MiddleEntry", 8, "theme", "subdominant"),
+        ("Episode2", 8, "episode", ""),
+        ("Stretto", 8, "stretto", "tonic"),
+        ("Pedal", 4, "pedal", "dominant-pedal"),
+        ("Coda", 4, "coda", "tonic"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        theme_entries={"level": "hard", "min": 3, "answer_interval": 7},
+        tonal_arc="warn", cadence="warn", cross_relation="hard",
+    ),
+    description="四声部呈示—对呈示—间插—中段进入—密接—属持续—尾声。",
+    note="主题进入 ≥3 次才是赋格；单顶点判据在这里没有意义。",
+)
+
+VARIATION = FormSpec(
+    key="variation", name="主题与变奏",
+    scale="medium", genre="variation", style="common-practice", medium="grand-staff",
+    time="4/4",
+    blueprint=_bp(
+        ("Theme", 8, "statement", "tonic"),
+        ("Var1", 8, "variation", "tonic"), ("Var2", 8, "variation", "tonic"),
+        ("Var3", 8, "variation", "parallel"), ("Var4", 8, "variation", "tonic"),
+        ("Var5", 8, "variation", "tonic"), ("Coda", 8, "coda", "tonic"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        variation_bass={"level": "hard", "min_ratio": 0.75},
+        motif_coverage={"level": "warn", "min": 0.70}, cross_relation="hard",
+        register_range={"level": "warn", "lo": 28, "hi": 96},
+    ),
+    description="变的是织体，不变的是低音骨架。",
+    note="**不开 single_climax**：每个变奏可以有自己的高点，全曲唯一顶点反而是缺陷。",
+)
+
+ETUDE_FIGURE = FormSpec(
+    key="etude-figure", name="固定音型练习曲",
+    scale="miniature", genre="etude", style="common-practice", medium="grand-staff",
+    time="2/4",
+    blueprint=_bp(
+        ("Figure1", 4, "figure", "tonic"), ("Figure2", 4, "figure", "dominant"),
+        ("Figure3", 4, "figure", "subdominant"), ("Coda", 4, "coda", "tonic"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        figure_persistence={"level": "hard", "min_ratio": 0.75},
+        register_range={"level": "warn", "lo": 40, "hi": 88},
+        cadence="warn",
+    ),
+    description="同一个节奏型贯穿全曲，音高按调性移位。",
+    note="**motif_coverage 必须关**：一串上行级进能把覆盖率刷到满分，"
+         "《长庚》初稿倒影 194 就是这个坑。练习曲的结构是音型一致性，不是动机展开。",
+)
+
+BLUES_12 = FormSpec(
+    key="blues-12", name="十二小节布鲁斯",
+    scale="miniature", genre="blues", style="jazz-blues", medium="grand-staff",
+    time="4/4",
+    blueprint=_bp(
+        ("Strain1", 4, "strain", "tonic"),
+        ("Strain2", 4, "strain", "subdominant"),
+        ("Turnaround", 4, "strain", "dominant"),
+    ),
+    checks=_checks(
+        semantic="hard",
+        scale_in_range="hard", blueprint="hard", voices_match="hard",
+        harmonic_grid={"level": "hard", "grid": (
+            "C7", "C7", "C7", "C7", "F7", "F7", "C7", "C7",
+            "G7", "F7", "C7", "G7")},
+        cadence="warn", register_range={"level": "warn", "lo": 36, "hi": 84},
+    ),
+    description="I-I-I-I / IV-IV-I-I / V-IV-I-V，和声方格就是结构。",
+    note="**cross_relation 关**：♭3 与 ♮3（蓝调音）同时响是风格，不是 E♮/E♯ 那种"
+         "读谱矛盾；**single_climax / motif_coverage 也关**：即兴旋律不承诺单顶点。",
+)
+
+CHORALE = FormSpec(
+    key="chorale", name="众赞歌 / 带词歌曲",
+    scale="short", genre="chorale", style="baroque", medium="polyphonic",
+    time="4/4", voices=("s", "a", "t", "b"),
+    blueprint=_bp(
+        ("Stollen1", 4, "text", "tonic"),
+        ("Stollen2", 4, "text", "tonic"),
+        ("Abgesang", 8, "text", "dominant"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        text_phrase={"level": "hard"}, cadence={"level": "hard"},
+        cross_relation="hard", register_range={"level": "hard", "lo": 48, "hi": 79},
+    ),
+    description="A-A-B 的巴歌体，乐句跟歌词句读走。",
+    note="换气点由文本决定，不是由小节数决定；音域按人声四声部收窄。",
+)
+
+PLAINCHANT = FormSpec(
+    key="plainchant", name="单声圣咏（纽姆）",
+    scale="short", genre="plainchant", style="modal", medium="neume",
+    time="0", voices=("vox",),
+    blueprint=_bp(
+        ("Verse1", 4, "text", ""), ("Verse2", 4, "text", ""),
+        ("Doxology", 4, "text", ""),
+    ),
+    checks=_checks(
+        semantic={"level": "warn", "disabled": ("phrase_missing", "dynamic_repeat")},
+        text_phrase={"level": "hard"},
+        register_range={"level": "hard", "lo": 55, "hi": 79},
+    ),
+    description="无小节、无拍号，乐句由经文的句读划分。",
+    note="**密度 / 覆盖率 / 调性弧全部关**：这里没有小节，也没有功能和声。"
+         "「每小节 ≥1.5 个事件」这类句子对无小节谱是范畴错误。",
+)
+
+QUPAI = FormSpec(
+    key="qupai", name="中国曲牌（工尺）",
+    scale="short", genre="qupai", style="pentatonic", medium="gongche",
+    time="0", voices=("vox",),
+    blueprint=_bp(
+        ("Tou", 4, "text", ""), ("Cheng1", 8, "text", ""),
+        ("Cheng2", 8, "text", ""), ("Wei", 4, "text", ""),
+    ),
+    checks=_checks(
+        semantic={"level": "warn", "disabled": ("phrase_missing",)},
+        text_phrase={"level": "hard"},
+        register_range={"level": "warn", "lo": 55, "hi": 81},
+    ),
+    description="头—承—承—尾，板眼与字位定结构，不是小节堆叠。",
+    note="五声体系没有导音，交叉关系判据不适用；动机覆盖率里的半音程表也不适用。",
+)
+
+SUITE = FormSpec(
+    key="suite", name="多乐章套曲",
+    scale="cyclic", genre="suite", style="baroque", medium="grand-staff",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Prelude", 48, "movement", "tonic"),
+        ("II.Allemande", 64, "movement", "relative"),
+        ("III.Sarabande", 48, "movement", "subdominant"),
+        ("IV.Gigue", 80, "movement", "tonic"),
+    ),
+    movements=("nocturne-medium", "invention", "variation", "etude-figure"),
+    checks=_checks(
+        scale_in_range="hard", blueprint="hard", voices_match="hard",
+    ),
+    description="四个乐章各有各的档位，套曲只管乐章布局与调性回归。",
+    note="乐章内部的结构判据交给各乐章自己的档位，**不拿套曲的尺子量乐章**——"
+         "这是「判据算错对象」在宏观层面的同一条防线。",
+)
+
+GENERIC = FormSpec(
+    key="generic", name="未声明 / 通用",
+    scale="short", genre="generic", style="generic", medium="generic",
+    blueprint=(), checks=_checks(semantic="hard",
+                                 density={"level": "warn", "min": 0.5}),
+    voices=(), time="",
+    description="没有声明 form-spec、也推断不出档位时只跑最通用的两条。",
+    note="**绝不静默套用夜曲判据**。宁可少判，不可错判："
+         "一把量错对象的尺子比没有尺子更危险，因为它会给出漂亮的零缺陷。",
+)
+
+ALL: tuple[FormSpec, ...] = (
+    NOCTURNE_LONG, NOCTURNE_MEDIUM, INVENTION, FUGUE, VARIATION,
+    ETUDE_FIGURE, BLUES_12, CHORALE, PLAINCHANT, QUPAI, SUITE, GENERIC,
+)
+_BY_KEY = {s.key: s for s in ALL}
+
+
+def get(key: str) -> FormSpec:
+    try:
+        return _BY_KEY[key]
+    except KeyError:
+        raise KeyError(f"没有这个曲类档位：{key}（可选：{'、'.join(_BY_KEY)}）") from None
+
+
+# ---------------------------------------------------------------- 推断 / 解析
+
+@dataclass(frozen=True)
+class Resolution:
+    spec: FormSpec
+    explicit: bool
+    reasons: tuple[str, ...] = ()
+
+    @property
+    def strict(self) -> bool:
+        """是否核对蓝图。只有谱面自己声明档位时才严格。"""
+        return self.explicit and self.spec.key != "generic"
+
+
+def scale_of(bars: int) -> str:
+    for name, (lo, hi) in SCALE_RANGES.items():
+        if lo <= bars <= hi:
+            return name
+    return "cyclic" if bars > 240 else "miniature"
+
+
+def infer(*, headers: Mapping[str, str] | None = None,
+          bars: int | None = None,
+          voices: Sequence[str] | None = None) -> Resolution:
+    """从谱面事实推断档位。推断是**建议**，不是判决：分数不够就退回 generic。"""
+    h = dict(headers or {})
+    vs = tuple(voices or ())
+    asked = {k: h.get(k) for k in ("genre", "style", "medium", "scale")}
+    form = h.get("form") or ""
+    import re
+    labels = re.findall(r"([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff']*)\s*\(", form)
+    reasons: list[str] = []
+
+    scored: list[tuple[int, FormSpec]] = []
+    for spec in ALL:
+        if spec.key == "generic":
+            continue
+        s = 0
+        if bars is not None:
+            lo, hi = spec.bar_range
+            if lo <= bars <= hi:
+                s += 4
+                reasons.append(f"小节数 {bars} 落在 {spec.scale} 区间")
+            else:
+                s -= 3
+        if asked["scale"] and asked["scale"] == spec.scale:
+            s += 4
+        if asked["style"] and asked["style"] == spec.style:
+            s += 5
+        if asked["medium"] and asked["medium"] == spec.medium:
+            s += 5
+        if asked["genre"] and asked["genre"] == spec.genre:
+            s += 5
+        if vs and vs == spec.voices:
+            s += 2
+        if labels and labels == [b.label for b in spec.blueprint]:
+            s += 8
+            reasons.append("段落名与蓝图逐段吻合")
+        scored.append((s, spec))
+
+    scored.sort(key=lambda t: (-t[0], t[1].key))
+    best, spec = scored[0]
+    # 光靠「小节数落在某区间」只有 4 分，不能据此把一小节的无头片段判成
+    # 十二小节布鲁斯。至少要两类证据（篇幅 + 声部/风格/编制/段落名）才认。
+    if best < 6:
+        return Resolution(GENERIC, False, (
+            "没有声明 # form-spec，谱面事实也不足以推断档位",
+            "退回 generic：只跑语义审计与最低密度，不核对蓝图、不套用任何体裁判据",
+        ))
+    return Resolution(spec, False, (
+        f"未声明 # form-spec，按谱面事实推断为 {spec.name}（匹配分 {best}）",
+        "推断档位只跑通用判据；要严格核对段落配方请显式写 # form-spec: " + spec.key,
+        *dict.fromkeys(reasons),
+    ))
+
+
+def resolve(name: str | None = None, *, headers: Mapping[str, str] | None = None,
+            bars: int | None = None,
+            voices: Sequence[str] | None = None) -> Resolution:
+    """显式声明优先；写错的档位直接报错，不静默降级。"""
+    h = dict(headers or {})
+    key = name or h.get("form-spec") or h.get("formSpec")
+    if key:
+        spec = get(key.strip())
+        return Resolution(spec, True, (f"谱面显式声明 # form-spec: {spec.key}",))
+    return infer(headers=h, bars=bars, voices=voices)
+
+
+def describe() -> str:
+    lines = ["曲类档位（四维：篇幅 / 内容 / 风格 / 种类）", ""]
+    for s in ALL:
+        lines.append(f"[{s.key:16s}] {s.name}")
+        lines.append(f"    {s.scale:10s} / {s.genre:16s} / {s.style:16s} / {s.medium}")
+        lines.append(f"    {s.bar_range[0]}–{s.bar_range[1]} 小节 · "
+                     f"{len(s.blueprint)} 段 · 声部 {','.join(s.voices) or '不限'}")
+        lines.append(f"    启用判据：{'、'.join(s.enabled()) or '无'}")
+        lines.append("")
+    lines.append("判据默认全关；只有显式声明 # form-spec 才核对蓝图。")
+    return "\n".join(lines)

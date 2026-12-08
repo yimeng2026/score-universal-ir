@@ -1,0 +1,203 @@
+# title: 二部创意曲（C 大调 · 结构示例）
+# composer: ScoreIR AI
+# key: C Major
+# time: 4/4
+# tempo: Allegro moderato  ♩=96
+# voices: rh,lh
+# form-spec: invention
+# form: Exposition(4)-Answer(4)-Episode1(4)-Statement(4)-Episode2(4)-Stretto(2)-Coda(2)
+# note: 主题 C5 起、答题 G4 起（下方纯四度）；对位曲靠主题进入次数成结构，不设单顶点。
+# voice: rh
+C5 d=1/4 dyn=mf
+E5 d=1/4
+G5 d=1/4
+E5 d=1/4
+|
+A5 d=1/4
+F5 d=1/4
+D5 d=1/4
+F5 d=1/4
+|
+C5 d=1/4
+D5 d=1/4
+E5 d=1/4
+G5 d=1/4
+|
+F5 d=1/4
+E5 d=1/4
+D5 d=1/4
+C5 d=1/4 phrase=true
+|
+G4 d=1/4
+B4 d=1/4
+D5 d=1/4
+B4 d=1/4
+|
+E5 d=1/4
+C5 d=1/4
+A4 d=1/4
+C5 d=1/4
+|
+G4 d=1/4
+A4 d=1/4
+B4 d=1/4
+D5 d=1/4
+|
+C5 d=1/4
+B4 d=1/4
+A4 d=1/4
+G4 d=1/4 phrase=true
+|
+D5 d=1/4
+C5 d=1/4
+B4 d=1/4
+A4 d=1/4
+|
+G4 d=1/4
+A4 d=1/4
+B4 d=1/4
+C5 d=1/4
+|
+D5 d=1/4
+E5 d=1/4
+F5 d=1/4
+E5 d=1/4
+|
+D5 d=1/4
+C5 d=1/4
+B4 d=1/4
+C5 d=1/4 phrase=true
+|
+C5 d=1/4
+E5 d=1/4
+G5 d=1/4
+E5 d=1/4
+|
+A5 d=1/4
+F5 d=1/4
+D5 d=1/4
+F5 d=1/4
+|
+C5 d=1/4
+D5 d=1/4
+E5 d=1/4
+G5 d=1/4
+|
+F5 d=1/4
+E5 d=1/4
+D5 d=1/4
+C5 d=1/4 phrase=true
+|
+A4 d=1/4
+B4 d=1/4
+C5 d=1/4
+D5 d=1/4
+|
+E5 d=1/4
+F5 d=1/4
+G5 d=1/4
+F5 d=1/4
+|
+E5 d=1/4
+D5 d=1/4
+C5 d=1/4
+B4 d=1/4
+|
+A4 d=1/4
+G4 d=1/4
+F4 d=1/4
+C5 d=1/4 phrase=true
+|
+C5 d=1/4
+G4 d=1/4
+C5 d=1/4
+E5 d=1/4
+|
+D5 d=1/4
+B4 d=1/4
+C5 d=1/4
+C5 d=1/4 phrase=true
+|
+G4 d=1/4
+F5 d=1/4
+E5 d=1/4
+D5 d=1/4
+|
+C5 d=1/4
+G4 d=1/4
+C5 d=1/4
+C5 d=1/4 phrase=true
+|
+# voice: lh
+C3 d=1/2
+G2 d=1/2
+|
+F3 d=1/2
+C3 d=1/2
+|
+C3 d=1/2
+E3 d=1/2
+|
+G2 d=1/2
+C3 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+C3 d=1/2
+G2 d=1/2
+|
+G2 d=1/2
+B2 d=1/2
+|
+C3 d=1/2
+G2 d=1/2
+|
+D3 d=1/2
+A2 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+E3 d=1/2
+C3 d=1/2
+|
+D3 d=1/2
+G2 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+E3 d=1/2
+C3 d=1/2
+|
+F3 d=1/2
+D3 d=1/2
+|
+G2 d=1/2
+C3 d=1/2
+|
+A2 d=1/2
+E3 d=1/2
+|
+D3 d=1/2
+A2 d=1/2
+|
+G2 d=1/2
+B2 d=1/2
+|
+C3 d=1/2
+G2 d=1/2
+|
+F3 d=1/2
+C3 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+G2 d=1/2
+B2 d=1/2
+|
+C3 d=1/2
+C3 d=1/2
+|

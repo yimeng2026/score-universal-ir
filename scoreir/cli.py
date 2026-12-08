@@ -163,6 +163,12 @@ def main() -> None:
     sm.add_argument("scores", nargs="+")
     sm.add_argument("-v", "--verbose", action="store_true")
     sm.add_argument("--json", action="store_true")
+    fs = sub.add_parser("forms", help="F: 曲类档位（篇幅 / 内容 / 风格 / 种类）")
+    fs.add_argument("--json", action="store_true")
+    st = sub.add_parser("structure", help="F: 结构审计（按档位挑判据，判据默认全关）")
+    st.add_argument("scores", nargs="*")
+    st.add_argument("--spec", help="强制指定档位（覆盖谱面声明）")
+    st.add_argument("--json", action="store_true")
     lc = sub.add_parser("llm-check", help="E: 逐把体检 API 密钥（串行一次，报告各自可用性）")
     lc.add_argument("--config", default=None, help="配置文件路径（默认 ~/.scoreir/keys.json）")
     lc.add_argument("--timeout", type=float, default=40.0)
@@ -198,6 +204,7 @@ def main() -> None:
             "B_ai_bridge": ["tokenize", "corpus-build", "train", "create", "tools", "schema"],
             "C_unified_image_output": ["render", "render-batch"],
             "D_ingress": ["theory", "omr-status", "musicxml", "ingest"],
+            "F_structure": ["forms", "structure"],
             "coreInvariant": "surface 原字面 + analysis 结构化语义 + anchor 跨谱式锚点；compile/decompile 确定性且 sha256 可校验；渲染只读 IR，不改写谱面",
             "extend": "新增任意乐谱只需 rules/<id>.json（含可选 render 段），零代码改动",
         }, ensure_ascii=False, indent=2))
@@ -411,6 +418,24 @@ def main() -> None:
         if a.json:
             argv.append("--json")
         raise SystemExit(audit_sem.main(argv))
+    elif a.cmd == "forms":
+        from . import forms as fm
+        if a.json:
+            print(json.dumps([s.as_dict() for s in fm.ALL],
+                             ensure_ascii=False, indent=2))
+        else:
+            print(fm.describe())
+        raise SystemExit(0)
+    elif a.cmd == "structure":
+        from . import structure
+        argv = list(a.scores)
+        if a.spec:
+            argv += ["--spec", a.spec]
+        if a.json:
+            argv.append("--json")
+        if not a.scores:
+            argv.append("--forms")
+        raise SystemExit(structure.main(argv))
     elif a.cmd == "llm-check":
         from . import llm
         cfg = llm.load_config(a.config)

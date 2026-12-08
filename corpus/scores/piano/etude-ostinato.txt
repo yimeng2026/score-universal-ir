@@ -1,0 +1,118 @@
+# title: 固定音型练习曲（C 大调 · 结构示例）
+# composer: ScoreIR AI
+# key: C Major
+# time: 2/4
+# tempo: Moderato  ♩=72
+# voices: rh,lh
+# form-spec: etude-figure
+# form: Figure1(4)-Figure2(4)-Figure3(4)-Coda(4)
+# note: 同一节奏型贯穿 14/16 小节；动机覆盖率在此关闭，上行音阶不该靠它刷分。
+# voice: rh
+C5 d=1/8 dyn=p
+D5 d=1/8
+E5 d=1/8
+F5 d=1/8
+|
+G5 d=1/8
+F5 d=1/8
+E5 d=1/8
+D5 d=1/8
+|
+C5 d=1/8
+D5 d=1/8
+E5 d=1/8
+G5 d=1/8
+|
+F5 d=1/8
+E5 d=1/8
+D5 d=1/8
+C5 d=1/8 phrase=true
+|
+G4 d=1/8
+A4 d=1/8
+B4 d=1/8
+C5 d=1/8
+|
+D5 d=1/8
+C5 d=1/8
+B4 d=1/8
+A4 d=1/8
+|
+G4 d=1/8
+A4 d=1/8
+B4 d=1/8
+D5 d=1/8
+|
+C5 d=1/8
+B4 d=1/8
+A4 d=1/8
+G4 d=1/8 phrase=true
+|
+E5 d=1/8
+D5 d=1/8
+C5 d=1/8
+B4 d=1/8
+|
+A4 d=1/8
+B4 d=1/8
+C5 d=1/8
+D5 d=1/8
+|
+E5 d=1/8
+F5 d=1/8
+G5 d=1/8
+A5 d=1/8
+|
+G5 d=1/8
+F5 d=1/8
+E5 d=1/8
+C5 d=1/8 phrase=true
+|
+C5 d=1/8
+D5 d=1/8
+E5 d=1/8
+F5 d=1/8
+|
+G5 d=1/8
+F5 d=1/8
+E5 d=1/8
+D5 d=1/8
+|
+C5 d=1/4
+G4 d=1/4
+|
+C5 d=1/2 phrase=true
+|
+# voice: lh
+C3 d=1/2
+|
+G2 d=1/2
+|
+C3 d=1/2
+|
+C3 d=1/2
+|
+G2 d=1/2
+|
+D3 d=1/2
+|
+G2 d=1/2
+|
+C3 d=1/2
+|
+E3 d=1/2
+|
+A2 d=1/2
+|
+E3 d=1/2
+|
+C3 d=1/2
+|
+C3 d=1/2
+|
+G2 d=1/2
+|
+C3 d=1/2
+|
+C3 d=1/2
+|

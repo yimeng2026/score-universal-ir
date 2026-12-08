@@ -1,0 +1,7285 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "piano",
+  "createdAt": "2026-12-08T13:12:53+00:00",
+  "rule": {
+    "id": "piano",
+    "version": "1.0.0",
+    "displayName": "钢琴大谱表（双声部 + 和弦）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+    "render": {
+      "rendererKind": "grand",
+      "badgeLabel": "PIANO · 大谱表",
+      "requiredHeaderFields": [
+        "title",
+        "composer",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "noteName",
+        "octave",
+        "duration",
+        "voice"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/piano/invention-c.txt",
+      "mediaType": "text/plain",
+      "sha256": "33f362c02421399e4f58669403442a1d115ad8b6958e45d30d9e968356b0f220",
+      "inlineText": "# title: 二部创意曲（C 大调 · 结构示例）\n# composer: ScoreIR AI\n# key: C Major\n# time: 4/4\n# tempo: Allegro moderato  ♩=96\n# voices: rh,lh\n# form-spec: invention\n# form: Exposition(4)-Answer(4)-Episode1(4)-Statement(4)-Episode2(4)-Stretto(2)-Coda(2)\n# note: 主题 C5 起、答题 G4 起（下方纯四度）；对位曲靠主题进入次数成结构，不设单顶点。\n# voice: rh\nC5 d=1/4 dyn=mf\nE5 d=1/4\nG5 d=1/4\nE5 d=1/4\n|\nA5 d=1/4\nF5 d=1/4\nD5 d=1/4\nF5 d=1/4\n|\nC5 d=1/4\nD5 d=1/4\nE5 d=1/4\nG5 d=1/4\n|\nF5 d=1/4\nE5 d=1/4\nD5 d=1/4\nC5 d=1/4 phrase=true\n|\nG4 d=1/4\nB4 d=1/4\nD5 d=1/4\nB4 d=1/4\n|\nE5 d=1/4\nC5 d=1/4\nA4 d=1/4\nC5 d=1/4\n|\nG4 d=1/4\nA4 d=1/4\nB4 d=1/4\nD5 d=1/4\n|\nC5 d=1/4\nB4 d=1/4\nA4 d=1/4\nG4 d=1/4 phrase=true\n|\nD5 d=1/4\nC5 d=1/4\nB4 d=1/4\nA4 d=1/4\n|\nG4 d=1/4\nA4 d=1/4\nB4 d=1/4\nC5 d=1/4\n|\nD5 d=1/4\nE5 d=1/4\nF5 d=1/4\nE5 d=1/4\n|\nD5 d=1/4\nC5 d=1/4\nB4 d=1/4\nC5 d=1/4 phrase=true\n|\nC5 d=1/4\nE5 d=1/4\nG5 d=1/4\nE5 d=1/4\n|\nA5 d=1/4\nF5 d=1/4\nD5 d=1/4\nF5 d=1/4\n|\nC5 d=1/4\nD5 d=1/4\nE5 d=1/4\nG5 d=1/4\n|\nF5 d=1/4\nE5 d=1/4\nD5 d=1/4\nC5 d=1/4 phrase=true\n|\nA4 d=1/4\nB4 d=1/4\nC5 d=1/4\nD5 d=1/4\n|\nE5 d=1/4\nF5 d=1/4\nG5 d=1/4\nF5 d=1/4\n|\nE5 d=1/4\nD5 d=1/4\nC5 d=1/4\nB4 d=1/4\n|\nA4 d=1/4\nG4 d=1/4\nF4 d=1/4\nC5 d=1/4 phrase=true\n|\nC5 d=1/4\nG4 d=1/4\nC5 d=1/4\nE5 d=1/4\n|\nD5 d=1/4\nB4 d=1/4\nC5 d=1/4\nC5 d=1/4 phrase=true\n|\nG4 d=1/4\nF5 d=1/4\nE5 d=1/4\nD5 d=1/4\n|\nC5 d=1/4\nG4 d=1/4\nC5 d=1/4\nC5 d=1/4 phrase=true\n|\n# voice: lh\nC3 d=1/2\nG2 d=1/2\n|\nF3 d=1/2\nC3 d=1/2\n|\nC3 d=1/2\nE3 d=1/2\n|\nG2 d=1/2\nC3 d=1/2\n|\nG2 d=1/2\nD3 d=1/2\n|\nC3 d=1/2\nG2 d=1/2\n|\nG2 d=1/2\nB2 d=1/2\n|\nC3 d=1/2\nG2 d=1/2\n|\nD3 d=1/2\nA2 d=1/2\n|\nG2 d=1/2\nD3 d=1/2\n|\nE3 d=1/2\nC3 d=1/2\n|\nD3 d=1/2\nG2 d=1/2\n|\nG2 d=1/2\nD3 d=1/2\n|\nE3 d=1/2\nC3 d=1/2\n|\nF3 d=1/2\nD3 d=1/2\n|\nG2 d=1/2\nC3 d=1/2\n|\nA2 d=1/2\nE3 d=1/2\n|\nD3 d=1/2\nA2 d=1/2\n|\nG2 d=1/2\nB2 d=1/2\n|\nC3 d=1/2\nG2 d=1/2\n|\nF3 d=1/2\nC3 d=1/2\n|\nG2 d=1/2\nD3 d=1/2\n|\nG2 d=1/2\nB2 d=1/2\n|\nC3 d=1/2\nC3 d=1/2\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "二部创意曲（C 大调 · 结构示例）"
+      },
+      "surface": "# title: 二部创意曲（C 大调 · 结构示例）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "composer",
+        "value": "ScoreIR AI"
+      },
+      "surface": "# composer: ScoreIR AI",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "Allegro moderato  ♩=96"
+      },
+      "surface": "# tempo: Allegro moderato  ♩=96",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voices",
+        "value": "rh,lh"
+      },
+      "surface": "# voices: rh,lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0007",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "form-spec",
+        "value": "invention"
+      },
+      "surface": "# form-spec: invention",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0008",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "form",
+        "value": "Exposition(4)-Answer(4)-Episode1(4)-Statement(4)-Episode2(4)-Stretto(2)-Coda(2)"
+      },
+      "surface": "# form: Exposition(4)-Answer(4)-Episode1(4)-Statement(4)-Episode2(4)-Stretto(2)-Coda(2)",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0009",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "主题 C5 起、答题 G4 起（下方纯四度）；对位曲靠主题进入次数成结构，不设单顶点。"
+      },
+      "surface": "# note: 主题 C5 起、答题 G4 起（下方纯四度）；对位曲靠主题进入次数成结构，不设单顶点。",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0010",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "rh",
+        "voice": "rh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: rh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0011",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "dyn": "mf",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "dyn",
+            "mf"
+          ]
+        ],
+        "_line": "C5 d=1/4 dyn=mf",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0012",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0013",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0014",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0015",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0016",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0017",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0018",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0019",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0020",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0021",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0022",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0023",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:23"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0024",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:24"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0025",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:25"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0026",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:26"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0027",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:27"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0028",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:28"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0029",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:29"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0030",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:30"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0031",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:31"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0032",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:32"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0033",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:33"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0034",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:34"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0035",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:35"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0036",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:36"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0037",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:37"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0038",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:38"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0039",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:39"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0040",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:40"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0041",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:41"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0042",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:42"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0043",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:43"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0044",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:44"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0045",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:45"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0046",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:46"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0047",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:47"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0048",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:48"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0049",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "G4 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:49"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0050",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:50"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0051",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:51"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0052",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:52"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0053",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:53"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0054",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:54"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0055",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:55"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0056",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:56"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0057",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:57"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0058",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:58"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0059",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:59"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0060",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:60"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0061",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:61"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0062",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:62"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0063",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:63"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0064",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:64"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0065",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:65"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0066",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:66"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0067",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:67"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0068",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:68"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0069",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:69"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0070",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:70"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0071",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:71"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0072",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:72"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0073",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:73"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0074",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:74"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0075",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:75"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0076",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:76"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0077",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:77"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0078",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:78"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0079",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:79"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0080",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:80"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0081",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:81"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0082",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:82"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0083",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:83"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0084",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:84"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0085",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:85"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0086",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:86"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0087",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:87"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0088",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:88"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0089",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:89"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0090",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:90"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0091",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:91"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0092",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:92"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0093",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:93"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0094",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:94"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0095",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:95"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0096",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:96"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0097",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:97"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0098",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:98"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0099",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:99"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0100",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:100"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0101",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:101"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0102",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:102"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0103",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:103"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0104",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:104"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0105",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:105"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0106",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A4",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 4,
+        "midi": 69,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A4",
+      "anchor": {
+        "pitch": "p.69",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:106"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0107",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:107"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0108",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F4",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:108"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0109",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:109"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0110",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:110"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0111",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:111"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0112",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:112"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0113",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:113"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0114",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:114"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0115",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:115"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0116",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:116"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0117",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B4",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 4,
+        "midi": 71,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B4",
+      "anchor": {
+        "pitch": "p.71",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:117"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0118",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:118"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0119",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:119"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0120",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:120"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0121",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:121"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0122",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:122"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0123",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:123"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0124",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:124"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0125",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:125"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0126",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:126"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0127",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G4",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 4,
+        "midi": 67,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G4 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G4",
+      "anchor": {
+        "pitch": "p.67",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:127"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0128",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:128"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0129",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:129"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0130",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:130"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0131",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "lh",
+        "voice": "lh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:131"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0132",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:132"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0133",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:133"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0134",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:134"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0135",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:135"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0136",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:136"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0137",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:137"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0138",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:138"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0139",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:139"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0140",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:140"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0141",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:141"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0142",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:142"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0143",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:143"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0144",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:144"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0145",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:145"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0146",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:146"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0147",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:147"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0148",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:148"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0149",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:149"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0150",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:150"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0151",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B2",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 2,
+        "midi": 47,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "B2",
+      "anchor": {
+        "pitch": "p.47",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:151"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0152",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:152"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0153",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:153"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0154",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:154"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0155",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:155"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0156",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:156"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0157",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:157"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0158",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:158"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0159",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:159"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0160",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:160"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0161",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:161"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0162",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:162"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0163",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:163"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0164",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:164"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0165",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:165"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0166",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:166"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0167",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:167"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0168",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:168"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0169",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:169"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0170",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:170"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0171",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:171"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0172",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:172"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0173",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:173"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0174",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:174"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0175",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:175"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0176",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:176"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0177",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:177"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0178",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:178"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0179",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:179"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0180",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:180"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0181",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:181"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0182",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:182"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0183",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:183"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0184",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A2",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 2,
+        "midi": 45,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "A2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "A2",
+      "anchor": {
+        "pitch": "p.45",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:184"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0185",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:185"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0186",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:186"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0187",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B2",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 2,
+        "midi": 47,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "B2",
+      "anchor": {
+        "pitch": "p.47",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:187"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0188",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:188"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0189",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:189"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0190",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:190"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0191",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:191"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0192",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:192"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0193",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:193"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0194",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:194"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0195",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:195"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0196",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "D3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:196"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0197",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:197"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0198",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G2",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 2,
+        "midi": 43,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G2",
+      "anchor": {
+        "pitch": "p.43",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:198"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0199",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B2",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 2,
+        "midi": 47,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "B2",
+      "anchor": {
+        "pitch": "p.47",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:199"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0200",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:200"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0201",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:201"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0202",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:202"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0203",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/invention-c.txt",
+          "locator": "line:203"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "二部创意曲（C 大调 · 结构示例）",
+    "lineCount": 203,
+    "composer": "ScoreIR AI",
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "Allegro moderato  ♩=96",
+    "voices": "rh,lh",
+    "form-spec": "invention",
+    "form": "Exposition(4)-Answer(4)-Episode1(4)-Statement(4)-Episode2(4)-Stretto(2)-Coda(2)",
+    "note": "主题 C5 起、答题 G4 起（下方纯四度）；对位曲靠主题进入次数成结构，不设单顶点。"
+  }
+}

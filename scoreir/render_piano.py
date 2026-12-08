@@ -111,6 +111,13 @@ def _dur_beats(value: Any) -> float:
             return float(num) / float(den) * 4.0
         except (ValueError, ZeroDivisionError):
             return 1.0
+    # 无斜杠的数字与分数是**同一套单位**：全音符比例。`d=1` 是整全音符（4 拍），
+    # 不是 1 拍。原来它落进下面的字母表查不到、默认 1.0，柱式和弦谱每小节就只画
+    # 出一拍，剩下三拍凭空消失 —— 字面、语义层、渲染层必须同一套换算。
+    try:
+        return float(s) * 4.0
+    except ValueError:
+        pass
     return {"w": 4.0, "h": 2.0, "q": 1.0, "e": 0.5, "s": 0.25,
             "whole": 4.0, "half": 2.0, "quarter": 1.0, "eighth": 0.5}.get(s, 1.0)
 

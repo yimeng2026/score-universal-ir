@@ -1,0 +1,95 @@
+# title: 十二小节布鲁斯（C · 结构示例）
+# composer: ScoreIR AI
+# key: C Major
+# time: 4/4
+# tempo: Shuffle  ♩=108
+# voices: rh,lh
+# form-spec: blues-12
+# form: Strain1(4)-Strain2(4)-Turnaround(4)
+# note: I-I-I-I / IV-IV-I-I / V-IV-I-I；♭3 与 ♮3 同响是蓝调音，交叉关系判据在此关闭。
+# voice: rh
+C5 d=1/4 dyn=f
+Eb5 d=1/4
+E5 d=1/4
+G5 d=1/4
+|
+Bb4 d=1/4
+G5 d=1/4
+E5 d=1/4
+Eb5 d=1/4
+|
+C5 d=1/4
+E5 d=1/4
+G5 d=1/4
+Bb5 d=1/4
+|
+G5 d=1/4
+E5 d=1/4
+Eb5 d=1/4
+C5 d=1/4 phrase=true
+|
+F5 d=1/4
+Ab5 d=1/4
+A5 d=1/4
+C6 d=1/4
+|
+Eb5 d=1/4
+C5 d=1/4
+A5 d=1/4
+Ab5 d=1/4
+|
+C5 d=1/4
+Eb5 d=1/4
+E5 d=1/4
+G5 d=1/4
+|
+E5 d=1/4
+Eb5 d=1/4
+C5 d=1/4
+C5 d=1/4 phrase=true
+|
+G5 d=1/4
+F5 d=1/4
+D5 d=1/4
+B4 d=1/4
+|
+F5 d=1/4
+Eb5 d=1/4
+C5 d=1/4
+A4 d=1/4
+|
+C5 d=1/4
+E5 d=1/4
+G5 d=1/4
+Bb5 d=1/4
+|
+G5 d=1/4
+E5 d=1/4
+Eb5 d=1/4
+C5 d=1/4 phrase=true
+|
+# voice: lh
+C3+E3+G3+Bb3 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+F3+A3+C4+Eb4 d=1
+|
+F3+A3+C4+Eb4 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+G3+B3+D4+F4 d=1
+|
+F3+A3+C4+Eb4 d=1
+|
+C3+E3+G3+Bb3 d=1
+|
+C3+E3+G3+Bb3 d=1
+|

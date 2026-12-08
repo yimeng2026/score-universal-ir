@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -394,6 +394,27 @@
         "motifs"
       ],
       "evidence": "四部作品同一把尺：《长庚》212 小节覆盖 92%、密度 2.3 处/小节；《夜航》92 小节 94%、2.1；《琉璃夜》50 小节 86%；《十二月的雨》77 小节 75%"
+    },
+    "F_form_specs": {
+      "goal": "不同篇幅 / 内容 / 风格 / 种类的乐谱各有各的结构蓝图与判据，而不是拿夜曲的一把尺子量全世界",
+      "implementation": "scoreir/forms.py",
+      "key": "四维词表（Scale / Genre / Style / Medium）+ 12 个曲类档位。每个 FormSpec 自带段落蓝图（按权重可缩放到任意总小节数）、篇幅区间、声部编制，以及**默认全关**的 16 条结构判据 —— 档位必须逐条显式启用，不写 checks 就不会被旧尺子偷偷量。",
+      "blueprint": "蓝图是配方不是描述：sections(total_bars) 用最大余数法把总长摊到各段，总和精确。nocturne-long 对《长庚》212 小节、nocturne-medium 对《夜航》92 小节逐段精确还原，旧谱一个字都不用改。",
+      "resolution": "显式 # form-spec 优先；写错档位直接报错、不静默降级。未声明时从谱面事实推断档位，但推断只给通用判据与提示（advisory），不核对蓝图、不判缺陷 —— 推断不是审判。",
+      "commands": [
+        "forms"
+      ]
+    },
+    "F_structure_audit": {
+      "goal": "在语义（读文本）与几何（读像素）之外补上结构层：篇幅、蓝图、顶点、主题进入、和声方格、音型贯穿、歌词句读",
+      "implementation": "scoreir/structure.py",
+      "key": "不重写语义与动机代码，而是按 FormSpec 编排：复用 audit_sem 的 12 条与 motifs，另加 10 条结构级判据。每条判据都有能触发它的样本（tests/test_structure.py），否则等于没有判据。",
+      "why": "判据算错对象比算错数更危险：音阶练习曲能靠下行二度把动机覆盖率刷满分；赋格有多个高点，按单顶点判全是缺陷；布鲁斯的 ♭3 与 ♮3 同响是风格，不是交叉关系；纽姆谱没有小节，「每小节 ≥1.5 事件」是范畴错误。",
+      "exemption": "豁免必须显式声明且只豁免指定 code。blues-12 关闭 cross_relation，谱面里真的写出 8 处蓝调交叉关系；推断档位一律不给豁免，否则推断会变成绕过判据的暗门。",
+      "commands": [
+        "structure"
+      ],
+      "evidence": "三首示例（二部创意曲 24 小节 / 十二小节布鲁斯 / 固定音型练习曲 16 小节）各自显式声明档位，结构审计 0 硬 0 警；把夜曲尺子硬套回去，三首全部报错。"
     }
   },
   "directory": {
@@ -404,7 +425,7 @@
     "corpus/ir/": "编译后的通用 IR（由 corpus-build 生成）",
     "corpus/alignments/": "跨谱式语义对齐标注",
     "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）",
-    "examples/": "5 种谱式样例 bundle 与实测 PNG/SVG 渲染图",
+    "examples/": "5 种谱式样例 bundle 与实测 PNG/SVG 渲染图（含三首结构示例各 1 页 A4）",
     "tests/": "渲染器、AI 拦截器与真实语料回归测试",
     "docs/": "架构与改进方案",
     "corpus/sources.json": "每份谱料的来源与许可登记（批量入库前的过滤依据）",
@@ -422,7 +443,10 @@
     "scoreir/theory_rules.py": "A++：声明式跨文化乐理校验",
     "theory_rules/": "跨文化乐理规则（JSON，乐理即数据）",
     "scoreir/toolserver.py": "B：17 个 function-calling 工具与改谱闭环",
-    "compositions/december_rain_v4.py": "示范曲第四稿：77 小节三段式 + 引子 + 发展段 + 加厚再现，三页 A4"
+    "compositions/december_rain_v4.py": "示范曲第四稿：77 小节三段式 + 引子 + 发展段 + 加厚再现，三页 A4",
+    "scoreir/forms.py": "F：四维曲类档位（12 档）、可缩放段落蓝图、判据默认全关",
+    "scoreir/structure.py": "F：按档位编排的 16 条结构判据（含推断 advisory 与显式豁免）",
+    "compositions/three_forms.py": "三首结构示例：二部创意曲 / 十二小节布鲁斯 / 固定音型练习曲"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -439,6 +463,8 @@
     "python -m scoreir.cli render-pages out.json -o out_pages --page A4",
     "python -m scoreir.cli expand-macro corpus/scores/piano/macro-demo.txt",
     "python -m scoreir.cli theory-rules corpus/scores/sargam/aroha.txt --system sargam",
+    "python -m scoreir.cli forms",
+    "python -m scoreir.cli structure corpus/scores/piano/invention-c.txt",
     "python compositions/december_rain_v3.py"
   ],
   "externalCorpusSources": [
@@ -477,7 +503,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（417 项，约 50 s）",
+      "tests": "unittest discover -s tests 必须 OK（472 项，约 45 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -485,10 +511,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 51,
+    "scores": 54,
     "systems": 11,
-    "trainingSamples": 243,
-    "vocabTokens": 652,
+    "trainingSamples": 255,
+    "vocabTokens": 661,
     "tasks": [
       "compile",
       "decompile",
@@ -497,7 +523,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "51 份谱料为评测集与接口契约，不是训练规模；51 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "54 份谱料为评测集与接口契约，不是训练规模；54 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
-  "compositions": 7
+  "compositions": 10
 }

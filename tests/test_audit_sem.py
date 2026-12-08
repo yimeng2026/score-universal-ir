@@ -146,9 +146,16 @@ class ParseTest(unittest.TestCase):
 
 
 class CorpusTest(unittest.TestCase):
-    """交付语料必须是干净的。改判据把旧曲子改成红的，这里会立刻响。"""
+    """交付语料必须是干净的。改判据把旧曲子改成红的，这里会立刻响。
+
+    v3.0 起「干净」要按曲类档位说：布鲁斯的 ♭3 与 ♮3 同时响是蓝调音，
+    那一档显式关闭了 cross_relation，语义层报出来的警告不算缺陷。但豁免
+    必须是**显式声明**的、且只豁免指定的 code —— 推断档位一律不给豁免。
+    """
 
     def test_delivered_scores_are_semantically_clean(self) -> None:
+        from scoreir import structure
+
         paths = sorted((ROOT / "corpus" / "scores" / "piano").glob("*.txt"))
         self.assertTrue(paths, "语料目录空了？")
         for path in paths:
@@ -157,8 +164,34 @@ class CorpusTest(unittest.TestCase):
                 self.assertEqual(res["serious"], 0,
                                  f"{path.name} 有硬缺陷："
                                  f"{[d['detail'] for d in res['defects'] if d['severity'] == 'serious']}")
-                self.assertEqual(res["warn"], 0,
-                                 f"{path.name} 有警告：{[d['detail'] for d in res['defects']]}")
+                exempt = set(structure.audit(path)["exemptSemanticCodes"])
+                left = [d for d in res["defects"] if d["code"] not in exempt]
+                self.assertEqual(left, [],
+                                 f"{path.name} 有未被档位豁免的警告："
+                                 f"{[d['detail'] for d in left]}")
+
+    def test_exemption_is_real_not_a_noop(self) -> None:
+        """豁免不能是空转：布鲁斯必须真的写出蓝调交叉关系，且只豁免这一条。"""
+        from scoreir import structure
+
+        path = ROOT / "corpus" / "scores" / "piano" / "blues-12.txt"
+        res = audit_sem.audit_file(path)
+        self.assertGreater(res["byCode"].get("cross_relation", 0), 0,
+                           "谱面里没有蓝调交叉关系，豁免就变成了没有意义的开关")
+        rep = structure.audit(path)
+        self.assertTrue(rep["explicit"], "布鲁斯必须显式声明档位")
+        self.assertEqual(rep["exemptSemanticCodes"], ["cross_relation"])
+        self.assertEqual(rep["hard"], 0)
+        self.assertEqual(rep["warn"], 0)
+
+    def test_inferred_scores_get_no_exemption(self) -> None:
+        """没声明档位就不给豁免，否则「推断」会变成绕过判据的暗门。"""
+        from scoreir import structure
+
+        path = ROOT / "corpus" / "scores" / "piano" / "night-voyage.txt"
+        rep = structure.audit(path)
+        self.assertFalse(rep["explicit"])
+        self.assertEqual(rep["exemptSemanticCodes"], [])
 
 
 if __name__ == "__main__":

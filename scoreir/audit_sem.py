@@ -174,6 +174,15 @@ def parse(text: str) -> Score:
                 dur = float(num) / float(den)
             except ValueError:
                 dur = 0.0
+        elif d:
+            # `d=1` 是**整全音符**（四拍），不是「没写时值」。原来只认分数形式，
+            # 遇到整数就把时长留成 0.0，于是 `_timeline` 里这些事件没有长度，
+            # 所有按「同时发声」判的判据（交叉关系、连音线跨休止）在柱式和弦谱上
+            # 集体空转 —— 报出来的零缺陷是假的。语料里 block-chords 等就是 d=1。
+            try:
+                dur = float(d)
+            except ValueError:
+                dur = 0.0
         if not voice:
             voices.setdefault("", [])
             counters.setdefault("", 0)
