@@ -114,6 +114,24 @@ class ClientTest(unittest.TestCase):
             self.client.chat([{"role": "user", "content": "hi"}])
         self.assertEqual(self.client.pool.slots[0].ok, 0)
 
+    def test_truncated_reasoning_is_not_a_dead_key(self) -> None:
+        """推理模型把预算全花在思考上时，正文为空但 finish_reason=length。
+
+        这是**预算问题，不是 key 问题**。第一版实现把它归进「空回复」，结果一次探活
+        把 15 把健康 key 里的 4 把判成坏的 —— 罚错了对象，健康 key 被冷却，而真正
+        该改的 max_tokens 没人动。
+        """
+        body = json.dumps({"model": "gpt-5.5", "choices": [
+            {"message": {"content": ""}, "finish_reason": "length"}]})
+        self.client._post = lambda *a: (200, body)
+        with self.assertRaises(llm.LLMError) as ctx:
+            self.client.chat([{"role": "user", "content": "hi"}], max_tokens=6)
+        self.assertIn("max_tokens", str(ctx.exception))
+        slot = self.client.pool.slots[0]
+        self.assertFalse(slot.dead, "截断不该把 key 判死")
+        self.assertEqual(slot.fails, 0, "截断不该记成失败")
+        self.assertEqual(slot.cooldown_until, 0, "截断不该让 key 进冷却")
+
     def test_temperature_is_omitted_for_models_that_reject_it(self) -> None:
         bodies: list[dict] = []
 
@@ -251,6 +269,20 @@ class HeterogeneousTest(unittest.TestCase):
                          ["good.example", "dead.example", "web.example"])
         self.assertNotIn(K1, json.dumps(rows, ensure_ascii=False))
         self.assertNotIn(K2, json.dumps(rows, ensure_ascii=False))
+
+    def test_probe_counts_a_truncated_reply_as_usable(self) -> None:
+        """探活判的是鉴权，不是「模型答得好不好」。
+
+        HTTP 200 + 有 choices + finish_reason=length = 通过了鉴权，只是把预算花在
+        推理上了。把它判成「空回复」会让一整片健康 key 被误杀。
+        """
+        client = llm.Client(llm.Config(entries=[llm.Entry(key=K1, base_url="https://x/v1")]))
+        client._post = lambda *a: (200, json.dumps({
+            "model": "gpt-5.5",
+            "choices": [{"message": {"content": ""}, "finish_reason": "length"}]}))
+        rows = client.probe(pause=0)
+        self.assertEqual(rows[0]["verdict"], "ok")
+        self.assertIn("鉴权通过", rows[0]["note"])
 
     def test_probe_survives_an_unreachable_host(self) -> None:
         client = llm.Client(llm.Config(entries=[llm.Entry(key=K1, base_url="https://x/v1")]))

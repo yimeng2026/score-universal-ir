@@ -372,8 +372,17 @@ class Client:
             choice = (data.get("choices") or [{}])[0]
             msg = choice.get("message") or {}
             content = _content_text(msg.get("content"))
+            if not content.strip() and choice.get("finish_reason") == "length":
+                # 推理模型把预算全花在思考上，正文为空。这是**预算问题，不是 key 问题**：
+                # 罚 key 会让一片健康 key 被打凉，而真正该改的是 max_tokens。
+                last = (f"输出被截断（finish_reason=length，max_tokens={max_tokens} 不足）")
+                if tried >= max(1, len(self.pool)):
+                    raise LLMError("模型把 token 预算全用在推理上，正文为空 —— "
+                                   f"提高 max_tokens（当前 {max_tokens}）或换非推理模型")
+                continue
             if not content.strip():
-                # HTTP 200 但正文为空：网关的常见故障模式，按失败计（否则解析层会拿到空串）
+                # HTTP 200 但正文为空且没有截断标记：网关的常见故障模式，按失败计
+                # （否则解析层会拿到空串去猜）
                 self.pool.mark(slot, False, status, "空回复")
                 last = "空回复"
                 if tried >= max(1, len(self.pool)):
@@ -386,13 +395,18 @@ class Client:
                          attempts=tried, usage=data.get("usage") or {})
 
     # ---------------------------------------------------------------- 体检
-    def probe(self, *, pause: float = 0.5, max_tokens: int = 6) -> list[dict]:
+    def probe(self, *, pause: float = 0.5, max_tokens: int = 16) -> list[dict]:
         """逐把 key 只试一次，报告它到底能不能用。
 
         为什么需要这个：手上六七个 API 的时候，最耗时间的不是写代码，而是搞不清
         「哪一把是活的、哪一把是错的地址」。整条流水线跑一遍再猜，一次要几分钟；
         体检一次十几秒，而且**串行 + 每把只试一次**，不会自己触发网关的「多次无效
         token」惩罚（那个惩罚是累加的，并发探活等于自杀）。
+
+        判的是**鉴权**，不是「模型答得好不好」。所以 HTTP 200 + 有 choices 就算通过：
+        推理模型常把小预算全花在思考上、正文为空（finish_reason=length），那不是
+        key 坏了，是探活的预算给少了。把它算作失败会误报一整片「空回复」——
+        实测 15 把里就有 4 把被这样误杀。
 
         返回值里只有掩码与主机名，永远不含明文 key。
         """
@@ -416,9 +430,19 @@ class Client:
                     rec["verdict"] = "not-json"          # 常见：地址指到了网页，返回 HTML
                     rec["note"] = text[:80].replace("\n", " ")
                 else:
-                    content = _content_text(((data.get("choices") or [{}])[0].get("message") or {}).get("content"))
-                    rec["verdict"] = "ok" if content.strip() else "empty"
-                    rec["note"] = (data.get("model") or "")[:40]
+                    choices = data.get("choices") or []
+                    msg = (choices[0].get("message") or {}) if choices else {}
+                    content = _content_text(msg.get("content"))
+                    reason = choices[0].get("finish_reason") if choices else None
+                    if content.strip():
+                        rec["verdict"] = "ok"
+                        rec["note"] = (data.get("model") or "")[:40]
+                    elif choices and reason == "length":
+                        rec["verdict"] = "ok"            # 鉴权通过，只是预算被推理吃掉了
+                        rec["note"] = "空正文但鉴权通过（推理占满 token）"
+                    else:
+                        rec["verdict"] = "empty"         # 真·空回复：网关故障
+                        rec["note"] = f"finish_reason={reason}"
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode("utf-8", "replace")[:160]
                 rec["status"] = exc.code

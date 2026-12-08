@@ -499,7 +499,7 @@ def _extract_json(text: str):
 
 
 def llm_proposer(client, *, model: str | None = None, temperature: float | None = None,
-                 max_tokens: int = 600):
+                 max_tokens: int = 2000):
     """把 LLM 包成 proposer。返回值仍然只是一份**提案**，它没有判决权。
 
     `client.chat` 失败会抛异常，由 `run()` 兜住并计入 strikes —— 一次网络抖动不该
@@ -552,6 +552,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--profile", default="plain", choices=[p.key for p in profiles.ALL],
                     help="plain=零依赖离线；enhanced=接模型提案（需密钥）")
     ap.add_argument("--model", default=None, help="覆盖默认模型")
+    ap.add_argument("--max-tokens", type=int, default=2000,
+                    help="单次提案的输出上限。推理模型（gpt-5 / claude-opus 系）会把预算先花在\n思考上，给 600 会得到空正文，看起来像网关故障")
+    ap.add_argument("--temperature", type=float, default=None)
     ap.add_argument("--rounds", type=int, default=8)
     ap.add_argument("--patience", type=int, default=3)
     ap.add_argument("--ledger", default=None)
@@ -565,7 +568,8 @@ def main(argv: list[str] | None = None) -> int:
         if not client.available:
             print("密钥不可用：全部已失效或在冷却。", file=sys.stderr)
             return 2
-        proposer = llm_proposer(client, model=args.model)
+        proposer = llm_proposer(client, model=args.model,
+                                temperature=args.temperature, max_tokens=args.max_tokens)
     if not args.json:
         print(f"方案：{want.name}（{want.key}）· 提案：{want.proposer}")
         for n in notes:
