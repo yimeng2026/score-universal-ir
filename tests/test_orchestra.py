@@ -156,6 +156,36 @@ class InstrumentContractTest(unittest.TestCase):
         self.assertEqual(fl.range_level(58), "edge", "舒适区外但写得出来")
         self.assertEqual(fl.range_level(50), "out", "越出极限")
 
+    def test_range_is_sounding_pitch_not_written(self) -> None:
+        """音域存的是**实音** MIDI，与移调无关。
+
+        表里最初只有 `semitones < 0` 的乐器存对了实音；piccolo / glockenspiel /
+        xylophone / celesta 这四件正移调乐器存的是写谱音高 —— 短笛写谱 D4
+        （它的最低音）实音是 D5，字段注释写「实音 MIDI」而值是 62，于是
+        短笛的每一个正常音都会被判成「出界」。审计层一旦上线，这个八度偏差
+        会让四件乐器的音域判据全部失效。
+        """
+        pic = I.get("piccolo")
+        self.assertEqual(pic.range_level(74), "ok", "短笛实音 D5 = 写谱 D4，舒适区内")
+        self.assertEqual(pic.range_level(62), "out", "把写谱 D4 当实音就出界了")
+        for key, written_low in (("glockenspiel", "G4"), ("xylophone", "C4"),
+                                 ("celesta", "C4")):
+            inst = I.get(key)
+            midi = I.name_to_midi(written_low) if hasattr(I, "name_to_midi") else None
+            if midi is None:
+                from scoreir import engine
+                midi = engine.name_to_midi(written_low)
+            sounding = midi + inst.semitones
+            self.assertEqual(inst.range_level(sounding), "ok",
+                             f"{key} 的写谱最低音 {written_low}（实音 "
+                             f"{I.midi_name(sounding)}）应在舒适区内")
+
+    def test_range_bounds_are_ordered(self) -> None:
+        for inst in I.INSTRUMENTS:
+            self.assertLessEqual(inst.abs_low, inst.low, inst.key)
+            self.assertLessEqual(inst.low, inst.high, inst.key)
+            self.assertLessEqual(inst.high, inst.abs_high, inst.key)
+
     def test_score_order_groups_families(self) -> None:
         insts = [I.get(k) for k in ("cb", "vn", "fl", "hn", "timp", "sop")]
         order = [i.key for i in I.score_order(insts)]

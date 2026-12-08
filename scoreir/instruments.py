@@ -118,9 +118,9 @@ class Instrument:
     # 移调：实音 = 写谱音 + (semitones, steps)。steps 是自然音级数。
     semitones: int = 0
     steps: int = 0
-    low: int = 60                  # 舒适音域（实音 MIDI）
+    low: int = 60                  # 舒适音域（**实音** MIDI，与移调无关）
     high: int = 84
-    abs_low: int = 55              # 极限音域（实音 MIDI）
+    abs_low: int = 55              # 极限音域（**实音** MIDI）
     abs_high: int = 88
     staves: int = 1                # 该乐器占几行谱表（钢琴 / 管风琴 = 2）
     unpitched: bool = False        # 无音高打击乐
@@ -162,6 +162,27 @@ def midi_name(midi: int) -> str:
     return f"{names[midi % 12]}{midi // 12 - 1}"
 
 
+_ACC_SEMITONE = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2, "x": 2}
+
+
+def name_to_midi(name: str) -> int | None:
+    """音名 → MIDI。**认重升降号**。
+
+    `engine.name_to_midi` 只匹配 `[#b]?`，遇到移调后产生的重升（写谱 G𝄪）就返回
+    None。移调乐器分谱上重升降号是常规写法，所以乐器模块自带一份认得全的。
+    """
+    m = re.match(r"^([A-G])(##|bb|x|#|b)?(-?\d)$", str(name or "").strip())
+    if not m:
+        return None
+    letter, acc, octave = m.groups()
+    # 可选组不匹配时是 **None** 而不是空串，`None not in _ACC_SEMITONE` 为真，
+    # 于是不带升降号的音全部返回 None —— 音域判据会对整个乐队空转。
+    acc = acc or ""
+    if acc not in _ACC_SEMITONE:
+        return None
+    return (int(octave) + 1) * 12 + LETTER_SEMITONE[letter] + _ACC_SEMITONE[acc]
+
+
 def step_of(letter: str, octave: int) -> int:
     """字母 + 八度 → 自然音级（八度 * 7 + 字母序）。"""
     return int(octave) * 7 + LETTERS.index(letter.upper())
@@ -170,6 +191,39 @@ def step_of(letter: str, octave: int) -> int:
 def letter_of(step: int) -> tuple[str, int]:
     """自然音级 → (字母, 八度)。"""
     return LETTERS[step % 7], step // 7
+
+
+# 第一根加线相对五线**底线**的自然音级偏移。上方第一间（底线+9）不需要加线，
+# 第一根加线在线位上，所以是 +10；下方同理是 -2。
+# `engrave._draw_ledger` 与 `ledger_lines()` 共用这两个数 —— 一套算「画到哪」，
+# 一套算「画几根」，边界一旦各写各的，审计就会报出谱面上不存在的加线。
+LEDGER_BELOW = -2
+LEDGER_ABOVE = 10
+
+
+def ledger_lines(clef: str, step: int) -> int:
+    """这个音在指定谱号下要挂几根加线。
+
+    五线谱五条线占据 `bottom .. bottom+8`（每条线隔一个音级）。
+
+    文本层（`audit_orch`）与渲染层（`engrave`）必须用同一个数 —— 两套算法就会
+    出现「审计说这个音挂 2 根、谱面画了 3 根」这种查不出来的错。几何层的
+    `audit.System.ledger_steps` 量的是**像素**，判的是产物，不能替代这一条。
+    """
+    bottom = CLEF_BOTTOM_STEP.get(clef)
+    if bottom is None:
+        return 0
+    if step >= bottom + LEDGER_ABOVE:
+        return (step - bottom - LEDGER_ABOVE) // 2 + 1
+    if step <= bottom + LEDGER_BELOW:
+        return (bottom + LEDGER_BELOW - step) // 2 + 1
+    return 0
+
+
+def staff_span(clef: str) -> tuple[int, int]:
+    """该谱号五线谱覆盖的自然音级区间（闭区间）。"""
+    bottom = CLEF_BOTTOM_STEP.get(clef, 30)
+    return bottom, bottom + 8
 
 
 def accidental_for(step: int, midi: int) -> int:
@@ -282,7 +336,7 @@ def _i(key, name, abbrev, family, order, **kw) -> Instrument:
 INSTRUMENTS: tuple[Instrument, ...] = (
     # ---- 木管 ----
     _i("piccolo", "短笛", "Picc.", "woodwind", 10,
-       semitones=12, steps=7, low=62, high=96, abs_low=58, abs_high=100,
+       semitones=12, steps=7, low=74, high=108, abs_low=70, abs_high=112,
        aliases=("pic", "picc"), note="实音比记谱高八度"),
     _i("flute", "长笛", "Fl.", "woodwind", 11,
        low=60, high=89, abs_low=55, abs_high=93,
@@ -353,10 +407,10 @@ INSTRUMENTS: tuple[Instrument, ...] = (
        unpitched=True, low=0, high=127, abs_low=0, abs_high=127,
        aliases=("tam", "tam-tam")),
     _i("glockenspiel", "钟琴", "Glock.", "percussion", 36,
-       semitones=24, steps=14, low=67, high=103, abs_low=64, abs_high=106,
+       semitones=24, steps=14, low=91, high=127, abs_low=88, abs_high=130,
        aliases=("glock", "glockenspiel"), note="实音比记谱高两个八度"),
     _i("xylophone", "木琴", "Xyl.", "percussion", 37,
-       semitones=12, steps=7, low=60, high=96, abs_low=57, abs_high=99,
+       semitones=12, steps=7, low=72, high=108, abs_low=69, abs_high=111,
        aliases=("xyl", "xylophone")),
     _i("tubular-bells", "管钟", "T. B.", "percussion", 38,
        low=48, high=84, abs_low=45, abs_high=87,
@@ -385,7 +439,7 @@ INSTRUMENTS: tuple[Instrument, ...] = (
        low=24, high=103, abs_low=21, abs_high=106,
        aliases=("hp", "harp")),
     _i("celesta", "钢片琴", "Cel.", "keyboard", 41,
-       semitones=12, steps=7, low=60, high=96, abs_low=57, abs_high=99,
+       semitones=12, steps=7, low=72, high=108, abs_low=69, abs_high=111,
        aliases=("cel", "celesta")),
     _i("piano", "钢琴", "Pno.", "keyboard", 42, staves=2,
        low=21, high=108, abs_low=21, abs_high=108,

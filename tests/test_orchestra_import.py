@@ -99,14 +99,32 @@ class TranspositionTest(unittest.TestCase):
         self.assertIn("# clef: bass-8vb", segs[0].text)
 
     def test_transposing_instrument_without_transpose_is_recorded_not_guessed(self) -> None:
-        # C 调小号本来就移调为 0 —— 拿乐器表的降 B 调默认值去顶替会错
+        # C 调小号本来就移调为 0 —— 拿乐器表的降 B 调默认值去顶替会错。
+        # 源谱**没声明**移调时不写 `# transpose:` 头：写了 `0,0` 就等于断言
+        # 「实音 = 写谱」，审计会把「导出漏了」当成「C 调变体」，低音提琴写谱
+        # E2 当成实音 E2，一口气报出几百条越界。
         xml = score(part("P1", measure(ATTR, note("C4", 16))),
                     part_list='<score-part id="P1">'
-                    '<part-name>C Trumpet</part-name></score-part>')
+                              '<part-name>C Trumpet</part-name></score-part>')
         segs = oi.convert_orchestra(xml, min_measures=1)
         self.assertIn("C4 d=1", segs[0].text, "不能偷偷移调")
-        self.assertIn("# transpose: 0,0", segs[0].text)
+        self.assertNotIn("# transpose:", segs[0].text,
+                         "没声明移调就不写头 —— 实音未知，不能断言 0,0")
         self.assertTrue(any("没给移调信息" in lim for lim in segs[0].report.limits))
+
+    def test_declared_transpose_is_written_even_when_zero(self) -> None:
+        # 源谱**声明了** `<transpose><chromatic>0</chromatic>`（C 调小号 / C 调
+        # 单簧管）：这时实音是已知的，必须写头，否则渲染器会退回乐器表默认值。
+        attrs = ATTR.replace("</attributes>",
+                             "<transpose><diatonic>0</diatonic>"
+                             "<chromatic>0</chromatic></transpose></attributes>")
+        xml = score(part("P1", measure(attrs, note("C4", 16))),
+                    part_list='<score-part id="P1">'
+                              '<part-name>C Trumpet</part-name></score-part>')
+        segs = oi.convert_orchestra(xml, min_measures=1)
+        self.assertIn("# transpose: 0,0", segs[0].text)
+        self.assertFalse(any("没给移调信息" in lim
+                             for lim in segs[0].report.limits))
 
 
 class OrnamentTest(unittest.TestCase):

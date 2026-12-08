@@ -96,6 +96,10 @@ class OPart:
     staves: int = 1
     transpose: tuple[int, int] = (0, 0)     # <transpose>：(半音, 音级)
     clef_octave: int = 0                    # <clef-octave-change>
+    # 源谱**有没有声明**移调。没有声明时实音未知 —— 与「声明了 0,0」（C 调小号）
+    # 是两回事，文本里必须能分开，否则审计分不清「真不移调」和「导出漏了」。
+    transpose_declared: bool = False
+    clef_octave_declared: bool = False
     unpitched: bool = False
     measures: list[list[OEvent]] = field(default_factory=list)
     times: list[str | None] = field(default_factory=list)      # 每小节声明的拍号
@@ -253,10 +257,12 @@ def _parse_part(part_el: ET.Element, report: ImportReport) -> OPart | None:
                 if first_clef is None:
                     first_clef = mapped
                     part.clef_octave = int(octv)
+                    part.clef_octave_declared = clef_el.find("clef-octave-change") is not None
                 elif mapped != first_clef:
                     report.clef_changes += 1
             tr = attrs.find("transpose")
             if tr is not None and part.transpose == (0, 0):
+                part.transpose_declared = True
                 chromatic = _int(tr, "chromatic", 0)
                 diatonic = _int(tr, "diatonic", 0)
                 octv = _int(tr, "octave-change", 0)
@@ -815,18 +821,23 @@ def to_orchestra_text(doc: ODoc, seg: Segment, *,
         clef = part.clef
         lines.append(f"# clef: {clef}")
         off = part.offset
-        # 永远显式写：乐器表里的默认移调可能与这份谱实际用的变体不同
-        # （A 调单簧管 vs 降 B 调单簧管），不写就会被默认值顶替。
-        lines.append(f"# transpose: {off[0]},{off[1]}")
+        # 源谱**声明过**移调才写头。写了头就等于断言「实音 = 写谱 + 这个量」，
+        # 而没声明移调时实音是未知的 —— 写一个 `0,0` 上去，会让审计把「导出漏了
+        # 移调信息」当成「C 调变体」，于是低音提琴写谱 E2 被当成实音 E2，
+        # 一口气报出几百条越界。
+        if part.transpose_declared or part.clef_octave_declared:
+            lines.append(f"# transpose: {off[0]},{off[1]}")
         if part.unpitched:
             lines.append("# unpitched: 1")
         if row["match"].players:
             report.limits.append(
                 f"{part.name} 一份谱覆盖 {row['match'].players} 位演奏者，"
                 f"无法拆成单件乐器")
-        if inst.transposing and off == (0, 0):
+        if inst.transposing and not (part.transpose_declared
+                                     or part.clef_octave_declared):
             # 乐器表认为它移调，文件却既没有 <transpose> 也没有谱号八度变化。
             # **不猜**：C 调小号 / C 调单簧管本来就移调为 0，猜错比不猜更糟。
+            # 文本里不写 `# transpose:` 头 —— 审计据此知道这个 part 实音未知。
             report.limits.append(
                 f"{row['key']} 在乐器表里是移调乐器，但这份谱没给移调信息，"
                 f"按不移调导入（可能是 C 调变体，也可能是导出漏了）")

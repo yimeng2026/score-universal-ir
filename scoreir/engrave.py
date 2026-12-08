@@ -23,6 +23,8 @@ from __future__ import annotations
 import math
 import re
 from html import escape as html_escape
+
+from . import instruments as I
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import crossstaff, expression, pedal_ornament as po
@@ -301,15 +303,17 @@ def _chord_offsets(steps: List[int], up: bool) -> List[float]:
 def _draw_ledger(pen: _Pen, x: float, step: int, bottom_step: int, bottom_y: float, lg: float, half_w=11):
     lo = min(step, bottom_step)
     hi = max(step, bottom_step + 8)
-    # 加线只画在"线位"上：线位与底线相差偶数个半格；间位（奇数）不需要线
-    if step <= bottom_step - 2:
-        k = bottom_step - 2
+    # 加线只画在"线位"上：线位与底线相差偶数个半格；间位（奇数）不需要线。
+    # 边界常量来自 instruments —— `ledger_lines()` 用同一套数算「画几根」，
+    # 这里算「画到哪」；两处各写各的，审计就会报出谱面上不存在的加线。
+    if step <= bottom_step + I.LEDGER_BELOW:
+        k = bottom_step + I.LEDGER_BELOW
         while k >= step:
             y = bottom_y - (k - bottom_step) * (lg / 2)
             pen.line(x - half_w, y, x + half_w, y, 1.3)
             k -= 2
-    elif step >= bottom_step + 10:
-        k = bottom_step + 10
+    elif step >= bottom_step + I.LEDGER_ABOVE:
+        k = bottom_step + I.LEDGER_ABOVE
         while k <= step:
             y = bottom_y - (k - bottom_step) * (lg / 2)
             pen.line(x - half_w, y, x + half_w, y, 1.3)
