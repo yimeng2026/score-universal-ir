@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "cmn",
-  "createdAt": "2026-12-08T04:37:27+00:00",
+  "createdAt": "2026-12-08T06:09:15+00:00",
   "rule": {
     "id": "cmn",
     "version": "1.0.0",
@@ -293,13 +293,12 @@
     },
     {
       "id": "cmn.0010",
-      "type": "note",
+      "type": "rest",
       "system": "cmn",
       "analysis": {
         "_surface": "r",
         "_literals": {},
-        "midi": null,
-        "_fallback": true,
+        "_alternate": true,
         "d": "1/4",
         "_kv": [
           [
@@ -311,7 +310,6 @@
       },
       "surface": "r",
       "anchor": {
-        "pitch": "p.None",
         "time": "t.1/4"
       },
       "sourceRefs": [

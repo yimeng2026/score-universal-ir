@@ -1,5 +1,5 @@
 {
-  "size": 536,
+  "size": 534,
   "tokens": {
     "<SYS:cmn>": 16,
     "<RULE:1.0.0>": 92,
@@ -7,7 +7,7 @@
     "<HEADER:tempo=♩=72>": 8,
     "<HEADER:clef=treble>": 12,
     "<HEADER:note=原创技术练习，用于训练分解和弦的音级关系>": 2,
-    "<EV:note>": 1091,
+    "<EV:note>": 1085,
     "<F:d=1/8>": 570,
     "<F:midi=60>": 61,
     "<F:noteName=C>": 207,
@@ -100,7 +100,7 @@
     "<HEADER:title=欢乐颂主题>": 2,
     "<HEADER:composer=Beethoven>": 2,
     "<HEADER:tempo=♩=120>": 2,
-    "<A:pitch=p.None>": 6,
+    "<EV:rest>": 6,
     "<HEADER:title=五线谱短句>": 2,
     "<F:a=staccato>": 2,
     "<HEADER:title=小星星>": 2,
@@ -264,7 +264,6 @@
     "<F:value=sempre-dolce>": 3,
     "<F:x=210>": 3,
     "<F:y=140>": 3,
-    "<A:density=d.>": 6,
     "<A:visual=v.text>": 3,
     "<HEADER:title=图形谱纹理>": 2,
     "<HEADER:duration=1'30\">": 2,
@@ -365,7 +364,6 @@
     "<A:string=s.7>": 3,
     "<HEADER:title=仙翁操片段>": 2,
     "<HEADER:mode=宫音>": 2,
-    "<A:gesture=g.gou.s3.h>": 3,
     "<SYS:neume>": 6,
     "<HEADER:mode=Dorian>": 6,
     "<HEADER:note=纽姆谱只记轮廓与分组，不记绝对音高>": 4,
@@ -542,23 +540,25 @@
   "tools": [
     {
       "name": "scoreir_list_rules",
-      "description": "列出所有已注册记谱法及其规则摘要。",
+      "description": "列出全部已注册记谱法及规则摘要。要写谱或选谱式之前先调它。",
       "parameters": {
         "type": "object",
         "properties": {}
       }
     },
     {
-      "name": "scoreir_compile",
-      "description": "把任意已注册谱式的字面文本编译为通用 IR。",
+      "name": "scoreir_compile_text",
+      "description": "把某种谱式的字面文本编译为通用 IR（返回 bundle 对象，供后续工具使用）。",
       "parameters": {
         "type": "object",
         "properties": {
           "system": {
-            "type": "string"
+            "type": "string",
+            "description": "规则 id，如 piano / cmn / jianpu"
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "完整谱面文本，含 # 表头与 | 小节线"
           }
         },
         "required": [
@@ -569,7 +569,7 @@
     },
     {
       "name": "scoreir_decompile",
-      "description": "把通用 IR 无损反编译回原谱式。",
+      "description": "把通用 IR 无损反编译回原来的字面谱文本。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -584,12 +584,13 @@
     },
     {
       "name": "scoreir_add_rule",
-      "description": "零代码接入一种全新乐谱：提交规则 JSON，立即生效。",
+      "description": "零代码接入一种全新乐谱：提交规则 JSON，立即生效，不需要改引擎。",
       "parameters": {
         "type": "object",
         "properties": {
           "rule": {
-            "type": "object"
+            "type": "object",
+            "description": "规则对象，字段参考 rules/_template.json"
           }
         },
         "required": [
@@ -598,8 +599,49 @@
       }
     },
     {
+      "name": "scoreir_validate",
+      "description": "校验一份 IR：结构无损（逐字往返）与可选的乐理检查。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "type": "object"
+          },
+          "theory": {
+            "type": "boolean",
+            "description": "是否同时做和声/终止式/声部进行检查"
+          },
+          "strictBars": {
+            "type": "boolean",
+            "description": "小节时值超出拍号时判为错误"
+          }
+        },
+        "required": [
+          "bundle"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_theory",
+      "description": "只读乐理分析：调性、每小节罗马数字级数、终止式、平行五八度。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "type": "object"
+          },
+          "strictBars": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bundle"
+        ]
+      }
+    },
+    {
       "name": "scoreir_mutate",
-      "description": "修改 IR 中某个节点并自动还原为对应乐谱；原谱不被覆盖。",
+      "description": "修改 IR 中某个节点（不覆盖原谱），返回新 IR。用 nodeId 指定节点。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -610,7 +652,8 @@
             "type": "string"
           },
           "patch": {
-            "type": "object"
+            "type": "object",
+            "description": "要改的 analysis 字段"
           }
         },
         "required": [
@@ -622,7 +665,7 @@
     },
     {
       "name": "scoreir_create",
-      "description": "在 IR 层创作，并反编译为指定乐谱。",
+      "description": "在 IR 层按种子谱料生成一段新谱，反编译成指定谱式的字面文本。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -630,10 +673,12 @@
             "type": "string"
           },
           "steps": {
-            "type": "integer"
+            "type": "integer",
+            "description": "生成的事件数，默认 4"
           },
           "seed": {
-            "type": "integer"
+            "type": "integer",
+            "description": "随机种子，默认 7"
           }
         },
         "required": [
@@ -642,8 +687,50 @@
       }
     },
     {
+      "name": "scoreir_render",
+      "description": "把 IR 渲染成统一乐谱图片，返回图片路径与小节数。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "type": "object"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "svg",
+              "png"
+            ],
+            "description": "默认 svg"
+          }
+        },
+        "required": [
+          "bundle"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_import_musicxml",
+      "description": "把一段 MusicXML 字符串转成本项目的字面谱文本（OMR 输出可直接贴进来）。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "musicxml": {
+            "type": "string"
+          },
+          "system": {
+            "type": "string",
+            "description": "可选，留空自动判断"
+          }
+        },
+        "required": [
+          "musicxml"
+        ]
+      }
+    },
+    {
       "name": "scoreir_train_batch",
-      "description": "从语料库取一批训练样本投喂模型。",
+      "description": "从语料库取一批 JSONL 训练/评测样本。",
       "parameters": {
         "type": "object",
         "properties": {
@@ -659,11 +746,46 @@
             ]
           },
           "limit": {
-            "type": "integer"
+            "type": "integer",
+            "description": "默认 2"
           }
         },
         "required": [
           "task"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_edit_and_verify",
+      "description": "提交一版修改后的完整谱面文本，一次跑完编译 / 逐字往返 / 乐理校验 / 渲染。校验不过会返回具体小节与原因，按提示改完再提交。只有收到 ok=true 才算改谱成功。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "theory": {
+            "type": "boolean",
+            "description": "是否做乐理校验，默认 true"
+          },
+          "render": {
+            "type": "boolean",
+            "description": "是否同时出图，默认 false"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "svg",
+              "png"
+            ]
+          }
+        },
+        "required": [
+          "system",
+          "text"
         ]
       }
     }

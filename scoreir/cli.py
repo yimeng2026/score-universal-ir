@@ -114,6 +114,8 @@ def main() -> None:
     d = sub.add_parser("decompile", help="A: 通用 IR -> 乐谱"); d.add_argument("bundle"); d.add_argument("--out")
     r = sub.add_parser("roundtrip", help="A: 双向无损校验"); r.add_argument("file"); r.add_argument("--system", required=True)
     v = sub.add_parser("validate", help="A: 校验 bundle"); v.add_argument("bundle")
+    v.add_argument("--theory", action="store_true", help="同时做乐理校验")
+    v.add_argument("--strict-bars", action="store_true", help="小节超拍判为错误")
     t = sub.add_parser("tokenize", help="B: 统一 token 化"); t.add_argument("bundle"); t.add_argument("--out")
     sub.add_parser("corpus-build", help="B: 构建语料库 / IR / JSONL")
     tr = sub.add_parser("train", help="B: 查看某类训练样本"); tr.add_argument("--task", required=True); tr.add_argument("--limit", type=int, default=2)
@@ -123,6 +125,17 @@ def main() -> None:
     s = sub.add_parser("schema", help="输出规则 / IR 的 JSON Schema"); s.add_argument("--kind", default="rule", choices=["rule", "ir"])
     rd = sub.add_parser("render", help="C: IR -> 统一乐谱图片"); rd.add_argument("bundle"); rd.add_argument("-o", "--out-dir", default="artifacts/rendered_scores"); rd.add_argument("-f", "--format", choices=["png", "svg"], default="png"); rd.add_argument("--stem")
     rb = sub.add_parser("render-batch", help="C: 批量渲染目录下全部 IR"); rb.add_argument("dir"); rb.add_argument("-o", "--out-dir", default="artifacts/rendered_scores"); rb.add_argument("-f", "--format", choices=["png", "svg"], default="png")
+    th = sub.add_parser("theory", help="A+: 乐理校验（和声 / 终止式 / 声部进行）")
+    th.add_argument("bundle"); th.add_argument("--strict-bars", action="store_true")
+    sub.add_parser("omr-status", help="D: 查看可用的 OMR 后端")
+    ig = sub.add_parser("ingest", help="D: 图片 / MusicXML 批量导入（三重门禁）")
+    ig.add_argument("paths", nargs="+")
+    ig.add_argument("--system", help="强制目标谱式，默认自动判断")
+    ig.add_argument("--backend", default="file", help="file / oemer / audiveris")
+    ig.add_argument("--dry-run", action="store_true", help="只体检不落盘")
+    mx = sub.add_parser("musicxml", help="D: 单个 MusicXML → 字面谱文本")
+    mx.add_argument("file"); mx.add_argument("--system"); mx.add_argument("--out")
+
     sub.add_parser("demo", help="跑通三件事的全流程")
 
     a = p.parse_args()
@@ -134,6 +147,7 @@ def main() -> None:
             "A_lossless_codec": ["rules", "rule-add", "compile", "decompile", "roundtrip", "validate"],
             "B_ai_bridge": ["tokenize", "corpus-build", "train", "create", "tools", "schema"],
             "C_unified_image_output": ["render", "render-batch"],
+            "D_ingress": ["theory", "omr-status", "musicxml", "ingest"],
             "coreInvariant": "surface 原字面 + analysis 结构化语义 + anchor 跨谱式锚点；compile/decompile 确定性且 sha256 可校验；渲染只读 IR，不改写谱面",
             "extend": "新增任意乐谱只需 rules/<id>.json（含可选 render 段），零代码改动",
         }, ensure_ascii=False, indent=2))
@@ -161,7 +175,33 @@ def main() -> None:
         rep.pop("restored", None)
         print(json.dumps(rep, ensure_ascii=False, indent=2))
     elif a.cmd == "validate":
-        print(json.dumps(engine.validate(load_bundle(a.bundle), reg), ensure_ascii=False, indent=2))
+        print(json.dumps(engine.validate(load_bundle(a.bundle), reg,
+                                        theory=a.theory, strict_bars=a.strict_bars),
+                        ensure_ascii=False, indent=2))
+    elif a.cmd == "theory":
+        from . import theory as th
+        r = th.analyze(load_bundle(a.bundle), strict_bars=a.strict_bars)
+        print(json.dumps(r, ensure_ascii=False, indent=2))
+    elif a.cmd == "omr-status":
+        from .omr import backends as bk
+        print("\n".join(bk.status_lines()))
+    elif a.cmd == "ingest":
+        from .omr import backends as bk, ingest as ig
+        rep = ig.ingest(ig.collect(a.paths), ROOT, reg,
+                        backend=bk.get_backend(a.backend),
+                        system=a.system, write=not a.dry_run)
+        if not a.dry_run:
+            ig.write_report(rep, ROOT / "artifacts" / "omr" / "ingest-report.json")
+        for item in rep["items"]:
+            item.pop("text", None)
+        print(json.dumps(rep, ensure_ascii=False, indent=2))
+    elif a.cmd == "musicxml":
+        from .omr import musicxml as mx
+        text, doc = mx.convert(Path(a.file), system=a.system)
+        write(a.out, text)
+        if a.out:
+            print(json.dumps({"title": doc.title, "key": doc.key, "time": doc.time},
+                             ensure_ascii=False))
     elif a.cmd == "tokenize":
         write(a.out, " ".join(bridge.tokenize(load_bundle(a.bundle))))
     elif a.cmd == "corpus-build":
@@ -188,10 +228,12 @@ def main() -> None:
             print(json.dumps({"system": a.system, "steps": a.steps, "seed": a.seed}, ensure_ascii=False))
     elif a.cmd == "tools":
         from .ai_output_guard import IMAGE_ONLY_SYSTEM_PROMPT, ai_image_tools
+        from .toolserver import tool_schemas
         print(json.dumps({
             "systemPrompt": bridge.SYSTEM_PROMPT,
             "imageOnlySystemPrompt": IMAGE_ONLY_SYSTEM_PROMPT,
             "tools": bridge.ai_tools(),
+            "toolSchemas": tool_schemas(),
             "imageTools": ai_image_tools(),
         }, ensure_ascii=False, indent=2))
     elif a.cmd == "schema":

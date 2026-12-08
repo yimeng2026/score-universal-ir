@@ -204,29 +204,12 @@ def create(bundle: IRBundle, registry: "RuleRegistry", steps: int = 4,
 
 
 def ai_tools() -> list[dict]:
-    return [
-        {"name": "scoreir_list_rules", "description": "列出所有已注册记谱法及其规则摘要。",
-         "parameters": {"type": "object", "properties": {}}},
-        {"name": "scoreir_compile", "description": "把任意已注册谱式的字面文本编译为通用 IR。",
-         "parameters": {"type": "object", "properties": {
-             "system": {"type": "string"}, "text": {"type": "string"}}, "required": ["system", "text"]}},
-        {"name": "scoreir_decompile", "description": "把通用 IR 无损反编译回原谱式。",
-         "parameters": {"type": "object", "properties": {"bundle": {"type": "object"}}, "required": ["bundle"]}},
-        {"name": "scoreir_add_rule", "description": "零代码接入一种全新乐谱：提交规则 JSON，立即生效。",
-         "parameters": {"type": "object", "properties": {"rule": {"type": "object"}}, "required": ["rule"]}},
-        {"name": "scoreir_mutate", "description": "修改 IR 中某个节点并自动还原为对应乐谱；原谱不被覆盖。",
-         "parameters": {"type": "object", "properties": {
-             "bundle": {"type": "object"}, "nodeId": {"type": "string"},
-             "patch": {"type": "object"}}, "required": ["bundle", "nodeId", "patch"]}},
-        {"name": "scoreir_create", "description": "在 IR 层创作，并反编译为指定乐谱。",
-         "parameters": {"type": "object", "properties": {
-             "system": {"type": "string"}, "steps": {"type": "integer"},
-             "seed": {"type": "integer"}}, "required": ["system"]}},
-        {"name": "scoreir_train_batch", "description": "从语料库取一批训练样本投喂模型。",
-         "parameters": {"type": "object", "properties": {
-             "task": {"type": "string", "enum": ["compile", "decompile", "continue", "translate", "rule_induction", "anchor_match"]},
-             "limit": {"type": "integer"}}, "required": ["task"]}},
-    ]
+    """给大模型的工具定义。
+
+    定义只有一份，放在 toolserver 里（含执行器）；这里延迟导入避免循环依赖。
+    """
+    from .toolserver import legacy_tool_defs
+    return legacy_tool_defs()
 
 
 def build_corpus(root: str | Path, registry: RuleRegistry) -> dict:

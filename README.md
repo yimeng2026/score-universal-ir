@@ -7,22 +7,27 @@
 | 子系统 | 解决的问题 | 代码 |
 | :--- | :--- | :--- |
 | **A · 无损编解码** | 任意一种乐谱 ⇄ 通用 IR，双向可还原 | `scoreir/engine.py` + `rules/*.json` |
-| **B · AI 桥接** | 跨谱式统一 token、语义锚点、训练语料、创作接口 | `scoreir/bridge.py` |
+| **A+ · 乐理校验** | 证明谱子“对”，而不只是“没坏” | `scoreir/theory.py` |
+| **B · AI 桥接** | 统一 token、语义锚点、训练语料、12 个可调用工具与改谱闭环 | `scoreir/bridge.py` + `toolserver.py` |
 | **C · 统一图片输出** | IR → 版式统一的 PNG/SVG，约束模型只输出图片 | `scoreir/renderer.py` + `visual_spec.py` + `ai_output_guard.py` |
+| **D · 入口层** | 文字 / MusicXML / 扫描件进得来，且只有合格的才入库 | `scoreir/omr/` |
 
-## 三件事如何衔接
+## 各层如何衔接
 
 ```
+任意来源（文字 / MusicXML / 扫描件）
+        │  D: ingest —— 门禁：可编译 · 可往返 · 乐理成立
+        ▼
 任意乐谱文本 ──A: compile──▶ ScoreIR (surface + analysis + anchor)
                                    │
                     ┌──────────────┼───────────────┐
                     ▼              ▼               ▼
               B: tokenize     B: 训练语料      C: render
-              /create         JSONL           PNG / SVG
+              /create /工具    JSONL           PNG / SVG
                     │              │               │
                     ▼              ▼               ▼
               AI 创作/转译    大模型微调      只把图片给用户
-                    └──────▶ 再次进入 A/C ◀──────┘
+                    └──▶ A+ 乐理校验 ──▶ 再次进入 A / C ◀──┘
 ```
 
 - **A 产出 IR，B 消费 IR，C 呈现 IR**。三者共用一份 `IRBundle`，互不越界改写谱面。
@@ -50,6 +55,19 @@ python -m scoreir.cli tools            # A/B/C 三套 system prompt 与函数定
 # C：统一乐谱图片
 python -m scoreir.cli render x.json -o out_images -f png
 python -m scoreir.cli render-batch corpus/ir -o out_images -f svg
+
+# A+：乐理校验
+python -m scoreir.cli validate x.json --theory
+python -m scoreir.cli theory x.json --strict-bars
+
+# D：入口层（MusicXML / OMR / 入库门禁）
+python -m scoreir.cli omr-status
+python -m scoreir.cli musicxml scan.musicxml --out piece.txt
+python -m scoreir.cli ingest scans/ --backend audiveris
+python -m scoreir.cli ingest demo.musicxml --dry-run
+
+# B：工具调用闭环演示
+python examples/agent_loop.py
 ```
 
 ## A · 无损编解码：规则即数据
@@ -84,13 +102,39 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 - `line.voiceKey = "voice"`：`# voice: rh/lh` 是**段标记**而非数据，后续事件归属该声部，反编译时原样还原；
 - 渲染分派看 `render.rendererKind`，`grand` 走独立的 `render_piano.py`（双谱表、连谱号、时间比例对齐、符杠、加线、附点）。
 
+## A+ · 乐理校验：证明“对”，而不只是“没坏”
+
+往返逐字相等只能证明谱子没被改坏。`scoreir/theory.py` 补这一层，全部是可判定规则，零模型、零训练：
+
+- **和声识别**：音级集合 → 三/七和弦 → 罗马数字级数。特征音必须齐——三和弦要根音与三音，七和弦还要七音。否则 `C-E-G` 会被“省略七音”读成 `C7`，`A-C-E` 会被“省略五音”读成 `C6`，整份小调谱都会被读成大调。
+- **垂直切片按时间区间取，而不是按 onset 取**：右手长音持续三拍时，左手琶音的每个时间点都必须把它算进去，否则切片不完整、和弦识别全错。
+- **声部进行**：外声部平行五/八度（只看外声部，同声部内部的平行排列是正常写法）、双手倒置。
+- **终止式**：正格 / 变格 / 阻碍 / 半终止，按小节代表和弦的相邻关系判定。
+- **小节时值**：超出拍号为错（`strict_bars=True`），不足为警告（弱起合法）。
+
+对《十二月的雨》的判定：A 小调，第 35 小节识别为 `V7`（E7 带 D 自然音），第 36 小节 `i`，正格终止成立——与写作时的意图一致。全库 46 份跑完 0.1 秒。
+
 ## B · AI 桥接：让模型“听懂”不同乐谱
 
 - **统一 token 词表**：`<SYS:> <RULE:> <EV:> <F:> <A:>`，所有谱式共享一套符号。
 - **跨谱式语义锚点**：同一段 C 大调三音在五线谱 / 工尺谱 / Sargam / 简谱 / TAB 中都标注 `anchor=p.C4`，token 流里出现同一个 `<A:explicit=p.C4>` —— 这是“同时用不同乐谱训练”的机制。
-- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **46 份谱料 / 11 种谱式 / 237 条样本 / 536 个 token**，配 `vocab.json`。
+- **JSONL 训练语料**：`corpus/train/` 下 6 类任务（compile / decompile / translate / continue / rule_induction / anchor_match），当前 **46 份谱料 / 11 种谱式 / 237 条样本 / 534 个 token**，配 `vocab.json`。
 - **和弦压缩表示**：和弦不展开成 JSON，压成 `<A:chord=c.60-64-67>`；声部只在切换时发 `<V:rh>`，避免每行重复占 token。
 - **创作接口**：`create` 在 IR 层生成并反编译为任意目标谱式；`mutate` 改单个节点并自动还原谱面，两者都写 `realizations`，不覆盖原谱。
+
+### 工具调用闭环：改谱必须过验
+
+`scoreir/toolserver.py` 把上述能力包成 11 个标准 function-calling 工具（`scoreir_list_rules` / `compile_text` / `decompile` / `validate` / `theory` / `mutate` / `create` / `render` / `import_musicxml` / `train_batch` / `edit_and_verify`）。
+
+关键不是“能调”，而是 `scoreir_edit_and_verify` 把「编译 → 逐字往返 → 乐理校验 → 渲染」封成原子操作：
+
+- 模型提交一版谱，校验不过就**拿不到通过回执**，只拿到 `{ok:false, stage, errors, hint}`；
+- `hint` 可操作——哪个小节、超几拍、该删音还是该改时值，模型据此重写；
+- 只有全部通过才返回 `sha256` 与图片路径。
+
+工具定义与执行器是同一份代码，`bridge.ai_tools()` 直接复用，不存在两套需要同步的 schema。所有异常都被收敛成 `ok=false`，不会中断会话。
+
+无损性因此由代码守住，不由模型的概率守住。
 
 ## C · 统一图片输出：简洁、完整、格式一致
 
@@ -128,6 +172,21 @@ A4+C5+E5 d=1/2      →  stack: [{A4},{C5},{E5}]，anchor: chord=c.69-72-76
 - **PNG**：优先 Pillow；没有 Pillow 时自动调用本机 `inkscape` / `rsvg-convert` / `ImageMagick` 把 SVG 光栅化；全都没有才降级为 SVG，并在返回体标注 `degraded: true`。
 - 字体：自动探测 Windows / macOS / Linux 中文字体，可用 `SCOREIR_FONT_BOLD` 等环境变量覆盖。
 
+## D · 入口层：让谱子进得来
+
+- **MusicXML 是解耦点**：所有 OMR、所有制谱软件（MuseScore / Sibelius / Finale / Dorico）、IMSLP 多数数字谱都吐它。吃下它就等于接上整个生态，不必绑定某一个识别引擎。
+- **OMR 后端当子进程调**：`oemer` / `Audiveris` 只负责“图片 → MusicXML”。不把 torch 塞进本项目，也不绑 Python 版本，换引擎不影响下游。
+- **三重门禁**：可编译 → 逐字往返且无字面保底 → 乐理成立（含小节超拍）。通过的进 `corpus/scores/`，不通过的进 `corpus/quarantine/` 并附具体原因，绝不污染语料。
+
+```bash
+python -m scoreir.cli omr-status                      # 哪些引擎装好了
+python -m scoreir.cli musicxml scan.musicxml --out p.txt
+python -m scoreir.cli ingest scans/ --backend audiveris
+python -m scoreir.cli ingest demo.musicxml --dry-run   # 只体检不落盘
+```
+
+已覆盖：多声部（`<backup>`/`<staff>` 还原时间轴）、和弦（`<chord/>` 合并）、休止（结构化为 `rest` 节点而非落字面保底层）、附点与任意分数时值（以 `<duration>` 为准，不信 `<type>`）、调号（fifths → 调名）、`.mxl` 压缩包解包。
+
 ## 一首用这套系统写出来的曲子
 
 `piano/december-rain.txt` 是《十二月的雨》：A 小调、3/4、Andante cantabile，
@@ -150,7 +209,13 @@ rules/                 12 种记谱法规则 + _template.json（零代码扩展�
 scoreir/
   model.py             IR 数据模型
   engine.py            A：规则加载、编译、反编译、往返校验
+  theory.py            A+：和声识别、终止式、声部进行、小节时值
   bridge.py            B：token、锚点、语料、创作
+  toolserver.py        B：12 个 function-calling 工具与改谱闭环
+  omr/                 D：MusicXML 解析、OMR 后端适配、导入门禁
+    musicxml.py        MusicXML → 字面谱文本
+    backends.py        oemer / Audiveris 子进程 + file 后端
+    ingest.py          批量导入与三重门禁
   visual_spec.py       C：统一视觉规范与各谱式完整性契约
   renderer.py          C：PNG / SVG 渲染引擎
   render_piano.py      C：大谱表后端（双声部、和弦、符杠、加线）
@@ -159,13 +224,14 @@ scoreir/
   cli_render.py        独立渲染 CLI
 schema/                rule / ir / visual_output / rule_render_extension
 corpus/scores/         原始谱料（字面层源，46 份）
+corpus/quarantine/     未过门禁的外部谱（附拒绝原因，不参与训练）
 corpus/sources.json    每份谱料的来源与许可
 corpus/expand.py       批量写入新谱料并登记许可
 compositions/          创作脚本（可复现的音乐决定）
 corpus/ir/             编译产物
 corpus/alignments/     跨谱式语义对齐
 corpus/train/          JSONL 语料 + vocab + prompt + tools
-examples/              5 种谱式样例 bundle 与实测渲染图
+examples/              5 种谱式样例 bundle、实测渲染图、agent_loop.py 闭环演示
 tests/                 渲染器、拦截器、真实语料回归测试
 docs/                  设计与改进方案
 ```
@@ -177,11 +243,15 @@ python -m unittest discover -s tests -v
 ```
 
 覆盖：各谱式 SVG/PNG 渲染、调试字段剥离、旧式 `key/value` 头节点兼容、无小节线自动分小节、规则 `render` 段覆盖、AI 拦截与自动兜底；
-以及和弦栈解码 / 声部归属 / 和弦锚点 / 改和弦后重新编码 / 全库往返 / 许可清单完整性 / 大谱表双谱线与谱号字形 / 和弦符头字距（二度错列、三度不相交、符干贯穿）。共 21 项。
+以及和弦栈解码 / 声部归属 / 和弦锚点 / 改和弦后重新编码 / 全库往返 / 许可清单完整性 / 大谱表双谱线与谱号字形 / 和弦符头字距（二度错列、三度不相交、符干贯穿）。
+
+新增三组：**乐理**（七和弦不得吞并三和弦、A-C-E 不得读成 C6、长音必须进入后续切片、平行五度、双手倒置、超拍的严格/宽松两种口径、真曲终止式）、**入口**（和弦合并、休止结构化、调号与变化音、`<duration>` 优先于 `<type>`、`.mxl` 解包、好谱入库与坏谱隔离）、**工具**（function-calling 格式、单一 schema 来源、坏稿必须被拒、回执哈希随版本变化、非法 JSON 不抛异常）。共 64 项。
 
 ## 边界
 
 - 当前解决**字符 / 结构层**。手写稿、异体字、图形谱的逐点保真需要把图像作为 `sources` 挂载，由 OMR/版面识别器输出同样的 token 接入适配器。
+- OMR 识别本身不在本仓库内：`oemer` 需要 torch、`Audiveris` 需要 JDK，两者都是外部依赖。当前环境两者均未安装，`ingest --backend file` 可直接吃 MusicXML；装好引擎后同一条管线即可处理扫描件，代码无需改动。
+- 乐理校验是**规则层**，判断“是否有明显错误”，不判断风格好坏。经过音、延留音可能被读成七和弦的延伸音——技术上不算错，但别把它当作配器的依据。
 - “任意一种乐谱”靠**规则可插拔**，不是内置 12 种就封顶。
 - 大谱表目前覆盖单音、和弦（含二度错列与符干贯穿）、两行谱表与基本符杠；跨谱表连线、踏板、装饰音、多声部对位（>2 声部）尚未实现。
 - 外部谱料批量入库前，按 IMSLP / OpenScore(CC0) / KernScores 各自许可过滤，并在 `sources` 中登记来源与 `sha256`。

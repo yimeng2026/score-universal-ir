@@ -86,8 +86,39 @@ class Rule:
         else:
             ok = self._decode_single(surface, a)
         if not ok:
+            alt = self._decode_alternate(surface, a)
+            if alt:
+                return alt, a
             a["_fallback"] = True
         return self.nodeType, a
+
+    def _decode_alternate(self, surface: str, a: dict) -> str | None:
+        """同一记谱单元的第二形态（例如休止符 R）。
+
+        规则里声明 `decoder.alternates` 即生效；引擎不认识"休止"这个概念，
+        只知道"这个字面还有另一种解析方式，且产出另一类节点"。
+        """
+        for spec in self.decoder.get("alternates") or []:
+            pattern = spec.get("pattern")
+            if not pattern:
+                continue
+            m = re.match(pattern, surface)
+            if not m:
+                continue
+            a.clear()
+            a.update({"_surface": surface, "_literals": {}, "_alternate": True})
+            for f in spec.get("fields") or []:
+                value = m.group(f["group"])
+                cast = f.get("cast")
+                if cast == "int":
+                    value = int(value)
+                elif cast == "float":
+                    value = float(value)
+                a[f["field"]] = value
+            if spec.get("derive"):
+                self._apply_derives(surface, a, spec["derive"])
+            return spec.get("nodeType", self.nodeType)
+        return None
 
     def _decode_single(self, surface: str, a: dict) -> bool:
         strategy = self.decoder.get("strategy", "passthrough")
@@ -189,8 +220,8 @@ class Rule:
         else:
             a[field] = value
 
-    def _apply_derives(self, surface: str, a: dict) -> None:
-        for spec in self.decoder.get("derive", []):
+    def _apply_derives(self, surface: str, a: dict, specs: list | None = None) -> None:
+        for spec in (self.decoder.get("derive", []) if specs is None else specs):
             func = spec.get("func")
             arg = spec.get("arg", "_surface")
             src = surface if arg == "_surface" else a.get(arg, arg)
@@ -265,6 +296,11 @@ class Rule:
         out = {}
         for key, template in self.anchorTemplates.items():
             if not template:
+                continue
+            # 模板引用的字段缺一个就不生成锚点。否则休止符会产出 p.None，
+            # 训练语料里就混进了不存在的音高。
+            fields = re.findall(r"\{(\w+)\}", template)
+            if any(analysis.get(f) in (None, "") for f in fields):
                 continue
             try:
                 value = re.sub(r"\{(\w+)\}", lambda m: str(analysis.get(m.group(1), "")), template)
@@ -426,7 +462,8 @@ def roundtrip(text: str, system: str, registry: RuleRegistry) -> dict:
     }
 
 
-def validate(bundle: IRBundle, registry: RuleRegistry) -> dict:
+def validate(bundle: IRBundle, registry: RuleRegistry, theory: bool = False,
+             strict_bars: bool = False) -> dict:
     errors, warnings = [], []
     if bundle.irVersion != IR_VERSION:
         errors.append(f"IR 版本不匹配: {bundle.irVersion}")
@@ -448,5 +485,14 @@ def validate(bundle: IRBundle, registry: RuleRegistry) -> dict:
             warnings.append(f"{node.id}: 字面保底（未结构化），无损性不受影响")
     if bundle.realizations:
         warnings.append("含 AI 修订，跳过与初始源逐字比对")
-    return {"ok": not errors, "errors": errors, "warnings": warnings,
-            "nodeCount": len(bundle.nodes), "realizationCount": len(bundle.realizations)}
+    report = {"ok": not errors, "errors": errors, "warnings": warnings,
+              "nodeCount": len(bundle.nodes), "realizationCount": len(bundle.realizations)}
+    if theory:
+        # 结构无损只证明"没坏"，这一层才检查"对不对"
+        from .theory import analyze
+        t = analyze(bundle, strict_bars=strict_bars)
+        errors.extend(t["errors"])
+        warnings.extend(t["warnings"])
+        report["ok"] = not errors
+        report["theory"] = {k: t[k] for k in ("key", "chords", "cadences", "stats")}
+    return report

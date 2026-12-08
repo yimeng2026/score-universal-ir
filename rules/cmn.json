@@ -35,6 +35,13 @@
         "func": "name_to_midi",
         "arg": "_surface"
       }
+    ],
+    "alternates": [
+      {
+        "pattern": "^[Rr]$",
+        "nodeType": "rest",
+        "semantics": "休止符；时值由 d 给出，不占音高"
+      }
     ]
   },
   "encoder": {

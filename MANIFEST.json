@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
-  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接 + 统一乐谱图片输出",
-  "version": "2.2.1",
+  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 统一乐谱图片输出 + 任意来源入口",
+  "version": "2.3.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -22,8 +22,28 @@
       ],
       "structExtensions": {
         "decoder.stack": "纵向叠置（和弦）：声明分隔符即可，如 {separator: '+'}，往返用同一分隔符拼回",
-        "line.voiceKey": "声部段标记：如 '# voice: rh'，后续事件归属该声部；段标记在反编译时原样还原"
+        "line.voiceKey": "声部段标记：如 '# voice: rh'，后续事件归属该声部；段标记在反编译时原样还原",
+        "decoder.alternates": "同一记谱单元的第二形态：如休止符 R 产出 nodeType=rest。引擎不认识“休止”这个概念，只知道该字面还有另一种解析方式。"
       }
+    },
+    "A_theory_check": {
+      "goal": "证明谱子“对”，而不只是“没坏”：和声、终止式、声部进行、小节时值",
+      "implementation": "scoreir/theory.py",
+      "key": "全部是可判定规则，零模型零训练；同一份谱跑多少次结论都一样。",
+      "checks": [
+        "和弦识别（三/七和弦，要求特征音齐，否则 C-E-G 会被读成 C7）",
+        "垂直切片按时间区间取（长音必须进入后续切片）",
+        "罗马数字级数（大小调分表）",
+        "外声部平行五/八度",
+        "双手倒置（左手高于右手）",
+        "终止式：正格 / 变格 / 阻碍 / 半终止",
+        "小节时值超出拍号"
+      ],
+      "modes": "strict_bars=True 时超拍判错（外部导入用），默认判警告（兼容民歌改编等记谱习惯）",
+      "commands": [
+        "theory",
+        "validate --theory"
+      ]
     },
     "B_ai_bridge": {
       "goal": "连接通用语料库与 AI 大模型，使模型直接听懂乐谱、同时使用不同乐谱进行训练和创作",
@@ -44,7 +64,26 @@
         "create",
         "tools",
         "schema"
-      ]
+      ],
+      "toolCalling": {
+        "implementation": "scoreir/toolserver.py",
+        "format": "OpenAI / 通用 function-calling",
+        "tools": [
+          "scoreir_list_rules",
+          "scoreir_compile_text",
+          "scoreir_decompile",
+          "scoreir_validate",
+          "scoreir_theory",
+          "scoreir_mutate",
+          "scoreir_create",
+          "scoreir_render",
+          "scoreir_import_musicxml",
+          "scoreir_train_batch",
+          "scoreir_edit_and_verify"
+        ],
+        "closedLoop": "scoreir_edit_and_verify 把「编译 → 逐字往返 → 乐理 → 渲染」封为原子操作；校验不过只返回 {ok:false, stage, errors, hint}，拿不到通过回执。",
+        "singleSource": "bridge.ai_tools() 复用同一份定义，不存在两套 schema。"
+      }
     },
     "C_unified_image_output": {
       "goal": "把 IR 渲染为版式统一、简洁且表示完整的乐谱图片（PNG/SVG），并使大模型只输出图片",
@@ -85,6 +124,27 @@
         "render",
         "render-batch"
       ]
+    },
+    "D_ingress": {
+      "goal": "任意来源进得来：文字 / MusicXML / 扫描件，且只有合格的才入库",
+      "implementation": "scoreir/omr/",
+      "key": "以 MusicXML 为解耦点（所有 OMR 与制谱软件的公共出口）；OMR 引擎当子进程，不把 torch 绑进项目。",
+      "backends": {
+        "file": "直接导入 .musicxml / .xml / .mxl（始终可用）",
+        "oemer": "pip install oemer，需 torch",
+        "audiveris": "安装 Audiveris 5.x，需 JDK"
+      },
+      "gates": [
+        "可编译",
+        "逐字往返且 fallback=0（休止符须结构化为 rest）",
+        "乐理成立（含小节超拍）"
+      ],
+      "coverage": "多声部 backup/staff 时间轴、chord 合并、休止、附点与任意分数时值（duration 优先于 type）、调号 fifths→调名、.mxl 解包",
+      "commands": [
+        "omr-status",
+        "musicxml",
+        "ingest"
+      ]
     }
   },
   "directory": {
@@ -100,7 +160,11 @@
     "docs/": "架构与改进方案",
     "corpus/sources.json": "每份谱料的来源与许可登记（批量入库前的过滤依据）",
     "corpus/expand.py": "批量写入新谱料并同步登记许可",
-    "compositions/": "创作脚本：把明确的音乐决定（调性/曲式/和声/织体）展开为谱面文本"
+    "compositions/": "创作脚本：把明确的音乐决定（调性/曲式/和声/织体）展开为谱面文本",
+    "scoreir/theory.py": "A+：和声、终止式、声部进行、小节时值",
+    "scoreir/toolserver.py": "B：12 个 function-calling 工具与改谱闭环",
+    "scoreir/omr/": "D：MusicXML 解析、OMR 后端、导入门禁",
+    "corpus/quarantine/": "未过门禁的外部谱（附原因，不参与训练）"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -146,7 +210,7 @@
     "scores": 46,
     "systems": 11,
     "trainingSamples": 237,
-    "vocabTokens": 536,
+    "vocabTokens": 534,
     "tasks": [
       "compile",
       "decompile",
@@ -154,7 +218,8 @@
       "continue",
       "rule_induction",
       "anchor_match"
-    ]
+    ],
+    "note": "46 份谱料为评测集与接口契约，不是训练规模；46 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
   "compositions": [
     {

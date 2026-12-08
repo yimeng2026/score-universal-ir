@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "graphic",
-  "createdAt": "2026-12-08T04:37:28+00:00",
+  "createdAt": "2026-12-08T06:09:15+00:00",
   "rule": {
     "id": "graphic",
     "version": "1.0.0",
@@ -442,8 +442,7 @@
       },
       "surface": "text",
       "anchor": {
-        "visual": "v.text",
-        "density": "d."
+        "visual": "v.text"
       },
       "sourceRefs": [
         {
