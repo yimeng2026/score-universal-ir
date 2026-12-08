@@ -264,11 +264,11 @@ class _Pen:
             f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
             f'text-anchor="{anchor}">{html_escape(s)}</text>')
 
-    def ellipse(self, cx, cy, rx, ry, filled=True):
+    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0):
         fill = self.ink if filled else "none"
         self.parts.append(
             f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx}" ry="{ry}" fill="{fill}" '
-            f'stroke="{self.ink}" stroke-width="1.6" transform="rotate(-18 {cx:.1f} {cy:.1f})"/>')
+            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"/>')
 
     def path(self, d, w=1.6, color=None, fill="none"):
         self.parts.append(
@@ -308,7 +308,39 @@ def _flags(dur: float) -> int:
 
 
 def _draw_notehead(pen: _Pen, x: float, y: float, dur: float):
-    pen.ellipse(x, y, 6.9, 5.1, filled=dur < 2.0)
+    # 空心符头（二分/全音符）略小于实心——这本身就是刻谱惯例（全音符比二分小一号），
+    # 顺带让三度叠置的两圈描边之间留出头发丝缝：擦边相交会连成一串“糖葫芦”。
+    hollow = dur >= 2.0
+    pen.ellipse(x, y,
+                6.6 if hollow else 6.8,
+                4.55 if hollow else 4.62,
+                filled=not hollow, stroke=1.3)
+
+
+HEAD_W = 13.7  # 一个符头的字宽：错位列之间挪动的距离（= 2 * rx + 0.1，正好让符干落在列缝里）
+
+
+def _chord_offsets(steps: List[int], up: bool) -> List[float]:
+    """和弦里每个音的横向错位量（与传入顺序一一对应）。
+
+    刻谱惯例：同一列画符头，遇到二度（含同度）必须错开一列，否则两个符头
+    纵向只差半格，会直接叠死。方向按符干走——符干朝上时较高的那个音让到
+    符干右侧，符干朝下时较低的那个音让到左侧，这样符干正好落在两列之间。
+    三度及以上同列：谱面上本来就该上下相贴，靠符头收窄留出发丝缝即可。
+    """
+    n = len(steps)
+    if n < 2:
+        return [0.0] * n
+    col = [0] * n
+    # 先处理"贴着符干"的那一端（朝上从最低音起，朝下从最高音起），再逐级向外
+    order = sorted(range(n), key=lambda k: steps[k], reverse=not up)
+    prev: int | None = None
+    for idx in order:
+        if prev is not None and abs(steps[prev] - steps[idx]) <= 1:
+            col[idx] = 1 - col[prev]
+        prev = idx
+    sign = 1.0 if up else -1.0
+    return [sign * HEAD_W * c for c in col]
 
 
 def _draw_ledger(pen: _Pen, x: float, step: int, bottom_step: int, bottom_y: float, lg: float, half_w=11):
@@ -589,59 +621,70 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle) -> str:
                     if not ev.notes:
                         continue
 
-                    # 调号已有的升降不重复标记；同小节内延续上一记号
+                    steps = [n.step for n in ev.notes]
+                    # 符干方向由"离中线最远的那个音"决定（和弦也用这条规则）
+                    mid = bottom_step + 4
+                    up = (max(steps) - mid) <= (mid - min(steps))
+
+                    # 符头列位：二度/同度错开一列，三度及以上同列
+                    offsets = _chord_offsets(steps, up)
+                    ys = [_y_of(n.step, bottom_step, bot, lg) for n in ev.notes]
+                    y_top, y_bot = min(ys), max(ys)
+
+                    # 调号已有的升降不重复标记；同小节内延续上一记号。
+                    # 变音记号统一贴着最左那一列，不能压到错位后的符头上
+                    acc_x = cx + min(offsets) - 14
                     for n in ev.notes:
                         key_alter = _key_altered(score.fifths, n.letter)
                         state = acc_state.get((n.letter, n.octave), key_alter)
                         ny = _y_of(n.step, bottom_step, bot, lg)
                         if n.acc != state:
                             if n.acc == "#":
-                                _draw_sharp(pen, cx - 14, ny)
+                                _draw_sharp(pen, acc_x, ny)
                             elif n.acc == "b":
-                                _draw_flat(pen, cx - 14, ny)
+                                _draw_flat(pen, acc_x, ny)
                             else:
-                                pen.glyph(cx - 14, ny + 5, "\u266e", size=15)
+                                pen.glyph(acc_x, ny + 5, "\u266e", size=15)
                             acc_state[(n.letter, n.octave)] = n.acc
 
-                    steps = [n.step for n in ev.notes]
-                    # 符干方向由"离中线最远的那个音"决定（和弦也用这条规则）
-                    mid = bottom_step + 4
-                    up = (max(steps) - mid) <= (mid - min(steps))
-                    for n in ev.notes:
-                        _draw_ledger(pen, cx, n.step, bottom_step, bot, lg)
-                        _draw_notehead(pen, cx, _y_of(n.step, bottom_step, bot, lg), ev.dur)
+                    for n, dx in zip(ev.notes, offsets):
+                        _draw_ledger(pen, cx + dx, n.step, bottom_step, bot, lg)
+                        _draw_notehead(pen, cx + dx, _y_of(n.step, bottom_step, bot, lg), ev.dur)
                     ref_step = max(steps) if up else min(steps)
                     if _is_dotted(ev.dur):
                         dot_y = _y_of(ref_step, bottom_step, bot, lg)
                         if (ref_step - bottom_step) % 2 == 0:
                             dot_y -= lg / 2
-                        pen.ellipse(cx + 12, dot_y, 2.2, 2.2)
-                    placed.append((i, cx, up, _y_of(ref_step, bottom_step, bot, lg), ev.dur))
+                        pen.ellipse(cx + max(offsets) + 12, dot_y, 2.2, 2.2, rot=0)
+                    placed.append((i, cx, up, y_top, y_bot, ev.dur))
                     if ev.dynamic:
                         pen.text(cx, bass_bot + 46, ev.dynamic, cls="dyn", anchor="middle")
 
                 # 成组音符统一符干方向
                 group_dir: Dict[int, bool] = {}
-                for (i, cx, up, sy_, dur) in placed:
+                for (i, cx, up, y_top, y_bot, dur) in placed:
                     gid = beams.get(i)
                     if gid is not None:
                         group_dir[gid] = group_dir.get(gid, False) or (not up)
-                for (i, cx, up, sy_, dur) in placed:
+                for (i, cx, up, y_top, y_bot, dur) in placed:
                     gid = beams.get(i)
                     if gid is not None and gid in group_dir:
                         up = not group_dir[gid]
-                    _draw_stem_flags(pen, cx, sy_, up, dur, lg,
-                                     flags=0 if gid is not None else None)
+                    # 符干要贯穿整个和弦：从"离符干远"的那一端起笔，越过另一端再伸 40
+                    start = y_bot if up else y_top
+                    _draw_stem_flags(pen, cx, start, up, dur, lg,
+                                     flags=0 if gid is not None else None,
+                                     length=(y_bot - y_top) + 40.0)
 
                 # 符杠：连接同组符干末端
                 beam_pts: Dict[int, List[Tuple[float, float]]] = {}
-                for (i, cx, up, sy_, dur) in placed:
+                for (i, cx, up, y_top, y_bot, dur) in placed:
                     gid = beams.get(i)
                     if gid is None:
                         continue
                     up2 = not group_dir.get(gid, False)
                     ex = cx + 6.8 if up2 else cx - 6.8
-                    ey = sy_ - 40 if up2 else sy_ + 40
+                    ey = (y_top - 40.0) if up2 else (y_bot + 40.0)
                     beam_pts.setdefault(gid, []).append((ex, ey))
                 for gid, pts in beam_pts.items():
                     if len(pts) < 2:

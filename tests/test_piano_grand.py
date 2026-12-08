@@ -101,6 +101,94 @@ class GrandRenderTest(unittest.TestCase):
         self.assertEqual(len(build_pscore(bundle).measures), 36)
 
 
+class ChordSpacingTest(unittest.TestCase):
+    """和弦符头不许叠死：二度必须错列，三度只许相贴、不许相交。"""
+
+    SPACING_SCORE = """# title: 和弦间距
+# composer: test
+# key: C Major
+# time: 3/4
+# tempo: Test
+# voice: rh
+C4+D4 d=3/4
+|
+A4+C5+E5+A5 d=3/4
+|
+E4+G4+C5 d=3/4
+|
+"""
+
+    @staticmethod
+    def _heads(svg: str) -> list[tuple[float, float, float, float]]:
+        """抽出所有符头椭圆 (cx, cy, rx, ry)，忽略附点那种小圆点。"""
+        import re
+        out = []
+        for cx, cy, rx, ry in re.findall(
+                r'<ellipse cx="([-\d.]+)" cy="([-\d.]+)" rx="([\d.]+)" ry="([\d.]+)"', svg):
+            if float(rx) > 5.0:
+                out.append((float(cx), float(cy), float(rx), float(ry)))
+        return out
+
+    @staticmethod
+    def _visual_height(rx: float, ry: float, stroke: float = 1.3, rot_deg: float = 18.0) -> float:
+        """旋转椭圆的纵向视觉高度（含描边），用来判断两个符头是否相交。"""
+        import math
+        t = math.radians(rot_deg)
+        return 2 * math.sqrt((ry * math.cos(t)) ** 2 + (rx * math.sin(t)) ** 2) + stroke
+
+    def test_second_chord_heads_are_offset(self) -> None:
+        svg = render_grand_svg(engine.compile_score(self.SPACING_SCORE, "piano", REG),
+                               UnifiedScoreStyle())
+        heads = self._heads(svg)
+        # 二度 = 纵向只差半格（6px）的一对符头
+        pairs = [(a, b) for i, a in enumerate(heads) for b in heads[i + 1:]
+                 if abs(abs(a[1] - b[1]) - 6.0) < 0.6]
+        self.assertTrue(pairs, "没找到二度和弦的符头对")
+        # 纵向只差半格，只能靠横向错开一列躲开；错位量应约等于一个符头宽
+        self.assertTrue(any(abs(a[0] - b[0]) > 12.0 for a, b in pairs),
+                        "二度和弦的两个符头必须在横向错开，否则会叠成一坨")
+
+    def test_stacked_thirds_do_not_intersect(self) -> None:
+        svg = render_grand_svg(engine.compile_score(self.SPACING_SCORE, "piano", REG),
+                               UnifiedScoreStyle())
+        # 只取 A4-C5-E5-A5 这一列（四音和弦，竖排）
+        cols: dict[float, list] = {}
+        for cx, cy, rx, ry in self._heads(svg):
+            cols.setdefault(round(cx, 1), []).append((cy, rx, ry))
+        stacked = [v for v in cols.values() if len(v) == 4]
+        self.assertTrue(stacked, "没找到竖排的四音和弦")
+        ys = sorted(stacked[0])
+        for (y1, rx1, ry1), (y2, rx2, ry2) in zip(ys, ys[1:]):
+            gap = (y2 - y1) - (self._visual_height(rx1, ry1) + self._visual_height(rx2, ry2)) / 2
+            self.assertGreater(gap, 0.3, f"符头相交了（余隙 {gap:.2f}px），会连成一串")
+
+    def test_stem_spans_whole_chord(self) -> None:
+        svg = render_grand_svg(engine.compile_score(self.SPACING_SCORE, "piano", REG),
+                               UnifiedScoreStyle())
+        import re
+        cols: dict[float, list] = {}
+        for cx, cy, rx, ry in self._heads(svg):
+            cols.setdefault(round(cx, 1), []).append(cy)
+        stacked = [c for c, v in cols.items() if len(v) == 4]
+        self.assertTrue(stacked, "没找到竖排的四音和弦")
+        cx = stacked[0]
+        ys = sorted(cols[cx])
+
+        # 符干是 1.7 宽的竖线，贴在这一列的左/右边缘
+        spans = []
+        for x1, y1, x2, y2 in re.findall(
+                r'<line x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)" y2="([\d.]+)" '
+                r'stroke="[\w#]+" stroke-width="1.7"', svg):
+            x1, y1, x2, y2 = float(x1), float(y1), float(x2), float(y2)
+            if abs(x1 - x2) < 0.5 and abs(x1 - cx) < 9:
+                spans.append((min(y1, y2), max(y1, y2)))
+        self.assertTrue(spans, "和弦没有画出符干")
+        top, bottom = min(s[0] for s in spans), max(s[1] for s in spans)
+        # 符干必须从最高音一直落到最低音之外 40px 左右
+        self.assertLessEqual(top, ys[0] + 1.0, "符干没有伸到最高音")
+        self.assertGreaterEqual(bottom, ys[-1] + 35.0, "符干没有越过最低音，只挂在个别符头上")
+
+
 class CorpusIntegrityTest(unittest.TestCase):
     def test_every_corpus_file_roundtrips(self) -> None:
         files = sorted((ROOT / "corpus" / "scores").glob("*/*.txt"))
