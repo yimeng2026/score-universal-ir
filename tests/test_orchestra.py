@@ -74,15 +74,81 @@ class InstrumentContractTest(unittest.TestCase):
             ("horn", 0, False, 1),         # C 大调 → G 大调
             ("contrabass", 0, False, 0),   # 八度移调不改调号
             ("english-horn", 2, False, 3),  # D 大调 → A 大调
+            # 移调后调号**带升降号**的情形 —— 第一版 `fifths_of` 用 `base + acc`，
+            # 只对自然音主音成立，这些用例全部算错：
+            ("clarinet", -6, False, -4),   # 降 G 大调 → 降 C 大调（不是 C 大调）
+            ("clarinet", 5, False, 7),     # B 大调 → 升 C 大调（不是 C 大调）
+            ("horn", -4, False, -3),       # 降 A 大调 → 降 E 大调
+            ("trumpet", -1, True, 1),      # D 小调 → E 小调
         ]
         for key, concert, minor, want in cases:
             got = I.written_fifths(concert, minor, I.get(key))
             self.assertEqual(got, want, f"{key} 音乐会 {concert} → 写谱 {got}，应为 {want}")
 
+    def test_fifths_of_handles_sharps_and_flats(self) -> None:
+        # 主音加一个升号 = 五度圈上七格；加一个降号 = 下七格
+        for letter, acc, want in (("G", -1, -6), ("B", -1, -2), ("E", -1, -3),
+                                  ("A", -1, -4), ("D", -1, -5), ("C", -1, -7),
+                                  ("F", 1, 6), ("C", 1, 7)):
+            self.assertEqual(I.fifths_of(letter, acc, False), want,
+                             f"{letter}{'b' if acc < 0 else '#'} 大调")
+
+    def test_key_signature_round_trips_for_every_key(self) -> None:
+        # 15 个调号 × 大小调：tonic_of 与 fifths_of 必须互为逆运算。
+        # 少了这一条，tonic_of 的小调分支会把 A 小调算成降 A（八度没对齐）。
+        for f in range(-7, 8):
+            for minor in (False, True):
+                letter, acc = I.tonic_of(f, minor)
+                self.assertEqual(I.fifths_of(letter, acc, minor), f,
+                                 f"fifths={f} minor={minor} → {letter}{acc}")
+
     def test_minor_tonic_is_not_the_relative_major(self) -> None:
         # 降 B 大调的关系小调是 G 小调，不是降 G 小调
         letter, acc = I.tonic_of(-2, True)
         self.assertEqual((letter, acc), ("G", 0))
+        self.assertEqual(I.tonic_of(0, True), ("A", 0))     # C 大调 → A 小调
+        self.assertEqual(I.tonic_of(2, True), ("B", 0))     # D 大调 → B 小调
+        self.assertEqual(I.tonic_of(-5, True), ("B", -1))   # 降 D 大调 → 降 B 小调
+
+    def test_explicit_transposition_overrides_the_table(self) -> None:
+        # 同一件乐器在真实总谱里有 A 调 / 降 B 调 / C 调多种变体，
+        # 导入器读到的是那一份谱实际用的移调，不能拿表里的默认值顶替。
+        self.assertEqual(I.written_fifths(-3, False, semitones=-3, steps=-2), -6,
+                         "A 调单簧管：降 E 大调 → 降 G 大调")
+        self.assertEqual(I.written_fifths(-3, False, I.get("clarinet")), -1,
+                         "降 B 调单簧管：降 E 大调 → F 大调")
+        self.assertEqual(I.parse_transpose("-2,-1"), (-2, -1))
+        self.assertEqual(I.parse_transpose(""), (0, 0))
+        self.assertEqual(I.parse_transpose("乱写"), (0, 0), "写错就当不移调，由审计报")
+
+    def test_part_name_matching(self) -> None:
+        cases = [
+            ("Flute 1", "flute", 1), ("B♭ Clarinet", "clarinet", None),
+            ("BaccidentalFlat Trumpet", "trumpet", None),   # 导出瑕疵
+            ("F Horn 1 &amp;amp; 3", "horn", 1),            # 双重转义
+            ("Violino I.", "violin", 1), ("Violonchelo", "cello", None),
+            ("Double Bass", "contrabass", None),            # 不能被笼统的 bass 吞掉
+            ("Bass Trombone", "bass-trombone", None),
+            ("Concert Bass Drum", "bass-drum", None),
+            ("E♭ Clarinet", "eb-clarinet", None),
+            ("Kleine Flöte", "piccolo", None),
+            ("Tam-tam", "tam-tam", None),
+        ]
+        for name, key, idx in cases:
+            m = I.match_name(name)
+            self.assertEqual(m.key, key, f"{name!r} → {m.key!r}，应为 {key!r}")
+            self.assertEqual(m.index, idx, f"{name!r} 的序号")
+        # 认得出但不属于管弦乐 —— 用来排除，不是导入
+        for name in ("Alto Saxophone", "Drumset", "Electric Guitar", "Euphonium"):
+            self.assertTrue(I.match_name(name).non_orchestral, name)
+        # 真正有歧义的留给上下文
+        self.assertEqual(I.match_name("Bass").ambiguous, "bass")
+        self.assertEqual(I.match_name("Continuo").ambiguous, "continuo")
+        # 认不出就是认不出，不猜
+        self.assertEqual(I.match_name("MusicXML Part").key, "")
+        self.assertEqual(I.match_name("").key, "")
+        # 一份谱两位演奏者要记下来，不能悄悄当成第 3 把
+        self.assertEqual(I.match_name("Horn 1 & 3").players, (1, 3))
 
     def test_range_has_two_levels(self) -> None:
         fl = I.get("flute")

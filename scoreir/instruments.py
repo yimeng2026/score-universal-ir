@@ -45,6 +45,9 @@
 
 from __future__ import annotations
 
+import html as _html
+import re
+import unicodedata as _unicodedata
 from dataclasses import dataclass, field
 from typing import Iterable, Mapping, Sequence
 
@@ -79,6 +82,9 @@ CLEF_BOTTOM_STEP: dict[str, int] = {
     "alto": 24,        # 底线 F3（中音谱号：C4 在第三线）
     "tenor": 22,       # 底线 D3（次中音谱号：C4 在第四线）
     "treble-8vb": 30,  # 记谱同高音谱表，实音低八度（男高音常用）
+    "treble-8va": 30,  # 记谱同高音谱表，实音高八度
+    "bass-8vb": 18,    # 记谱同低音谱表，实音低八度（低音提琴 / 低音单簧管常见）
+    "bass-8va": 18,    # 记谱同低音谱表，实音高八度
     "percussion": 30,  # 无音高打击乐：五线位置由谱面自定，只用于占位
 }
 
@@ -200,31 +206,68 @@ def tonic_of(fifths: int, minor: bool) -> tuple[str, int]:
     letter, acc = _FIFTHS_TONIC[f]                 # 关系大调主音
     if not minor:
         return letter, acc
+    # 小调主音 = 关系大调主音**下移小三度**。必须让 transpose() 自己算八度：
+    # 手写「字母退两格 + midi 减 3」会把 A 小调算成降 A（八度没对齐，
+    # accidental_for 拿 A4 的音级去比 A3 的 midi，差出 12 个半音）。
     rel_midi = (4 + 1) * 12 + LETTER_SEMITONE[letter] + acc
-    m_letter = LETTERS[(LETTERS.index(letter) - 2) % 7]
-    return m_letter, accidental_for(step_of(m_letter, 4), rel_midi - 3)
+    m_letter, m_octave, m_midi = transpose(letter, 4, rel_midi, -3, -2)
+    return m_letter, accidental_for(step_of(m_letter, m_octave), m_midi)
 
 
 def fifths_of(letter: str, acc: int, minor: bool) -> int:
-    """主音字母 + 升降号 → 调号五度。"""
+    """主音字母 + 升降号 → 调号五度。
+
+    主音加一个升号 = 沿五度圈**上七格**，加一个降号 = 下七格。
+    写成 `base + acc` 只对自然音主音成立：降 G 大调会被算成 1-1 = 0（C 大调），
+    升 F 大调被算成 -1+1 = 0。移调乐器分谱的调号正是从这条公式来的，
+    所以只要音乐会调号移调后带升降号，画出来的调号就是错的。
+    """
     base = _MAJOR_FIFTHS[letter.strip()]
-    return base + int(acc) - (3 if minor else 0)
+    f = base + 7 * int(acc) - (3 if minor else 0)
+    return max(-7, min(7, f))
 
 
-def written_fifths(concert_fifths: int, minor: bool, inst: Instrument) -> int:
+def written_fifths(concert_fifths: int, minor: bool,
+                   inst: Instrument | None = None, *,
+                   semitones: int | None = None, steps: int | None = None) -> int:
     """音乐会调号 → 该乐器的写谱调号。
 
     例：降 B 单簧管，音乐会降 E 大调（-3）→ 写谱 F 大调（-1）。
     超出 ±7 的结果按刻谱惯例夹到 ±7（真实总谱会改用等音调号，这里只保证不出界）。
+
+    `semitones` / `steps` 用来覆盖乐器表里的固定移调：同一件乐器在真实总谱里
+    有 A 调 / 降 B 调 / C 调多种变体，导入器从文件的 `<transpose>` 读到的是
+    **那一份谱实际用的**移调，不能拿表里的默认值顶替。
     """
-    if not inst.transposing:
+    if semitones is None:
+        semitones = inst.semitones if inst is not None else 0
+    if steps is None:
+        steps = inst.steps if inst is not None else 0
+    if semitones == 0 and steps == 0:
         return int(concert_fifths)
     letter, acc = tonic_of(concert_fifths, minor)
     octave = 4
     midi = (octave + 1) * 12 + LETTER_SEMITONE[letter] + acc
-    wl, wo, wm = transpose(letter, octave, midi, -inst.semitones, -inst.steps)
+    wl, wo, wm = transpose(letter, octave, midi, -semitones, -steps)
     f = fifths_of(wl, accidental_for(step_of(wl, wo), wm), minor)
     return max(-7, min(7, f))
+
+
+def parse_transpose(value: str) -> tuple[int, int]:
+    """`# transpose: <半音>,<音级>` → (semitones, steps)。写错返回 (0, 0)。
+
+    约定与 Instrument 一致：**实音 = 写谱音 + (semitones, steps)**。
+    """
+    raw = str(value or "").strip()
+    if not raw:
+        return 0, 0
+    parts = [t.strip() for t in raw.replace(";", ",").split(",") if t.strip()]
+    try:
+        semi = int(parts[0])
+        step = int(parts[1]) if len(parts) > 1 else 0
+    except (ValueError, IndexError):
+        return 0, 0
+    return semi, step
 
 
 # --------------------------------------------------------------------------
@@ -250,16 +293,20 @@ INSTRUMENTS: tuple[Instrument, ...] = (
     _i("english-horn", "英国管", "E. Hn.", "woodwind", 13,
        semitones=-7, steps=-4, low=55, high=82, abs_low=52, abs_high=85,
        aliases=("eh", "english-horn", "cor"), note="F 调，实音比记谱低纯五度"),
-    _i("clarinet", "单簧管", "Cl.", "woodwind", 14,
+    _i("eb-clarinet", "降E调单簧管", "E♭ Cl.", "woodwind", 14,
+       semitones=3, steps=2, low=55, high=91, abs_low=52, abs_high=94,
+       aliases=("ebcl", "eb-clarinet"),
+       note="四管编制必备；实音比记谱高小三度"),
+    _i("clarinet", "单簧管", "Cl.", "woodwind", 15,
        semitones=-2, steps=-1, low=50, high=85, abs_low=46, abs_high=88,
        aliases=("cl", "clarinet"), note="降 B 调（可改 A 调）"),
-    _i("bass-clarinet", "低音单簧管", "B. Cl.", "woodwind", 15,
+    _i("bass-clarinet", "低音单簧管", "B. Cl.", "woodwind", 16,
        semitones=-14, steps=-8, low=34, high=75, abs_low=30, abs_high=79,
        aliases=("bcl", "bass-clarinet"), note="降 B 调，实音比记谱低大九度"),
-    _i("bassoon", "大管", "Bn.", "woodwind", 16, clef="bass",
+    _i("bassoon", "大管", "Bn.", "woodwind", 17, clef="bass",
        low=34, high=75, abs_low=30, abs_high=79,
        aliases=("fg", "bn", "bassoon")),
-    _i("contrabassoon", "低音大管", "C. Bn.", "woodwind", 17, clef="bass",
+    _i("contrabassoon", "低音大管", "C. Bn.", "woodwind", 18, clef="bass",
        low=22, high=60, abs_low=18, abs_high=64,
        aliases=("cfg", "cbn", "contrabassoon")),
     # ---- 铜管 ----
@@ -275,6 +322,14 @@ INSTRUMENTS: tuple[Instrument, ...] = (
     _i("bass-trombone", "低音长号", "B. Tbn.", "brass", 23, clef="bass",
        low=34, high=65, abs_low=30, abs_high=69,
        aliases=("btbn", "bass-trombone")),
+    _i("cimbasso", "辛巴索", "Cimb.", "brass", 23,
+       clef="bass", low=28, high=60, abs_low=24, abs_high=64,
+       aliases=("cimb", "cimbasso"),
+       note="威尔第等用的低音铜管；现代总谱常由大号或低音长号兼任"),
+    _i("ophicleide", "奥菲克莱德", "Oph.", "brass", 24, clef="bass",
+       low=28, high=65, abs_low=24, abs_high=68,
+       aliases=("oph", "ophicleide"),
+       note="历史乐器；浪漫派早期总谱里代替大号"),
     _i("tuba", "大号", "Tuba", "brass", 24, clef="bass",
        low=24, high=55, abs_low=21, abs_high=60,
        aliases=("tba", "tuba")),
@@ -306,6 +361,25 @@ INSTRUMENTS: tuple[Instrument, ...] = (
     _i("tubular-bells", "管钟", "T. B.", "percussion", 38,
        low=48, high=84, abs_low=45, abs_high=87,
        aliases=("tbells", "tubular-bells")),
+    _i("vibraphone", "颤音琴", "Vib.", "percussion", 39,
+       low=53, high=89, abs_low=50, abs_high=92,
+       aliases=("vib", "vibraphone")),
+    _i("marimba", "马林巴", "Mar.", "percussion", 40,
+       low=45, high=96, abs_low=40, abs_high=100,
+       aliases=("mar", "marimba")),
+    _i("crotales", "响板", "Crot.", "percussion", 41,
+       low=72, high=103, abs_low=69, abs_high=106,
+       aliases=("crot", "crotales"), note="古钹；有音高"),
+    _i("tambourine", "铃鼓", "Tamb.", "percussion", 42, clef="percussion",
+       unpitched=True, low=0, high=127, abs_low=0, abs_high=127,
+       aliases=("tamb", "tambourine")),
+    _i("castanets", "响板", "Cast.", "percussion", 42,
+       clef="percussion", unpitched=True, low=0, high=127,
+       abs_low=0, abs_high=127, aliases=("cast", "castanets")),
+    _i("percussion", "打击乐（合）", "Perc.", "percussion", 43,
+       clef="percussion", unpitched=True, low=0, high=127,
+       abs_low=0, abs_high=127, aliases=("perc", "percussion"),
+       note="一位演奏者兼奏多件打击乐的合谱；导入时无法拆成单件乐器"),
     # ---- 键盘与竖琴 ----
     _i("harp", "竖琴", "Hp.", "keyboard", 40,
        low=24, high=103, abs_low=21, abs_high=106,
@@ -319,6 +393,10 @@ INSTRUMENTS: tuple[Instrument, ...] = (
     _i("organ", "管风琴", "Org.", "keyboard", 43, staves=2,
        low=21, high=108, abs_low=21, abs_high=108,
        aliases=("org", "organ")),
+    _i("harpsichord", "羽管键琴", "Hpd.", "keyboard", 44, staves=2,
+       low=21, high=108, abs_low=21, abs_high=108,
+       aliases=("hpd", "harpsichord", "cembalo"),
+       note="巴洛克总谱的通奏低音；不属现代交响编制，但导入时不能丢"),
     # ---- 人声 ----
     _i("soprano", "女高音", "S.", "voice", 50,
        low=60, high=84, abs_low=57, abs_high=88,
@@ -415,6 +493,297 @@ def brackets_of(insts: Sequence[Instrument]) -> list[tuple[int, int]]:
     return spans
 
 
+# ---------------------------------------------------------------------------
+# 分谱名 → 乐器（导入层用）
+# ---------------------------------------------------------------------------
+#
+# 为什么单独一节而不复用 `resolve`：resolve 认的是**我们自己写的**分谱 id
+# （fl1 / vn2 / hn3），而导入器拿到的是别人乐谱里的 part 名 —— 英文、德文、
+# 意大利文、复数、带调性变体、带序号，还带导出瑕疵。两者不是同一类输入，
+# 混在一个函数里迟早会互相污染。
+#
+# 匹配只回答「这个名字说的是哪件乐器、第几把手、什么调」，**不下判断**：
+# 认不出来就返回 None，由导入器决定是跳过还是报错，不静默当成钢琴。
+
+# 非管弦乐乐器：认得出来，但不该进交响乐语料。用来**排除**而不是导入。
+# 这些名字里含 'drums'，但说的是交响打击乐，必须先于非管弦乐表命中。
+_ORCHESTRAL_OVERRIDES: tuple[tuple[str, str], ...] = (
+    ("bass drum", "bass-drum"), ("snare drum", "snare"), ("side drum", "snare"),
+)
+
+_NON_ORCHESTRAL: tuple[tuple[str, str], ...] = (
+    # —— 吉他 / 合成器 / 流行 ——
+    ("electric guitar", "electric-guitar"), ("guitare electrique", "electric-guitar"),
+    ("elektrische gitarre", "electric-guitar"), ("electric bass", "electric-bass"),
+    ("bass guitar", "electric-bass"), ("baixo eletrico", "electric-bass"), ("acoustic guitar", "guitar"),
+    ("classical guitar", "guitar"), ("guitar", "guitar"), ("gitarre", "guitar"),
+    ("guitarra", "guitar"), ("chitarra", "guitar"),
+    ("guitare", "guitar"), ("banjo", "banjo"), ("mandolin", "mandolin"),
+    ("ukulele", "ukulele"), ("accordion", "accordion"), ("harmonica", "harmonica"),
+    ("synthesizer", "synthesizer"), ("synth", "synthesizer"),
+    ("steel drum", "steel-drum"), ("tab", "tablature"), ("tablature", "tablature"),
+    # —— 鼓组与拉丁打击乐（一位演奏者一套，不是交响乐编制）——
+    ("drumset", "drumset"), ("drum set", "drumset"), ("drum kit", "drumset"),
+    ("tenor drum", "drumset"), ("drums", "drumset"),
+    ("batterie", "drumset"), ("batteria", "drumset"), ("schlagzeug", "drumset"),
+    ("bateria", "drumset"),
+    ("set de percusion", "drumset"), ("hand clap", "drumset"),
+    ("pedal hi hat", "drumset"), ("hi hat", "drumset"), ("bongos", "drumset"),
+    ("congas", "drumset"), ("claves", "drumset"), ("maracas", "drumset"),
+    ("wood blocks", "drumset"), ("wood block", "drumset"), ("cowbell", "drumset"),
+    ("mdl rail", "drumset"),
+    # —— 管乐团 / 爵士大乐队 ——
+    ("saxophone", "saxophone"), ("sax", "saxophone"),
+    ("saxophon", "saxophone"), ("sassofono", "saxophone"),
+    ("saxofon", "saxophone"), ("altsaxophon", "saxophone"),
+    ("tenorsaxophon", "saxophone"), ("baritonsaxophon", "saxophone"),
+    ("saxofono", "saxophone"),
+    ("euphonium", "euphonium"), ("bombardino", "euphonium"),
+    ("mellophone", "mellophone"), ("sousaphone", "sousaphone"),
+    ("baritone horn", "baritone-horn"), ("cornet", "cornet"),
+    ("flugelhorn", "flugelhorn"),
+)
+
+# 名字里的调性变体。**只记录，不改乐器** —— 变体决定移调，而移调由文件里的
+# `<transpose>` 给出；这里只是让导入报告能说出「这是 A 调单簧管」。
+_VARIANTS: tuple[str, ...] = ("bb", "eb", "ab", "db", "gb", "b", "a", "c",
+                             "d", "e", "f", "g")
+
+# 关键词表：**先具体后笼统**。顺序就是优先级，改顺序会改结果。
+_NAME_STEMS: tuple[tuple[str, str], ...] = (
+    # —— 复合名必须在单词之前 ——
+    ("english horn", "english-horn"), ("cor anglais", "english-horn"),
+    ("corno inglese", "english-horn"), ("englisches horn", "english-horn"),
+    ("bass clarinet", "bass-clarinet"), ("basklarinette", "bass-clarinet"),
+    ("contrabass clarinet", "bass-clarinet"),
+    ("eb clarinet", "eb-clarinet"), ("e flat clarinet", "eb-clarinet"),
+    ("es klarinette", "eb-clarinet"),
+    ("contrabassoon", "contrabassoon"), ("contra bassoon", "contrabassoon"),
+    ("contrebasson", "contrabassoon"), ("contrafagot", "contrabassoon"),
+    ("kontrafagott", "contrabassoon"), ("fagotto contrabasso", "contrabassoon"),
+    ("bass trombone", "bass-trombone"), ("bassposaune", "bass-trombone"),
+    ("bass drum", "bass-drum"), ("gran cassa", "bass-drum"),
+    ("grosse trommel", "bass-drum"), ("concert bass drum", "bass-drum"),
+    ("snare drum", "snare"), ("side drum", "snare"),
+    ("concert snare", "snare"), ("klein trommel", "snare"),
+    ("military drum", "snare"), ("field drum", "snare"),
+    ("caisse claire", "snare"), ("tambour", "snare"),
+    ("crash cymbal", "cymbals"), ("suspended cymbal", "cymbals"),
+    ("tubular bells", "tubular-bells"), ("tubular bell", "tubular-bells"),
+    ("glocken", "tubular-bells"), ("chimes", "tubular-bells"),
+    ("campane", "tubular-bells"), ("tam tam", "tam-tam"),
+    ("tamtam", "tam-tam"), ("gong", "tam-tam"),
+    ("double bass", "contrabass"), ("contrabass", "contrabass"),
+    ("kontrabass", "contrabass"), ("contrebasse", "contrabass"),
+    ("contrabajo", "contrabass"), ("contrabbasso", "contrabass"),
+    ("violoncello", "cello"), ("violoncell", "cello"), ("cello", "cello"),
+    ("violoncelle", "cello"), ("violonchelo", "cello"),
+    ("violoncello", "cello"), ("celli", "cello"), ("violoncelo", "cello"),
+    ("violoncelli", "cello"),
+    ("harmonium", "organ"),
+    # —— 单件乐器 ——
+    ("piccolo", "piccolo"), ("flautino", "piccolo"), ("kleine flote", "piccolo"),
+    ("piccoloflote", "piccolo"),
+    ("flute", "flute"), ("flauto", "flute"), ("flote", "flute"),
+    ("flöte", "flute"), ("flauta", "flute"),
+    ("oboe", "oboe"), ("hoboe", "oboe"), ("hautbois", "oboe"),
+    ("clarinet", "clarinet"), ("klarinette", "clarinet"),
+    ("clarinetto", "clarinet"), ("clarinette", "clarinet"),
+    ("clarinete", "clarinet"),
+    ("bassoon", "bassoon"), ("fagott", "bassoon"), ("fagotto", "bassoon"),
+    ("basson", "bassoon"), ("fagotti", "bassoon"), ("fagot", "bassoon"),
+    ("horn", "horn"), ("corno", "horn"), ("waldhorn", "horn"),
+    ("cor", "horn"), ("trompa", "horn"),
+    ("trumpet", "trumpet"), ("trompete", "trumpet"), ("tromba", "trumpet"),
+    ("trompet", "trumpet"), ("trompette", "trumpet"),
+    ("trompeta", "trumpet"),
+    ("trombone", "trombone"), ("posaune", "trombone"),
+    ("trombon", "trombone"),
+    ("tuba", "tuba"), ("cimbasso", "cimbasso"),
+    ("ophicleide", "ophicleide"),
+    ("timpani", "timpani"), ("pauken", "timpani"), ("pauke", "timpani"),
+    ("timbales", "timpani"), ("timp", "timpani"), ("timbal", "timpani"),
+    ("cymbal", "cymbals"), ("becken", "cymbals"), ("piatti", "cymbals"),
+    ("cymbale", "cymbals"), ("cimbalo", "cymbals"),
+    ("triangle", "triangle"), ("triangel", "triangle"),
+    ("triangulo", "triangle"),
+    ("glockenspiel", "glockenspiel"), ("campanelli", "glockenspiel"),
+    ("crotales", "crotales"), ("antique cymbal", "crotales"),
+    ("xylophone", "xylophone"), ("xilofono", "xylophone"),
+    ("vibraphone", "vibraphone"), ("marimba", "marimba"),
+    ("tambourine", "tambourine"), ("tamburin", "tambourine"),
+    ("tambourin", "tambourine"),
+    ("harp", "harp"), ("harfe", "harp"), ("arpa", "harp"),
+    ("harpe", "harp"),
+    ("celesta", "celesta"), ("celeste", "celesta"),
+    ("piano", "piano"), ("klavier", "piano"), ("pianoforte", "piano"),
+    ("clavecin", "piano"), ("grand piano", "piano"),
+    ("harpsichord", "harpsichord"), ("cembalo", "harpsichord"),
+    ("klavecimbel", "harpsichord"),
+    ("organ", "organ"), ("orgel", "organ"), ("organo", "organ"),
+    ("violino", "violin"), ("violin", "violin"), ("violine", "violin"),
+    ("geige", "violin"), ("violini", "violin"), ("violon", "violin"),
+    ("violinen", "violin"),
+    ("viola", "viola"), ("bratsche", "viola"), ("viole", "viola"),
+    ("bratsj", "viola"), ("bratschen", "viola"),
+    ("percussion", "percussion"), ("perkussion", "percussion"),
+    ("concert toms", "percussion"), ("tom toms", "percussion"),
+    ("toms", "percussion"), ("castanets", "castanets"),
+    ("castagnettes", "castanets"),
+    # —— 人声 ——
+    ("soprano", "soprano"), ("sopran", "soprano"),
+    ("contralto", "alto"), ("alto", "alto"), ("alt", "alto"),
+    ("tenor", "tenor"), ("tenore", "tenor"), ("altus", "alto"),
+    ("bassus", "bass"), ("discantus", "soprano"),
+)
+
+# 真正有歧义的名字：单看名字判不出来，必须由导入器带上下文决定。
+_AMBIGUOUS: tuple[tuple[str, str], ...] = (
+    ("basso continuo", "continuo"), ("continuo", "continuo"),
+    ("basso", "basso"), ("bass", "bass"), ("basse", "bass"),
+    ("voice", "voice"), ("voce", "voice"), ("bariton", "baritone"),
+    ("voices", "voice"), ("chorus", "chorus"), ("choir", "chorus"),
+    ("strings", "strings"), ("tutti", "tutti"), ("solo", "solo"),
+    ("cantus", "voice"), ("men", "chorus"), ("women", "chorus"),
+    ("coro", "chorus"), ("chor", "chorus"),
+    ("brass", "section"), ("baritone", "baritone"),
+    ("s", "voice-letter"), ("a", "voice-letter"), ("t", "voice-letter"),
+    ("b", "voice-letter"),
+)
+
+_ROMAN = {"i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7}
+
+
+@dataclass(frozen=True)
+class NameMatch:
+    """一个 part 名匹配到什么。**只给事实，不给结论。**"""
+
+    raw: str
+    key: str = ""                 # 乐器 key；认不出为空
+    index: int | None = None      # 第几把手（1 起）；名字里没写就是 None
+    players: tuple[int, ...] = ()  # 一份谱覆盖多位演奏者时（"Horn 1 & 3"）
+    variant: str = ""             # 调性变体，如 "bb" / "a" / "f"
+    non_orchestral: str = ""      # 认得出但不属于管弦乐（用于排除）
+    ambiguous: str = ""           # 有歧义，需上下文
+    normalized: str = ""
+
+    @property
+    def instrument(self) -> Instrument | None:
+        return BY_KEY.get(self.key) if self.key else None
+
+    @property
+    def resolved(self) -> bool:
+        return bool(self.key)
+
+
+def _norm_part_name(name: str) -> str:
+    """part 名归一：解转义（可能双重）、修导出瑕疵、去标点、压空白。"""
+    s = str(name or "")
+    for _ in range(4):                       # '&amp;amp;' 要解两次以上
+        t = _html.unescape(s)
+        if t == s:
+            break
+        s = t
+    s = s.lower()
+    # 去变音符：'flöte' → 'flote'。不做这一步，'kleine flöte'（短笛）会被认成长笛。
+    s = "".join(c for c in _unicodedata.normalize("NFKD", s)
+                   if not _unicodedata.combining(c))
+    # MuseScore / PDMX 导出把 ♭ 写成了字面文本：'B♭ Trumpet' → 'baccidentalflat trumpet'
+    s = s.replace("accidentalflat", "b").replace("accidentalsharp", "#")
+    s = s.replace("\u266d", "b").replace("\u266f", "#").replace("\u266e", "")
+    s = s.replace("&", " and ")
+    s = re.sub(r"[.,:;()\[\]{}/\\|'\"]+", " ", s)
+    s = re.sub(r"[-\u2013\u2014]+", " ", s)   # 'tam-tam' / 'double-bass'
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def _split_index(s: str) -> tuple[int | None, str, tuple[int, ...]]:
+    """从名字里摘出序号（尾随数字 / 罗马数字 / 序数词 / 前导数字）。
+
+    返回 (index, 剩余名字, players)。'Horn 1 & 3' 这种一份谱两位演奏者的写法
+    记进 players —— 拆不成两份谱，但不能悄悄当成第 3 把。
+    """
+    m = re.search(r"(?:^|\s)(\d+)\s+and\s+(\d+)\s*$", s)
+    if m:
+        return int(m.group(1)), s[:m.start()].strip(), \
+            (int(m.group(1)), int(m.group(2)))
+    m = re.search(r"(?:^|\s)(\d+)(?:st|nd|rd|th)?\s*$", s)
+    if m:
+        return int(m.group(1)), s[:m.start()].strip(), ()
+    m = re.search(r"(?:^|\s)(vii|vi|iv|v|iii|ii|i)\s*$", s)
+    if m:
+        return _ROMAN[m.group(1)], s[:m.start()].strip(), ()
+    m = re.match(r"^(\d+)(?:st|nd|rd|th)?\s+", s)
+    if m:
+        return int(m.group(1)), s[m.end():].strip(), ()
+    return None, s, ()
+
+
+def _split_variant(s: str) -> tuple[str, str]:
+    """摘出调性变体：'bb clarinet' / 'clarinet in bb' / 'f horn'。"""
+    m = re.match(r"^(bb|eb|ab|db|gb|b|a|c|d|e|f|g)\s+(?=\w)", s)
+    if m:
+        return m.group(1), s[m.end():].strip()
+    m = re.search(r"\bin\s+(bb|eb|ab|db|gb|b|a|c|d|e|f|g)\s*$", s)
+    if m:
+        return m.group(1), s[:m.start()].strip()
+    return "", s
+
+
+def _stem_hit(stem: str, text: str) -> bool:
+    """整词匹配，允许复数后缀。
+
+    为什么不能用 `stem in text`：短词会误命中 —— 'violon'（法语小提琴）会命中
+    'violoncello'，'cor'（法语圆号）会命中 'coro'（西语合唱）。整词匹配同时
+    解决复数：'violas' / 'bassoons' / 'bass drums' 靠可选后缀命中。
+    """
+    return re.search(rf"(?:^|\s){re.escape(stem)}(?:es|s)?(?:$|\s)", text) is not None
+
+
+def match_name(name: str) -> NameMatch:
+    """part 名 → NameMatch。**认不出就是认不出**，不猜。
+
+    判定次序：非管弦乐 → 具体乐器 → 歧义。具体词表必须排在歧义词表**之前**，
+    否则 'Double Bass' / 'Bass Trombone' / 'Concert Bass Drum' 会被笼统的
+    'bass' 吞掉 —— 第一版就是这么错的。
+    """
+    raw = str(name or "")
+    norm = _norm_part_name(raw)
+    if not norm:
+        return NameMatch(raw=raw, normalized=norm)
+
+    idx, rest, players = _split_index(norm)
+    variant, rest = _split_variant(rest)
+
+    for stem, key in _ORCHESTRAL_OVERRIDES:
+        if _stem_hit(stem, rest):
+            return NameMatch(raw=raw, key=key, index=idx, players=players,
+                             variant=variant, normalized=norm)
+
+    for stem, key in _NON_ORCHESTRAL:
+        if _stem_hit(stem, rest):
+            return NameMatch(raw=raw, index=idx, players=players, variant=variant,
+                             non_orchestral=key, normalized=norm)
+
+    for stem, key in _NAME_STEMS:
+        if _stem_hit(stem, rest):
+            # 变体改写乐器：'E♭ Clarinet' 说的是降 E 调单簧管，不是普通单簧管
+            if key == "clarinet" and variant in ("eb", "e"):
+                key = "eb-clarinet"
+            return NameMatch(raw=raw, key=key, index=idx, players=players,
+                             variant=variant, normalized=norm)
+
+    for stem, key in _AMBIGUOUS:
+        # 整词匹配：'bass' 不能命中 'bassoon'，'alt' 不能命中 'alto'
+        if _stem_hit(stem, rest):
+            return NameMatch(raw=raw, index=idx, players=players, variant=variant,
+                             ambiguous=key, normalized=norm)
+
+    return NameMatch(raw=raw, index=idx, players=players, variant=variant,
+                     normalized=norm)
+
+
 def describe() -> str:
     """人类可读的编制表（文档与 CLI 用）。"""
     lines = ["乐队编制（唯一事实源：scoreir/instruments.py）", ""]
@@ -435,7 +804,9 @@ __all__ = [
     "FAMILIES", "FAMILY_LABEL", "LETTERS", "LETTER_SEMITONE",
     "get", "resolve", "score_order", "families_of", "brackets_of",
     "midi_name", "step_of", "letter_of", "accidental_for", "transpose",
-    "tonic_of", "fifths_of", "written_fifths", "describe",
+    "tonic_of", "fifths_of", "written_fifths", "parse_transpose",
+    "describe",
+    "NameMatch", "match_name",
     "CODE_RANGE_EDGE", "CODE_RANGE_OUT", "CODE_TRANSPOSE_MISMATCH",
     "CODE_CLEF_MISMATCH", "CODE_UNKNOWN_INSTRUMENT",
 ]

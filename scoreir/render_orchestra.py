@@ -83,6 +83,13 @@ class OPart:
     staves: int = 1
     unpitched: bool = False
     tacet: bool = False
+    # 本 part 实际用的移调（实音 = 写谱 + (semitones, steps)）。**优先于乐器表**：
+    # 同一件乐器在真实总谱里有 A 调 / 降 B 调 / C 调多种变体，导入器从文件的
+    # `<transpose>` 读到的是那一份谱实际用的移调。
+    transpose: Tuple[int, int] = (0, 0)
+    # 头里**写没写** `# transpose:`。必须与「值是 0」区分开：C 调小号显式写
+    # `0,0`，若按「值为 0 就退回乐器表」处理，会被降 B 调的默认值顶替。
+    transpose_set: bool = False
     measures: List[Dict[int, List[PEvent]]] = field(default_factory=list)
 
     @property
@@ -176,6 +183,8 @@ def build_oscore(bundle: Any) -> OScore:
                 unpitched=str(hdr.get("unpitched", "")).strip().lower()
                 in ("1", "true", "yes") or bool(inst and inst.unpitched),
                 tacet=str(hdr.get("tacet", "")).strip().lower() in ("1", "true", "yes"),
+                transpose=inst_mod.parse_transpose(hdr.get("transpose", "")),
+                transpose_set="transpose" in hdr,
             )
             parts[current] = part
 
@@ -251,15 +260,32 @@ class DNote:
     acc: int
 
 
+def _transpose_of(part: "OPart") -> dict:
+    """本 part 的移调：显式头优先，否则用乐器表。"""
+    if part.transpose_set:
+        return {"semitones": part.transpose[0], "steps": part.transpose[1]}
+    inst = part.inst
+    return {"semitones": inst.semitones if inst else 0,
+            "steps": inst.steps if inst else 0}
+
+
 def _display_notes(notes: Sequence[PNote], inst: Optional[inst_mod.Instrument],
-                   transposed: bool) -> List[DNote]:
+                   transposed: bool,
+                   override: Tuple[int, int] = (0, 0),
+                   override_set: bool = False) -> List[DNote]:
+    """实音 → 显示音。`override` 是本 part 头里写的 `# transpose:`，优先于乐器表。"""
+    semi, steps = override if override != (0, 0) else (
+        (inst.semitones, inst.steps) if inst is not None else (0, 0))
+    if override_set:
+        semi, steps = override
+    moving = semi != 0 or steps != 0
     out: List[DNote] = []
     for n in notes:
         if n.midi is None:
             continue
-        if transposed and inst is not None and inst.transposing:
+        if transposed and moving:
             letter, octave, midi = inst_mod.transpose(
-                n.letter, n.octave, n.midi, -inst.semitones, -inst.steps)
+                n.letter, n.octave, n.midi, -semi, -steps)
             step = inst_mod.step_of(letter, octave)
             acc = inst_mod.accidental_for(step, midi)
         else:
@@ -393,7 +419,8 @@ def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
         if ev.rest:
             pen.glyph(cx + 8, bot - 2 * LG + 8, _rest_glyph(ev.dur), size=27)
             continue
-        notes = _display_notes(ev.notes, part.inst, transposed)
+        notes = _display_notes(ev.notes, part.inst, transposed,
+                                part.transpose, part.transpose_set)
         if not notes:
             continue
         steps = [n.step for n in notes]
@@ -405,6 +432,8 @@ def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
 
         acc_x = cx + min(offsets) - _acc_left()
         for n in notes:
+            if part.unpitched:
+                continue          # 打击乐位置没有升降号可言
             key_alter = {"#": 1, "b": -1}.get(_key_altered(fifths, n.letter), 0)
             state = acc_state.get((n.letter, n.octave), key_alter)
             if n.acc != state:
@@ -640,9 +669,14 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
             _draw_staff(pen, staff_x0, staff_x1, bot)
             _draw_clef(pen, header_x, clef, bot, LG)
             fifths = score.fifths
-            if transposed and part.inst is not None and part.inst.transposing:
-                fifths = inst_mod.written_fifths(score.fifths, score.minor, part.inst)
+            if transposed:
+                fifths = inst_mod.written_fifths(
+                    score.fifths, score.minor, **_transpose_of(part))
             kx = _key_signature(pen, header_x + 30, clef, fifths, bot, LG)
+            if part.unpitched:
+                # 无音高打击乐不画调号：打击乐谱表上的「音名」是**位置**，
+                # 不是音高，画上调号等于宣称它有调性。
+                kx = header_x + 30
             end = kx
             if sys_idx == 0 and first_system:
                 _draw_time_sig(pen, kx + 4, time_num, time_den, bot, LG)
@@ -688,8 +722,9 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                     continue
                 bottom_step = inst_mod.CLEF_BOTTOM_STEP.get(clef, 30)
                 fifths = score.fifths
-                if transposed and part.inst is not None and part.inst.transposing:
-                    fifths = inst_mod.written_fifths(score.fifths, score.minor, part.inst)
+                if transposed:
+                    fifths = inst_mod.written_fifths(
+                        score.fifths, score.minor, **_transpose_of(part))
                 _draw_row_notes(pen, evs, part, clef, bottom_step, bot, _x_of,
                                 fifths, transposed, bot + 24)
 

@@ -60,6 +60,15 @@ KEY_POS = {
         "flat": [5, 8, 4, 7, 3, 6, 2],
     },
 }
+
+# 八度移调谱号（treble-8vb / treble-8va / bass-8vb / bass-8va）：**记谱位置与
+# 本行谱号完全相同**，只是实音差一个八度。所以调号位置表直接复用。
+# 第一版漏了 treble-8vb —— 男高音声部一渲染就 KeyError，是靠语料里的
+# 谱号八度变化统计才发现的。
+for _base in ("treble", "bass"):
+    for _oct in ("8vb", "8va"):
+        KEY_POS[f"{_base}-{_oct}"] = dict(KEY_POS[_base])
+KEY_POS["percussion"] = dict(KEY_POS["treble"])   # 打击乐不画调号，占位用
 # 记谱同高音谱表、实音低八度：位置与高音谱号完全一致。
 KEY_POS["treble-8vb"] = KEY_POS["treble"]
 # 无音高打击乐不写调号。
@@ -363,11 +372,16 @@ def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0
         spiral_above_baseline = 21.0 * scale
         baseline = (bottom_y - 2 * lg) + spiral_above_baseline + 2.0
         pen.glyph(x, baseline, "\U0001D11E", size=size)
-    elif clef == "treble-8vb":
-        # 记谱与高音谱号相同，只在下方加一个小 8 —— 男高音与次中音移调乐器常用。
-        _draw_clef(pen, x, "treble", bottom_y, lg)
-        pen.text(x + lg * 1.1, bottom_y + lg * 1.5, "8", cls="clef8",
-                 anchor="middle", size=max(10, int(lg * 1.3)))
+    elif clef in ("treble-8vb", "treble-8va", "bass-8vb", "bass-8va"):
+        # 记谱与本行谱号相同，只在下方（8vb）或上方（8va）加一个小 8。
+        base = "treble" if clef.startswith("treble") else "bass"
+        _draw_clef(pen, x, base, bottom_y, lg)
+        if clef.endswith("8vb"):
+            pen.text(x + lg * 1.1, bottom_y + lg * 1.5, "8", cls="clef8",
+                     anchor="middle", size=max(10, int(lg * 1.3)))
+        else:
+            pen.text(x + lg * 1.1, bottom_y - 4 * lg - lg * 0.6, "8", cls="clef8",
+                     anchor="middle", size=max(10, int(lg * 1.3)))
     elif clef in ("alto", "tenor"):
         # C 谱号：字形的"缺口"必须对准 C4 所在的那条线 —— 中音谱号在第三线
         # （距底线 2 个谱间），次中音谱号在第四线（距底线 3 个谱间）。

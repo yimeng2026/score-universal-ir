@@ -77,7 +77,7 @@
   },
   "aiHints": {
     "semantics": "音名+八度+时值；+ 并联为和弦；# part: <id> 切换乐器声部；分 part 谱头 # instrument: / # clef: 只作用于当前 part。",
-    "generationTips": "每个 part 每小节时值相加须等于拍号。移调乐器按**写谱音高**书写（除非谱头写了 # pitch: concert）。打击乐用音名表示谱表位置，并在 part 头写 # unpitched: true。总谱自上而下的次序按 scoreir/instruments.py 的 score_order，不要按字母排。",
+    "generationTips": "每个 part 每小节时值相加须等于拍号。**谱面文本一律写实音（音乐会音高）**，移调只在显示时做：分谱永远移调显示，总谱默认实音、写了 `# pitch: transposed` 才移调。打击乐用音名表示谱表位置，并在 part 头写 # unpitched: true（此时不画调号与升降号）。总谱自上而下的次序按 scoreir/instruments.py 的 score_order，不要按字母排。",
     "examples": [
       "A4 d=1/4",
       "A3+C4+E4 d=1/2",
