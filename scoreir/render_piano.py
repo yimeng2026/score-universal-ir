@@ -20,27 +20,52 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from . import crossstaff, expression, pedal_ornament as po, spacing
 from .crossstaff import BOTTOM_STEP, LETTER_STEP
 from .visual_spec import UnifiedScoreStyle
-ACC_GLYPH = {"#": "\u266f", "b": "\u266d", "": "\u266e"}
-SHARP_ORDER = ["F", "C", "G", "D", "A", "E", "B"]
-FLAT_ORDER = ["B", "E", "A", "D", "G", "C", "F"]
-
-# 谱号内调号的纵向位置（以谱表底线为 0 的半格数）
-KEY_POS = {
-    "treble": {
-        "sharp": [8, 5, 9, 6, 3, 7, 4],
-        "flat": [4, 7, 3, 6, 2, 5, 1],
-    },
-    "bass": {
-        "sharp": [6, 3, 7, 4, 1, 5, 2],
-        "flat": [2, 5, 1, 4, 0, 3, -1],
-    },
-}
-
-MAJOR_FIFTHS = {"C": 0, "G": 1, "D": 2, "A": 3, "E": 4, "B": 5, "F#": 6, "C#": 7,
-                "F": -1, "BB": -2, "EB": -3, "AB": -4, "DB": -5, "GB": -6, "CB": -7,
-                "Bb": -2, "Eb": -3, "Ab": -4, "Db": -5, "Gb": -6, "Cb": -7}
-MINOR_FIFTHS = {"A": 0, "E": 1, "B": 2, "F#": 3, "C#": 4, "G#": 5, "D#": 6, "A#": 7,
-                "D": -1, "G": -2, "C": -3, "F": -4, "BB": -5, "Eb": -6, "Ab": -7}
+from .engrave import (
+    ACC_ADV,
+    ACC_GLYPH,
+    ACC_INK_W,
+    ACC_SIZE,
+    FLAT_ORDER,
+    HEAD_W,
+    KEY_POS,
+    MAJOR_FIFTHS,
+    MINOR_FIFTHS,
+    SHARP_ORDER,
+    _ACC_CENTER,
+    _ACC_REF_SIZE,
+    _PITCH_RE,
+    _Pen,
+    _acc_dy,
+    _acc_left,
+    _arc_xy,
+    _beam_groups,
+    _beam_groups_by_staff,
+    _cap_apex,
+    _chord_offsets,
+    _draw_brace,
+    _draw_clef,
+    _draw_flat,
+    _draw_ledger,
+    _draw_natural,
+    _draw_notehead,
+    _draw_ornaments,
+    _draw_pedals,
+    _draw_sharp,
+    _draw_stem_flags,
+    _draw_time_sig,
+    _dur_beats,
+    _flags,
+    _hairpin_seg,
+    _is_dotted,
+    _key_signature,
+    _parse_time,
+    _pedal_close,
+    _rest_glyph,
+    _step_of_pitch,
+    _wavy_path,
+    _y_of,
+    parse_key,
+)
 
 
 # ---------------------------------------------------------------------------
@@ -100,60 +125,6 @@ class PScore:
     voice_order: List[str]
     measures: List[PMeasure]
     sha: str
-
-
-def _dur_beats(value: Any) -> float:
-    if value is None:
-        return 1.0
-    if isinstance(value, (int, float)):
-        return float(value)
-    s = str(value).strip().lower()
-    if "/" in s:
-        try:
-            num, den = s.split("/", 1)
-            return float(num) / float(den) * 4.0
-        except (ValueError, ZeroDivisionError):
-            return 1.0
-    # 无斜杠的数字与分数是**同一套单位**：全音符比例。`d=1` 是整全音符（4 拍），
-    # 不是 1 拍。原来它落进下面的字母表查不到、默认 1.0，柱式和弦谱每小节就只画
-    # 出一拍，剩下三拍凭空消失 —— 字面、语义层、渲染层必须同一套换算。
-    try:
-        return float(s) * 4.0
-    except ValueError:
-        pass
-    return {"w": 4.0, "h": 2.0, "q": 1.0, "e": 0.5, "s": 0.25,
-            "whole": 4.0, "half": 2.0, "quarter": 1.0, "eighth": 0.5}.get(s, 1.0)
-
-
-def parse_key(key: str) -> Tuple[int, str]:
-    """返回 (五度数, 主音名)，支持 "A minor" / "C Major" / "Eb"/"c小调"。"""
-    raw = str(key or "C").strip()
-    low = raw.lower()
-    m = re.match(r"^([a-gA-G])([#b]?)\s*(major|minor|大调|小调|maj|min|m)?", raw)
-    if not m:
-        return 0, "C"
-    letter = m.group(1).upper()
-    acc = m.group(2) or ""
-    mode = (m.group(3) or "major").lower()
-    if mode.startswith("小") or mode in ("minor", "min", "m"):
-        key = f"{letter}{acc}"
-        for k, v in MINOR_FIFTHS.items():
-            if k.upper() == key.upper():
-                return v, f"{letter}{acc}"
-        return 0, key
-    key = f"{letter}{acc}"
-    for k, v in MAJOR_FIFTHS.items():
-        if k.upper() == key.upper():
-            return v, key
-    return 0, key
-
-
-def _parse_time(sig: str) -> Tuple[float, int, int]:
-    m = re.match(r"^(\d+)\s*/\s*(\d+)$", str(sig or "4/4").strip())
-    if not m:
-        return 4.0, 4, 4
-    num, den = int(m.group(1)), int(m.group(2))
-    return num * 4.0 / den, num, den
 
 
 def _note_from_analysis(a: Dict[str, Any]) -> Optional[PNote]:
@@ -275,320 +246,6 @@ def build_pscore(bundle: Any) -> PScore:
 # ---------------------------------------------------------------------------
 # SVG 绘制
 # ---------------------------------------------------------------------------
-
-class _Pen:
-    def __init__(self, style: UnifiedScoreStyle):
-        self.st = style
-        self.parts: List[str] = []
-        self.ink = style.ink_primary
-
-    @staticmethod
-    def _role(role: str) -> str:
-        """给新记号打上显式 data-role，让几何审计按语义分类而不是按形状猜。
-
-        踏板线是一条长横线，形状上和谱表线没有区别；装饰音波浪线是 path，
-        形状上和圆滑线没有区别。不加这个标记，审计会把踏板线数成第六根谱表线、
-        把颤音线当成圆滑线去判「扎进符头」—— 判据算错对象，比算错数更糟。
-        """
-        return f' data-role="{role}"' if role else ""
-
-    def line(self, x1, y1, x2, y2, w=1.0, color=None, role=""):
-        r = self._role(role)
-        self.parts.append(
-            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{color or self.st.staff_line_color}" stroke-width="{w}" stroke-linecap="butt"{r}/>')
-
-    def text(self, x, y, s, cls="meta", anchor="start", size=None, color=None, role=""):
-        extra = f' style="font-size:{size}px"' if size else ""
-        fill = f' fill="{color}"' if color else ""
-        r = self._role(role)
-        self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}{r}>'
-            f'{html_escape(s)}</text>')
-
-    def glyph(self, x, y, s, size=22, anchor="middle", role=""):
-        r = self._role(role)
-        self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
-            f'text-anchor="{anchor}"{r}>{html_escape(s)}</text>')
-
-    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role="",
-                cross=False):
-        fill = self.ink if filled else "none"
-        r = self._role(role)
-        # data-cross 是给跨谱表用的显式标记：符头画在另一片谱表上时，几何审计
-        # 需要知道「这个符头是本行越位过来的」，否则会把它的加线缺失算到别人头上。
-        c = ' data-cross="1"' if cross else ""
-        self.parts.append(
-            f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx}" ry="{ry}" fill="{fill}" '
-            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}{c}/>')
-
-    def path(self, d, w=1.6, color=None, fill="none", role=""):
-        r = self._role(role)
-        self.parts.append(
-            f'<path d="{d}" fill="{fill}" stroke="{color or self.ink}" stroke-width="{w}" '
-            f'stroke-linecap="round" stroke-linejoin="round"{r}/>')
-
-    def rect(self, x, y, w, h, rx=0, fill=None, stroke=None, sw=1.0, role=""):
-        f = f' fill="{fill}"' if fill else ' fill="none"'
-        s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ''
-        r = self._role(role)
-        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"{f}{s}{r}/>')
-
-
-def _rest_glyph(dur: float) -> str:
-    if dur >= 4.0:
-        return "\U0001D13B"
-    if dur >= 2.0:
-        return "\U0001D13C"
-    if dur >= 1.0:
-        return "\U0001D13D"
-    if dur >= 0.5:
-        return "\U0001D13E"
-    return "\U0001D13F"
-
-
-def _is_dotted(dur: float) -> bool:
-    return any(abs(dur - v) < 1e-6 for v in (3.0, 1.5, 0.75, 6.0))
-
-
-def _flags(dur: float) -> int:
-    if dur >= 1.0:
-        return 0
-    if dur >= 0.5:
-        return 1
-    if dur >= 0.25:
-        return 2
-    return 3
-
-
-def _draw_notehead(pen: _Pen, x: float, y: float, dur: float, cross: bool = False):
-    # 空心符头（二分/全音符）略小于实心——这本身就是刻谱惯例（全音符比二分小一号），
-    # 顺带让三度叠置的两圈描边之间留出头发丝缝：擦边相交会连成一串“糖葫芦”。
-    hollow = dur >= 2.0
-    pen.ellipse(x, y,
-                6.6 if hollow else 6.8,
-                4.55 if hollow else 4.62,
-                filled=not hollow, stroke=1.3, cross=cross)
-
-
-HEAD_W = 13.7  # 一个符头的字宽：错位列之间挪动的距离（= 2 * rx + 0.1，正好让符干落在列缝里）
-
-
-def _chord_offsets(steps: List[int], up: bool) -> List[float]:
-    """和弦里每个音的横向错位量（与传入顺序一一对应）。
-
-    刻谱惯例：同一列画符头，遇到二度（含同度）必须错开一列，否则两个符头
-    纵向只差半格，会直接叠死。方向按符干走——符干朝上时较高的那个音让到
-    符干右侧，符干朝下时较低的那个音让到左侧，这样符干正好落在两列之间。
-    三度及以上同列：谱面上本来就该上下相贴，靠符头收窄留出发丝缝即可。
-    """
-    n = len(steps)
-    if n < 2:
-        return [0.0] * n
-    col = [0] * n
-    # 先处理"贴着符干"的那一端（朝上从最低音起，朝下从最高音起），再逐级向外
-    order = sorted(range(n), key=lambda k: steps[k], reverse=not up)
-    prev: int | None = None
-    for idx in order:
-        if prev is not None and abs(steps[prev] - steps[idx]) <= 1:
-            col[idx] = 1 - col[prev]
-        prev = idx
-    sign = 1.0 if up else -1.0
-    return [sign * HEAD_W * c for c in col]
-
-
-def _draw_ledger(pen: _Pen, x: float, step: int, bottom_step: int, bottom_y: float, lg: float, half_w=11):
-    lo = min(step, bottom_step)
-    hi = max(step, bottom_step + 8)
-    # 加线只画在"线位"上：线位与底线相差偶数个半格；间位（奇数）不需要线
-    if step <= bottom_step - 2:
-        k = bottom_step - 2
-        while k >= step:
-            y = bottom_y - (k - bottom_step) * (lg / 2)
-            pen.line(x - half_w, y, x + half_w, y, 1.3)
-            k -= 2
-    elif step >= bottom_step + 10:
-        k = bottom_step + 10
-        while k <= step:
-            y = bottom_y - (k - bottom_step) * (lg / 2)
-            pen.line(x - half_w, y, x + half_w, y, 1.3)
-            k += 2
-
-
-# 符号字形的视觉中心**不在**同一条线上，一个 +5 糊不了三个字形。
-# 实测（Segoe UI Symbol 18px，墨迹包围盒 12.25px 高，基线为 0）：
-#   ♯ ♮ 上下对称，墨迹中心在基线上方 6.4px；
-#   ♭ 的圆腹（最宽带）只占下半截，腹部中心在基线上方 3.2px，符干向上探到 12.4px。
-# 调号与临时记号都要「让该响的那一格正好落在符头中心」，所以按字形分别给偏移。
-# 共用一个数会让升号偏高 1.4px、降号偏低 1.8px —— 半个格的 1/4，放大图上看得出来。
-_ACC_CENTER = {"#": 6.4, "b": 3.2, "": 6.4}     # 基线上方多少 px 是视觉中心
-_ACC_REF_SIZE = 18.0
-
-# 字号 18 时 ♯ 的墨迹只有 12.25px 高 —— 正好一个谱间，和符号本身一样高。
-# 刻谱惯例里 ♯ 要跨两个谱间（两条横杠之间隔一个间，上下各再探出半个），
-# 也就是比符头高出一倍多。所以字号按谱间定，而不是沿用文本字号。
-ACC_SIZE = 26.0          # ≈ 1.5 个谱间；谱间 12px 时墨迹高 17.7px
-ACC_INK_W = 0.372        # 实测：墨迹宽 / 字号（18px → 6.7px）
-ACC_ADV = 0.70           # 调号里相邻两个记号的横向步进 / 字号
-
-
-def _acc_left(size: float = ACC_SIZE) -> float:
-    """临时记号左移多少：让字形右缘离符头中心还有一格缝。"""
-    return 8.0 + ACC_INK_W * float(size)
-
-
-def _acc_dy(kind: str, size: float) -> float:
-    """把「视觉中心落在 y」翻译成「基线该写在哪」。"""
-    return _ACC_CENTER[kind] * (float(size) / _ACC_REF_SIZE)
-
-
-def _draw_sharp(pen: _Pen, x: float, y: float, size=None):
-    size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("#", size), "\u266f", size=size)
-
-
-def _draw_flat(pen: _Pen, x: float, y: float, size=None):
-    size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("b", size), "\u266d", size=size)
-
-
-def _draw_natural(pen: _Pen, x: float, y: float, size=None):
-    size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("", size), "\u266e", size=size)
-
-
-def _key_signature(pen: _Pen, x: float, clef: str, fifths: int, bottom_y: float, lg: float) -> float:
-    """在 x 处画调号，返回右边界。"""
-    if fifths == 0:
-        return x
-    kind = "sharp" if fifths > 0 else "flat"
-    order = SHARP_ORDER if fifths > 0 else FLAT_ORDER
-    positions = KEY_POS[clef][kind]
-    count = min(7, abs(fifths))
-    for i in range(count):
-        y = bottom_y - positions[i] * (lg / 2)
-        dx = x + i * ACC_ADV * ACC_SIZE
-        if kind == "sharp":
-            _draw_sharp(pen, dx, y)
-        else:
-            _draw_flat(pen, dx, y)
-    return x + count * ACC_ADV * ACC_SIZE + 6
-
-
-def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0):
-    """谱号按"旋涡/两点对准哪条线"来定位，而不是拍脑袋写死基线。
-
-    字形包围盒实测（Segoe UI Symbol, 68px）：G 谱号 32x70，旋涡中心约在
-    基线上方 11px；F 谱号 41x43，两点约在基线上方 38px。
-    """
-    if clef == "treble":
-        size = lg * 5.8
-        scale = size / 68.0
-        # 旋涡中心在基线上方 ~21px（68px 字号实测），且谱号整体略偏上
-        spiral_above_baseline = 21.0 * scale
-        baseline = (bottom_y - 2 * lg) + spiral_above_baseline + 2.0
-        pen.glyph(x, baseline, "\U0001D11E", size=size)
-    else:
-        size = lg * 7.0
-        scale = size / 68.0
-        dots_above_baseline = 38.0 * scale
-        baseline = (bottom_y - 2 * lg) + dots_above_baseline - 2.0
-        pen.glyph(x, baseline, "\U0001D122", size=size)
-
-
-def _draw_time_sig(pen: _Pen, x: float, num: int, den: int, bottom_y: float, lg: float):
-    # 4/4 这类"两个数字"的常见写法：分子占第三、四线之间，分母占第一、二线之间
-    size = lg * 1.75
-    pen.glyph(x, bottom_y - 2 * lg + 2, str(num), size=size)
-    pen.glyph(x, bottom_y - 8, str(den), size=size)
-
-
-def _draw_stem_flags(pen: _Pen, x: float, y: float, up: bool, dur: float, lg: float,
-                     flags: Optional[int] = None, length: float = 40.0):
-    if dur >= 4.0:
-        return
-    sx = x + 6.8 if up else x - 6.8
-    ex = sx
-    ey = y - length if up else y + length
-    pen.line(sx, y, ex, ey, 1.7, pen.ink)
-    n = _flags(dur) if flags is None else flags
-    direction = 1 if up else -1
-    for i in range(n):
-        fy = ey + direction * i * 8
-        # 符尾必须是"填充的实心镰刀"：外缘一条弧、内缘一条弧，闭合后填墨。
-        # 早先用一条 2.4 宽的描边画弧，放大后是一个空心钩子，不像谱。
-        if up:
-            d = (f"M {ex:.1f} {fy:.1f} "
-                 f"C {ex + 10.5:.1f} {fy + 4.0:.1f}, {ex + 13.0:.1f} {fy + 13.0:.1f}, "
-                 f"{ex + 5.6:.1f} {fy + 19.5:.1f} "
-                 f"C {ex + 8.6:.1f} {fy + 12.5:.1f}, {ex + 6.2:.1f} {fy + 7.5:.1f}, "
-                 f"{ex + 0.4:.1f} {fy + 2.6:.1f} Z")
-        else:
-            d = (f"M {ex:.1f} {fy:.1f} "
-                 f"C {ex - 10.5:.1f} {fy - 4.0:.1f}, {ex - 13.0:.1f} {fy - 13.0:.1f}, "
-                 f"{ex - 5.6:.1f} {fy - 19.5:.1f} "
-                 f"C {ex - 8.6:.1f} {fy - 12.5:.1f}, {ex - 6.2:.1f} {fy - 7.5:.1f}, "
-                 f"{ex - 0.4:.1f} {fy - 2.6:.1f} Z")
-        pen.path(d, 1.0, pen.ink, fill=pen.ink)
-
-
-def _beam_groups(events: List["PEvent"]) -> Dict[int, int]:
-    """把同一拍内连续的八分/十六分音符分成符杠组（返回 事件下标 -> 组号）。"""
-    groups: Dict[int, int] = {}
-    i = 0
-    gid = 0
-    while i < len(events):
-        ev = events[i]
-        if ev.rest or ev.dur > 0.5 or not ev.notes:
-            i += 1
-            continue
-        beat = int(ev.onset // 1.0 + 1e-9)
-        j = i + 1
-        while j < len(events):
-            nxt = events[j]
-            if nxt.rest or nxt.dur > 0.5 or not nxt.notes:
-                break
-            if int(nxt.onset // 1.0 + 1e-9) != beat:
-                break
-            j += 1
-        if j - i >= 2:
-            for k in range(i, j):
-                groups[k] = gid
-            gid += 1
-        i = j
-    return groups
-
-
-def _beam_groups_by_staff(events: List["PEvent"], clef: str) -> Dict[int, int]:
-    """按「实际画在哪片谱表」分组符杠，返回 原下标 -> 组号。
-
-    同一拍的八个八分音符里若有一个被 `staff=` 跨到另一片谱表，它必须自己成组
-    （或与同样跨过去的音成组）：符杠是一根直线，跨不过 78px 的谱表间隙，
-    硬连会画出一条横在两个谱表之间的假谱线。没有跨谱表时结果与 `_beam_groups` 完全相同。
-    """
-    buckets: Dict[str, List[int]] = {}
-    for i, ev in enumerate(events):
-        buckets.setdefault(ev.staff or clef, []).append(i)
-    if len(buckets) == 1:
-        return _beam_groups(events)
-
-    out: Dict[int, int] = {}
-    gid = 0
-    for key in sorted(buckets):
-        idxs = buckets[key]
-        sub = _beam_groups([events[i] for i in idxs])
-        for j, g in sub.items():
-            out[idxs[j]] = g + gid
-        gid += (max(sub.values()) + 1) if sub else 0
-    return out
-
-
-def _draw_brace(pen: _Pen, x: float, top: float, bottom: float):
-    mid = (top + bottom) / 2
-    d = (f"M {x:.1f} {top:.1f} C {x - 9:.1f} {top + 10:.1f}, {x - 9:.1f} {mid - 12:.1f}, {x + 3:.1f} {mid:.1f} "
-         f"C {x - 9:.1f} {mid + 12:.1f}, {x - 9:.1f} {bottom - 10:.1f}, {x:.1f} {bottom:.1f}")
-    pen.path(d, 1.4, pen.ink)
 
 
 def _measure_weights(score: PScore) -> List[float]:
@@ -1015,129 +672,6 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
 # 形状上是长横线，装饰音波浪线形状上是 path，不加标记会分别被数成谱表线和弧线。
 # ---------------------------------------------------------------------------
 
-_PITCH_RE = re.compile(r"^([A-G])([#b]?)(\d)$")
-
-
-def _step_of_pitch(pitch: str) -> int:
-    m = _PITCH_RE.match(pitch)
-    if not m:
-        return 30
-    return int(m.group(3)) * 7 + LETTER_STEP[m.group(1)]
-
-
-def _wavy_path(x0: float, x1: float, y: float, amp: float = 3.0,
-               cycles: int = 4) -> str:
-    """一段短波浪线。用 Q 而不是长直线，避免被审计当成弧线或谱表线。"""
-    if x1 - x0 < 4:
-        return ""
-    step = (x1 - x0) / cycles
-    out = [f"M {x0:.1f} {y:.1f}"]
-    for i in range(cycles):
-        a = x0 + i * step
-        b = a + step
-        out.append(f"Q {(a + b) / 2:.1f} {y - amp * 2:.1f} {b:.1f} {y:.1f}")
-    return " ".join(out)
-
-
-def _draw_ornaments(pen: _Pen, ev: "PEvent", cx: float, ys: List[float],
-                    bottom_step: int, bot: float, lg: float) -> None:
-    """在符头上方画 tr / 波音 / 回音，在左侧画倚音小符头。"""
-    if not ev.ornaments or not ys:
-        return
-    staff_top = bot - 4 * lg
-    y_top = min(ys)
-    # 高出谱表太多时把符号拉回来；该小节的高音本来就会让小节号自动让位
-    base_y = max(y_top - 22.0, staff_top - 44.0)
-    layer = 0
-    for o in ev.ornaments:
-        if o.is_grace:
-            gx = cx - 24.0
-            gy = _y_of(_step_of_pitch(o.pitch), bottom_step, bot, lg)
-            pen.ellipse(gx, gy, 4.3, 3.2, filled=True, stroke=1.2,
-                        rot=-18.0, role="gracenote")
-            pen.line(gx + 4.0, gy - 1.0, gx + 4.0, gy - 25.0,
-                     1.1, color=pen.ink, role="ornament")
-            if o.slash:
-                # 短倚音的斜线；长倚音（app）没有
-                pen.line(gx + 1.0, gy - 17.0, gx + 12.0, gy - 27.0,
-                         1.3, color=pen.ink, role="ornament")
-            continue
-        y = base_y - layer * 13.0
-        layer += 1
-        if o.kind in ("trill", "tr"):
-            pen.text(cx, y - 9.0, "tr", cls="mus", anchor="middle",
-                     size=15, role="ornament")
-            d = _wavy_path(cx - 13.0, cx + 13.0, y + 3.0, amp=2.0, cycles=4)
-            if d:
-                pen.path(d, w=1.2, role="ornament")
-        elif o.kind == "turn":
-            pen.path(f"M {cx - 10:.1f} {y:.1f} Q {cx - 5:.1f} {y - 8:.1f} {cx:.1f} {y:.1f} "
-                     f"Q {cx + 5:.1f} {y + 8:.1f} {cx + 10:.1f} {y:.1f}",
-                     w=1.5, role="ornament")
-        elif o.kind == "arpeggio":
-            top, bottom = min(ys) - 4.0, max(ys) + 4.0
-            pen.path(f"M {cx - 17:.1f} {bottom:.1f} "
-                     f"Q {cx - 23:.1f} {(top + bottom) / 2:.1f} {cx - 17:.1f} {top:.1f} "
-                     f"Q {cx - 11:.1f} {(top + bottom) / 2:.1f} {cx - 17:.1f} {bottom:.1f}",
-                     w=1.3, role="ornament")
-        elif o.kind == "mordent-lower":
-            pen.path(f"M {cx - 10:.1f} {y:.1f} L {cx - 5:.1f} {y + 8:.1f} "
-                     f"L {cx:.1f} {y:.1f} L {cx + 5:.1f} {y + 8:.1f} "
-                     f"L {cx + 10:.1f} {y:.1f} M {cx:.1f} {y - 8:.1f} L {cx:.1f} {y + 8:.1f}",
-                     w=1.4, role="ornament")
-        else:                                   # mordent（上波音）
-            pen.path(f"M {cx - 10:.1f} {y:.1f} L {cx - 5:.1f} {y - 8:.1f} "
-                     f"L {cx:.1f} {y:.1f} L {cx + 5:.1f} {y - 8:.1f} "
-                     f"L {cx + 10:.1f} {y:.1f} M {cx:.1f} {y - 8:.1f} L {cx:.1f} {y + 8:.1f}",
-                     w=1.4, role="ornament")
-
-
-def _pedal_close(pen: _Pen, x0: float, x1: float, y: float, ty: float) -> None:
-    """踏板段收尾：水平线 + 末端直角 + 抬起的 `*`。"""
-    if x1 - x0 < 3.0:
-        x1 = x0 + 3.0
-    pen.path(f"M {x0:.1f} {y:.1f} L {x1:.1f} {y:.1f} L {x1:.1f} {y + 7:.1f}",
-             w=1.3, role="pedal")
-    # 星号留在断口**右侧**：与直角同点会叠成一团看不出的墨疙瘩
-    pen.text(x1 + 8.0, ty, "*", cls="ped", anchor="middle", size=16, role="pedal")
-
-
-def _draw_pedals(pen: _Pen, marks: List[Tuple[float, str]], bass_bot: float,
-                 left_x: float, right_x: float, carry_open: bool) -> bool:
-    """画一行的踏板线，返回「本行结束时踏板是否仍踩着」（跨系统切段用）。
-
-    标准记法是 `Ped. ───── *`：踩下处写 Ped.，抬起处写星号，中间一条带直角的横线。
-    `change` 是同一位置上先收再起的半踏板换。`carry_open` 表示上一行延续过来的
-    踏板，本行左端不重复写 Ped.。
-    """
-    y = bass_bot + 20.0
-    ty = bass_bot + 34.0
-    down_x: float | None = left_x if carry_open else None
-    for x, action in marks:
-        if action == "down":
-            if down_x is not None:
-                _pedal_close(pen, down_x, x - 6.0, y, ty)
-            pen.text(x, ty, "Ped.", cls="ped", anchor="start", size=13, role="pedal")
-            down_x = x + 27.0
-        elif action == "up":
-            if down_x is None:
-                pen.text(x, ty, "*", cls="ped", anchor="middle", size=16, role="pedal")
-            else:
-                _pedal_close(pen, down_x, x, y, ty)
-                down_x = None
-        elif action == "change":
-            if down_x is not None:
-                # 星号会落在 x-14+8 = x-6，正好给 x+4 的 Ped. 让出位置
-                _pedal_close(pen, down_x, x - 14.0, y, ty)
-            pen.text(x + 4.0, ty, "Ped.", cls="ped", anchor="start",
-                     size=13, role="pedal")
-            down_x = x + 31.0
-    if down_x is not None:
-        # 延续到行末：只画横线，不写星号（还没抬起）
-        pen.path(f"M {down_x:.1f} {y:.1f} L {right_x:.1f} {y:.1f}",
-                 w=1.3, role="pedal")
-    return down_x is not None
-
 
 def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,
                staff_top: float = 0.0, staff_bot: float = 0.0) -> bool:
@@ -1308,22 +842,6 @@ def _draw_expression(pen: _Pen, score: PScore,
                         width=2.2 if span.kind == "tie" else 2.0)
 
 
-def _arc_xy(pen: _Pen, xa: float, xb: float, ya: float, yb: float, above: bool,
-            bulge: float, width: float = 2.0) -> None:
-    """`bulge` 是**真实最高点**相对两端中点的距离。
-
-    二次贝塞尔在 t=1/2 处的高度是 (ya + yb)/4 + cy/2 + (ya + yb)/4，也就是
-    两端中点与 `cy` 的平均值——所以控制点要放到两倍远，否则画出来的弧只有
-    设定值的一半高，两小节长的圆滑线会压成一条几乎水平的直线。
-
-    两端可以不同高：句子从高音走到低音时，弧线跟着走，而不是悬在半空。
-    """
-    mid = (ya + yb) / 2.0
-    cy = mid - bulge * 2.0 if above else mid + bulge * 2.0
-    pen.path(f"M {xa:.1f} {ya:.1f} Q {(xa + xb) / 2:.1f} {cy:.1f} {xb:.1f} {yb:.1f}",
-             width, pen.ink, fill="none")
-
-
 def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
                treble_top: float, clear_band: bool = True,
                xs: Sequence[float] = (), xa: float = 0.0, xb: float = 1.0) -> float:
@@ -1373,23 +891,6 @@ def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
     return max(floor, best)
 
 
-def _cap_apex(bulge: float, ya: float, yb: float, limit: float, floor: float) -> float:
-    """按**真实顶点**压弧高：两端不等高时，二次贝塞尔的顶点比 mid-bulge 更高。
-
-        y(t) = (1-t)²·ya + 2t(1-t)·cy + t²·yb,  cy = mid - 2·bulge
-        min y = (ya·yb - cy²) / (ya + yb - 2·cy)
-
-    两端差 48px、bulge 56px 时，真实顶点比 mid-56 高 3.4px —— 正好把小节号预留的
-    5px 间隙吃掉一半。令 min y = limit 得 bulge² - H·bulge + d²/4 = 0，取较大根。
-    """
-    mid = (ya + yb) / 2.0
-    d = abs(ya - yb) / 2.0
-    h = mid - limit
-    if h <= 0 or d >= h:
-        return floor                       # 端点已在限位之上，怎么拱都会碰
-    return max(floor, min(bulge, (h + math.sqrt(h * h - d * d)) / 2.0))
-
-
 def _slur_avoid(bulge: float, xa: float, xb: float, ya: float, yb: float,
                 above: bool, points: List[Tuple[float, float, float]],
                 clear: float = 5.0, cap: float = 96.0) -> float:
@@ -1421,33 +922,6 @@ def _slur_avoid(bulge: float, xa: float, xb: float, ya: float, yb: float,
         if req > need:
             need = req
     return min(need, cap)
-
-
-def _hairpin_seg(pen: _Pen, sys_idx: int, xa: float, xb: float, t0: float, t1: float,
-                 label: str, bounds: Dict[int, Tuple[float, float, float]], lg: float) -> None:
-    """发卡线的一段：开口宽度随整体进度插值，跨系统时两边接得上。"""
-    staff_bot = bounds.get(sys_idx, (0.0, 0.0, 0.0))[2]
-    # 发卡线贴着谱表（+14…+36），力度记号排在它下面（基线 +58）：反过来会让
-    # 楔形开口压住 p/mf/f 的字身
-    y = staff_bot + 24
-    # 开口半宽 15px：11px 在 300dpi 下只有 1 毫米，跨系统时每段只走一小截锥度，
-    # 看上去就跟谱表线一样是两条平行横线。
-    span = 15.0
-    if label == "dim":
-        left, right = span * (1.0 - t0), span * (1.0 - t1)
-    else:
-        left, right = span * t0, span * t1
-    # 一段里只走一小截锥度时（一个 8 小节的渐强被切成四行，每行只摊到 25%），
-    # 画出来就是两条平行横线，看着像多画了一条谱表线。这里强制每段至少收/放
-    # 6px：跨行处本来就要断开重起，断开处的宽度不连续比"看不见锥度"好。
-    if label == "dim" and left - right < 6.0:
-        right = left - 6.0
-    elif label != "dim" and right - left < 6.0:
-        right = left + 6.0
-    left, right = max(0.6, left), max(0.6, right)
-    pen.line(xa, y - left, xa, y + left, 1.6, pen.ink)
-    pen.line(xa, y - left, xb, y - right, 1.6, pen.ink)
-    pen.line(xa, y + left, xb, y + right, 1.6, pen.ink)
 
 
 # 一个系统上下的留白：上方要放小节号（圆滑线的顶点也会拱到谱表上方 60px 左右），
@@ -1535,10 +1009,6 @@ def render_grand_png_pages(bundle: Any, style: UnifiedScoreStyle,
     return {"pages": len(svgs), "png": pngs, "pdf": pdf_path,
             "page": spec.name, "size": [spec.width, spec.height],
             "verify": check}
-
-
-def _y_of(step: int, bottom_step: int, bottom_y: float, lg: float) -> float:
-    return bottom_y - (step - bottom_step) * (lg / 2)
 
 
 def _voice_clef(voice: str, order: List[str]) -> str:

@@ -382,6 +382,12 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
                         ("pattern", "motif", "motif_ref", "repeat"))
     current_voice: str | None = None
     headers: dict[str, str] = {}       # 谱头 `# key: value` 全部进 metadata
+    # 分 part 的谱头（`# instrument:` / `# clef:` 这类「每个乐器一份」的头）。
+    # 由规则显式声明哪些 key 属于 part —— 不声明的规则行为与从前逐字节相同，
+    # 已入库的 IR 因此不会因为多了这个能力而整批变样。
+    part_keys = frozenset(str(k).strip().lower()
+                          for k in (rule.line.get("partHeaderKeys") or ()))
+    voice_headers: dict[str, dict[str, str]] = {}
 
     for idx, raw in enumerate([l.rstrip() for l in text.splitlines() if l.strip()], start=1):
         stripped = raw.strip()
@@ -398,8 +404,15 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
                 # `analyze_form` 读 metadata["form"]，以前 compile 只填 title，
                 # 于是写了 form 也永远 declared=false，曲式校验形同虚设。
                 k = key.strip().lower()
-                if k and value.strip() and k not in headers:
-                    headers[k] = value.strip()
+                if k and value.strip():
+                    if part_keys and current_voice and k in part_keys:
+                        # 同一个 part 内重复写同一个头：先写的赢（与全局头一致）
+                        voice_headers.setdefault(current_voice, {}).setdefault(
+                            k, value.strip())
+                        analysis["_partScoped"] = True
+                        analysis["voice"] = current_voice
+                    elif k not in headers:
+                        headers[k] = value.strip()
             nodes.append(IRNode(
                 id=f"meta.{idx:04d}", type="header", system="meta",
                 analysis=analysis, surface=stripped,
@@ -457,14 +470,32 @@ def compile_score(text: str, system: str, registry: RuleRegistry,
             provenance={"rule": {"id": rule.id, "version": rule.version}, "createdBy": "engine.compile"},
         ))
 
+    meta = {"title": title or "", "lineCount": len(nodes), **headers}
+    if part_keys:                      # 只有声明了分 part 谱头的规则才带这份
+        meta["voiceHeaders"] = voice_headers
+        meta["voiceOrder"] = [v for v in _voice_order(nodes)]
     return IRBundle(
         irVersion=IR_VERSION, profile=system, createdAt=utcnow(),
         rule=rule.summary(),
         sources=[{"uri": source_uri, "mediaType": "text/plain",
                   "sha256": sha256_text(text), "inlineText": text}],
         nodes=nodes,
-        metadata={"title": title or "", "lineCount": len(nodes), **headers},
+        metadata=meta,
     )
+
+
+def _voice_order(nodes: list[IRNode]) -> list[str]:
+    """按谱面出现的先后列出 part / voice 名（去重，保序）。
+
+    渲染器要按「谱面写的顺序」排总谱，而不是按字母排序 —— 演奏者读的顺序
+    就是写的顺序；`# parts:` 头若与实际出现的 part 不一致，由审计报出来。
+    """
+    out: list[str] = []
+    for n in nodes:
+        a = n.analysis or {}
+        if a.get("_voiceMarker") and a.get("voice") and a["voice"] not in out:
+            out.append(a["voice"])
+    return out
 
 
 def decompile(bundle: IRBundle, registry: RuleRegistry) -> str:

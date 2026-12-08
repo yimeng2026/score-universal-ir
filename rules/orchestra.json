@@ -1,0 +1,109 @@
+{
+  "id": "orchestra",
+  "version": "1.0.0",
+  "displayName": "管弦乐总谱（多 part + 移调 + 打击乐 + 合唱）",
+  "family": "pitch",
+  "description": "五线谱的音名+八度体系，按 part 分段书写。每个 part 用 # part: <id> 开头，可带 # instrument: / # clef: 等分 part 谱头。乐器、移调、谱号、音域与总谱次序的唯一事实源是 scoreir/instruments.py —— 本规则只负责字面，不负责判断。",
+  "nodeType": "note",
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$",
+    "voiceKey": "part",
+    "macroPrefix": "%",
+    "macroTypes": [
+      "pattern",
+      "motif",
+      "motif_ref",
+      "repeat"
+    ],
+    "partHeaderKeys": [
+      "instrument",
+      "clef",
+      "transpose",
+      "name",
+      "abbrev",
+      "mute",
+      "doubling",
+      "unpitched",
+      "tacet"
+    ],
+    "__partHeaderKeys_note": "这些 key 属于「每个乐器一份」的谱头，只进 metadata.voiceHeaders，不进全局 headers。写错名字的头会退回全局头 —— 所以审计要核对「这个头是不是本来想写给 part 的」。"
+  },
+  "vocabularies": {},
+  "decoder": {
+    "strategy": "regex",
+    "pattern": "^([A-G])([#b]?)(\\d)$",
+    "stack": {
+      "separator": "+"
+    },
+    "fields": [
+      {
+        "group": 1,
+        "field": "noteName"
+      },
+      {
+        "group": 2,
+        "field": "accidental"
+      },
+      {
+        "group": 3,
+        "field": "octave",
+        "cast": "int"
+      }
+    ],
+    "derive": [
+      {
+        "field": "midi",
+        "func": "name_to_midi",
+        "arg": "_surface"
+      }
+    ],
+    "alternates": [
+      {
+        "pattern": "^[Rr]$",
+        "nodeType": "rest",
+        "semantics": "休止符；时值由 d 给出，不占音高"
+      }
+    ]
+  },
+  "encoder": {
+    "template": "{noteName}{accidental}{octave}",
+    "inverse": {}
+  },
+  "anchors": {
+    "pitch": "p.{midi}",
+    "time": "t.{d}"
+  },
+  "aiHints": {
+    "semantics": "音名+八度+时值；+ 并联为和弦；# part: <id> 切换乐器声部；分 part 谱头 # instrument: / # clef: 只作用于当前 part。",
+    "generationTips": "每个 part 每小节时值相加须等于拍号。移调乐器按**写谱音高**书写（除非谱头写了 # pitch: concert）。打击乐用音名表示谱表位置，并在 part 头写 # unpitched: true。总谱自上而下的次序按 scoreir/instruments.py 的 score_order，不要按字母排。",
+    "examples": [
+      "A4 d=1/4",
+      "A3+C4+E4 d=1/2",
+      "R d=1"
+    ]
+  },
+  "render": {
+    "rendererKind": "orchestra",
+    "badgeLabel": "ORCHESTRA · 总谱",
+    "requiredHeaderFields": [
+      "title",
+      "key",
+      "time"
+    ],
+    "requiredEventFields": [
+      "noteName",
+      "octave",
+      "duration",
+      "voice"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
+  }
+}
