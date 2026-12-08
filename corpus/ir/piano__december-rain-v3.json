@@ -39,8 +39,8 @@
     {
       "uri": "corpus/scores/piano/december-rain-v3.txt",
       "mediaType": "text/plain",
-      "sha256": "e434ae1308e4b13cadb960b28d2f09c211c4ac4982a322ded86b7e5c100b1617",
-      "inlineText": "# title: 十二月的雨（第三稿·表情层）\n# composer: ScoreIR AI\n# key: A minor\n# time: 3/4\n# tempo: Andante cantabile  ♩=72\n# voices: rh,lh\n# voice: rh\nA4 d=1/8 dyn=p slurStart=true\nC5 d=1/4\nE5 d=3/8\n|\nF5 d=3/8\nE5 d=1/4\nC5 d=1/8 slurEnd=true\n|\nE5 d=1/8 slurStart=true\nG5 d=1/8\nA5 d=1/4\nG5 d=1/4\n|\nD5 d=1/2\nB4 d=1/4 slurEnd=true phrase=true\n|\nC5 d=1/4 slurStart=true\nB4 d=1/8\nA4 d=3/8\n|\nD5 d=1/4\nF5 d=1/4\nA5 d=1/4 slurEnd=true\n|\nG#5 d=3/8 slurStart=true\nE5 d=3/8\n|\nA4 d=3/8\nC5 d=3/8 slurEnd=true phrase=true\n|\nC5 d=1/4 dyn=mp slurStart=true\nE5 d=1/4\nA5 d=1/4\n|\nA5 d=3/8\nG5 d=3/8 slurEnd=true\n|\nG5 d=1/8 slurStart=true\nE5 d=1/8\nC5 d=1/4\nE5 d=1/4\n|\nD5 d=1/2\nG5 d=1/4 slurEnd=true phrase=true\n|\nE5 d=1/4 slurStart=true\nC5 d=1/8\nA4 d=3/8\n|\nF5 d=1/4\nA5 d=1/4\nF5 d=1/4 slurEnd=true\n|\nE5 d=3/8 slurStart=true\nG#5 d=3/8\n|\nA4 d=3/4 slurEnd=true phrase=true\n|\nG4 d=1/8 dyn=mf cresc=true slurStart=true\nC5 d=1/4\nE5 d=3/8\n|\nD5 d=3/8\nB4 d=3/8 slurEnd=true\n|\nC5 d=1/4 slurStart=true\nE5 d=1/4\nA5 d=1/4\n|\nG5 d=1/2\nE5 d=1/4 slurEnd=true phrase=true\n|\nF5 d=1/8 dyn=f slurStart=true\nA5 d=1/8\nC6 d=1/4\nA5 d=1/4\n|\nB5 d=3/8\nG5 d=3/8 hairpinEnd=true slurEnd=true\n|\nA5 d=1/4 dim=true\nF5 d=1/4\nD5 d=1/4\n|\nB4 d=3/8\nD5 d=3/8 slurEnd=true phrase=true\n|\nG#5 d=1/4 slurStart=true\nE5 d=1/4\nB4 d=1/4\n|\nA4 d=1/8 dyn=p\nC5 d=1/4\nE5 d=3/8 slurEnd=true\n|\nF5 d=3/8 slurStart=true\nE5 d=3/8 hairpinEnd=true\n|\nE5 d=1/8\nG5 d=1/8\nE5 d=1/4\nC5 d=1/4 slurEnd=true phrase=true\n|\nD5 d=1/2 slurStart=true\nB4 d=1/4\n|\nD5 d=1/4\nF5 d=1/4\nA5 d=1/4 slurEnd=true\n|\nG#5 d=3/8 slurStart=true\nE5 d=3/8\n|\nA4 d=3/8\nC5 d=3/8 slurEnd=true phrase=true\n|\nA4 d=3/4 slurStart=true\n|\nA5 d=3/8 dyn=pp\nF5 d=3/8 slurEnd=true\n|\nG#5 d=1/4 slurStart=true\nE5 d=1/4\nD5 d=1/4\n|\nA4+C5+E5+A5 d=3/4 slurEnd=true phrase=true\n|\n# voice: lh\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nA3 d=1/8\nC4 d=1/8\nA3 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nG2 d=1/8\nD3 d=1/8\nG3 d=1/8\nB3 d=1/8\nD4 d=1/8\nB3 d=1/8\n|\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nD3 d=1/8\nA3 d=1/8\nD4 d=1/8\nF4 d=1/8\nA4 d=1/8\nF4 d=1/8\n|\nE2 d=1/8\nB2 d=1/8\nE3 d=1/8\nG#3 d=1/8\nB3 d=1/8\nG#3 d=1/8\n|\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nB2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nG2 d=1/4\nB2+E3+G3 d=1/4\nB2+E3+G3 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nG2 d=1/4\nC3+E3+G3 d=1/4\nC3+E3+G3 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2+F3+A3+C4 d=3/4\n|\nE2+B2+E3+G#3 d=3/4\n|\nA2+E3+A3+C4 d=3/4\n|\n"
+      "sha256": "6dade3713969ce31802ddd4c6cf7954edbb97f455069ac3b192e2880713005fa",
+      "inlineText": "# title: 十二月的雨（第三稿·表情层）\n# composer: ScoreIR AI\n# key: A minor\n# time: 3/4\n# tempo: Andante cantabile  ♩=72\n# voices: rh,lh\n# voice: rh\nA4 d=1/8 dyn=p slurStart=true\nC5 d=1/4\nE5 d=3/8\n|\nF5 d=3/8\nE5 d=1/4\nC5 d=1/8 slurEnd=true\n|\nE5 d=1/8 slurStart=true\nG5 d=1/8\nA5 d=1/4\nG5 d=1/4\n|\nD5 d=1/2\nB4 d=1/4 slurEnd=true phrase=true\n|\nC5 d=1/4 slurStart=true\nB4 d=1/8\nA4 d=3/8\n|\nD5 d=1/4\nF5 d=1/4\nA5 d=1/4 slurEnd=true\n|\nG#5 d=3/8 slurStart=true\nE5 d=3/8\n|\nA4 d=3/8\nC5 d=3/8 slurEnd=true phrase=true\n|\nC5 d=1/4 dyn=mp slurStart=true\nE5 d=1/4\nA5 d=1/4\n|\nA5 d=3/8\nG5 d=3/8 slurEnd=true\n|\nG5 d=1/8 slurStart=true\nE5 d=1/8\nC5 d=1/4\nE5 d=1/4\n|\nD5 d=1/2\nG5 d=1/4 slurEnd=true phrase=true\n|\nE5 d=1/4 slurStart=true\nC5 d=1/8\nA4 d=3/8\n|\nF5 d=1/4\nA5 d=1/4\nF5 d=1/4 slurEnd=true\n|\nE5 d=3/8 slurStart=true\nG#5 d=3/8\n|\nA4 d=3/4 slurEnd=true phrase=true\n|\nG4 d=1/8 dyn=mf cresc=true slurStart=true\nC5 d=1/4\nE5 d=3/8\n|\nD5 d=3/8\nB4 d=3/8 slurEnd=true\n|\nC5 d=1/4 slurStart=true\nE5 d=1/4\nA5 d=1/4\n|\nG5 d=1/2\nE5 d=1/4 slurEnd=true phrase=true\n|\nF5 d=1/8 dyn=f slurStart=true\nA5 d=1/8\nC6 d=1/4\nA5 d=1/4\n|\nB5 d=3/8\nG5 d=3/8 hairpinEnd=true slurEnd=true dyn=ff\n|\nA5 d=1/4 dim=true\nF5 d=1/4\nD5 d=1/4\n|\nB4 d=3/8\nD5 d=3/8 slurEnd=true phrase=true\n|\nG#5 d=1/4 slurStart=true\nE5 d=1/4\nB4 d=1/4\n|\nA4 d=1/8 dyn=p\nC5 d=1/4\nE5 d=3/8 slurEnd=true hairpinEnd=true\n|\nF5 d=3/8 slurStart=true\nE5 d=3/8\n|\nE5 d=1/8\nG5 d=1/8\nE5 d=1/4\nC5 d=1/4 slurEnd=true phrase=true\n|\nD5 d=1/2 slurStart=true\nB4 d=1/4\n|\nD5 d=1/4\nF5 d=1/4\nA5 d=1/4 slurEnd=true\n|\nG#5 d=3/8 slurStart=true\nE5 d=3/8\n|\nA4 d=3/8\nC5 d=3/8 slurEnd=true phrase=true\n|\nA4 d=3/4 slurStart=true\n|\nA5 d=3/8 dyn=pp\nF5 d=3/8 slurEnd=true\n|\nG#5 d=1/4 slurStart=true\nE5 d=1/4\nD5 d=1/4\n|\nA4+C5+E5+A5 d=3/4 slurEnd=true phrase=true\n|\n# voice: lh\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nA3 d=1/8\nC4 d=1/8\nA3 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nG2 d=1/8\nD3 d=1/8\nG3 d=1/8\nB3 d=1/8\nD4 d=1/8\nB3 d=1/8\n|\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nD3 d=1/8\nA3 d=1/8\nD4 d=1/8\nF4 d=1/8\nA4 d=1/8\nF4 d=1/8\n|\nE2 d=1/8\nB2 d=1/8\nE3 d=1/8\nG#3 d=1/8\nB3 d=1/8\nG#3 d=1/8\n|\nA2 d=1/8\nE3 d=1/8\nA3 d=1/8\nC4 d=1/8\nE4 d=1/8\nC4 d=1/8\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nB2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nG2 d=1/4\nB2+E3+G3 d=1/4\nB2+E3+G3 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nG2 d=1/4\nC3+E3+G3 d=1/4\nC3+E3+G3 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2 d=1/4\nC3+F3+A3 d=1/4\nC3+F3+A3 d=1/4\n|\nC3 d=1/4\nG3+C4+E4 d=1/4\nG3+C4+E4 d=1/4\n|\nG2 d=1/4\nD3+G3+B3 d=1/4\nD3+G3+B3 d=1/4\n|\nD3 d=1/4\nA3+D4+F4 d=1/4\nA3+D4+F4 d=1/4\n|\nE2 d=1/4\nB2+E3+G#3 d=1/4\nB2+E3+G#3 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nA2 d=1/4\nE3+A3+C4 d=1/4\nE3+A3+C4 d=1/4\n|\nF2+F3+A3+C4 d=3/4\n|\nE2+B2+E3+G#3 d=3/4\n|\nA2+E3+A3+C4 d=3/4\n|\n"
     }
   ],
   "nodes": [
@@ -3148,6 +3148,7 @@
         "d": "3/8",
         "hairpinEnd": "true",
         "slurEnd": "true",
+        "dyn": "ff",
         "_kv": [
           [
             "d",
@@ -3160,9 +3161,13 @@
           [
             "slurEnd",
             "true"
+          ],
+          [
+            "dyn",
+            "ff"
           ]
         ],
-        "_line": "G5 d=3/8 hairpinEnd=true slurEnd=true",
+        "_line": "G5 d=3/8 hairpinEnd=true slurEnd=true dyn=ff",
         "voice": "rh"
       },
       "surface": "G5",
@@ -3720,6 +3725,7 @@
         "midi": 76,
         "d": "3/8",
         "slurEnd": "true",
+        "hairpinEnd": "true",
         "_kv": [
           [
             "d",
@@ -3728,9 +3734,13 @@
           [
             "slurEnd",
             "true"
+          ],
+          [
+            "hairpinEnd",
+            "true"
           ]
         ],
-        "_line": "E5 d=3/8 slurEnd=true",
+        "_line": "E5 d=3/8 slurEnd=true hairpinEnd=true",
         "voice": "rh"
       },
       "surface": "E5",
@@ -3832,18 +3842,13 @@
         "octave": 5,
         "midi": 76,
         "d": "3/8",
-        "hairpinEnd": "true",
         "_kv": [
           [
             "d",
             "3/8"
-          ],
-          [
-            "hairpinEnd",
-            "true"
           ]
         ],
-        "_line": "E5 d=3/8 hairpinEnd=true",
+        "_line": "E5 d=3/8",
         "voice": "rh"
       },
       "surface": "E5",

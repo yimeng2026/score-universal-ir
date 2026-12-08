@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.6.2",
+  "version": "2.7.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -351,6 +351,31 @@
       },
       "invariant": "两档共用同一个判定器（audit + 测试）。增量能力可以叠加，判据不能分叉 —— 判据一分叉，进阶产物就只好看、不好验",
       "degrade": "enhanced 找不到密钥时明确降级为 plain 并打印原因，不静默跑占位器：静默降级两头都以为自己没问题"
+    },
+    "C_semantic_audit": {
+      "goal": "判「乐谱的意思」而不是像素：连音线中间有没有休止、圆滑线有没有跨过换气点、渐强有没有落点",
+      "implementation": "scoreir/audit_sem.py",
+      "why": "几何判据能说「两个符头咬在一起」，判不了「这条弧同时要求呼吸和不许断」。后者能渲染出完全合法的 SVG，所以以前只能靠人眼 —— 提模型来改也没有意义，判定器验不了",
+      "input": "谱面文本（不是渲染结果）：语义的真相在数据里，不在像素里",
+      "codes": {
+        "tie_across_rest": "serious：连音线要求声音不断，休止要求声音断",
+        "tie_wrong_pitch": "serious：连音线两端没有共同音高（含和弦部分延续）",
+        "tie_dangling": "serious：写了 tie 但这是声部最后一个事件",
+        "slur_single_note": "serious：圆滑线起止在同一个音上",
+        "slur_on_rest": "serious：圆滑线两端落在休止上 —— 给没有音的地方连线",
+        "slur_across_phrase": "warn：圆滑线跨过换气点（在换气点上**结束**是对的，越过才矛盾）",
+        "slur_across_section": "warn：圆滑线跨过段落边界",
+        "hairpin_without_target": "warn：发卡线推到最后一个小节里没有力度记号",
+        "hairpin_inverted": "warn：渐强却收到更低的力度",
+        "dynamic_repeat": "warn：相邻小节重复写同一个力度",
+        "phrase_missing": "warn：段尾没有换气点（只在该谱已经使用换气记号时才判）"
+      },
+      "invariants": [
+        "每条判据都要有能触发它的样本，还要有**不该触发**的近似样本（只会报警的判据不可信）",
+        "换气点按「音乐」判，不按声部判：钢琴谱呼吸标在旋律行，左手跟着换气",
+        "小节计数每个声部各算各的：谱面文本里两个声部都从 0 数起"
+      ],
+      "found": "在已交付的第四稿里查出两处真缺陷：圆滑线跨在两小节全休止上、渐弱线实际从 p 收向 mp（越收越响）；第三稿的发卡线推到末端没有落点。三处都已修"
     }
   },
   "directory": {
@@ -434,7 +459,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（319 项，约 42 s）",
+      "tests": "unittest discover -s tests 必须 OK（342 项，约 42 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -442,10 +467,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 48,
+    "scores": 49,
     "systems": 11,
     "trainingSamples": 225,
-    "vocabTokens": 561,
+    "vocabTokens": 598,
     "tasks": [
       "compile",
       "decompile",
@@ -504,6 +529,18 @@
       "license": "CC0",
       "generator": "compositions/december_rain_v4.py",
       "note": "从 36 小节扩到 77 小节：补引子、16 小节发展段（最高音 D6 落在 62% 的黄金分割）、八度加厚的再现与 12 小节尾声；一页装不下，所以产物是三页 A4 的 300DPI PNG 与矢量 PDF。三页经 scoreir/audit.py 审计为零几何缺陷。"
+    },
+    {
+      "title": "琉璃夜（Nocturne in C minor）",
+      "file": "corpus/scores/piano/glazed-night.txt",
+      "key": "C minor",
+      "meter": "3/4",
+      "tempo": "Larghetto cantabile ♩=66",
+      "form": "Intro(4)-A(8)-A'(8)-B(12)-A''(8)-Coda(10)",
+      "measures": 50,
+      "license": "CC0",
+      "generator": "compositions/glazed_night.py",
+      "note": "语义审计写出来之后的第一首曲子：表情层先被 audit_sem 的判据约束再生成（圆滑线只在句内、渐强必有落点、休止上不连线）。最高音 Eb6 在第 28 小节（56%），落在黄金分割窗口"
     }
   ]
 }

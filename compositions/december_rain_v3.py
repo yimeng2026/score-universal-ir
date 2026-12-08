@@ -41,11 +41,16 @@ def phrase_marks(bar_count: int = 36, phrase: int = 2) -> dict[int, dict[str, st
         marks.setdefault(bar, {})["tail"] = (
             marks.get(bar, {}).get("tail", "") + " phrase=true").strip()
 
-    # B 段（17–24）是全曲雨势最大的地方：17 起渐强，22 收顶后渐弱
+    # B 段（17–24）是全曲雨势最大的地方：17 起渐强，22 收顶后渐弱。
+    # 两个收尾都必须带力度：发卡线推到最后没有落点，演奏者只能猜（语义审计
+    # audit_sem 的 hairpin_without_target 量的是这个，改之前实测两处都空着）。
     marks.setdefault(17, {})["head"] = "cresc=true slurStart=true"
-    marks.setdefault(22, {})["tail"] = "hairpinEnd=true slurEnd=true"
+    marks.setdefault(22, {})["tail"] = "hairpinEnd=true slurEnd=true dyn=ff"
     marks.setdefault(23, {})["head"] = "dim=true"
-    marks.setdefault(27, {})["tail"] = "hairpinEnd=true"
+    # 渐弱收到第 26 小节 —— 那里本来就写了 p，正好是它的落点。
+    # 收到 27 就是「26 写 p、27 再写一次 p」，纯噪音。
+    marks.setdefault(26, {})["tail"] = (
+        marks.get(26, {}).get("tail", "") + " hairpinEnd=true").strip()
     return marks
 
 

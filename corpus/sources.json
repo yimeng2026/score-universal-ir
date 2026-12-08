@@ -1,246 +1,251 @@
 {
-  "policy": "只收公有领域旋律、传统民歌与我原创的练习/示例片段；标注为「记谱示例」者非校勘定本。批量对接外部库（IMSLP / OpenScore / KernScores）前，须按各自许可逐条过滤并登记来源哈希。",
-  "system": "ScoreIR corpus v2",
-  "items": [
-    {
-      "file": "cmn/arpeggio-study.txt",
-      "source": "原创练习",
-      "license": "CC0"
-    },
-    {
-      "file": "cmn/c-major-3.txt",
-      "source": "C 大调三音，跨谱式对齐基准",
-      "license": "CC0"
-    },
-    {
-      "file": "cmn/canon-bass.txt",
-      "source": "Pachelbel, Canon in D 低音线",
-      "license": "PD"
-    },
-    {
-      "file": "cmn/chromatic-scale.txt",
-      "source": "原创练习",
-      "license": "CC0"
-    },
-    {
-      "file": "cmn/greensleeves.txt",
-      "source": "英格兰民歌",
-      "license": "PD (melody)"
-    },
-    {
-      "file": "cmn/ode-to-joy.txt",
-      "source": "Beethoven, Symphony No.9 主题",
-      "license": "PD"
-    },
-    {
-      "file": "cmn/phrase.txt",
-      "source": "五线谱短句（含断奏）",
-      "license": "CC0"
-    },
-    {
-      "file": "cmn/twinkle.txt",
-      "source": "传统儿歌",
-      "license": "PD"
-    },
-    {
-      "file": "figuredbass/basso.txt",
-      "source": "通奏低音骨架示例",
-      "license": "CC0"
-    },
-    {
-      "file": "figuredbass/canon-basso.txt",
-      "source": "Pachelbel Canon 低音 + 数字低音示例",
-      "license": "PD"
-    },
-    {
-      "file": "figuredbass/handel-basso.txt",
-      "source": "I-vi-IV-V 通奏低音示例",
-      "license": "CC0"
-    },
-    {
-      "file": "gongche/c-major-3.txt",
-      "source": "工尺谱对齐基准",
-      "license": "CC0"
-    },
-    {
-      "file": "gongche/kunqu.txt",
-      "source": "昆曲工尺片段，记谱示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "gongche/nanqu-baban.txt",
-      "source": "南曲八板，记谱示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "gongche/youyuan.txt",
-      "source": "昆曲《牡丹亭·皂罗袍》片段，记谱示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "gonggu/jijifeng.txt",
-      "source": "京剧武场【急急风】",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "gonggu/matui-er.txt",
-      "source": "京剧武场锣鼓点",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "gonggu/sijitou.txt",
-      "source": "京剧武场锣鼓点",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "graphic/rain-study.txt",
-      "source": "原创图形谱",
-      "license": "CC0"
-    },
-    {
-      "file": "graphic/texture.txt",
-      "source": "原创图形谱",
-      "license": "CC0"
-    },
-    {
-      "file": "jianpu/c-major-3.txt",
-      "source": "简谱对齐基准",
-      "license": "CC0"
-    },
-    {
-      "file": "jianpu/kangding-qingge.txt",
-      "source": "四川民歌《康定情歌》",
-      "license": "PD (folk)"
-    },
-    {
-      "file": "jianpu/liang-zhi-laohu.txt",
-      "source": "传统儿歌",
-      "license": "PD"
-    },
-    {
-      "file": "jianpu/melody.txt",
-      "source": "简谱短句",
-      "license": "CC0"
-    },
-    {
-      "file": "jianpu/moli-hua.txt",
-      "source": "江苏民歌《茉莉花》",
-      "license": "PD (folk)"
-    },
-    {
-      "file": "jianpu/songbie.txt",
-      "source": "《送别》旋律（J.P. Ordway）",
-      "license": "PD"
-    },
-    {
-      "file": "jianzipu/jiuyang-sandie.txt",
-      "source": "《阳关三叠》片段，打谱标注示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "jianzipu/pingsha-luoyan.txt",
-      "source": "《平沙落雁》片段，打谱标注示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "jianzipu/xianweng.txt",
-      "source": "《仙翁操》片段，打谱标注示例",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "neume/dies-irae.txt",
-      "source": "Dies Irae 继叙咏，纽姆示例",
-      "license": "PD"
-    },
-    {
-      "file": "neume/kyrie.txt",
-      "source": "Kyrie 纽姆片段",
-      "license": "PD"
-    },
-    {
-      "file": "neume/veni-creator.txt",
-      "source": "Veni Creator Spiritus，纽姆示例",
-      "license": "PD"
-    },
-    {
-      "file": "piano/block-chords.txt",
-      "source": "原创练习",
-      "license": "CC0"
-    },
-    {
-      "file": "piano/december-rain.txt",
-      "source": "《十二月的雨》原创钢琴曲（第一稿，下行叹息动机）",
-      "license": "CC0"
-    },
-    {
-      "file": "piano/december-rain-v2.txt",
-      "source": "《十二月的雨》第二稿（同一和声骨架，旋律重写：上行探问动机 + 短-长-更长节奏细胞）",
-      "license": "CC0"
-    },
-    {
-      "file": "piano/december-rain-v3.txt",
-      "source": "《十二月的雨》第三稿（音符与第二稿完全一致，仅加圆滑线/发卡线/呼吸点表情层）",
-      "license": "CC0"
-    },
-    {
-      "file": "piano/december-rain-v4.txt",
-      "source": "《十二月的雨》第四稿（77 小节；引子 + 发展段 + 加厚再现 + 12 小节尾声）",
-      "license": "CC0"
-    },
-    {
-      "file": "piano/hanon-1.txt",
-      "source": "Hanon, Le Pianiste Virtuose No.1（前四小节）",
-      "license": "PD"
-    },
-    {
-      "file": "piano/minor-cadence.txt",
-      "source": "原创练习",
-      "license": "CC0"
-    },
-    {
-      "file": "sargam/aroha.txt",
-      "source": "Sargam 上行（Yaman）",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "sargam/c-major-3.txt",
-      "source": "Sargam 对齐基准",
-      "license": "CC0"
-    },
-    {
-      "file": "sargam/raga-bhairav.txt",
-      "source": "Raga Bhairav 音阶",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "sargam/raga-des.txt",
-      "source": "Raga Des 音阶",
-      "license": "PD (traditional)"
-    },
-    {
-      "file": "tab/c-major-3.txt",
-      "source": "TAB 对齐基准",
-      "license": "CC0"
-    },
-    {
-      "file": "tab/fingerstyle-c.txt",
-      "source": "原创练习",
-      "license": "CC0"
-    },
-    {
-      "file": "tab/pentatonic-rock.txt",
-      "source": "原创 RIFF",
-      "license": "CC0"
-    },
-    {
-      "file": "tab/riff.txt",
-      "source": "原创 RIFF",
-      "license": "CC0"
-    },
-    {
-      "file": "tab/twelve-bar-blues.txt",
-      "source": "原创 RIFF",
-      "license": "CC0"
-    }
-  ]
+ "policy": "只收公有领域旋律、传统民歌与我原创的练习/示例片段；标注为「记谱示例」者非校勘定本。批量对接外部库（IMSLP / OpenScore / KernScores）前，须按各自许可逐条过滤并登记来源哈希。",
+ "system": "ScoreIR corpus v2",
+ "items": [
+  {
+   "file": "cmn/arpeggio-study.txt",
+   "source": "原创练习",
+   "license": "CC0"
+  },
+  {
+   "file": "cmn/c-major-3.txt",
+   "source": "C 大调三音，跨谱式对齐基准",
+   "license": "CC0"
+  },
+  {
+   "file": "cmn/canon-bass.txt",
+   "source": "Pachelbel, Canon in D 低音线",
+   "license": "PD"
+  },
+  {
+   "file": "cmn/chromatic-scale.txt",
+   "source": "原创练习",
+   "license": "CC0"
+  },
+  {
+   "file": "cmn/greensleeves.txt",
+   "source": "英格兰民歌",
+   "license": "PD (melody)"
+  },
+  {
+   "file": "cmn/ode-to-joy.txt",
+   "source": "Beethoven, Symphony No.9 主题",
+   "license": "PD"
+  },
+  {
+   "file": "cmn/phrase.txt",
+   "source": "五线谱短句（含断奏）",
+   "license": "CC0"
+  },
+  {
+   "file": "cmn/twinkle.txt",
+   "source": "传统儿歌",
+   "license": "PD"
+  },
+  {
+   "file": "figuredbass/basso.txt",
+   "source": "通奏低音骨架示例",
+   "license": "CC0"
+  },
+  {
+   "file": "figuredbass/canon-basso.txt",
+   "source": "Pachelbel Canon 低音 + 数字低音示例",
+   "license": "PD"
+  },
+  {
+   "file": "figuredbass/handel-basso.txt",
+   "source": "I-vi-IV-V 通奏低音示例",
+   "license": "CC0"
+  },
+  {
+   "file": "gongche/c-major-3.txt",
+   "source": "工尺谱对齐基准",
+   "license": "CC0"
+  },
+  {
+   "file": "gongche/kunqu.txt",
+   "source": "昆曲工尺片段，记谱示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "gongche/nanqu-baban.txt",
+   "source": "南曲八板，记谱示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "gongche/youyuan.txt",
+   "source": "昆曲《牡丹亭·皂罗袍》片段，记谱示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "gonggu/jijifeng.txt",
+   "source": "京剧武场【急急风】",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "gonggu/matui-er.txt",
+   "source": "京剧武场锣鼓点",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "gonggu/sijitou.txt",
+   "source": "京剧武场锣鼓点",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "graphic/rain-study.txt",
+   "source": "原创图形谱",
+   "license": "CC0"
+  },
+  {
+   "file": "graphic/texture.txt",
+   "source": "原创图形谱",
+   "license": "CC0"
+  },
+  {
+   "file": "jianpu/c-major-3.txt",
+   "source": "简谱对齐基准",
+   "license": "CC0"
+  },
+  {
+   "file": "jianpu/kangding-qingge.txt",
+   "source": "四川民歌《康定情歌》",
+   "license": "PD (folk)"
+  },
+  {
+   "file": "jianpu/liang-zhi-laohu.txt",
+   "source": "传统儿歌",
+   "license": "PD"
+  },
+  {
+   "file": "jianpu/melody.txt",
+   "source": "简谱短句",
+   "license": "CC0"
+  },
+  {
+   "file": "jianpu/moli-hua.txt",
+   "source": "江苏民歌《茉莉花》",
+   "license": "PD (folk)"
+  },
+  {
+   "file": "jianpu/songbie.txt",
+   "source": "《送别》旋律（J.P. Ordway）",
+   "license": "PD"
+  },
+  {
+   "file": "jianzipu/jiuyang-sandie.txt",
+   "source": "《阳关三叠》片段，打谱标注示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "jianzipu/pingsha-luoyan.txt",
+   "source": "《平沙落雁》片段，打谱标注示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "jianzipu/xianweng.txt",
+   "source": "《仙翁操》片段，打谱标注示例",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "neume/dies-irae.txt",
+   "source": "Dies Irae 继叙咏，纽姆示例",
+   "license": "PD"
+  },
+  {
+   "file": "neume/kyrie.txt",
+   "source": "Kyrie 纽姆片段",
+   "license": "PD"
+  },
+  {
+   "file": "neume/veni-creator.txt",
+   "source": "Veni Creator Spiritus，纽姆示例",
+   "license": "PD"
+  },
+  {
+   "file": "piano/block-chords.txt",
+   "source": "原创练习",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/december-rain-v2.txt",
+   "source": "《十二月的雨》第二稿（同一和声骨架，旋律重写：上行探问动机 + 短-长-更长节奏细胞）",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/december-rain-v3.txt",
+   "source": "《十二月的雨》第三稿（音符与第二稿完全一致，仅加圆滑线/发卡线/呼吸点表情层）",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/december-rain-v4.txt",
+   "source": "《十二月的雨》第四稿（77 小节；引子 + 发展段 + 加厚再现 + 12 小节尾声）",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/december-rain.txt",
+   "source": "《十二月的雨》原创钢琴曲（第一稿，下行叹息动机）",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/glazed-night.txt",
+   "source": "原创：c 小调夜曲，为语义审计（audit_sem）写的第一首新曲",
+   "license": "CC0"
+  },
+  {
+   "file": "piano/hanon-1.txt",
+   "source": "Hanon, Le Pianiste Virtuose No.1（前四小节）",
+   "license": "PD"
+  },
+  {
+   "file": "piano/minor-cadence.txt",
+   "source": "原创练习",
+   "license": "CC0"
+  },
+  {
+   "file": "sargam/aroha.txt",
+   "source": "Sargam 上行（Yaman）",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "sargam/c-major-3.txt",
+   "source": "Sargam 对齐基准",
+   "license": "CC0"
+  },
+  {
+   "file": "sargam/raga-bhairav.txt",
+   "source": "Raga Bhairav 音阶",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "sargam/raga-des.txt",
+   "source": "Raga Des 音阶",
+   "license": "PD (traditional)"
+  },
+  {
+   "file": "tab/c-major-3.txt",
+   "source": "TAB 对齐基准",
+   "license": "CC0"
+  },
+  {
+   "file": "tab/fingerstyle-c.txt",
+   "source": "原创练习",
+   "license": "CC0"
+  },
+  {
+   "file": "tab/pentatonic-rock.txt",
+   "source": "原创 RIFF",
+   "license": "CC0"
+  },
+  {
+   "file": "tab/riff.txt",
+   "source": "原创 RIFF",
+   "license": "CC0"
+  },
+  {
+   "file": "tab/twelve-bar-blues.txt",
+   "source": "原创 RIFF",
+   "license": "CC0"
+  }
+ ]
 }

@@ -6,9 +6,9 @@
 # voices: rh,lh
 # form: Intro(8)-A(8)-A'(8)-B(9)-C(16)-A''(8)-A'''(8)-Coda(12)
 # voice: rh
-R d=3/4 dyn=p slurStart=true
+R d=3/4 dyn=p
 |
-R d=3/4 slurEnd=true
+R d=3/4
 |
 E5 d=3/8 dyn=pp slurStart=true
 G5 d=3/8
@@ -204,7 +204,7 @@ E5 d=3/8 slurEnd=true
 A4 d=3/8 slurStart=true
 C5 d=3/8
 |
-A4 d=3/4 dyn=mp slurEnd=true phrase=true hairpinEnd=true
+A4 d=3/4 dyn=pp slurEnd=true phrase=true hairpinEnd=true
 |
 C5+C4 d=1/4 dyn=f slurStart=true
 E5+E4 d=1/4

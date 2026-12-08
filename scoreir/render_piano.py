@@ -636,6 +636,24 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     sys_pos_all: Dict[Tuple[str, Tuple[int, int]], Pos] = {}
     sys_bounds: Dict[int, Tuple[float, float]] = {}
 
+    # 每个系统里最高的那点墨迹（相对谱表底线，向上为正）。小节号写在谱表上方固定的
+    # 高度上，旋律一旦高过它，字和符头就抢同一个位置 —— 字是可以省的，符头不能。
+    # 所以先量出每个系统的高音，写到那儿会撞就不写那一个小节号。
+    top_ink: Dict[int, float] = {}
+    for si, idxs in enumerate(systems):
+        hi = -1e9
+        for mi in idxs:
+            if mi >= n_measures:
+                continue
+            for voice, evs in score.measures[mi].voices.items():
+                if _voice_clef(voice, score.voice_order) != "treble":
+                    continue
+                for e in evs:
+                    for n in e.notes:
+                        if n.step is not None:
+                            hi = max(hi, (n.step - 30) * (lg / 2))
+        top_ink[si] = hi if hi > -1e8 else 0.0
+
     for sys_idx, m_idxs in enumerate(systems):
         chunk = [score.measures[i] for i in m_idxs if i < n_measures]
         if not chunk:
@@ -688,7 +706,14 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             x0 = cursor
             x1 = x0 + m_w
             cursor = x1
-            if meas.number > 1:
+            # 判据是「这一行最高的符头会不会顶到字」：符头上沿要比字基线低。
+            # 换算到相对量（高出谱表底线多少）就是 staff_h + BARNUM_DY - 11。
+            # 弧线不用另算 —— 它已经被 _cap_bulge 钳在字的下方，只有音符自己会顶上去
+            # （第 28 小节的 Eb6 高出谱表 66px，就是它把字挤掉的）。
+            # +20 = 符头半高 6 + 弧线间隙 10 + 弧线最小拱高 4。_cap_bulge 有一道
+            # 「弧高不低于 4px」的地板（宁可贴着小节号也不要压成直线），所以音符够高时
+            # 弧线**必然会**越过字所在的带 —— 这种情况下让步的必须是字，不是弧。
+            if meas.number > 1 and top_ink[sys_idx] + 20.0 < staff_h + BARNUM_DY - 2.6:
                 # 小节号要让开圆滑线：旋律在谱表上方（A5/C6）时，弧线的顶点能
                 # 拱到谱表上方 60px，写在 -28 会被弧线直接穿过去。
                 # 52 是「弧顶实测最高处 + 弧线粗细 + 两个字身」推出来的，不是估的：
@@ -862,11 +887,11 @@ def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,
     一起。真正的规矩只有一条：**弧线在符干的另一侧**。同一行里偶尔有上下的
     变化是正常的，那是旋律自己在动。
     """
-    if pa.up and pb.up:
-        return False          # 符干都朝上 → 弧线走下方
-    if not pa.up and not pb.up:
-        return True           # 符干都朝下 → 弧线走上方
-    return prefer_above       # 一上一下：跟着系统外侧走
+    # 单行谱的规矩是「弧线在符干另一侧」，但**大谱表上不能照搬**：高音谱表的下方
+    # 就是低音谱表，那里永远不空。实测后果是弧线从两行谱表之间的空隙穿过去，
+    # 一头扎进左手的和弦（一次交付里三处 arc_runs_into_notehead 全是这个原因）。
+    # 所以这里按"朝系统外侧"定：高音声部一律上方，低音声部一律下方。
+    return prefer_above
 
 
 def _mark_y(pa: "Pos", pb: "Pos", seg: Tuple[int, float, float, float, float],
@@ -983,7 +1008,15 @@ def _draw_expression(pen: _Pen, score: PScore,
                     # 弧高随跨度增长但有上限：三度连奏要小拱，两小节的长句
                     # 也不能拱到压住上一行的加线。跨度按 7.5% 取、封顶 34px，
                     # 再小就成了一条几乎水平的直线（1700px 宽的句子上尤其明显）。
-                    bulge = max(ARC_BULGE_MIN, min(ARC_BULGE_MAX, (xb - xa) * 0.075))
+                    # 弧高不只跟跨度有关：从低音走到高音的句子，两端差三四十像素，
+                    # 只按跨度给拱高会画成一条斜直线（2 倍放大下看得非常明显）。
+                    # 落差按 0.35 折算进拱高，长句仍然封顶。
+                    dy = abs(pa.y_top - pb.y_top)
+                    # 上限也要随落差放宽：八度的跳进两端差 40 多像素，用 38 的硬顶
+                    # 会把它压成一条斜直线（"弧线看起来像连字符"）。
+                    ceiling = ARC_BULGE_MAX + dy * 0.45
+                    bulge = max(ARC_BULGE_MIN,
+                                min(ceiling, (xb - xa) * 0.075 + dy * 0.5))
                 ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
                                  prefer_above, bulge)
                 if span.kind != "tie":
@@ -1082,7 +1115,9 @@ STAFF_GAP = 78
 BARNUM_DY = 56
 ARC_BULGE_MIN = 9
 ARC_BULGE_MAX = 38
-ARC_CLEAR = 2
+# 弧顶到小节号下沿要留多少。审计把「< 3px」判为警告（300dpi 下那已经连在一起），
+# 所以钳位必须留出比阈值更宽的量：原来给 2，实测弧线一放宽就贴到 1.6px。
+ARC_CLEAR = 5
 
 
 def system_height(lg: float = 12.0) -> float:

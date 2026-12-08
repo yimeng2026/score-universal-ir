@@ -156,6 +156,10 @@ def main() -> None:
     pr.add_argument("--patience", type=int, default=3)
     pr.add_argument("--ledger", default=None)
     pr.add_argument("--json", action="store_true")
+    sm = sub.add_parser("sem", help="C: 语义审计（连音线 / 圆滑线 / 发卡线 / 换气点）")
+    sm.add_argument("scores", nargs="+")
+    sm.add_argument("-v", "--verbose", action="store_true")
+    sm.add_argument("--json", action="store_true")
     lc = sub.add_parser("llm-check", help="E: 逐把体检 API 密钥（串行一次，报告各自可用性）")
     lc.add_argument("--config", default=None, help="配置文件路径（默认 ~/.scoreir/keys.json）")
     lc.add_argument("--timeout", type=float, default=40.0)
@@ -383,6 +387,14 @@ def main() -> None:
             print(f"当前环境：密钥 {len(cfg.keys)} 把，"
                   f"{'可直接使用 enhanced' if cfg.ready else '只能使用 plain'}")
         raise SystemExit(0)
+    elif a.cmd == "sem":
+        from . import audit_sem
+        argv = list(a.scores)
+        if a.verbose:
+            argv.append("-v")
+        if a.json:
+            argv.append("--json")
+        raise SystemExit(audit_sem.main(argv))
     elif a.cmd == "llm-check":
         from . import llm
         cfg = llm.load_config(a.config)

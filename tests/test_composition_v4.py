@@ -64,12 +64,18 @@ class ScoreTextTest(unittest.TestCase):
 
     def test_expression_layer_covers_every_section(self) -> None:
         marks = v4.expression_marks()
-        for _label, a, b in v4.RANGES:
-            self.assertIn(a, marks)
-            self.assertIn(b, marks)
+        flat = {bar: " ".join(v.values()) for bar, v in marks.items()}
+        for label, a, b in v4.RANGES:
+            self.assertIn("phrase=true", flat.get(b, ""), f"{label} 段尾没有换气点")
+            starts = [bar for bar, tok in flat.items()
+                      if a <= bar <= b and "slurStart=true" in tok]
+            self.assertTrue(starts, f"{label} 段内一条圆滑线都没有")
         # 渐强必须有头有尾，否则发卡线会一直开到曲末
         self.assertIn("cresc=true", marks[41]["head"])
         self.assertIn("hairpinEnd=true", marks[48]["tail"])
+        # 引子前两小节是整小节休止：给"没有音的地方"画圆滑线没有意义，
+        # audit_sem 会把它记成硬缺陷 slur_on_rest
+        self.assertNotIn("slur", flat.get(1, "") + flat.get(2, ""))
 
 
 class LeftHandTextureTest(unittest.TestCase):

@@ -83,7 +83,7 @@ C6 d=1/4
 A5 d=1/4
 |
 B5 d=3/8
-G5 d=3/8 hairpinEnd=true slurEnd=true
+G5 d=3/8 hairpinEnd=true slurEnd=true dyn=ff
 |
 A5 d=1/4 dim=true
 F5 d=1/4
@@ -98,10 +98,10 @@ B4 d=1/4
 |
 A4 d=1/8 dyn=p
 C5 d=1/4
-E5 d=3/8 slurEnd=true
+E5 d=3/8 slurEnd=true hairpinEnd=true
 |
 F5 d=3/8 slurStart=true
-E5 d=3/8 hairpinEnd=true
+E5 d=3/8
 |
 E5 d=1/8
 G5 d=1/8

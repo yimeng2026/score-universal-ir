@@ -196,11 +196,13 @@ DYNAMICS = {
     44: "ff",    # 45  最高音
     47: "ff",    # 48  顶点
     49: "p",     # 50  A'' 回来
-    56: "mp",    # 57
+    56: "pp",    # 57  A'' 收干净，第 58 小节再 subito 起 f
     57: "f",     # 58  A''' 加厚再现
     65: "mp",    # 66  尾声
 }
 
+# 50 小节起 p，57 小节必须收到 pp —— 原来是 mp，于是「渐弱」从 p 收到 mp，越收越响。
+# 这是语义审计（audit_sem）抓出来的：几何上那条线画得完全正常。
 HAIRPINS = [(41, "cresc", 48), (50, "dim", 57), (66, "dim", 74)]
 
 
@@ -216,9 +218,16 @@ def expression_marks(span: int = 2) -> dict[int, dict[str, str]]:
         slot = marks.setdefault(bar, {})
         slot[where] = (slot.get(where, "") + " " + token).strip()
 
+    # 引子前两小节是整小节休止（左手独自铺底）。在这里画圆滑线是给「没有音的地方」
+    # 连线 —— 几何上完全合法，语义上毫无意义，语义审计会把它记成硬缺陷。
+    silent = {1, 2}
+
     for _label, a, b in RANGES:
         for start in range(a, b + 1, span):
             end = min(start + span - 1, b)
+            if all(x in silent for x in range(start, end + 1)):
+                continue
+            start = max(start, min(x for x in range(start, end + 1) if x not in silent))
             add(start, "head", "slurStart=true")
             add(end, "tail", "slurEnd=true")
         add(b, "tail", "phrase=true")
