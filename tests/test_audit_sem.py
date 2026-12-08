@@ -51,6 +51,16 @@ FIXTURES: dict[str, str] = {
         form="A(2)-B(2)"),
     # 两声部同时把同一个音名写成不同的升降号：左手 E♭、右手 E♮
     "cross_relation": (HEAD + "E5 d=3/4\n|\n# voice: lh\nEb4 d=3/4\n|\n"),
+    # 踏板与装饰音：每条只触发自己。pedal_repeat 末尾必须补一次 up，
+    # 否则会顺带触发 pedal_dangling，样本就不「最小」了。
+    "pedal_invalid": score("C5 d=3/4 ped=sideways\n|\n"),
+    "pedal_unmatched": score("C5 d=3/4 ped=up\n|\n"),
+    "pedal_dangling": score("C5 d=3/4 ped=down\n|\n"),
+    "pedal_repeat": score(
+        "C5 d=3/4 ped=down\n|\nD5 d=3/4 ped=down\n|\nE5 d=3/4 ped=up\n|\n"),
+    "ornament_unknown": score("C5 d=3/4 orn=wobble\n|\n"),
+    "ornament_on_rest": score("R d=3/4 orn=trill\n|\n"),
+    "grace_same_pitch": score("C5 d=3/4 orn=grace:C5\n|\n"),
 }
 
 # 近似样本：写法上像有问题，实际上完全合法。判据必须**不报**。
@@ -67,6 +77,12 @@ NEAR_MISSES: dict[str, str] = {
     # 同一个字母、不同的升降，但**不同时响**：这是半音进行，不是矛盾
     "same_letter_but_sequential": (
         HEAD + "Eb5 d=1/4\nR d=1/2\n|\n# voice: lh\nR d=1/2\nE4 d=1/4\n|\n"),
+    # 完整的踏板段 + 合法的倚音 / 颤音：不该报任何缺陷
+    "pedal_and_ornaments_are_clean": score(
+        "C5 d=1/4 ped=down orn=grace:D5\nE5 d=1/4 orn=trill\nG5 d=1/4 ped=up\n|\n"),
+    # change 是「抬 + 立刻踩」，本身合法，不该被当成 unmatched
+    "pedal_change_is_legal": score(
+        "C5 d=1/4 ped=down\nE5 d=1/4 ped=change\nG5 d=1/4 ped=up\n|\n"),
 }
 
 

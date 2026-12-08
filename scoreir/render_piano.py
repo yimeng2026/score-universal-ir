@@ -17,7 +17,7 @@ from html import escape as html_escape
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from . import expression, spacing
+from . import expression, pedal_ornament as po, spacing
 from .visual_spec import UnifiedScoreStyle
 
 LETTER_STEP = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
@@ -66,6 +66,8 @@ class PEvent:
     dynamic: str = ""
     text: str = ""
     expr: List[str] = field(default_factory=list)   # slur:open / tie / hairpin:cresc …
+    pedal: str = ""                                 # down / up / change；整曲一条时间线
+    ornaments: Tuple["po.Ornament", ...] = ()      # 依附本事件的装饰音
 
 
 @dataclass(frozen=True)
@@ -238,10 +240,13 @@ def build_pscore(bundle: Any) -> PScore:
         if on > 0 and on + dur - 1e-6 > beats:
             bars.append([])
             on = 0.0
+        pedal, _bad_pedal = po.parse_pedal(a.get("ped"))
+        ornaments, _bad_orn = po.parse_ornaments(a.get("orn"))
         ev = PEvent(onset=on, dur=dur, notes=notes, rest=rest,
                     dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
                     text=str(a.get("text") or ""),
-                    expr=expression.tokens(a))
+                    expr=expression.tokens(a),
+                    pedal=pedal, ornaments=tuple(ornaments))
         bars[-1].append(ev)
         onsets[voice] = on + dur
 
@@ -275,38 +280,54 @@ class _Pen:
         self.parts: List[str] = []
         self.ink = style.ink_primary
 
-    def line(self, x1, y1, x2, y2, w=1.0, color=None):
+    @staticmethod
+    def _role(role: str) -> str:
+        """给新记号打上显式 data-role，让几何审计按语义分类而不是按形状猜。
+
+        踏板线是一条长横线，形状上和谱表线没有区别；装饰音波浪线是 path，
+        形状上和圆滑线没有区别。不加这个标记，审计会把踏板线数成第六根谱表线、
+        把颤音线当成圆滑线去判「扎进符头」—— 判据算错对象，比算错数更糟。
+        """
+        return f' data-role="{role}"' if role else ""
+
+    def line(self, x1, y1, x2, y2, w=1.0, color=None, role=""):
+        r = self._role(role)
         self.parts.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{color or self.st.staff_line_color}" stroke-width="{w}" stroke-linecap="butt"/>')
+            f'stroke="{color or self.st.staff_line_color}" stroke-width="{w}" stroke-linecap="butt"{r}/>')
 
-    def text(self, x, y, s, cls="meta", anchor="start", size=None, color=None):
+    def text(self, x, y, s, cls="meta", anchor="start", size=None, color=None, role=""):
         extra = f' style="font-size:{size}px"' if size else ""
         fill = f' fill="{color}"' if color else ""
+        r = self._role(role)
         self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}>'
+            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}{r}>'
             f'{html_escape(s)}</text>')
 
-    def glyph(self, x, y, s, size=22, anchor="middle"):
+    def glyph(self, x, y, s, size=22, anchor="middle", role=""):
+        r = self._role(role)
         self.parts.append(
             f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
-            f'text-anchor="{anchor}">{html_escape(s)}</text>')
+            f'text-anchor="{anchor}"{r}>{html_escape(s)}</text>')
 
-    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0):
+    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role=""):
         fill = self.ink if filled else "none"
+        r = self._role(role)
         self.parts.append(
             f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx}" ry="{ry}" fill="{fill}" '
-            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"/>')
+            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}/>')
 
-    def path(self, d, w=1.6, color=None, fill="none"):
+    def path(self, d, w=1.6, color=None, fill="none", role=""):
+        r = self._role(role)
         self.parts.append(
             f'<path d="{d}" fill="{fill}" stroke="{color or self.ink}" stroke-width="{w}" '
-            f'stroke-linecap="round" stroke-linejoin="round"/>')
+            f'stroke-linecap="round" stroke-linejoin="round"{r}/>')
 
-    def rect(self, x, y, w, h, rx=0, fill=None, stroke=None, sw=1.0):
+    def rect(self, x, y, w, h, rx=0, fill=None, stroke=None, sw=1.0, role=""):
         f = f' fill="{fill}"' if fill else ' fill="none"'
         s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ''
-        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"{f}{s}/>')
+        r = self._role(role)
+        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"{f}{s}{r}/>')
 
 
 def _rest_glyph(dur: float) -> str:
@@ -632,6 +653,8 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
         f'    .tsig {{ font-size: 26px; font-weight: 700; fill: {st.ink_primary}; }}',
         f'    .dyn {{ font-size: 19px; font-weight: 700; font-style: italic; fill: {st.ink_primary}; '
         f'font-family: "Times New Roman", serif; }}',
+        f'    .ped {{ font-size: 13px; font-style: italic; fill: {st.ink_primary}; '
+        f'font-family: "Times New Roman", serif; }}',
         f'    .tempo {{ font-size: 15px; font-style: italic; fill: {st.ink_primary}; '
         f'font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif; }}',
         f'    .foot {{ font-size: {st.footer_size}px; fill: {st.ink_secondary}; }}',
@@ -689,6 +712,9 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     # 每个小节号**画在哪**（横向范围）。弧线只给真正挡在它下面的那个字让路：
     # 一行里只要有一个号就把整行的弧压下去，会把远离所有字的长弧压进符头。
     barnum_x: Dict[int, List[float]] = {}
+    # 踏板标记先攒起来：跨小节、跨系统都要连成一条线，不能一个小节画一段
+    pedal_marks: Dict[int, List[Tuple[float, float, str]]] = {}
+    pedal_carry = False
     for si, idxs in enumerate(systems):
         hi = -1e9
         for mi in idxs:
@@ -850,6 +876,11 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                             dot_y -= lg / 2
                         pen.ellipse(cx + max(offsets) + 12, dot_y, 2.2, 2.2, rot=0)
                     placed.append((i, cx, up, y_top, y_bot, ev.dur))
+                    # 装饰音依附本事件；踏板按整曲时间收集，稍后统一画在低音谱表下方
+                    _draw_ornaments(pen, ev, cx, ys, bottom_step, bot, lg)
+                    if ev.pedal:
+                        pedal_marks.setdefault(sys_idx, []).append(
+                            (m_idxs[mi] * score.beats + ev.onset, cx, ev.pedal))
                     if ev.dynamic:
                         pen.text(cx, bass_bot + 58, ev.dynamic, cls="dyn", anchor="middle")
 
@@ -914,6 +945,10 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
 
         sys_pos_all.update(sys_pos)
         sys_bounds[sys_idx] = (left_col, left_col + span, bass_bot)
+        # 踏板线画在低音谱表下方；跨系统时上一行末尾只画横线，本行左端接着画
+        marks = sorted(pedal_marks.get(sys_idx, ()), key=lambda z: (z[0], z[1]))
+        pedal_carry = _draw_pedals(pen, [(x, a) for _t, x, a in marks],
+                                   bass_bot, left_col, mx + sys_w, pedal_carry)
 
     # ---- 表情层：圆滑线 / 连音线 / 发卡线 ----
     _draw_expression(pen, score, sys_pos_all, sys_bounds, lg, barnum_x)
@@ -929,6 +964,138 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     parts.extend(pen.parts)
     parts.append("</svg>")
     return "\n".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# 踏板与装饰音
+#
+# 这两类记号都不占拍：踏板是整曲一条时间线（不分声部），装饰音依附单个音符。
+# 所有新墨迹都打上 data-role，让几何审计按语义认，而不是按形状猜 —— 踏板线
+# 形状上是长横线，装饰音波浪线形状上是 path，不加标记会分别被数成谱表线和弧线。
+# ---------------------------------------------------------------------------
+
+_PITCH_RE = re.compile(r"^([A-G])([#b]?)(\d)$")
+
+
+def _step_of_pitch(pitch: str) -> int:
+    m = _PITCH_RE.match(pitch)
+    if not m:
+        return 30
+    return int(m.group(3)) * 7 + LETTER_STEP[m.group(1)]
+
+
+def _wavy_path(x0: float, x1: float, y: float, amp: float = 3.0,
+               cycles: int = 4) -> str:
+    """一段短波浪线。用 Q 而不是长直线，避免被审计当成弧线或谱表线。"""
+    if x1 - x0 < 4:
+        return ""
+    step = (x1 - x0) / cycles
+    out = [f"M {x0:.1f} {y:.1f}"]
+    for i in range(cycles):
+        a = x0 + i * step
+        b = a + step
+        out.append(f"Q {(a + b) / 2:.1f} {y - amp * 2:.1f} {b:.1f} {y:.1f}")
+    return " ".join(out)
+
+
+def _draw_ornaments(pen: _Pen, ev: "PEvent", cx: float, ys: List[float],
+                    bottom_step: int, bot: float, lg: float) -> None:
+    """在符头上方画 tr / 波音 / 回音，在左侧画倚音小符头。"""
+    if not ev.ornaments or not ys:
+        return
+    staff_top = bot - 4 * lg
+    y_top = min(ys)
+    # 高出谱表太多时把符号拉回来；该小节的高音本来就会让小节号自动让位
+    base_y = max(y_top - 22.0, staff_top - 44.0)
+    layer = 0
+    for o in ev.ornaments:
+        if o.is_grace:
+            gx = cx - 24.0
+            gy = _y_of(_step_of_pitch(o.pitch), bottom_step, bot, lg)
+            pen.ellipse(gx, gy, 4.3, 3.2, filled=True, stroke=1.2,
+                        rot=-18.0, role="gracenote")
+            pen.line(gx + 4.0, gy - 1.0, gx + 4.0, gy - 25.0,
+                     1.1, color=pen.ink, role="ornament")
+            if o.slash:
+                # 短倚音的斜线；长倚音（app）没有
+                pen.line(gx + 1.0, gy - 17.0, gx + 12.0, gy - 27.0,
+                         1.3, color=pen.ink, role="ornament")
+            continue
+        y = base_y - layer * 13.0
+        layer += 1
+        if o.kind in ("trill", "tr"):
+            pen.text(cx, y - 9.0, "tr", cls="mus", anchor="middle",
+                     size=15, role="ornament")
+            d = _wavy_path(cx - 13.0, cx + 13.0, y + 3.0, amp=2.0, cycles=4)
+            if d:
+                pen.path(d, w=1.2, role="ornament")
+        elif o.kind == "turn":
+            pen.path(f"M {cx - 10:.1f} {y:.1f} Q {cx - 5:.1f} {y - 8:.1f} {cx:.1f} {y:.1f} "
+                     f"Q {cx + 5:.1f} {y + 8:.1f} {cx + 10:.1f} {y:.1f}",
+                     w=1.5, role="ornament")
+        elif o.kind == "arpeggio":
+            top, bottom = min(ys) - 4.0, max(ys) + 4.0
+            pen.path(f"M {cx - 17:.1f} {bottom:.1f} "
+                     f"Q {cx - 23:.1f} {(top + bottom) / 2:.1f} {cx - 17:.1f} {top:.1f} "
+                     f"Q {cx - 11:.1f} {(top + bottom) / 2:.1f} {cx - 17:.1f} {bottom:.1f}",
+                     w=1.3, role="ornament")
+        elif o.kind == "mordent-lower":
+            pen.path(f"M {cx - 10:.1f} {y:.1f} L {cx - 5:.1f} {y + 8:.1f} "
+                     f"L {cx:.1f} {y:.1f} L {cx + 5:.1f} {y + 8:.1f} "
+                     f"L {cx + 10:.1f} {y:.1f} M {cx:.1f} {y - 8:.1f} L {cx:.1f} {y + 8:.1f}",
+                     w=1.4, role="ornament")
+        else:                                   # mordent（上波音）
+            pen.path(f"M {cx - 10:.1f} {y:.1f} L {cx - 5:.1f} {y - 8:.1f} "
+                     f"L {cx:.1f} {y:.1f} L {cx + 5:.1f} {y - 8:.1f} "
+                     f"L {cx + 10:.1f} {y:.1f} M {cx:.1f} {y - 8:.1f} L {cx:.1f} {y + 8:.1f}",
+                     w=1.4, role="ornament")
+
+
+def _pedal_close(pen: _Pen, x0: float, x1: float, y: float, ty: float) -> None:
+    """踏板段收尾：水平线 + 末端直角 + 抬起的 `*`。"""
+    if x1 - x0 < 3.0:
+        x1 = x0 + 3.0
+    pen.path(f"M {x0:.1f} {y:.1f} L {x1:.1f} {y:.1f} L {x1:.1f} {y + 7:.1f}",
+             w=1.3, role="pedal")
+    # 星号留在断口**右侧**：与直角同点会叠成一团看不出的墨疙瘩
+    pen.text(x1 + 8.0, ty, "*", cls="ped", anchor="middle", size=16, role="pedal")
+
+
+def _draw_pedals(pen: _Pen, marks: List[Tuple[float, str]], bass_bot: float,
+                 left_x: float, right_x: float, carry_open: bool) -> bool:
+    """画一行的踏板线，返回「本行结束时踏板是否仍踩着」（跨系统切段用）。
+
+    标准记法是 `Ped. ───── *`：踩下处写 Ped.，抬起处写星号，中间一条带直角的横线。
+    `change` 是同一位置上先收再起的半踏板换。`carry_open` 表示上一行延续过来的
+    踏板，本行左端不重复写 Ped.。
+    """
+    y = bass_bot + 20.0
+    ty = bass_bot + 34.0
+    down_x: float | None = left_x if carry_open else None
+    for x, action in marks:
+        if action == "down":
+            if down_x is not None:
+                _pedal_close(pen, down_x, x - 6.0, y, ty)
+            pen.text(x, ty, "Ped.", cls="ped", anchor="start", size=13, role="pedal")
+            down_x = x + 27.0
+        elif action == "up":
+            if down_x is None:
+                pen.text(x, ty, "*", cls="ped", anchor="middle", size=16, role="pedal")
+            else:
+                _pedal_close(pen, down_x, x, y, ty)
+                down_x = None
+        elif action == "change":
+            if down_x is not None:
+                # 星号会落在 x-14+8 = x-6，正好给 x+4 的 Ped. 让出位置
+                _pedal_close(pen, down_x, x - 14.0, y, ty)
+            pen.text(x + 4.0, ty, "Ped.", cls="ped", anchor="start",
+                     size=13, role="pedal")
+            down_x = x + 31.0
+    if down_x is not None:
+        # 延续到行末：只画横线，不写星号（还没抬起）
+        pen.path(f"M {down_x:.1f} {y:.1f} L {right_x:.1f} {y:.1f}",
+                 w=1.3, role="pedal")
+    return down_x is not None
 
 
 def _mark_side(pa: "Pos", pb: "Pos", prefer_above: bool,

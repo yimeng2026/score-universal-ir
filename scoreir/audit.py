@@ -47,6 +47,9 @@ CODES: dict[str, str] = {
     "system_crowded": WARN,             # 系统内音高跨度过大
     "ledger_excess": WARN,              # 同一列加线过多
     "page_bottom_empty": WARN,          # 页底留白过多，最后一行白排
+    "pedal_overlaps_staff": SERIOUS,    # 踏板线画进谱表里了
+    "pedal_outside_system": WARN,       # 踏板记号落在任何一行的版面之外
+    "ornament_overlaps_notehead": SERIOUS,  # 装饰音符号压住它所装饰的音符
 }
 
 NS = "{http://www.w3.org/2000/svg}"
@@ -232,10 +235,14 @@ def parse_svg(text: str) -> Doc:
 
     for o in root.iter():
         tag = o.tag.replace(NS, "")
+        # 渲染器给踏板 / 装饰音打了显式 data-role。形状分类在这里靠不住：
+        # 踏板线是长横线（会被数成第六根谱表线），颤音波浪线是 Q 路径
+        # （会被当成圆滑线去判「扎进符头」）。显式标记优先于几何猜测。
+        forced = o.get("data-role") or ""
         if tag == "ellipse":
             cx, cy = _num(o.get("cx")), _num(o.get("cy"))
             rx, ry = _num(o.get("rx")), _num(o.get("ry"))
-            role = "notehead" if rx >= 5.0 else "dot"
+            role = forced or ("notehead" if rx >= 5.0 else "dot")
             raw.append(Obj(role, cx - rx, cy - ry, cx + rx, cy + ry, stroke_w=_num(o.get("stroke-width"))))
         elif tag == "line":
             x1, y1 = _num(o.get("x1")), _num(o.get("y1"))
@@ -253,12 +260,13 @@ def parse_svg(text: str) -> Doc:
                 role = "stem"
             else:
                 role = "hline"
-            raw.append(Obj(role, min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), stroke_w=w))
+            raw.append(Obj(forced or role, min(x1, x2), min(y1, y2),
+                           max(x1, x2), max(y1, y2), stroke_w=w))
         elif tag == "text":
             x0, y0, x1, y1, s, _size = _text_box(o, sizes)
             cls = o.get("class", "meta")
             role = "barnum" if cls == "mnum" else ("glyph" if cls == "mus" else "label")
-            raw.append(Obj(role, x0, y0, x1, y1, text=s))
+            raw.append(Obj(forced or role, x0, y0, x1, y1, text=s))
         elif tag == "path":
             d = o.get("d", "")
             cmds = _path_points(d)
@@ -278,6 +286,7 @@ def parse_svg(text: str) -> Doc:
                 role = "flag"                       # 符尾，跨度只有十几像素
             else:
                 role = "shape"
+            role = forced or role
             box = Obj(role, min(p[0] for p in pts), min(p[1] for p in pts),
                       max(p[0] for p in pts), max(p[1] for p in pts),
                       stroke_w=_num(o.get("stroke-width")))
@@ -554,6 +563,55 @@ def _page_bottom(doc: Doc, limit: float = 0.16) -> list[dict]:
     return []
 
 
+def _pedal_geometry(doc: Doc) -> list[dict]:
+    """踏板记号必须在低音谱表**下方**，且落在某一行的版面里。
+
+    这是新功能自己的判定器：踏板线画对了没人夸，画进谱表、画到页外却会让
+    演奏者以为那是一条谱线。data-role 让它不会被当成谱表线，但也就没人管它
+    在哪了 —— 这条把「在哪」补上。
+    """
+    out: list[dict] = []
+    pedals = [o for o in doc.objs if o.role == "pedal"]
+    if not pedals:
+        return out
+    staff = [o for o in doc.objs if o.role == "staff"]
+    for p in pedals:
+        for s in staff:
+            # 谱表线是零高度的 line，用矩形相交（要求正面积）永远判不出来。
+            # 要判的是「踏板的纵向范围跨过了这条谱线的 y」+ 横向有重叠。
+            if (p.x0 <= s.x1 and s.x0 <= p.x1
+                    and p.y0 <= s.cy <= p.y1):
+                out.append(_defect("pedal_overlaps_staff", SERIOUS, (p.cx, p.cy),
+                                   "踏板记号跨过谱表线，跑进谱表里了"))
+                break
+    if doc.systems:
+        for p in pedals:
+            if not any(s.top - 90 <= p.cy <= s.bot + 90 for s in doc.systems):
+                out.append(_defect("pedal_outside_system", WARN, (p.cx, p.cy),
+                                   "踏板记号落在所有系统的版面之外"))
+    return out
+
+
+def _ornament_geometry(doc: Doc) -> list[dict]:
+    """装饰音符号不许压住它要装饰的那个符头。
+
+    倚音小符头是 gracenote 角色，本来就该紧挨主音，不参与这条判定；
+    这里只管 tr / 波音 / 回音这些画在符头上方的符号。
+    """
+    out: list[dict] = []
+    heads = doc.role("notehead")
+    for o in doc.objs:
+        if o.role != "ornament":
+            continue
+        for n in heads:
+            box = _inter(o, n)
+            if box and (box[2] - box[0]) * (box[3] - box[1]) > 3.0:
+                out.append(_defect("ornament_overlaps_notehead", SERIOUS,
+                                   (n.cx, n.cy), "装饰音符号与符头相交"))
+                break
+    return out
+
+
 def _sagitta(pts: list[tuple[float, float]]) -> float:
     """拱高：弧线相对两端连线的最大偏移。
 
@@ -583,6 +641,8 @@ def audit(text_or_doc: str | Doc, *, barnum_gap: float = 3.0) -> dict:
     defects += _system_spread(doc)
     defects += _system_ink_gap(doc)
     defects += _page_bottom(doc)
+    defects += _pedal_geometry(doc)
+    defects += _ornament_geometry(doc)
 
     serious = sum(1 for d in defects if d["severity"] == SERIOUS)
     warn = len(defects) - serious

@@ -271,6 +271,16 @@
       "file": "piano/etude-ostinato.txt",
       "source": "原创结构示例：固定节奏型练习曲",
       "license": "CC0"
+    },
+    {
+      "file": "piano/pedal-nocturne.txt",
+      "source": "原创机制示例：浪漫特性小品，踏板按乐句换 + 倚音/颤音/回音/波音",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/baroque-ornaments.txt",
+      "source": "原创机制示例：巴洛克装饰音小品，禁止踏板、限制装饰音种类",
+      "license": "CC0"
     }
   ]
 }

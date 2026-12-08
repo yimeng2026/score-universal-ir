@@ -154,6 +154,18 @@ FIXTURES: dict[str, str] = {
     "ledger_excess": grand(100) + head(300, 380),
     # 页底 90% 是空白
     "page_bottom_empty": staff(100),
+    # 踏板线画进谱表：data-role 不会被形状分类成第六条谱线，但仍要判它在哪
+    "pedal_overlaps_staff": staff(100) +
+        '<path d="M 100 110 L 300 118 L 300 124" data-role="pedal" '
+        'fill="none" stroke="#111827"/>',
+    # 踏板记号掉到所有系统版面之外
+    "pedal_outside_system": grand(100) +
+        '<path d="M 100 1900 L 300 1900" data-role="pedal" '
+        'fill="none" stroke="#111827"/>',
+    # 装饰音符号压住它所装饰的符头
+    "ornament_overlaps_notehead": head(100, 100) +
+        '<path d="M 90 95 L 110 105" data-role="ornament" '
+        'fill="none" stroke="#111827"/>',
 }
 
 

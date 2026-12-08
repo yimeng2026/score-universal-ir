@@ -29,6 +29,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import pedal_ornament as po
+
 SERIOUS = "serious"
 WARN = "warn"
 WEIGHT = {SERIOUS: 10, WARN: 1}
@@ -47,6 +49,13 @@ CODES: dict[str, str] = {
     "dynamic_repeat": WARN,          # 连续两次写同样的力度
     "phrase_missing": WARN,          # 段落结束处没有换气点
     "cross_relation": WARN,          # 两声部对同一个音级给了两个答案（E♮ 与 E♯ 同时响）
+    "pedal_invalid": SERIOUS,        # 未知的踏板动作（down / up / change 之外）
+    "pedal_unmatched": SERIOUS,      # 抬踏板 / 换踏板时并没有踩着
+    "pedal_dangling": SERIOUS,       # 全曲结束踏板还踩着，演奏者不知道何时松
+    "pedal_repeat": WARN,            # 连着两次踩下，中间没有抬起
+    "ornament_unknown": SERIOUS,     # 未知装饰音 / 倚音缺音高 / 写了不该有的音高
+    "ornament_on_rest": SERIOUS,     # 装饰音挂在休止上，没有可依附的主音
+    "grace_same_pitch": WARN,        # 倚音与主音同名，没有产生新的音级
 }
 
 _FALSE = {"0", "false", "no", "off", "none", "-"}
@@ -469,7 +478,71 @@ def _cross_relation(score: Score) -> list[dict]:
     return out
 
 
-CHECKS = (_tie, _slur, _hairpins, _dynamics, _phrases, _cross_relation)
+_PEDAL_SEVERITY = {
+    po.CODE_PEDAL_INVALID: SERIOUS,
+    po.CODE_PEDAL_UNMATCHED: SERIOUS,
+    po.CODE_PEDAL_DANGLING: SERIOUS,
+    po.CODE_PEDAL_REPEAT: WARN,
+    po.CODE_ORNAMENT_UNKNOWN: SERIOUS,
+    po.CODE_ORNAMENT_ON_REST: SERIOUS,
+    po.CODE_GRACE_SAME_PITCH: WARN,
+}
+
+
+def _pedal_ornament(score: Score) -> list[dict]:
+    """踏板是**整曲一条时间线**，装饰音依附单个音符。
+
+    踏板不分声部：写在 rh 还是 lh 上都作用于同一架钢琴，所以要把所有声部里带
+    `ped=` 的事件按 (小节, 声部内时刻) 排成一条线，再判配对。分声部各自判会
+    得到「左手从没踩过、右手从没抬过」这种假缺陷。
+
+    「用了就得对，没用不扣分」：谱面一个 `ped=` 都没写时这条判据静默跳过，
+    这样新加的尺子不会把四部已交付的旧作品一夜之间全判红。
+    """
+    out: list[dict] = []
+    marks: list[tuple[int, float, str, Event, str]] = []
+    for voice, evs in score.voices.items():
+        t = 0.0
+        for e in evs:
+            raw_ped, raw_orn = e.keys.get("ped"), e.keys.get("orn")
+            for code, detail in po.validate_event(e.pitches, raw_ped, raw_orn):
+                out.append(_defect(code, _PEDAL_SEVERITY[code], str(e), detail, e.measure))
+            action, _err = po.parse_pedal(raw_ped)
+            if action:
+                marks.append((e.measure, t, voice, e, action))
+            t += float(e.dur)
+
+    marks.sort(key=lambda m: (m[0], m[1], m[2]))
+    down: Event | None = None
+    for measure, _t, _voice, e, action in marks:
+        if action == "down":
+            if down is not None:
+                out.append(_defect("pedal_repeat", WARN, str(e),
+                                   f"第 {down.measure + 1} 小节踩下后没有抬起，"
+                                   "这里又踩了一次", measure))
+            down = e
+        elif action == "up":
+            if down is None:
+                out.append(_defect("pedal_unmatched", SERIOUS, str(e),
+                                   "抬踏板时并没有踩着", measure))
+            else:
+                down = None
+        elif action == "change":
+            if down is None:
+                out.append(_defect("pedal_unmatched", SERIOUS, str(e),
+                                   "换踏板（抬 + 立即踩）时并没有踩着", measure))
+            else:
+                down = None
+            down = e                     # 同一点立刻重踩
+    if down is not None:
+        out.append(_defect("pedal_dangling", SERIOUS, str(down),
+                           f"第 {down.measure + 1} 小节踩下后全曲再没抬起",
+                           down.measure))
+    return out
+
+
+CHECKS = (_tie, _slur, _hairpins, _dynamics, _phrases, _cross_relation,
+          _pedal_ornament)
 
 
 def audit(text_or_score: str | Score) -> dict:

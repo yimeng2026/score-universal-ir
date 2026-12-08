@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Sequence
 
-from . import audit_sem, forms, motifs
+from . import audit_sem, forms, motifs, pedal_ornament as po
 
 HARD = "hard"
 WARN = "warn"
@@ -130,7 +130,7 @@ def _defect(code: str, level: str, where: str, detail: str,
 # ---------------------------------------------------------------- 判据实现
 
 def _semantic(ctx: Context) -> list[dict]:
-    """复用 audit_sem 的 12 条；cross_relation 交给单独判据，避免重复记账。"""
+    """复用 audit_sem 的 19 条；cross_relation 交给单独判据，避免重复记账。"""
     cfg = ctx.spec.checks["semantic"]
     disabled = set(cfg.get("disabled", ()))
     rep = audit_sem.audit(ctx.score)
@@ -444,6 +444,96 @@ INFERRED_ALWAYS: frozenset[str] = frozenset({
     "semantic", "scale_in_range", "voices_match", "cross_relation",
 })
 
+def _pedal_phrase(ctx: Context) -> list[dict]:
+    """踏板按乐句换，不跨段落边界。
+
+    **只在谱面真的写了 `ped=` 时才判**。四部已交付的旧作品一个踏板记号都没有，
+    如果「没有踏板」也算缺陷，等于拿新尺子把旧谱全判红 —— 那不是完善机制，
+    是判据算错对象。这里管的是「用了就得用对」：踩下与抬起必须落在同一段内，
+    且全曲至少换一次（一直踩到底不叫踏板法，叫没写）。
+    """
+    marks: list[tuple[int, float, str]] = []
+    for voice, evs in ctx.score.voices.items():
+        t = 0.0
+        for e in evs:
+            action, _err = po.parse_pedal(e.keys.get("ped"))
+            if action:
+                marks.append((e.measure, t, action))
+            t += float(e.dur)
+    if not marks:
+        # 「没用不扣分」是默认；只有档位显式写了 require 才要求踏板存在。
+        # 这是新增档位自己的选择，四部旧作品用的 nocturne 档不带这个参数。
+        if ctx.spec.checks.get("pedal_phrase", {}).get("require"):
+            return [_defect("pedal_phrase", HARD, "全曲",
+                            f"{ctx.spec.name} 要求写出踏板换句", None)]
+        return []
+    marks.sort(key=lambda m: (m[0], m[1]))
+    sections = ctx.sections or [(p.label, p.start, p.end) for p in ctx.plan]
+
+    def sec(bar: int) -> int:
+        for i, (_name, a, b) in enumerate(sections):
+            if a <= bar <= b:
+                return i
+        return -1
+
+    out: list[dict] = []
+    down: int | None = None
+    changes = 0
+    for bar, _t, action in marks:
+        if action == "down":
+            down = bar
+        elif action in ("up", "change"):
+            changes += 1
+            if down is not None and sections and sec(down) != sec(bar):
+                out.append(_defect(
+                    "pedal_phrase", HARD, f"m{bar + 1}",
+                    f"第 {down + 1} 小节踩下的踏板跨过段落边界，直到第 {bar + 1} "
+                    "小节才抬起/换踏板；踏板要跟着乐句换", bar))
+            down = bar if action == "change" else None
+    if changes == 0:
+        out.append(_defect("pedal_phrase", HARD, "全曲",
+                           "写了踏板却一次都没有抬起或换踏板", marks[0][0]))
+    return out
+
+
+def _ornament_style(ctx: Context) -> list[dict]:
+    """装饰音种类符合体裁；同样只在谱面真的用了装饰音时才判。
+
+    巴洛克小品禁止踏板、只允许倚音/颤音/波音/回音，并要求至少两种；
+    浪漫小品可以加琶音。两档篇幅、编制、蓝图全同，靠这条判据分开。
+    """
+    cfg = ctx.spec.checks.get("ornament_style", {})
+    allowed = tuple(cfg.get("allowed", ()))
+    disallow_pedal = bool(cfg.get("disallow_pedal", False))
+    min_kinds = int(cfg.get("min_kinds", 0) or 0)
+    used: list[tuple[str, audit_sem.Event]] = []
+    pedal_bars: list[int] = []
+    for _voice, evs in ctx.score.voices.items():
+        for e in evs:
+            if e.keys.get("ped"):
+                pedal_bars.append(e.measure + 1)
+            orns, _errs = po.parse_ornaments(e.keys.get("orn"))
+            for o in orns:
+                used.append((o.kind, e))
+    if not used and not pedal_bars:
+        return []
+    out: list[dict] = []
+    for kind, e in used:
+        if kind not in allowed:
+            out.append(_defect("ornament_style", HARD, str(e),
+                               f"{ctx.spec.name} 不允许装饰音「{kind}」", e.measure))
+    if disallow_pedal and pedal_bars:
+        out.append(_defect("ornament_style", HARD, f"m{pedal_bars[0]}",
+                           f"{ctx.spec.name} 不写踏板（羽管键琴没有踏板）",
+                           pedal_bars[0] - 1))
+    kinds = {k for k, _e in used}
+    if min_kinds and len(kinds) < min_kinds:
+        out.append(_defect("ornament_style", HARD, "全曲",
+                           f"只用了 {len(kinds)} 种装饰音，本档位要求至少 {min_kinds} 种",
+                           used[0][1].measure if used else None))
+    return out
+
+
 CHECKS: dict[str, Callable[[Context], list[dict]]] = {
     "semantic": _semantic,
     "scale_in_range": _scale_in_range,
@@ -461,6 +551,8 @@ CHECKS: dict[str, Callable[[Context], list[dict]]] = {
     "cross_relation": _cross_relation,
     "register_range": _register_range,
     "cadence": _cadence,
+    "pedal_phrase": _pedal_phrase,
+    "ornament_style": _ornament_style,
 }
 
 

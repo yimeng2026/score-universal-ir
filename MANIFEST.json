@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -398,7 +398,7 @@
     "F_form_specs": {
       "goal": "不同篇幅 / 内容 / 风格 / 种类的乐谱各有各的结构蓝图与判据，而不是拿夜曲的一把尺子量全世界",
       "implementation": "scoreir/forms.py",
-      "key": "四维词表（Scale / Genre / Style / Medium）+ 12 个曲类档位。每个 FormSpec 自带段落蓝图（按权重可缩放到任意总小节数）、篇幅区间、声部编制，以及**默认全关**的 16 条结构判据 —— 档位必须逐条显式启用，不写 checks 就不会被旧尺子偷偷量。",
+      "key": "四维词表（Scale / Genre / Style / Medium）+ 14 个曲类档位。每个 FormSpec 自带段落蓝图（按权重可缩放到任意总小节数）、篇幅区间、声部编制，以及**默认全关**的 18 条结构判据 —— 档位必须逐条显式启用，不写 checks 就不会被旧尺子偷偷量。",
       "blueprint": "蓝图是配方不是描述：sections(total_bars) 用最大余数法把总长摊到各段，总和精确。nocturne-long 对《长庚》212 小节、nocturne-medium 对《夜航》92 小节逐段精确还原，旧谱一个字都不用改。",
       "resolution": "显式 # form-spec 优先；写错档位直接报错、不静默降级。未声明时从谱面事实推断档位，但推断只给通用判据与提示（advisory），不核对蓝图、不判缺陷 —— 推断不是审判。",
       "commands": [
@@ -415,6 +415,16 @@
         "structure"
       ],
       "evidence": "三首示例（二部创意曲 24 小节 / 十二小节布鲁斯 / 固定音型练习曲 16 小节）各自显式声明档位，结构审计 0 硬 0 警；把夜曲尺子硬套回去，三首全部报错。"
+    },
+    "G_pedal_ornament": {
+      "goal": "踏板与装饰音：不占拍的记号也要跨字面 / 语义 / 渲染 / 结构四层一致，且各自有判定器",
+      "implementation": "scoreir/pedal_ornament.py",
+      "contract": "一份词表三层共用：ped=down/up/change；orn=grace:P5 / app:P5 / trill / mordent / mordent-lower / turn / arpeggio。挂在已有事件行上，不新增行类型、不占拍，engine 往返逐字不变。",
+      "pedal": "整曲一条时间线，不分声部（右手踩、左手抬是同一个踏板）。渲染画 Ped. ───── * 于低音谱表下方，change 是同点断口，跨系统时上一行只画横线、下一行左端接着画。",
+      "ornament": "倚音是主音左侧的小符头（短倚音带斜线），tr / 波音 / 回音画在符头上方；所有新墨迹打 data-role，避免长横线被数成谱表线、Q 波浪线被当成圆滑线。",
+      "checks": "新增语义 7 条 + 几何 3 条 + 结构 2 条，逐条有能触发它的样本。修掉一个真洞：谱表线是零高度 line，用要求正面积的矩形相交判「踏板穿过谱线」永远返回 None。",
+      "used_not_required": "「用了就得对，没用不扣分」：四部旧作品一个踏板记号都没有，新判据静默跳过；只有显式声明 romantic-miniature（必须写踏板）与 baroque-miniature（禁止踏板、限种类、至少两种）才反过来要求。两首 16 小节示例篇幅/编制/蓝图全同，互换档位各报一条硬缺陷。",
+      "evidence": "pedal-nocturne.txt / baroque-ornaments.txt 各 1 页 A4，编译往返、语义、结构、几何全部零缺陷；december-rain-v4 的 PDF 被 WPS 阅读器独占，已改用 december-rain-v4-engraved/ 新路径重渲染三页，交付不再被锁阻塞。"
     }
   },
   "directory": {
@@ -445,8 +455,11 @@
     "scoreir/toolserver.py": "B：17 个 function-calling 工具与改谱闭环",
     "compositions/december_rain_v4.py": "示范曲第四稿：77 小节三段式 + 引子 + 发展段 + 加厚再现，三页 A4",
     "scoreir/forms.py": "F：四维曲类档位（12 档）、可缩放段落蓝图、判据默认全关",
-    "scoreir/structure.py": "F：按档位编排的 16 条结构判据（含推断 advisory 与显式豁免）",
-    "compositions/three_forms.py": "三首结构示例：二部创意曲 / 十二小节布鲁斯 / 固定音型练习曲"
+    "scoreir/structure.py": "F：按档位编排的 18 条结构判据（含推断 advisory 与显式豁免）",
+    "compositions/three_forms.py": "三首结构示例：二部创意曲 / 十二小节布鲁斯 / 固定音型练习曲",
+    "scoreir/pedal_ornament.py": "G：踏板与装饰音的字面契约（词表与解析，三层共用）",
+    "compositions/pedal_ornament_demo.py": "两首机制示例：浪漫踏板小品 / 巴洛克装饰音小品",
+    "examples/rendered_scores/december-rain-v4-engraved/": "v4 三页 A4 重渲染：绕开被独占锁的旧 PDF，三件套一致"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -465,6 +478,7 @@
     "python -m scoreir.cli theory-rules corpus/scores/sargam/aroha.txt --system sargam",
     "python -m scoreir.cli forms",
     "python -m scoreir.cli structure corpus/scores/piano/invention-c.txt",
+    "python compositions/pedal_ornament_demo.py",
     "python compositions/december_rain_v3.py"
   ],
   "externalCorpusSources": [
@@ -503,7 +517,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（472 项，约 45 s）",
+      "tests": "unittest discover -s tests 必须 OK（495 项，约 41 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -511,10 +525,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 54,
+    "scores": 56,
     "systems": 11,
-    "trainingSamples": 255,
-    "vocabTokens": 661,
+    "trainingSamples": 263,
+    "vocabTokens": 679,
     "tasks": [
       "compile",
       "decompile",
@@ -523,7 +537,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "54 份谱料为评测集与接口契约，不是训练规模；54 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "56 份谱料为评测集与接口契约，不是训练规模；56 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
-  "compositions": 10
+  "compositions": 12
 }

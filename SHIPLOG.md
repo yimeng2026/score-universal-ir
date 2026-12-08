@@ -8,6 +8,28 @@
 
 ---
 
+## 2026-12-08 21:59 · v3.1.0：踏板与装饰音 —— 不占拍的记号也要跨层一致、也要有判定器
+37 文件 · 495 项测试通过
+
+- 新增 scoreir/pedal_ornament.py：一份字面契约三层共用。ped=down/up/change（change 是同点抬+踩的半踏板换）；orn=grace:P5 / app:P5 / trill / mordent / mordent-lower / turn / arpeggio。全部挂在已有事件行上，不新增行类型、不占拍，engine 往返逐字不变。
+- 踏板是整曲一条时间线，不分声部：右手踩、左手抬是同一个踏板，分声部配对会报两条假缺陷。渲染画标准 Ped. ───── * 于低音谱表下方，跨系统时上一行只画横线、下一行左端接着画；星号留在断口右侧不与直角叠成一团。倚音是主音左侧带斜线的小符头，tr/波音/回音画在符头上方。
+- 新增判据 12 条，逐条有能触发它的样本：语义 7 条（踏板配对/悬空/重复/非法动作 + 装饰音未知/挂休止/倚音同名）、几何 3 条（踏板进谱表/掉出版面/装饰音压符头）、结构 2 条（踏板按乐句换不跨段、装饰音种类符合体裁）。所有新墨迹打 data-role：踏板线形状上是长横线，Q 波浪线形状上是圆滑线，按形状猜会把两者数错。
+- 挖出一个真洞：谱表线是零高度 line，用要求正面积的矩形相交判「踏板穿过谱表」永远返回 None —— 判据一次都没判过。改为判踏板墨迹的纵向范围是否跨过这根谱线的 y。
+- 「用了就得对，没用不扣分」：四部旧作品一个踏板记号都没有，新判据静默跳过。新增 romantic-miniature（必须写踏板、允许琶音）与 baroque-miniature（禁止踏板、限种类、至少两种）两个档位；两首 16 小节示例篇幅/编制/蓝图全同，只有风格与判据集不同，各自声明全零缺陷，互换档位各报一条硬缺陷。顺带修掉推断缺陷：两小节探针曾因『篇幅+rh,lh』凑够分数被判成十二小节布鲁斯，现在 <4 小节一律退回 generic。
+- PDF 锁不再阻塞交付：december-rain-v4.pdf 被 WPS PDF 阅读器独占，重命名与覆盖都失败。改用 december-rain-v4-engraved/ 新路径重渲染三页 PDF+PNG+SVG，三件套一致，交付不再等用户关程序。
+- README 新增 C⁷ 章；MANIFEST 3.1.0（21 子系统 / 12 部作品）。测试 472→495；语料 54→56 份 / 263 样本 / 679 token。
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-08 21:19 · v3.0.0：曲类档位与结构审计 —— 不同篇幅 / 内容 / 风格 / 种类各有一套结构与尺子
 35 文件 · 472 项测试通过
 

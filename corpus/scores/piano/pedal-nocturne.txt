@@ -1,0 +1,135 @@
+# title: 踏板与装饰音（浪漫特性小品）
+# key: C Major
+# time: 4/4
+# tempo: Andante  ♩=72
+# voices: rh,lh
+# form-spec: romantic-miniature
+# form: A(4)-A'(4)-B(4)-Coda(4)
+# style: romantic
+# medium: grand-staff
+# voice: rh
+C5 d=1/4 ped=down orn=grace:D5
+E5 d=1/4
+G5 d=1/4
+E5 d=1/4
+|
+D5 d=1/4
+F5 d=1/4
+A5 d=1/4
+F5 d=1/4 ped=up
+|
+E5 d=1/4 ped=down
+G5 d=1/4
+B5 d=1/4 ped=change orn=trill
+G5 d=1/4
+|
+C5 d=1/4
+G5 d=1/4
+E5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+C5 d=1/4 ped=down orn=turn
+E5 d=1/4
+G5 d=1/4
+C6 d=1/4
+|
+B5 d=1/4
+G5 d=1/4
+E5 d=1/4
+G5 d=1/4 ped=up
+|
+A5 d=1/4 ped=down
+F5 d=1/4
+D5 d=1/4 orn=mordent
+F5 d=1/4
+|
+G5 d=1/4
+E5 d=1/4
+D5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+E5 d=1/4 ped=down orn=app:D5
+G5 d=1/4
+C6 d=1/4
+G5 d=1/4
+|
+F5 d=1/4
+A5 d=1/4
+D6 d=1/4
+A5 d=1/4 ped=up
+|
+G5 d=1/4 ped=down
+B5 d=1/4
+D6 d=1/4 orn=trill
+B5 d=1/4
+|
+C6 d=1/4
+G5 d=1/4
+E5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+G5 d=1/4 ped=down orn=grace:B4
+E5 d=1/4
+C5 d=1/4
+E5 d=1/4
+|
+A5 d=1/4
+F5 d=1/4
+D5 d=1/4
+F5 d=1/4 ped=up
+|
+B5 d=1/4 ped=down
+G5 d=1/4
+F5 d=1/4 orn=turn
+G5 d=1/4
+|
+C5 d=1/4
+E5 d=1/4
+G5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+# voice: lh
+C3 d=1/2
+G3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+E3 d=1/2
+G3 d=1/2
+|
+C3 d=1
+|
+C3 d=1/2
+G3 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+C3 d=1
+|
+C3 d=1/2
+G3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+G2 d=1/2
+D3 d=1/2
+|
+C3 d=1
+|
+E3 d=1/2
+C3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+G2 d=1/2
+B2 d=1/2
+|
+C3 d=1
+|

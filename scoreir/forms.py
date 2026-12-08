@@ -78,6 +78,8 @@ CHECK_CODES: tuple[str, ...] = (
     "cross_relation",      # 交叉关系（爵士 / 五声 / 中古调式关闭）
     "register_range",      # 音域符合编制
     "cadence",             # 段落末尾落主和弦
+    "pedal_phrase",        # 踏板按乐句换、不跨段落边界（只在写了踏板时判）
+    "ornament_style",      # 装饰音种类符合体裁；用了就得对，没用不扣分
 )
 
 
@@ -237,6 +239,10 @@ NOCTURNE_LONG = FormSpec(
         single_climax={"level": "hard", "window": (0.55, 0.72), "max_events": 4},
         tonal_arc="warn", motif_coverage={"level": "hard", "min": 0.90},
         cross_relation="hard", register_range={"level": "warn", "lo": 28, "hi": 96},
+        pedal_phrase="hard",
+        ornament_style={"level": "hard", "allowed": (
+            "grace", "app", "trill", "tr", "mordent", "mordent-lower",
+            "turn", "arpeggio")},
     ),
     description="《长庚》212 小节的配方：十六段、调性弧、唯一顶点落在 66%。",
     note="单顶点只对「一条旋律线拱起来」的主题性长篇成立；赋格与布鲁斯不适用。",
@@ -259,6 +265,10 @@ NOCTURNE_MEDIUM = FormSpec(
         single_climax={"level": "hard", "window": (0.55, 0.72), "max_events": 4},
         motif_coverage={"level": "hard", "min": 0.90},
         cross_relation="hard", register_range={"level": "warn", "lo": 28, "hi": 96},
+        pedal_phrase="hard",
+        ornament_style={"level": "hard", "allowed": (
+            "grace", "app", "trill", "tr", "mordent", "mordent-lower",
+            "turn", "arpeggio")},
     ),
     description="《夜航》92 小节的配方；同档位也覆盖 50 / 77 小节的《琉璃夜》《十二月的雨》。",
     note="未声明 form-spec 的旧谱靠自动推断落到这一档，只跑通用判据，不核对蓝图。",
@@ -283,6 +293,9 @@ INVENTION = FormSpec(
         theme_entries={"level": "hard", "min": 2, "answer_interval": 7},
         tonal_arc="warn", cadence="warn", cross_relation="hard",
         register_range={"level": "warn", "lo": 40, "hi": 84},
+        ornament_style={"level": "hard", "allowed": (
+            "grace", "app", "trill", "tr", "mordent", "mordent-lower", "turn"),
+            "disallow_pedal": True},
     ),
     description="主题在主调、答题在属调，间插段用模进，密接和应收束。",
     note="**不开 single_climax、不开 motif_coverage**：对位曲靠主题进入次数成结构，"
@@ -445,6 +458,51 @@ SUITE = FormSpec(
          "这是「判据算错对象」在宏观层面的同一条防线。",
 )
 
+ROMANTIC_MINIATURE = FormSpec(
+    key="romantic-miniature", name="浪漫特性小品（踏板）",
+    scale="miniature", genre="character-piece", style="romantic", medium="grand-staff",
+    time="4/4",
+    blueprint=_bp(
+        ("A", 4, "statement", "tonic"),
+        ("A'", 4, "variation", "tonic"),
+        ("B", 4, "statement", "relative"),
+        ("Coda", 4, "coda", "tonic"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        pedal_phrase={"level": "hard", "require": True},
+        ornament_style={"level": "hard", "allowed": (
+            "grace", "app", "trill", "tr", "mordent", "mordent-lower",
+            "turn", "arpeggio")},
+        cadence="warn", cross_relation="hard",
+    ),
+    description="十六小节：踏板按乐句换，装饰音用浪漫派写法（倚音 / 颤音 / 回音）。",
+    note="**不开 single_climax / motif_coverage / density**：十六小节的小品不承诺单一顶点。"
+         "踏板与装饰音都是「用了就得对、没用不扣分」，新尺子绝不把四部旧作品判红。",
+)
+
+BAROQUE_MINIATURE = FormSpec(
+    key="baroque-miniature", name="巴洛克装饰音小品",
+    scale="miniature", genre="invention", style="baroque", medium="grand-staff",
+    time="4/4",
+    blueprint=_bp(
+        ("A", 4, "statement", "tonic"),
+        ("A'", 4, "variation", "dominant"),
+        ("B", 4, "episode", ""),
+        ("Coda", 4, "coda", "tonic"),
+    ),
+    checks=_checks(
+        semantic="hard", scale_in_range="hard", blueprint="hard", voices_match="hard",
+        ornament_style={"level": "hard", "allowed": (
+            "grace", "app", "trill", "tr", "mordent", "mordent-lower", "turn"),
+            "disallow_pedal": True, "min_kinds": 2},
+        cadence="warn", cross_relation="hard",
+    ),
+    description="同样十六小节，同样有装饰音，但**禁止踏板**、限制种类并要求至少两种。",
+    note="与 romantic-miniature 篇幅 / 编制 / 蓝图全同，只有风格与判据集不同 —— "
+         "「不同风格不同尺子」必须能跑成断言，不能只是文档里的一句话。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -458,7 +516,8 @@ GENERIC = FormSpec(
 
 ALL: tuple[FormSpec, ...] = (
     NOCTURNE_LONG, NOCTURNE_MEDIUM, INVENTION, FUGUE, VARIATION,
-    ETUDE_FIGURE, BLUES_12, CHORALE, PLAINCHANT, QUPAI, SUITE, GENERIC,
+    ETUDE_FIGURE, BLUES_12, CHORALE, PLAINCHANT, QUPAI, SUITE,
+    ROMANTIC_MINIATURE, BAROQUE_MINIATURE, GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
 
@@ -502,6 +561,13 @@ def infer(*, headers: Mapping[str, str] | None = None,
     import re
     labels = re.findall(r"([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff']*)\s*\(", form)
     reasons: list[str] = []
+    # 三小节以内的片段没有足够事实判断体裁：光凭「小节数落在 1–16」+「rh,lh」
+    # 就能凑够分数，把两小节探针判成十二小节布鲁斯。片段就是片段，退回 generic。
+    if bars is not None and bars < 4:
+        return Resolution(GENERIC, False, (
+            f"只有 {bars} 小节，篇幅不足以推断曲类档位",
+            "退回 generic：短片段不套用任何体裁阈值",
+        ))
 
     scored: list[tuple[int, FormSpec]] = []
     for spec in ALL:
