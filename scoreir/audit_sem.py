@@ -29,7 +29,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import pedal_ornament as po
+from . import crossstaff, pedal_ornament as po
 
 SERIOUS = "serious"
 WARN = "warn"
@@ -56,6 +56,9 @@ CODES: dict[str, str] = {
     "ornament_unknown": SERIOUS,     # 未知装饰音 / 倚音缺音高 / 写了不该有的音高
     "ornament_on_rest": SERIOUS,     # 装饰音挂在休止上，没有可依附的主音
     "grace_same_pitch": WARN,        # 倚音与主音同名，没有产生新的音级
+    "staff_invalid": SERIOUS,        # staff= 写了 treble / bass 之外的值
+    "crossstaff_redundant": WARN,    # staff= 指向本行谱表，跨了个寂寞
+    "crossstaff_excess": SERIOUS,    # 跨过去要挂更多加线：越跨越远
 }
 
 _FALSE = {"0", "false", "no", "off", "none", "-"}
@@ -541,8 +544,62 @@ def _pedal_ornament(score: Score) -> list[dict]:
     return out
 
 
+def _step_of(pitch: str) -> int:
+    """音名 → 音级（八度 * 7 + 字母序），只用于比较"离谱表多远"。"""
+    m = _PITCH.match(str(pitch))
+    if not m:
+        return 0
+    return int(m.group(3)) * 7 + crossstaff.LETTER_STEP.get(m.group(1), 0)
+
+
+def _cross_staff(score: Score) -> list[dict]:
+    """跨谱表：**跨得对不对**，只判已经写了 `staff=` 的事件。
+
+    这里的判据只有一条是真正的音乐判断：**跨过去要挂的加线不能比留在本行更多**。
+    跨谱表的唯一理由是「那个音在本行离得太远」，如果跨过去反而更远，这一跨就是
+    把音符推到了更难读的地方 —— 钢琴上一个音写在哪儿是能算出来的，不需要审美。
+
+    其余两条是「写了但没意义」：`staff=` 的值不合法（渲染器会静默忽略），
+    以及 `staff=` 指向的正是本行谱表（跨了个寂寞）。后一条降为警告 ——
+    它不影响读谱，只说明写谱的人以为自己在做一件没做的事。
+
+    「用了才判」同样适用：没写 `staff=` 的谱一个都不进这条判据，
+    四部已交付的旧作品因此不会因为新增了跨谱表能力而被重判。
+    """
+    out: list[dict] = []
+    order = list(score.voices)
+    for voice, evs in score.voices.items():
+        home = crossstaff.voice_clef(voice, order)
+        for e in evs:
+            raw = e.keys.get("staff")
+            if raw is None or not str(raw).strip():
+                continue
+            target, err = crossstaff.parse_staff(raw)
+            if err:
+                out.append(_defect("staff_invalid", SERIOUS, str(e), err, e.measure))
+                continue
+            if target == home:
+                out.append(_defect(
+                    "crossstaff_redundant", WARN, str(e),
+                    f"{voice} 本来就写在 {home} 谱表上，staff={target} 没有产生跨谱表",
+                    e.measure))
+                continue
+            if not e.pitches:
+                # 休止符跨谱表是纯排版手段（把休止让给另一只手），没有加线可算
+                continue
+            steps = [_step_of(p) for p in e.pitches]
+            need_target = max(crossstaff.ledger_count(s, target) for s in steps)
+            need_home = max(crossstaff.ledger_count(s, home) for s in steps)
+            if need_target > need_home:
+                out.append(_defect(
+                    "crossstaff_excess", SERIOUS, str(e),
+                    f"跨到 {target} 谱表要挂 {need_target} 根加线，留在 {home} 只要 "
+                    f"{need_home} 根 —— 越跨越远", e.measure))
+    return out
+
+
 CHECKS = (_tie, _slur, _hairpins, _dynamics, _phrases, _cross_relation,
-          _pedal_ornament)
+          _pedal_ornament, _cross_staff)
 
 
 def audit(text_or_score: str | Score) -> dict:

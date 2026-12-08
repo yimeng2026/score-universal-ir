@@ -166,6 +166,10 @@ FIXTURES: dict[str, str] = {
     "ornament_overlaps_notehead": head(100, 100) +
         '<path d="M 90 95 L 110 105" data-role="ornament" '
         'fill="none" stroke="#111827"/>',
+    # 跨谱表的音落在目标谱表之外，却没有一根加线托着它：
+    # 这是"换了谱表但忘了换加线基准"的病征，符头会孤零零悬在两片谱表之间
+    "crossstaff_ledger_missing": grand(100) +
+        '<ellipse cx="300" cy="76" rx="6.8" ry="4.62" fill="#111827" data-cross="1"/>',
 }
 
 

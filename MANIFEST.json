@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -425,6 +425,17 @@
       "checks": "新增语义 7 条 + 几何 3 条 + 结构 2 条，逐条有能触发它的样本。修掉一个真洞：谱表线是零高度 line，用要求正面积的矩形相交判「踏板穿过谱线」永远返回 None。",
       "used_not_required": "「用了就得对，没用不扣分」：四部旧作品一个踏板记号都没有，新判据静默跳过；只有显式声明 romantic-miniature（必须写踏板）与 baroque-miniature（禁止踏板、限种类、至少两种）才反过来要求。两首 16 小节示例篇幅/编制/蓝图全同，互换档位各报一条硬缺陷。",
       "evidence": "pedal-nocturne.txt / baroque-ornaments.txt 各 1 页 A4，编译往返、语义、结构、几何全部零缺陷；december-rain-v4 的 PDF 被 WPS 阅读器独占，已改用 december-rain-v4-engraved/ 新路径重渲染三页，交付不再被锁阻塞。"
+    },
+    "H_cross_staff": {
+      "goal": "跨谱表记谱：一个音画在另一片谱表上时，加线 / 符干 / 符杠 / 弧线四处必须同时换，且跨得对不对要有判定器",
+      "implementation": "scoreir/crossstaff.py",
+      "contract": "只认 treble / bass：`staff=treble` 让左手和弦写进高音谱表，`staff=bass` 让右手旋律下探低音谱表。**显式写，不自动推断** —— 自动按「哪边加线少」重排会让四部已交付的旧谱一夜换版面，而演奏者读的是写出来的谱。不写就是声部本行，旧谱逐字不变。",
+      "one_definition": "声部→谱表的映射与加线数公式只有一份（crossstaff.py），渲染与审计共用：渲染画几根加线，审计就数几根。三处各写一套就会出现「字面认 A、渲染认 B、判据认 C」。",
+      "render": "换谱表要同时改四件事：加线基准（否则音悬在两片谱表之间）、符干方向（指回本行，左手写在高音谱表符干朝下）、符杠分组（按实际谱表分组，符杠跨不过 78px 的间隙）、弧线朝向（跟着实际所在谱表朝外）。",
+      "checks": "语义 3 条（staff_invalid / crossstaff_redundant / crossstaff_excess）+ 几何 1 条（crossstaff_ledger_missing）。crossstaff_excess 是唯一的音乐判断且可算：同一个音在两片谱表各要挂几根加线。",
+      "evidence": "cross-staff.txt（《交错》16 小节）三种情形齐全：常规 / 左手升进高音谱表 / 双手交叉右手下探，兼带踏板与装饰音；编译往返、语义、结构、几何全零缺陷。写谱脚本内置生成时自检，跨过去更费加线就直接报错退出。",
+      "no_regression": "未写 staff= 的谱面输出与改动前逐字节相同（对比 glazed-night / pedal-nocturne / baroque-ornaments 三份已入库 SVG，差异只有 v3.1.0 新增的 .ped 样式行）。",
+      "docs": "docs/PEDAL_ORNAMENT_RULES.md（踏板与装饰音 12 条判据）；README C⁷ / C⁸ 两章。"
     }
   },
   "directory": {
@@ -437,7 +448,7 @@
     "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）",
     "examples/": "5 种谱式样例 bundle 与实测 PNG/SVG 渲染图（含三首结构示例各 1 页 A4）",
     "tests/": "渲染器、AI 拦截器与真实语料回归测试",
-    "docs/": "架构与改进方案",
+    "docs/": "架构与改进方案；docs/PEDAL_ORNAMENT_RULES.md 为踏板与装饰音判定规则全文",
     "corpus/sources.json": "每份谱料的来源与许可登记（批量入库前的过滤依据）",
     "corpus/expand.py": "批量写入新谱料并同步登记许可",
     "compositions/": "创作脚本：把明确的音乐决定（调性/曲式/和声/织体）展开为谱面文本",
@@ -517,7 +528,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（495 项，约 41 s）",
+      "tests": "unittest discover -s tests 必须 OK（513 项，约 47 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -525,10 +536,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 56,
+    "scores": 57,
     "systems": 11,
-    "trainingSamples": 263,
-    "vocabTokens": 679,
+    "trainingSamples": 267,
+    "vocabTokens": 685,
     "tasks": [
       "compile",
       "decompile",
@@ -537,7 +548,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "56 份谱料为评测集与接口契约，不是训练规模；56 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "57 份谱料为评测集与接口契约，不是训练规模；57 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
   "compositions": 12
 }

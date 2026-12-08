@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2480" height="3508" viewBox="0 0 2480 3508">
-  <metadata><scoreir version="2.0.0" rule="piano" sha256="b54a2edfed1a1a272b5b410bf404391ad2aea131226943e853bf0adf5bb04c1e"/></metadata>
+  <metadata><scoreir version="2.0.0" rule="piano" sha256="402a8b3fdbf8dbe3909669743698721a4aad66be64ff06741d8c1e4e9af9b07a"/></metadata>
   <rect width="100%" height="100%" fill="#FFFFFF"/>
   <style>
     text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif; }
@@ -10,6 +10,7 @@
     .mus { font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; fill: #111827; }
     .tsig { font-size: 26px; font-weight: 700; fill: #111827; }
     .dyn { font-size: 19px; font-weight: 700; font-style: italic; fill: #111827; font-family: "Times New Roman", serif; }
+    .ped { font-size: 13px; font-style: italic; fill: #111827; font-family: "Times New Roman", serif; }
     .tempo { font-size: 15px; font-style: italic; fill: #111827; font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif; }
     .foot { font-size: 13px; fill: #4B5563; }
     .composer { font-size: 15px; fill: #4B5563; text-anchor: end; }
@@ -901,6 +902,7 @@
 <line x1="2081.5" y1="3010.6" x2="2081.5" y2="3058.6" stroke="#1F2937" stroke-width="1.4" stroke-linecap="butt"/>
 <line x1="2081.5" y1="3136.6" x2="2081.5" y2="3184.6" stroke="#1F2937" stroke-width="1.4" stroke-linecap="butt"/>
 <ellipse cx="1330.4" cy="3010.6" rx="6.6" ry="4.55" fill="none" stroke="#111827" stroke-width="1.3" transform="rotate(-18.0 1330.4 3010.6)"/>
+<text x="1786.7" y="3025.8" class="mus" font-size="26.0" text-anchor="middle">♮</text>
 <ellipse cx="1804.4" cy="3016.6" rx="6.8" ry="4.62" fill="#111827" stroke="#111827" stroke-width="1.3" transform="rotate(-18.0 1804.4 3016.6)"/>
 <line x1="1323.6" y1="3010.6" x2="1323.6" y2="3050.6" stroke="#111827" stroke-width="1.7" stroke-linecap="butt"/>
 <line x1="1797.6" y1="3016.6" x2="1797.6" y2="3056.6" stroke="#111827" stroke-width="1.7" stroke-linecap="butt"/>

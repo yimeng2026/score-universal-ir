@@ -17,10 +17,9 @@ from html import escape as html_escape
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from . import expression, pedal_ornament as po, spacing
+from . import crossstaff, expression, pedal_ornament as po, spacing
+from .crossstaff import BOTTOM_STEP, LETTER_STEP
 from .visual_spec import UnifiedScoreStyle
-
-LETTER_STEP = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
 ACC_GLYPH = {"#": "\u266f", "b": "\u266d", "": "\u266e"}
 SHARP_ORDER = ["F", "C", "G", "D", "A", "E", "B"]
 FLAT_ORDER = ["B", "E", "A", "D", "G", "C", "F"]
@@ -68,6 +67,7 @@ class PEvent:
     expr: List[str] = field(default_factory=list)   # slur:open / tie / hairpin:cresc …
     pedal: str = ""                                 # down / up / change；整曲一条时间线
     ornaments: Tuple["po.Ornament", ...] = ()      # 依附本事件的装饰音
+    staff: str = ""                                 # "" = 本行谱表；treble / bass = 跨谱表
 
 
 @dataclass(frozen=True)
@@ -80,6 +80,7 @@ class Pos:
     y_bot: float
     up: bool
     staff_bot: float = 0.0
+    staff: str = ""      # 实际画在哪片谱表上（跨谱表时与本行不同）
 
 
 @dataclass
@@ -242,11 +243,12 @@ def build_pscore(bundle: Any) -> PScore:
             on = 0.0
         pedal, _bad_pedal = po.parse_pedal(a.get("ped"))
         ornaments, _bad_orn = po.parse_ornaments(a.get("orn"))
+        staff, _bad_staff = crossstaff.parse_staff(a.get("staff"))
         ev = PEvent(onset=on, dur=dur, notes=notes, rest=rest,
                     dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
                     text=str(a.get("text") or ""),
                     expr=expression.tokens(a),
-                    pedal=pedal, ornaments=tuple(ornaments))
+                    pedal=pedal, ornaments=tuple(ornaments), staff=staff)
         bars[-1].append(ev)
         onsets[voice] = on + dur
 
@@ -310,12 +312,16 @@ class _Pen:
             f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
             f'text-anchor="{anchor}"{r}>{html_escape(s)}</text>')
 
-    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role=""):
+    def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role="",
+                cross=False):
         fill = self.ink if filled else "none"
         r = self._role(role)
+        # data-cross 是给跨谱表用的显式标记：符头画在另一片谱表上时，几何审计
+        # 需要知道「这个符头是本行越位过来的」，否则会把它的加线缺失算到别人头上。
+        c = ' data-cross="1"' if cross else ""
         self.parts.append(
             f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx}" ry="{ry}" fill="{fill}" '
-            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}/>')
+            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}{c}/>')
 
     def path(self, d, w=1.6, color=None, fill="none", role=""):
         r = self._role(role)
@@ -356,14 +362,14 @@ def _flags(dur: float) -> int:
     return 3
 
 
-def _draw_notehead(pen: _Pen, x: float, y: float, dur: float):
+def _draw_notehead(pen: _Pen, x: float, y: float, dur: float, cross: bool = False):
     # 空心符头（二分/全音符）略小于实心——这本身就是刻谱惯例（全音符比二分小一号），
     # 顺带让三度叠置的两圈描边之间留出头发丝缝：擦边相交会连成一串“糖葫芦”。
     hollow = dur >= 2.0
     pen.ellipse(x, y,
                 6.6 if hollow else 6.8,
                 4.55 if hollow else 4.62,
-                filled=not hollow, stroke=1.3)
+                filled=not hollow, stroke=1.3, cross=cross)
 
 
 HEAD_W = 13.7  # 一个符头的字宽：错位列之间挪动的距离（= 2 * rx + 0.1，正好让符干落在列缝里）
@@ -554,6 +560,30 @@ def _beam_groups(events: List["PEvent"]) -> Dict[int, int]:
     return groups
 
 
+def _beam_groups_by_staff(events: List["PEvent"], clef: str) -> Dict[int, int]:
+    """按「实际画在哪片谱表」分组符杠，返回 原下标 -> 组号。
+
+    同一拍的八个八分音符里若有一个被 `staff=` 跨到另一片谱表，它必须自己成组
+    （或与同样跨过去的音成组）：符杠是一根直线，跨不过 78px 的谱表间隙，
+    硬连会画出一条横在两个谱表之间的假谱线。没有跨谱表时结果与 `_beam_groups` 完全相同。
+    """
+    buckets: Dict[str, List[int]] = {}
+    for i, ev in enumerate(events):
+        buckets.setdefault(ev.staff or clef, []).append(i)
+    if len(buckets) == 1:
+        return _beam_groups(events)
+
+    out: Dict[int, int] = {}
+    gid = 0
+    for key in sorted(buckets):
+        idxs = buckets[key]
+        sub = _beam_groups([events[i] for i in idxs])
+        for j, g in sub.items():
+            out[idxs[j]] = g + gid
+        gid += (max(sub.values()) + 1) if sub else 0
+    return out
+
+
 def _draw_brace(pen: _Pen, x: float, top: float, bottom: float):
     mid = (top + bottom) / 2
     d = (f"M {x:.1f} {top:.1f} C {x - 9:.1f} {top + 10:.1f}, {x - 9:.1f} {mid - 12:.1f}, {x + 3:.1f} {mid:.1f} "
@@ -721,9 +751,11 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             if mi >= n_measures:
                 continue
             for voice, evs in score.measures[mi].voices.items():
-                if _voice_clef(voice, score.voice_order) != "treble":
-                    continue
+                vclef = _voice_clef(voice, score.voice_order)
                 for e in evs:
+                    # 跨谱表写进高音谱表的音同样会顶到小节号，必须一并量进来
+                    if (e.staff or vclef) != "treble":
+                        continue
                     for n in e.notes:
                         if n.step is not None:
                             hi = max(hi, (n.step - 30) * (lg / 2))
@@ -792,9 +824,10 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
             if meas.number > 1:
                 row_top = -1e9
                 for _v, _evs in meas.voices.items():
-                    if _voice_clef(_v, score.voice_order) != "treble":
-                        continue
+                    _vclef = _voice_clef(_v, score.voice_order)
                     for _e in _evs:
+                        if (_e.staff or _vclef) != "treble":
+                            continue
                         for _n in _e.notes:
                             if _n.step is not None:
                                 row_top = max(row_top, (_n.step - 30) * (lg / 2))
@@ -826,14 +859,21 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
 
             for voice, events in meas.voices.items():
                 clef = _voice_clef(voice, score.voice_order)
-                bot = treble_bot if clef == "treble" else bass_bot
-                bottom_step = 30 if clef == "treble" else 18
                 acc_state: Dict[Tuple[str, int], str] = {}
-                beams = _beam_groups(events)
+                # 符杠只在同一片谱表内成组。跨谱表的音若与本行的音连成一条符杠，
+                # 符杠会横穿两片谱表之间 78px 的空隙，看着像凭空多出来一根谱线。
+                beams = _beam_groups_by_staff(events, clef)
                 placed: List[Tuple[int, float, bool, float, float]] = []
 
                 for i, ev in enumerate(events):
                     cx = _x_of(ev.onset)
+                    # 跨谱表：本事件按 `staff=` 指定的谱表排版；其余照旧用本行谱表。
+                    # 逐事件取 bot / bottom_step，加线、附点、装饰音就都跟着走 ——
+                    # 只要有一处忘了换，跨过去的音就会按本行的加线高度画。
+                    target = ev.staff or clef
+                    cross = target != clef
+                    bot = treble_bot if target == "treble" else bass_bot
+                    bottom_step = BOTTOM_STEP[target]
                     if ev.rest:
                         pen.glyph(cx + 8, bot - 2 * lg + 8, _rest_glyph(ev.dur), size=27)
                         continue
@@ -841,9 +881,9 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                         continue
 
                     steps = [n.step for n in ev.notes]
-                    # 符干方向由"离中线最远的那个音"决定（和弦也用这条规则）
+                    # 符干方向：跨谱表时指回本行（归属暗示），否则按"离中线最远的音"判
                     mid = bottom_step + 4
-                    up = (max(steps) - mid) <= (mid - min(steps))
+                    up = crossstaff.stem_up_for(steps, clef, target, mid)
 
                     # 符头列位：二度/同度错开一列，三度及以上同列
                     offsets = _chord_offsets(steps, up)
@@ -868,7 +908,8 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
 
                     for n, dx in zip(ev.notes, offsets):
                         _draw_ledger(pen, cx + dx, n.step, bottom_step, bot, lg)
-                        _draw_notehead(pen, cx + dx, _y_of(n.step, bottom_step, bot, lg), ev.dur)
+                        _draw_notehead(pen, cx + dx, _y_of(n.step, bottom_step, bot, lg),
+                                       ev.dur, cross=cross)
                     ref_step = max(steps) if up else min(steps)
                     if _is_dotted(ev.dur):
                         dot_y = _y_of(ref_step, bottom_step, bot, lg)
@@ -941,7 +982,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                 # 记下每个音的落点：圆滑线/连音线/发卡线要跨小节甚至跨系统
                 for (i, cx, up, y_top, y_bot, dur) in placed:
                     sys_pos[(voice, (m_idxs[mi], i))] = Pos(
-                        sys_idx, cx, y_top, y_bot, up, bot)
+                        sys_idx, cx, y_top, y_bot, up, bot, target)
 
         sys_pos_all.update(sys_pos)
         sys_bounds[sys_idx] = (left_col, left_col + span, bass_bot)
@@ -1213,7 +1254,9 @@ def _draw_expression(pen: _Pen, score: PScore,
             # 谱表高度，否则后半句会按前一行的 y 画到页面外
             base = bounds.get(pa.sys, (0.0, 0.0, pa.staff_bot))
             off = pa.staff_bot - base[2]
-            above = _mark_side(pa, pb, prefer_above)
+            # 跨谱表的音：弧线跟着**它实际所在的谱表**朝外，而不是跟着声部的本行。
+            # 左手写进高音谱表却仍把弧线画在下方，弧会落进两片谱表之间的空隙。
+            above = _mark_side(pa, pb, pa.staff != "bass" if pa.staff else prefer_above)
             for seg in _segments(pa, pb, bounds):
                 sys_idx, xa, xb, t0, t1 = seg
                 if abs(xb - xa) < 6:
@@ -1499,15 +1542,12 @@ def _y_of(step: int, bottom_step: int, bottom_y: float, lg: float) -> float:
 
 
 def _voice_clef(voice: str, order: List[str]) -> str:
-    v = str(voice or "").lower()
-    if v in ("rh", "right", "treble", "s", "soprano", "1", "r"):
-        return "treble"
-    if v in ("lh", "left", "bass", "a", "b", "2", "l"):
-        return "bass"
-    try:
-        return "treble" if order.index(voice) == 0 else "bass"
-    except ValueError:
-        return "treble"
+    """声部默认谱表。**定义只有一份**（crossstaff.voice_clef），这里只是转调。
+
+    渲染与语义审计必须认同一个映射：如果渲染认为 `lh` 写低音谱表、审计认为它
+    本来就该在高音谱表，那么每个跨谱表音都会被判成「没跨」，或者反过来。
+    """
+    return crossstaff.voice_clef(voice, order)
 
 
 def _key_altered(fifths: int, letter: str) -> str:

@@ -1,0 +1,126 @@
+# title: 交错（双手越位）
+# key: C Major
+# time: 4/4
+# tempo: Andante  ♩=76
+# voices: rh,lh
+# form-spec: romantic-miniature
+# form: A(4)-A'(4)-B(4)-Coda(4)
+# style: romantic
+# medium: grand-staff
+# voice: rh
+C5 d=1/4 ped=down orn=grace:D5
+E5 d=1/4
+G5 d=1/4
+E5 d=1/4
+|
+D5 d=1/4
+F5 d=1/4
+A5 d=1/4
+F5 d=1/4
+|
+E5 d=1/4
+G5 d=1/4
+C6 d=1/4 orn=trill
+G5 d=1/4
+|
+C5 d=1/4
+G5 d=1/4
+E5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+G5 d=1/4 ped=down
+A5 d=1/4
+B5 d=1/4
+A5 d=1/4
+|
+A5 d=1/4
+C6 d=1/4 orn=turn
+A5 d=1/4
+G5 d=1/4
+|
+G5 d=1/4
+B5 d=1/4
+D6 d=1/4
+B5 d=1/4
+|
+C6 d=1/4
+G5 d=1/4
+E5 d=1/4
+C5 d=1/4 ped=up phrase=true
+|
+A3 d=1/4 staff=bass ped=down
+G3 d=1/4 staff=bass
+F3 d=1/4 staff=bass
+E3 d=1/4 staff=bass
+|
+F3 d=1/4 staff=bass
+E3 d=1/4 staff=bass
+D3 d=1/4 staff=bass
+C3 d=1/4 staff=bass
+|
+D3 d=1/4 staff=bass
+E3 d=1/4 staff=bass
+F3 d=1/4 staff=bass
+G3 d=1/4 staff=bass
+|
+C3 d=1/2 staff=bass
+E3 d=1/4 staff=bass
+G3 d=1/4 staff=bass ped=up phrase=true
+|
+C5 d=1/4 ped=down
+E5 d=1/4
+G5 d=1/4
+C6 d=1/4
+|
+B5 d=1/2
+G5 d=1/4 orn=mordent
+E5 d=1/4
+|
+A5 d=1/4
+F5 d=1/4
+D5 d=1/4
+F5 d=1/4
+|
+C5 d=1/2 orn=grace:B4
+E5 d=1/4
+G5 d=1/4 ped=up phrase=true
+|
+# voice: lh
+C3 d=1/2
+G3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+E3 d=1/2
+G3 d=1/2
+|
+C3 d=1
+|
+E4+G4+C5 d=1 staff=treble
+|
+F4+A4+C5 d=1 staff=treble
+|
+E4+G4+B4 d=1 staff=treble
+|
+C4+E4+G4 d=1 staff=treble
+|
+E4+G4+C5 d=1 staff=treble
+|
+C4+E4+G4 d=1 staff=treble
+|
+D4+F4+A4 d=1 staff=treble
+|
+C4+E4+G4 d=1 staff=treble
+|
+C3 d=1/2
+G3 d=1/2
+|
+E3 d=1/2
+G3 d=1/2
+|
+F2 d=1/2
+C3 d=1/2
+|
+C3 d=1
+|

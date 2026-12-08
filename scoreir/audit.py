@@ -50,6 +50,7 @@ CODES: dict[str, str] = {
     "pedal_overlaps_staff": SERIOUS,    # 踏板线画进谱表里了
     "pedal_outside_system": WARN,       # 踏板记号落在任何一行的版面之外
     "ornament_overlaps_notehead": SERIOUS,  # 装饰音符号压住它所装饰的音符
+    "crossstaff_ledger_missing": SERIOUS,  # 跨谱表的音跑到另一片谱表外却没画加线
 }
 
 NS = "{http://www.w3.org/2000/svg}"
@@ -65,6 +66,7 @@ class Obj:
     y1: float
     text: str = ""
     stroke_w: float = 0.0
+    cross: bool = False     # 跨谱表符头：渲染器打的 data-cross 标记
 
     @property
     def cx(self) -> float:
@@ -243,7 +245,9 @@ def parse_svg(text: str) -> Doc:
             cx, cy = _num(o.get("cx")), _num(o.get("cy"))
             rx, ry = _num(o.get("rx")), _num(o.get("ry"))
             role = forced or ("notehead" if rx >= 5.0 else "dot")
-            raw.append(Obj(role, cx - rx, cy - ry, cx + rx, cy + ry, stroke_w=_num(o.get("stroke-width"))))
+            raw.append(Obj(role, cx - rx, cy - ry, cx + rx, cy + ry,
+                           stroke_w=_num(o.get("stroke-width")),
+                           cross=o.get("data-cross") == "1"))
         elif tag == "line":
             x1, y1 = _num(o.get("x1")), _num(o.get("y1"))
             x2, y2 = _num(o.get("x2")), _num(o.get("y2"))
@@ -612,6 +616,38 @@ def _ornament_geometry(doc: Doc) -> list[dict]:
     return out
 
 
+def _crossstaff_geometry(doc: Doc) -> list[dict]:
+    """跨谱表的音跑到目标谱表之外时，**必须挂着加线**。
+
+    这是新功能自己的判定器。跨谱表最容易出的错不是「画歪了」——是渲染器换谱表时
+    漏换了一处加线基准：符头挪到高音谱表上，加线仍按低音谱表的高度画，于是音符
+    悬在两片谱表之间，既没有线也没有归属。人眼在一整页里看不出来，只有数坐标才行。
+
+    判据：符头在目标谱表的五线之外 → 同一横坐标附近必须有一根加线落在它旁边
+    （最近的加线离符头不超过一个音级）。谱表之内的跨谱表音不需要加线，跳过。
+    """
+    out: list[dict] = []
+    heads = [o for o in doc.objs if o.role == "notehead" and o.cross]
+    if not heads:
+        return out
+    ledgers = [o for o in doc.objs if o.role == "ledger"]
+    for n in heads:
+        if not doc.systems:
+            break
+        owner = min(doc.systems, key=lambda s: abs(n.cy - (s.top + s.bot) / 2.0))
+        # 谱表正下方的那一个「间」不需要加线（第一根加线在线位 step-2 上）。
+        # 用「离谱表多少个音级」判，而不是用「在不在五条线之间」判 ——
+        # 后者会把整个间都算成谱表外，报出一堆不存在的缺线。
+        if owner.ledger_steps(n.cy) <= 0:
+            continue
+        near = [lg for lg in ledgers
+                if abs(lg.cx - n.cx) <= 60 and abs(lg.cy - n.cy) <= 13]
+        if not near:
+            out.append(_defect("crossstaff_ledger_missing", SERIOUS, (n.cx, n.cy),
+                               "跨谱表的音落在目标谱表之外，却没有加线支撑"))
+    return out
+
+
 def _sagitta(pts: list[tuple[float, float]]) -> float:
     """拱高：弧线相对两端连线的最大偏移。
 
@@ -643,6 +679,7 @@ def audit(text_or_doc: str | Doc, *, barnum_gap: float = 3.0) -> dict:
     defects += _page_bottom(doc)
     defects += _pedal_geometry(doc)
     defects += _ornament_geometry(doc)
+    defects += _crossstaff_geometry(doc)
 
     serious = sum(1 for d in defects if d["severity"] == SERIOUS)
     warn = len(defects) - serious

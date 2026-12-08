@@ -1,0 +1,4803 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "piano",
+  "createdAt": "2026-12-08T14:17:31+00:00",
+  "rule": {
+    "id": "piano",
+    "version": "1.0.0",
+    "displayName": "钢琴大谱表（双声部 + 和弦）",
+    "family": "pitch",
+    "nodeType": "note",
+    "strategy": "regex",
+    "description": "五线谱的音名+八度体系，扩展两件事：用 + 表示纵向和弦，用 # voice: 段标记分右手/左手声部。渲染走大谱表后端。",
+    "render": {
+      "rendererKind": "grand",
+      "badgeLabel": "PIANO · 大谱表",
+      "requiredHeaderFields": [
+        "title",
+        "composer",
+        "key",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "noteName",
+        "octave",
+        "duration",
+        "voice"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "uri": "corpus/scores/piano/cross-staff.txt",
+      "mediaType": "text/plain",
+      "sha256": "62114b58fd5633ba175550ac15278f9887f9ed50e0fa8a93e0ee663c510d1dbc",
+      "inlineText": "# title: 交错（双手越位）\n# key: C Major\n# time: 4/4\n# tempo: Andante  ♩=76\n# voices: rh,lh\n# form-spec: romantic-miniature\n# form: A(4)-A'(4)-B(4)-Coda(4)\n# style: romantic\n# medium: grand-staff\n# voice: rh\nC5 d=1/4 ped=down orn=grace:D5\nE5 d=1/4\nG5 d=1/4\nE5 d=1/4\n|\nD5 d=1/4\nF5 d=1/4\nA5 d=1/4\nF5 d=1/4\n|\nE5 d=1/4\nG5 d=1/4\nC6 d=1/4 orn=trill\nG5 d=1/4\n|\nC5 d=1/4\nG5 d=1/4\nE5 d=1/4\nC5 d=1/4 ped=up phrase=true\n|\nG5 d=1/4 ped=down\nA5 d=1/4\nB5 d=1/4\nA5 d=1/4\n|\nA5 d=1/4\nC6 d=1/4 orn=turn\nA5 d=1/4\nG5 d=1/4\n|\nG5 d=1/4\nB5 d=1/4\nD6 d=1/4\nB5 d=1/4\n|\nC6 d=1/4\nG5 d=1/4\nE5 d=1/4\nC5 d=1/4 ped=up phrase=true\n|\nA3 d=1/4 staff=bass ped=down\nG3 d=1/4 staff=bass\nF3 d=1/4 staff=bass\nE3 d=1/4 staff=bass\n|\nF3 d=1/4 staff=bass\nE3 d=1/4 staff=bass\nD3 d=1/4 staff=bass\nC3 d=1/4 staff=bass\n|\nD3 d=1/4 staff=bass\nE3 d=1/4 staff=bass\nF3 d=1/4 staff=bass\nG3 d=1/4 staff=bass\n|\nC3 d=1/2 staff=bass\nE3 d=1/4 staff=bass\nG3 d=1/4 staff=bass ped=up phrase=true\n|\nC5 d=1/4 ped=down\nE5 d=1/4\nG5 d=1/4\nC6 d=1/4\n|\nB5 d=1/2\nG5 d=1/4 orn=mordent\nE5 d=1/4\n|\nA5 d=1/4\nF5 d=1/4\nD5 d=1/4\nF5 d=1/4\n|\nC5 d=1/2 orn=grace:B4\nE5 d=1/4\nG5 d=1/4 ped=up phrase=true\n|\n# voice: lh\nC3 d=1/2\nG3 d=1/2\n|\nF2 d=1/2\nC3 d=1/2\n|\nE3 d=1/2\nG3 d=1/2\n|\nC3 d=1\n|\nE4+G4+C5 d=1 staff=treble\n|\nF4+A4+C5 d=1 staff=treble\n|\nE4+G4+B4 d=1 staff=treble\n|\nC4+E4+G4 d=1 staff=treble\n|\nE4+G4+C5 d=1 staff=treble\n|\nC4+E4+G4 d=1 staff=treble\n|\nD4+F4+A4 d=1 staff=treble\n|\nC4+E4+G4 d=1 staff=treble\n|\nC3 d=1/2\nG3 d=1/2\n|\nE3 d=1/2\nG3 d=1/2\n|\nF2 d=1/2\nC3 d=1/2\n|\nC3 d=1\n|\n"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "meta.0001",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "title",
+        "value": "交错（双手越位）"
+      },
+      "surface": "# title: 交错（双手越位）",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:1"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "key",
+        "value": "C Major"
+      },
+      "surface": "# key: C Major",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "Andante  ♩=76"
+      },
+      "surface": "# tempo: Andante  ♩=76",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voices",
+        "value": "rh,lh"
+      },
+      "surface": "# voices: rh,lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0006",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "form-spec",
+        "value": "romantic-miniature"
+      },
+      "surface": "# form-spec: romantic-miniature",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:6"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0007",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "form",
+        "value": "A(4)-A'(4)-B(4)-Coda(4)"
+      },
+      "surface": "# form: A(4)-A'(4)-B(4)-Coda(4)",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:7"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0008",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "style",
+        "value": "romantic"
+      },
+      "surface": "# style: romantic",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:8"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0009",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "medium",
+        "value": "grand-staff"
+      },
+      "surface": "# medium: grand-staff",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:9"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0010",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "rh",
+        "voice": "rh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: rh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:10"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0011",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "ped": "down",
+        "orn": "grace:D5",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "down"
+          ],
+          [
+            "orn",
+            "grace:D5"
+          ]
+        ],
+        "_line": "C5 d=1/4 ped=down orn=grace:D5",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:11"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0012",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:12"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0013",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:13"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0014",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:14"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0015",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:15"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0016",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:16"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0017",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:17"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0018",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:18"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0019",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:19"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0020",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:20"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0021",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:21"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0022",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:22"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0023",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C6",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 6,
+        "midi": 84,
+        "d": "1/4",
+        "orn": "trill",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "orn",
+            "trill"
+          ]
+        ],
+        "_line": "C6 d=1/4 orn=trill",
+        "voice": "rh"
+      },
+      "surface": "C6",
+      "anchor": {
+        "pitch": "p.84",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:23"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0024",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:24"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0025",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:25"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0026",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:26"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0027",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:27"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0028",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:28"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0029",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "ped": "up",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "up"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 ped=up phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:29"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0030",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:30"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0031",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "ped": "down",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "down"
+          ]
+        ],
+        "_line": "G5 d=1/4 ped=down",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:31"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0032",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:32"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0033",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B5",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 5,
+        "midi": 83,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B5",
+      "anchor": {
+        "pitch": "p.83",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:33"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0034",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:34"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0035",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:35"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0036",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:36"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0037",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C6",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 6,
+        "midi": 84,
+        "d": "1/4",
+        "orn": "turn",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "orn",
+            "turn"
+          ]
+        ],
+        "_line": "C6 d=1/4 orn=turn",
+        "voice": "rh"
+      },
+      "surface": "C6",
+      "anchor": {
+        "pitch": "p.84",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:37"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0038",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:38"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0039",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:39"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0040",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:40"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0041",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:41"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0042",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B5",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 5,
+        "midi": 83,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B5",
+      "anchor": {
+        "pitch": "p.83",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:42"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0043",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D6",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 6,
+        "midi": 86,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D6 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D6",
+      "anchor": {
+        "pitch": "p.86",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:43"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0044",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B5",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 5,
+        "midi": 83,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "B5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "B5",
+      "anchor": {
+        "pitch": "p.83",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:44"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0045",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:45"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0046",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C6",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 6,
+        "midi": 84,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C6 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C6",
+      "anchor": {
+        "pitch": "p.84",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:46"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0047",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:47"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0048",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:48"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0049",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "ped": "up",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "up"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "C5 d=1/4 ped=up phrase=true",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:49"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0050",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:50"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0051",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A3",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 3,
+        "midi": 57,
+        "d": "1/4",
+        "staff": "bass",
+        "ped": "down",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ],
+          [
+            "ped",
+            "down"
+          ]
+        ],
+        "_line": "A3 d=1/4 staff=bass ped=down",
+        "voice": "rh"
+      },
+      "surface": "A3",
+      "anchor": {
+        "pitch": "p.57",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:51"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0052",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "G3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:52"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0053",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "F3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:53"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0054",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "E3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:54"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0055",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:55"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0056",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "F3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:56"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0057",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "E3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:57"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0058",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "D3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:58"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0059",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "C3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:59"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0060",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:60"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0061",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D3",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 3,
+        "midi": 50,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "D3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "D3",
+      "anchor": {
+        "pitch": "p.50",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:61"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0062",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "E3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:62"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0063",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F3",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 3,
+        "midi": 53,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "F3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "F3",
+      "anchor": {
+        "pitch": "p.53",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:63"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0064",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "G3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:64"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0065",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:65"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0066",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "C3 d=1/2 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:66"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0067",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/4",
+        "staff": "bass",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ]
+        ],
+        "_line": "E3 d=1/4 staff=bass",
+        "voice": "rh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:67"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0068",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/4",
+        "staff": "bass",
+        "ped": "up",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "staff",
+            "bass"
+          ],
+          [
+            "ped",
+            "up"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "G3 d=1/4 staff=bass ped=up phrase=true",
+        "voice": "rh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:68"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0069",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:69"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0070",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/4",
+        "ped": "down",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "down"
+          ]
+        ],
+        "_line": "C5 d=1/4 ped=down",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:70"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0071",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:71"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0072",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "G5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:72"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0073",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C6",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 6,
+        "midi": 84,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "C6 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "C6",
+      "anchor": {
+        "pitch": "p.84",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:73"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0074",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:74"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0075",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "B5",
+        "_literals": {},
+        "noteName": "B",
+        "accidental": "",
+        "octave": 5,
+        "midi": 83,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "B5 d=1/2",
+        "voice": "rh"
+      },
+      "surface": "B5",
+      "anchor": {
+        "pitch": "p.83",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:75"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0076",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "orn": "mordent",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "orn",
+            "mordent"
+          ]
+        ],
+        "_line": "G5 d=1/4 orn=mordent",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:76"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0077",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:77"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0078",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:78"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0079",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "A5",
+        "_literals": {},
+        "noteName": "A",
+        "accidental": "",
+        "octave": 5,
+        "midi": 81,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "A5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "A5",
+      "anchor": {
+        "pitch": "p.81",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:79"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0080",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:80"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0081",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D5",
+        "_literals": {},
+        "noteName": "D",
+        "accidental": "",
+        "octave": 5,
+        "midi": 74,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "D5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "D5",
+      "anchor": {
+        "pitch": "p.74",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:81"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0082",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F5",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 5,
+        "midi": 77,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "F5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "F5",
+      "anchor": {
+        "pitch": "p.77",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:82"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0083",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:83"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0084",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C5",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 5,
+        "midi": 72,
+        "d": "1/2",
+        "orn": "grace:B4",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ],
+          [
+            "orn",
+            "grace:B4"
+          ]
+        ],
+        "_line": "C5 d=1/2 orn=grace:B4",
+        "voice": "rh"
+      },
+      "surface": "C5",
+      "anchor": {
+        "pitch": "p.72",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:84"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0085",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E5",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 5,
+        "midi": 76,
+        "d": "1/4",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ]
+        ],
+        "_line": "E5 d=1/4",
+        "voice": "rh"
+      },
+      "surface": "E5",
+      "anchor": {
+        "pitch": "p.76",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:85"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0086",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G5",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 5,
+        "midi": 79,
+        "d": "1/4",
+        "ped": "up",
+        "phrase": "true",
+        "_kv": [
+          [
+            "d",
+            "1/4"
+          ],
+          [
+            "ped",
+            "up"
+          ],
+          [
+            "phrase",
+            "true"
+          ]
+        ],
+        "_line": "G5 d=1/4 ped=up phrase=true",
+        "voice": "rh"
+      },
+      "surface": "G5",
+      "anchor": {
+        "pitch": "p.79",
+        "time": "t.1/4"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:86"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0087",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:87"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0088",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "voice",
+        "value": "lh",
+        "voice": "lh",
+        "_voiceMarker": true
+      },
+      "surface": "# voice: lh",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:88"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0089",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:89"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0090",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:90"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0091",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:91"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0092",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F2",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 2,
+        "midi": 41,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F2",
+      "anchor": {
+        "pitch": "p.41",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:92"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0093",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:93"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0094",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:94"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0095",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:95"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0096",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:96"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0097",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:97"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0098",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "C3 d=1",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:98"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0099",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:99"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0100",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4+G4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          64,
+          67,
+          72
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "E4+G4+C5 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "E4+G4+C5",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1",
+        "chord": "c.64-67-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:100"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0101",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:101"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0102",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F4+A4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "F",
+            "accidental": "",
+            "octave": 4,
+            "midi": 65
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 4,
+            "midi": 69
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          65,
+          69,
+          72
+        ],
+        "noteName": "F",
+        "accidental": "",
+        "octave": 4,
+        "midi": 65,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "F4+A4+C5 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "F4+A4+C5",
+      "anchor": {
+        "pitch": "p.65",
+        "time": "t.1",
+        "chord": "c.65-69-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:102"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0103",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:103"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0104",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4+G4+B4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          },
+          {
+            "noteName": "B",
+            "accidental": "",
+            "octave": 4,
+            "midi": 71
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          64,
+          67,
+          71
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "E4+G4+B4 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "E4+G4+B4",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1",
+        "chord": "c.64-67-71"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:104"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0105",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:105"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0106",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C4+E4+G4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 4,
+            "midi": 60
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          60,
+          64,
+          67
+        ],
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "C4+E4+G4 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "C4+E4+G4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1",
+        "chord": "c.60-64-67"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:106"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0107",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:107"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0108",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E4+G4+C5",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          },
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 5,
+            "midi": 72
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          64,
+          67,
+          72
+        ],
+        "noteName": "E",
+        "accidental": "",
+        "octave": 4,
+        "midi": 64,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "E4+G4+C5 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "E4+G4+C5",
+      "anchor": {
+        "pitch": "p.64",
+        "time": "t.1",
+        "chord": "c.64-67-72"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:108"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0109",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:109"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0110",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C4+E4+G4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 4,
+            "midi": 60
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          60,
+          64,
+          67
+        ],
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "C4+E4+G4 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "C4+E4+G4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1",
+        "chord": "c.60-64-67"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:110"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0111",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:111"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0112",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "D4+F4+A4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "D",
+            "accidental": "",
+            "octave": 4,
+            "midi": 62
+          },
+          {
+            "noteName": "F",
+            "accidental": "",
+            "octave": 4,
+            "midi": 65
+          },
+          {
+            "noteName": "A",
+            "accidental": "",
+            "octave": 4,
+            "midi": 69
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          62,
+          65,
+          69
+        ],
+        "noteName": "D",
+        "accidental": "",
+        "octave": 4,
+        "midi": 62,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "D4+F4+A4 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "D4+F4+A4",
+      "anchor": {
+        "pitch": "p.62",
+        "time": "t.1",
+        "chord": "c.62-65-69"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:112"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0113",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:113"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0114",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C4+E4+G4",
+        "_literals": {},
+        "_stack": true,
+        "stack": [
+          {
+            "noteName": "C",
+            "accidental": "",
+            "octave": 4,
+            "midi": 60
+          },
+          {
+            "noteName": "E",
+            "accidental": "",
+            "octave": 4,
+            "midi": 64
+          },
+          {
+            "noteName": "G",
+            "accidental": "",
+            "octave": 4,
+            "midi": 67
+          }
+        ],
+        "noteCount": 3,
+        "midiList": [
+          60,
+          64,
+          67
+        ],
+        "noteName": "C",
+        "accidental": "",
+        "octave": 4,
+        "midi": 60,
+        "d": "1",
+        "staff": "treble",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ],
+          [
+            "staff",
+            "treble"
+          ]
+        ],
+        "_line": "C4+E4+G4 d=1 staff=treble",
+        "voice": "lh"
+      },
+      "surface": "C4+E4+G4",
+      "anchor": {
+        "pitch": "p.60",
+        "time": "t.1",
+        "chord": "c.60-64-67"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:114"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0115",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:115"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0116",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:116"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0117",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:117"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0118",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:118"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0119",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "E3",
+        "_literals": {},
+        "noteName": "E",
+        "accidental": "",
+        "octave": 3,
+        "midi": 52,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "E3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "E3",
+      "anchor": {
+        "pitch": "p.52",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:119"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0120",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "G3",
+        "_literals": {},
+        "noteName": "G",
+        "accidental": "",
+        "octave": 3,
+        "midi": 55,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "G3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "G3",
+      "anchor": {
+        "pitch": "p.55",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:120"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0121",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:121"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0122",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "F2",
+        "_literals": {},
+        "noteName": "F",
+        "accidental": "",
+        "octave": 2,
+        "midi": 41,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "F2 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "F2",
+      "anchor": {
+        "pitch": "p.41",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:122"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0123",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1/2",
+        "_kv": [
+          [
+            "d",
+            "1/2"
+          ]
+        ],
+        "_line": "C3 d=1/2",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1/2"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:123"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0124",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:124"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "piano.0125",
+      "type": "note",
+      "system": "piano",
+      "analysis": {
+        "_surface": "C3",
+        "_literals": {},
+        "noteName": "C",
+        "accidental": "",
+        "octave": 3,
+        "midi": 48,
+        "d": "1",
+        "_kv": [
+          [
+            "d",
+            "1"
+          ]
+        ],
+        "_line": "C3 d=1",
+        "voice": "lh"
+      },
+      "surface": "C3",
+      "anchor": {
+        "pitch": "p.48",
+        "time": "t.1"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:125"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "piano",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "bar.0126",
+      "type": "barline",
+      "system": "meta",
+      "analysis": {
+        "kind": "barline"
+      },
+      "surface": "|",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/piano/cross-staff.txt",
+          "locator": "line:126"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    }
+  ],
+  "realizations": [],
+  "metadata": {
+    "title": "交错（双手越位）",
+    "lineCount": 126,
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "Andante  ♩=76",
+    "voices": "rh,lh",
+    "form-spec": "romantic-miniature",
+    "form": "A(4)-A'(4)-B(4)-Coda(4)",
+    "style": "romantic",
+    "medium": "grand-staff"
+  }
+}

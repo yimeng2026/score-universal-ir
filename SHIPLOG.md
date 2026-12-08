@@ -8,6 +8,29 @@
 
 ---
 
+## 2026-12-08 22:24 · v3.2.0：跨谱表记谱 + 踏板与装饰音判定规则文档
+52 文件 · 513 项测试通过
+
+- scoreir/crossstaff.py：声部→谱表与加线数公式只有一份，渲染与审计共用（三处各写一套就会出现「字面认 A、渲染认 B、判据认 C」）
+- staff=treble|bass 显式跨谱表：加线基准、符干方向（指回本行）、符杠分组（不跨 78px 间隙）、弧线朝向四处同改，漏一处谱面不报错但读不懂
+- 判据 4 条：staff_invalid / crossstaff_redundant / crossstaff_excess（跨过去要更多加线）+ 几何 crossstaff_ledger_missing；data-cross 让几何层认得出跨谱表符头
+- 《交错》16 小节：常规 / 左手升进高音谱表 / 双手交叉三种情形，兼带踏板与装饰音，三层零缺陷；写谱脚本内置「越跨越远」自检
+- docs/PEDAL_ORNAMENT_RULES.md：踏板与装饰音 12 条判据全文 + 配对状态机 + 五条原则 + 已知边界
+- 顺带重渲 night-voyage / evening-star / glazed-night：三份 SVGS 的 metadata sha 与 .ped 样式早已过期，几何未变
+- 测试 495 → 513；语料 57 份 / 267 样本 / 685 token / 57 IR
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-08 21:59 · v3.1.0：踏板与装饰音 —— 不占拍的记号也要跨层一致、也要有判定器
 37 文件 · 495 项测试通过
 

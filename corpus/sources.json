@@ -281,6 +281,11 @@
       "file": "piano/baroque-ornaments.txt",
       "source": "原创机制示例：巴洛克装饰音小品，禁止踏板、限制装饰音种类",
       "license": "CC0"
+    },
+    {
+      "file": "piano/cross-staff.txt",
+      "source": "原创机制示例：双手越位（左手升进高音谱表 / 右手下探低音谱表）",
+      "license": "CC0"
     }
   ]
 }

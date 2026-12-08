@@ -61,6 +61,12 @@ FIXTURES: dict[str, str] = {
     "ornament_unknown": score("C5 d=3/4 orn=wobble\n|\n"),
     "ornament_on_rest": score("R d=3/4 orn=trill\n|\n"),
     "grace_same_pitch": score("C5 d=3/4 orn=grace:C5\n|\n"),
+    # 跨谱表：写了不存在的谱表名（渲染器会静默忽略，只有这里能报出来）
+    "staff_invalid": score("C5 d=3/4 staff=alto\n|\n"),
+    # 声明跨谱表，但指向的正是本行谱表 —— 跨了个寂寞
+    "crossstaff_redundant": score("C5 d=3/4 staff=treble\n|\n"),
+    # 右手 C5 本来就贴着高音谱表；跨到低音谱表要挂 4 根加线，越跨越远
+    "crossstaff_excess": score("C5 d=3/4 staff=bass\n|\n"),
 }
 
 # 近似样本：写法上像有问题，实际上完全合法。判据必须**不报**。
@@ -83,6 +89,11 @@ NEAR_MISSES: dict[str, str] = {
     # change 是「抬 + 立刻踩」，本身合法，不该被当成 unmatched
     "pedal_change_is_legal": score(
         "C5 d=1/4 ped=down\nE5 d=1/4 ped=change\nG5 d=1/4 ped=up\n|\n"),
+    # 中央 C 到两片谱表的距离一样（各挂 1 根加线）：跨与不跨都合理，不该报
+    "crossstaff_middle_c_is_neutral": score("C4 d=3/4 staff=bass\n|\n"),
+    # 左手写进高音谱表：E4 在高音谱表是底线（0 根加线），本行要 2 根 —— 正是跨谱表的用途
+    "crossstaff_up_into_treble": (
+        "# key: C Major\n# time: 3/4\n# voice: lh\nE4 d=3/4 staff=treble\n|\n"),
 }
 
 
