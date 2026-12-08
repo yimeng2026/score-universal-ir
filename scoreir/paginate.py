@@ -49,6 +49,11 @@ LETTER = PageSpec("Letter", 2550, 3300, margin_x=160, margin_top=140,
 A4_LANDSCAPE = PageSpec("A4-landscape", 3508, 2480, margin_x=150, margin_top=120,
                         margin_bottom=120, header_height=180, running_header=70,
                         footer_height=80, system_gap=36)
+# 总谱用大页：四管编制的总谱有 40 行以上谱表，A4 竖排放不下 —— 真实总谱也印在
+# A3 / 11×17 上。分谱仍然用 A4（演奏者拿在谱架上）。
+SCORE_A3 = PageSpec("score-a3", 4961, 3508, margin_x=150, margin_top=110,
+                    margin_bottom=110, header_height=170, running_header=70,
+                    footer_height=70, system_gap=40)
 
 
 def get_page(name: str | None) -> PageSpec:
@@ -57,6 +62,8 @@ def get_page(name: str | None) -> PageSpec:
         return LETTER
     if key in ("a4-landscape", "landscape", "a4l"):
         return A4_LANDSCAPE
+    if key in ("score", "score-a3", "a3", "a3-landscape"):
+        return SCORE_A3
     return A4
 
 

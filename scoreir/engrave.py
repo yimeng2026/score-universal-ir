@@ -48,7 +48,22 @@ KEY_POS = {
         "sharp": [6, 3, 7, 4, 1, 5, 2],
         "flat": [2, 5, 1, 4, 0, 3, -1],
     },
+    # 中音 / 次中音谱号：位置 = 距底线的半格数。相邻两个记号满足「升号 +4、降号 +3
+    # （模 7）」，与高低音谱号同一套生成规律，只是起始字母落在哪条线上不同。
+    # 这两张表由 tests/test_engrave.py 按该规律反查校验，不靠目测。
+    "alto": {
+        "sharp": [7, 4, 8, 5, 2, 6, 3],
+        "flat": [3, 6, 2, 5, 1, 4, 0],
+    },
+    "tenor": {
+        "sharp": [2, 6, 3, 7, 4, 8, 5],
+        "flat": [5, 8, 4, 7, 3, 6, 2],
+    },
 }
+# 记谱同高音谱表、实音低八度：位置与高音谱号完全一致。
+KEY_POS["treble-8vb"] = KEY_POS["treble"]
+# 无音高打击乐不写调号。
+KEY_POS["percussion"] = {"sharp": [], "flat": []}
 
 
 MAJOR_FIFTHS = {"C": 0, "G": 1, "D": 2, "A": 3, "E": 4, "B": 5, "F#": 6, "C#": 7,
@@ -323,8 +338,8 @@ def _key_signature(pen: _Pen, x: float, clef: str, fifths: int, bottom_y: float,
         return x
     kind = "sharp" if fifths > 0 else "flat"
     order = SHARP_ORDER if fifths > 0 else FLAT_ORDER
-    positions = KEY_POS[clef][kind]
-    count = min(7, abs(fifths))
+    positions = KEY_POS.get(clef, KEY_POS["treble"])[kind]
+    count = min(len(positions), abs(fifths))      # 打击乐的位置表是空的
     for i in range(count):
         y = bottom_y - positions[i] * (lg / 2)
         dx = x + i * ACC_ADV * ACC_SIZE
@@ -348,6 +363,24 @@ def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0
         spiral_above_baseline = 21.0 * scale
         baseline = (bottom_y - 2 * lg) + spiral_above_baseline + 2.0
         pen.glyph(x, baseline, "\U0001D11E", size=size)
+    elif clef == "treble-8vb":
+        # 记谱与高音谱号相同，只在下方加一个小 8 —— 男高音与次中音移调乐器常用。
+        _draw_clef(pen, x, "treble", bottom_y, lg)
+        pen.text(x + lg * 1.1, bottom_y + lg * 1.5, "8", cls="clef8",
+                 anchor="middle", size=max(10, int(lg * 1.3)))
+    elif clef in ("alto", "tenor"):
+        # C 谱号：字形的"缺口"必须对准 C4 所在的那条线 —— 中音谱号在第三线
+        # （距底线 2 个谱间），次中音谱号在第四线（距底线 3 个谱间）。
+        # 字形视觉中心约在基线上方 0.25 字号处（与 G/F 谱号同一量级的估算），
+        # 位置由 tests/test_engrave.py 的渲染复核把关。
+        size = lg * 5.6
+        ref_y = bottom_y - (2.0 if clef == "alto" else 3.0) * lg
+        pen.glyph(x, ref_y + 0.25 * size, "\U0001D121", size=size)
+    elif clef == "percussion":
+        # 打击乐谱号不依赖字体：两根竖杠（粗 + 细）跨满五线。
+        top = bottom_y - 4 * lg
+        pen.rect(x + lg * 0.35, top, lg * 0.55, 4 * lg, fill=pen.ink, role="clef")
+        pen.rect(x + lg * 1.25, top, lg * 0.18, 4 * lg, fill=pen.ink, role="clef")
     else:
         size = lg * 7.0
         scale = size / 68.0

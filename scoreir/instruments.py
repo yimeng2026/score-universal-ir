@@ -72,11 +72,12 @@ CLEFS: tuple[str, ...] = ("treble", "bass", "alto", "tenor", "percussion", "treb
 
 # 谱号的中线音级（自然音级 = 八度 * 7 + 字母序）。渲染与审计共用这一份：
 # 「这个音在这片谱表上要挂几根加线」必须只有一套算法。
+# 底线：高音 E4=30、低音 G2=18、中音 F3=24、次中音 D3=22。
 CLEF_BOTTOM_STEP: dict[str, int] = {
     "treble": 30,      # 底线 E4
     "bass": 18,        # 底线 G2
-    "alto": 25,        # 底线 F3
-    "tenor": 23,       # 底线 D3
+    "alto": 24,        # 底线 F3（中音谱号：C4 在第三线）
+    "tenor": 22,       # 底线 D3（次中音谱号：C4 在第四线）
     "treble-8vb": 30,  # 记谱同高音谱表，实音低八度（男高音常用）
     "percussion": 30,  # 无音高打击乐：五线位置由谱面自定，只用于占位
 }

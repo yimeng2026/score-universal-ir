@@ -1,0 +1,833 @@
+"""管弦乐总谱与分谱渲染。
+
+与钢琴渲染的关系
+----------------
+图元全部来自 `engrave.py`（一份实现）；这里只做**编排**：多行谱表、乐器名与缩写、
+家族方括号、两行谱表的乐器用花括号、移调显示、分谱抽取。
+
+两件必须显式说清的事
+--------------------
+1. **谱面文本一律是实音（音乐会音高）**。移调只在显示时做：`# pitch: transposed`
+   的总谱与所有分谱按各自乐器移调显示。理由是审计：交叉关系、叠置、音域这些判据
+   都要在实音上判，若文本里混着写谱音高，同一个和声会被判成三套音。
+   代价是**写谱的人不能直接照抄分谱** —— 分谱上的音高与源文本差一个音程，
+   这是刻意的：源文本是「音乐」，分谱是「给演奏者的视图」。
+2. **不按乐器表重排声部**。总谱次序由谱面决定；次序不对由审计报出来，
+   渲染器不静默纠正（与 `staff=` 跨谱表同一条纪律：演奏者读的是写出来的谱）。
+
+分谱抽取
+--------
+`render_part_pages()` 把一件乐器单独排成一份谱：移调显示、乐器名作标题、
+没有事件的小节画全小节休止。钢琴 / 管风琴这类两行谱表的乐器保留两行。
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from html import escape as html_escape
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from . import crossstaff, expression, instruments as inst_mod, pedal_ornament as po, spacing
+from .engrave import (
+    HEAD_W,
+    _Pen,
+    _acc_left,
+    _chord_offsets,
+    _draw_brace,
+    _draw_clef,
+    _draw_flat,
+    _draw_ledger,
+    _draw_natural,
+    _draw_notehead,
+    _draw_ornaments,
+    _draw_sharp,
+    _draw_stem_flags,
+    _draw_time_sig,
+    _dur_beats,
+    _is_dotted,
+    _key_signature,
+    _parse_time,
+    _rest_glyph,
+    _y_of,
+    parse_key,
+)
+from .render_piano import PEvent, PNote, _key_altered, _note_from_analysis
+from .visual_spec import UnifiedScoreStyle
+
+LG = 12.0
+STAFF_H = 4 * LG
+ROW_GAP = 26.0          # 同一乐器的两行谱表之间
+PART_GAP = 30.0         # 相邻乐器之间
+FAMILY_GAP = 38.0       # 不同家族之间
+LABEL_W = 138.0         # 乐器名栏（要放得下全名 + 方括号）
+SYS_TOP_PAD = 58.0
+SYS_BOT_PAD = 46.0
+BARLINE_W = 1.4
+
+
+# ---------------------------------------------------------------------------
+# 模型
+# ---------------------------------------------------------------------------
+
+@dataclass
+class OPart:
+    """一件乐器的一个 part（`fl1` / `fl2` 是两个 part，同一件乐器）。"""
+
+    id: str
+    inst: Optional[inst_mod.Instrument]
+    name: str
+    abbrev: str
+    clef: str
+    staves: int = 1
+    unpitched: bool = False
+    tacet: bool = False
+    measures: List[Dict[int, List[PEvent]]] = field(default_factory=list)
+
+    @property
+    def family(self) -> str:
+        return self.inst.family if self.inst else "strings"
+
+
+@dataclass
+class OScore:
+    title: str = ""
+    composer: str = ""
+    fifths: int = 0
+    minor: bool = False
+    time_sig: str = "4/4"
+    beats: float = 4.0
+    pitch: str = "concert"          # concert | transposed（仅影响总谱显示）
+    parts: List[OPart] = field(default_factory=list)
+    n_measures: int = 0
+
+    @property
+    def transposed(self) -> bool:
+        return str(self.pitch or "").strip().lower() in ("transposed", "written")
+
+
+# ---------------------------------------------------------------------------
+# IR → OScore
+# ---------------------------------------------------------------------------
+
+def _meta_of(data: Dict[str, Any]) -> Dict[str, str]:
+    meta: Dict[str, str] = {}
+    for node in data.get("nodes", []):
+        if (node.get("type") or "") != "header":
+            continue
+        a = node.get("analysis") or {}
+        if a.get("_partScoped"):
+            continue                      # 分 part 的头不进全局
+        key = str(a.get("key") or "").strip().lower()
+        val = a.get("value")
+        if key and val is not None:
+            meta[key] = str(val).strip()
+    return meta
+
+
+def build_oscore(bundle: Any) -> OScore:
+    data = bundle.to_dict() if hasattr(bundle, "to_dict") else bundle
+    meta = _meta_of(data)
+    fifths, _mode = parse_key(meta.get("key", "C Major"))
+    beats, _n, _d = _parse_time(meta.get("time", "4/4"))
+
+    order: List[str] = list(data.get("metadata", {}).get("voiceOrder") or [])
+    headers: Dict[str, Dict[str, str]] = dict(
+        data.get("metadata", {}).get("voiceHeaders") or {})
+
+    parts: Dict[str, OPart] = {}
+    closed: Dict[str, bool] = {}
+    onsets: Dict[str, float] = {}
+    current = ""
+
+    for node in data.get("nodes", []):
+        ntype = (node.get("type") or "").lower()
+        a = node.get("analysis") or {}
+        surface = (node.get("surface") or "").strip()
+
+        if ntype == "header":
+            if a.get("_voiceMarker") and a.get("voice"):
+                current = str(a["voice"]).strip().lower()
+                if current not in order:
+                    order.append(current)
+            continue
+
+        if ntype in ("barline", "bar") or surface == "|":
+            if current and parts.get(current) and parts[current].measures:
+                closed[current] = True
+                onsets[current] = 0.0
+            continue
+
+        if not current:
+            continue
+        part = parts.get(current)
+        if part is None:
+            hdr = headers.get(current, {})
+            inst = inst_mod.resolve(current, hdr.get("instrument", ""))
+            clef = str(hdr.get("clef") or (inst.clef if inst else "treble")).strip().lower()
+            part = OPart(
+                id=current,
+                inst=inst,
+                name=str(hdr.get("name") or (inst.name if inst else current)),
+                abbrev=str(hdr.get("abbrev") or (inst.abbrev if inst else current)),
+                clef=clef,
+                staves=int(inst.staves if inst else 1),
+                unpitched=str(hdr.get("unpitched", "")).strip().lower()
+                in ("1", "true", "yes") or bool(inst and inst.unpitched),
+                tacet=str(hdr.get("tacet", "")).strip().lower() in ("1", "true", "yes"),
+            )
+            parts[current] = part
+
+        dur = _dur_beats(a.get("d", a.get("duration")))
+        rest = bool(a.get("rest")) or str(a.get("noteName", "")).lower() in ("r", "rest") \
+            or surface.upper() in ("R", "0", "REST") or ntype == "rest"
+        notes: List[PNote] = []
+        if a.get("stack"):
+            for sub in a["stack"]:
+                n = _note_from_analysis(sub)
+                if n:
+                    notes.append(n)
+        elif not rest:
+            n = _note_from_analysis(a)
+            if n:
+                notes.append(n)
+
+        # 两行谱表的乐器：`staff=treble|bass` 选第几行；单行乐器忽略
+        staff_idx = 0
+        if part.staves > 1:
+            target, _bad = crossstaff.parse_staff(a.get("staff"))
+            if target == "bass":
+                staff_idx = 1
+
+        pedal, _bp = po.parse_pedal(a.get("ped"))
+        ornaments, _bo = po.parse_ornaments(a.get("orn"))
+        ev = PEvent(onset=0.0, dur=dur, notes=notes, rest=rest,
+                    dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
+                    text=str(a.get("text") or ""),
+                    expr=expression.tokens(a),
+                    pedal=pedal, ornaments=tuple(ornaments), staff="")
+
+        if not part.measures or closed.get(current):
+            part.measures.append({})
+            closed[current] = False
+            onsets[current] = 0.0
+        on = onsets.get(current, 0.0)
+        if on > 0 and on + dur - 1e-6 > beats:
+            part.measures.append({})
+            on = 0.0
+        ev.onset = on
+        onsets[current] = on + dur
+        part.measures[-1].setdefault(staff_idx, []).append(ev)
+
+    ordered = [parts[p] for p in order if p in parts]
+    n_measures = max((len(p.measures) for p in ordered), default=0)
+    for p in ordered:
+        while len(p.measures) < n_measures:
+            p.measures.append({})
+
+    return OScore(
+        title=str(meta.get("title") or ""),
+        composer=str(meta.get("composer") or ""),
+        fifths=fifths, minor=(_mode or "").lower().startswith("min"),
+        time_sig=str(meta.get("time") or "4/4"), beats=beats,
+        pitch=str(meta.get("pitch") or "concert"),
+        parts=ordered, n_measures=n_measures,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 显示层：实音 → 写谱音
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class DNote:
+    """显示用音符：letter/octave/midi/step + 升降号（整数，可为 ±2）。"""
+
+    letter: str
+    octave: int
+    midi: int
+    step: int
+    acc: int
+
+
+def _display_notes(notes: Sequence[PNote], inst: Optional[inst_mod.Instrument],
+                   transposed: bool) -> List[DNote]:
+    out: List[DNote] = []
+    for n in notes:
+        if n.midi is None:
+            continue
+        if transposed and inst is not None and inst.transposing:
+            letter, octave, midi = inst_mod.transpose(
+                n.letter, n.octave, n.midi, -inst.semitones, -inst.steps)
+            step = inst_mod.step_of(letter, octave)
+            acc = inst_mod.accidental_for(step, midi)
+        else:
+            letter, octave, midi, step = n.letter, n.octave, n.midi, n.step
+            acc = {"#": 1, "b": -1}.get(n.acc, 0)
+        out.append(DNote(letter, octave, midi, step, acc))
+    return out
+
+
+def _draw_acc(pen: _Pen, x: float, y: float, acc: int) -> None:
+    """升降号。**重升降号按两个记号并排画** —— 字体里没有 𝄪/𝄫 的可靠字形，
+    而两个记号并排是读得懂的；这是已知取舍，不是遗漏。"""
+    if acc == 0:
+        _draw_natural(pen, x, y)
+    elif acc > 0:
+        for k in range(acc):
+            _draw_sharp(pen, x + k * 10.0, y)
+    else:
+        for k in range(-acc):
+            _draw_flat(pen, x + k * 10.0, y)
+
+
+def _acc_text(acc: int) -> str:
+    return {0: "", 1: "#", -1: "b", 2: "##", -2: "bb"}.get(acc, "")
+
+
+# ---------------------------------------------------------------------------
+# 版面
+# ---------------------------------------------------------------------------
+
+def _rows_of(score: OScore, parts: Sequence[OPart]) -> List[Tuple[OPart, int, str]]:
+    """把 part 摊成谱表行：(part, 行号, 该行谱号)。"""
+    rows: List[Tuple[OPart, int, str]] = []
+    for p in parts:
+        if p.staves <= 1:
+            rows.append((p, 0, p.clef))
+        else:
+            rows.append((p, 0, "treble"))
+            rows.append((p, 1, "bass"))
+    return rows
+
+
+def _row_layout(parts: Sequence[OPart], gap_scale: float = 1.0
+                ) -> Tuple[List[float], float]:
+    """每行谱表底线的 y（相对系统顶），以及系统总高。
+
+    `gap_scale` 只压缩**行间空隙**，不缩谱表本身 —— 谱表缩到看不清比放不下更糟。
+    """
+    row_gap = ROW_GAP * gap_scale
+    part_gap = PART_GAP * gap_scale
+    family_gap = FAMILY_GAP * gap_scale
+    ys: List[float] = []
+    y = SYS_TOP_PAD
+    prev_family = None
+    for p in parts:
+        if prev_family is not None and p.family != prev_family:
+            y += family_gap - part_gap
+        for r in range(max(1, p.staves)):
+            y += STAFF_H
+            ys.append(y)
+            if r < p.staves - 1:
+                y += row_gap
+        prev_family = p.family
+        y += part_gap
+    total = (ys[-1] + SYS_BOT_PAD) if ys else SYS_TOP_PAD + SYS_BOT_PAD
+    return ys, total
+
+
+def _fit(parts: Sequence[OPart], page: Any) -> Tuple[float, float]:
+    """找出能把这套编制放进一页的最小空隙压缩比；放不下就**报错**。
+
+    静默截断是最坏的结果：谱面下半截没了，而 PDF 看起来一切正常。
+    """
+    avail = (page.height - page.margin_top - page.header_height
+             - page.margin_bottom - page.footer_height - 20)
+    last = 0.0
+    for scale in (1.0, 0.85, 0.7, 0.55, 0.45, 0.35, 0.28):
+        _ys, total = _row_layout(parts, scale)
+        last = total
+        if total <= avail:
+            return scale, total
+    raise ValueError(
+        f"这一页放不下 {len(parts)} 个 part：压缩到极限仍需 {last:.0f}px，"
+        f"页面只给 {avail:.0f}px。请改用更大的页面（总谱建议 score-a3）"
+        f"或减少同时出现的 part。")
+
+
+def _measure_weights(score: OScore, parts: Sequence[OPart]) -> List[float]:
+    out: List[float] = []
+    for mi in range(score.n_measures):
+        spans: List[Tuple[float, float]] = []
+        for p in parts:
+            for evs in p.measures[mi].values():
+                spans.extend((e.onset, e.dur) for e in evs)
+        out.append(spacing.measure_weight(spans) if spans else 1.0)
+    return out
+
+
+def _system_plan(score: OScore, parts: Sequence[OPart]) -> List[List[int]]:
+    weights = _measure_weights(score, parts)
+    if not weights:
+        return []
+    avg = sum(weights) / len(weights)
+    budget = 4.0 * avg * 1.15
+    return spacing.plan_systems(weights, budget, min_measures=2, max_measures=6)
+
+
+def _measure_positions(parts: Sequence[OPart], mi: int, avail: float) -> Dict[float, float]:
+    spans: List[Tuple[float, float]] = []
+    for p in parts:
+        for evs in p.measures[mi].values():
+            spans.extend((e.onset, e.dur) for e in evs)
+    if not spans:
+        return {}
+    return spacing.elastic_positions(spans, max(avail, 1.0), min_gap=22.0)
+
+
+# ---------------------------------------------------------------------------
+# 画一个谱表行的内容
+# ---------------------------------------------------------------------------
+
+def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
+                    bottom_step: int, bot: float, x_of, fifths: int,
+                    transposed: bool, dyn_y: float) -> None:
+    acc_state: Dict[Tuple[str, int], int] = {}
+    beams = _beam_groups_local(events)
+    placed: List[Tuple[int, float, bool, float, float, float]] = []
+
+    for i, ev in enumerate(events):
+        cx = x_of(ev.onset)
+        if ev.rest:
+            pen.glyph(cx + 8, bot - 2 * LG + 8, _rest_glyph(ev.dur), size=27)
+            continue
+        notes = _display_notes(ev.notes, part.inst, transposed)
+        if not notes:
+            continue
+        steps = [n.step for n in notes]
+        mid = bottom_step + 4
+        up = (max(steps) - mid) <= (mid - min(steps))
+        offsets = _chord_offsets(steps, up)
+        ys = [_y_of(n.step, bottom_step, bot, LG) for n in notes]
+        y_top, y_bot = min(ys), max(ys)
+
+        acc_x = cx + min(offsets) - _acc_left()
+        for n in notes:
+            key_alter = {"#": 1, "b": -1}.get(_key_altered(fifths, n.letter), 0)
+            state = acc_state.get((n.letter, n.octave), key_alter)
+            if n.acc != state:
+                _draw_acc(pen, acc_x, _y_of(n.step, bottom_step, bot, LG), n.acc)
+                acc_state[(n.letter, n.octave)] = n.acc
+
+        for n, dx in zip(notes, offsets):
+            _draw_ledger(pen, cx + dx, n.step, bottom_step, bot, LG)
+            _draw_notehead(pen, cx + dx, _y_of(n.step, bottom_step, bot, LG), ev.dur)
+
+        ref_step = max(steps) if up else min(steps)
+        if _is_dotted(ev.dur):
+            dot_y = _y_of(ref_step, bottom_step, bot, LG)
+            if (ref_step - bottom_step) % 2 == 0:
+                dot_y -= LG / 2
+            pen.ellipse(cx + max(offsets) + 12, dot_y, 2.2, 2.2, rot=0)
+
+        placed.append((i, cx, up, y_top, y_bot, ev.dur))
+        _draw_ornaments(pen, ev, cx, ys, bottom_step, bot, LG)
+        if ev.dynamic:
+            pen.text(cx, dyn_y, ev.dynamic, cls="dyn", anchor="middle")
+        if ev.text:
+            pen.text(cx, bot - STAFF_H - 8, ev.text, cls="tempo", anchor="middle")
+
+    _draw_beams(pen, placed, beams)
+
+
+def _beam_groups_local(events: List[PEvent]) -> Dict[int, int]:
+    """同一谱表行内的符杠分组：连续 8 分及更短的音符，且拍内不跨拍。"""
+    groups: Dict[int, int] = {}
+    gid = 0
+    run: List[int] = []
+    beat_start = None
+    for i, ev in enumerate(events):
+        beamable = (not ev.rest) and ev.dur <= 1.0 + 1e-9 and ev.dur > 0
+        if beamable:
+            b = int(ev.onset // 1.0)
+            if run and b != beat_start:
+                if len(run) >= 2:
+                    for k in run:
+                        groups[k] = gid
+                    gid += 1
+                run = []
+            if not run:
+                beat_start = b
+            run.append(i)
+        else:
+            if len(run) >= 2:
+                for k in run:
+                    groups[k] = gid
+                gid += 1
+            run = []
+    if len(run) >= 2:
+        for k in run:
+            groups[k] = gid
+    return groups
+
+
+def _draw_beams(pen: _Pen, placed: List[Tuple[int, float, bool, float, float, float]],
+                beams: Dict[int, int]) -> None:
+    """成组音符：统一符干方向，符干末端落在同一条斜线上，再画符杠。"""
+    groups: Dict[int, List[Tuple[int, float, bool, float, float, float]]] = {}
+    for item in placed:
+        gid = beams.get(item[0])
+        if gid is not None:
+            groups.setdefault(gid, []).append(item)
+
+    for items in groups.values():
+        up = sum(1 for it in items if it[2]) * 2 >= len(items)
+        xs = [it[1] for it in items]
+        refs = [(it[3] if up else it[4]) for it in items]
+        ends = [(r - 40.0 if up else r + 40.0) for r in refs]
+        x0, x1 = xs[0], xs[-1]
+        slope = (ends[-1] - ends[0]) / max(1.0, (x1 - x0))
+        slope = max(-0.12, min(0.12, slope))
+        base = (ends[0] + ends[-1]) / 2.0 - slope * (x0 + x1) / 2.0
+
+        tips: List[Tuple[float, float]] = []
+        for (i, cx, _up, y_top, y_bot, dur), ref in zip(items, refs):
+            ex = cx + (6.8 if up else -6.8)
+            ey = base + slope * ex
+            if up and ey > ref - 20.0:
+                ey = ref - 20.0
+            if (not up) and ey < ref + 20.0:
+                ey = ref + 20.0
+            pen.line(ex, ref, ex, ey, 1.7, pen.ink)
+            tips.append((ex, ey))
+            if dur <= 0.25 + 1e-9:      # 十六分：多一条符杠的位置先占着
+                pass
+
+        # 主符杠
+        (ax, ay), (bx, by) = tips[0], tips[-1]
+        pen.line(ax, ay, bx, by, 5.0, pen.ink, role="beam")
+        # 十六分 / 三十二分：再加平行符杠
+        n_extra = 0
+        for (i, cx, _up, y_top, y_bot, dur) in items:
+            if dur <= 0.25 + 1e-9:
+                n_extra = max(n_extra, 1)
+            if dur <= 0.125 + 1e-9:
+                n_extra = max(n_extra, 2)
+        for k in range(1, n_extra + 1):
+            off = (7.0 if up else -7.0) * k
+            pen.line(ax, ay + off, bx, by + off, 5.0, pen.ink, role="beam")
+
+    # 未成组的音符：单独画符干与符尾
+    for (i, cx, up, y_top, y_bot, dur) in placed:
+        if beams.get(i) is not None:
+            continue
+        ref = y_top if up else y_bot
+        _draw_stem_flags(pen, cx, ref, up, dur, LG)
+
+
+def _draw_staff(pen: _Pen, x0: float, x1: float, bot: float) -> None:
+    for k in range(5):
+        y = bot - k * LG
+        pen.line(x0, y, x1, y, 1.0, pen.ink, role="staff")
+
+
+def _whole_rest(pen: _Pen, cx: float, bot: float) -> None:
+    """全小节休止：挂在第四线下面的一块实心矩形。"""
+    y = bot - 3 * LG
+    pen.rect(cx - 7, y, 14, 5, fill=pen.ink, role="rest")
+
+
+# ---------------------------------------------------------------------------
+# 总谱 / 分谱页面
+# ---------------------------------------------------------------------------
+
+def _svg_head(W: int, H: int, st: UnifiedScoreStyle, score: OScore, sha: str,
+              version: str, badge: str) -> List[str]:
+    fam = '"Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif'
+    return [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
+        f'  <metadata><scoreir version="{html_escape(version)}" rule="orchestra" sha256="{sha}"/></metadata>',
+        '  <rect width="100%" height="100%" fill="#FFFFFF"/>',
+        '  <style>',
+        f'    text {{ font-family: {fam}; }}',
+        f'    .title {{ font-size: {st.title_size}px; font-weight: 700; fill: {st.ink_primary}; }}',
+        f'    .meta {{ font-size: {st.meta_size}px; fill: {st.ink_secondary}; }}',
+        f'    .badge {{ font-size: {st.badge_size}px; font-weight: 700; fill: {st.accent_fg}; }}',
+        f'    .inst {{ font-size: 15px; fill: {st.ink_primary}; text-anchor: end; }}',
+        f'    .mnum {{ font-size: 13px; font-weight: 700; fill: {st.ink_secondary}; }}',
+        f'    .mus {{ font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; fill: {st.ink_primary}; }}',
+        f'    .tsig {{ font-size: 26px; font-weight: 700; fill: {st.ink_primary}; }}',
+        f'    .dyn {{ font-size: 19px; font-weight: 700; font-style: italic; fill: {st.ink_primary}; '
+        f'font-family: "Times New Roman", serif; }}',
+        f'    .clef8 {{ font-size: 14px; font-weight: 700; fill: {st.ink_primary}; }}',
+        f'    .tempo {{ font-size: 15px; font-style: italic; fill: {st.ink_primary}; '
+        f'font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif; }}',
+        f'    .composer {{ font-size: 15px; fill: {st.ink_secondary}; text-anchor: end; }}',
+        '  </style>',
+    ]
+
+
+def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
+                 systems: List[List[int]], page: Any, page_index: int,
+                 page_count: int, bundle: Any, *, part_mode: bool,
+                 first_system: bool, gap_scale: float = 1.0) -> str:
+    W = int(page.width)
+    H = int(page.height)
+    mx = st.margin_x
+    rows = _rows_of(score, parts)
+    ys, sys_h = _row_layout(parts, gap_scale)
+
+    pen = _Pen(st)
+    sha = ""
+    if hasattr(bundle, "sources") and bundle.sources:
+        sha = str(bundle.sources[0].get("sha256") or "")
+    version = str(getattr(bundle, "irVersion", "2.0.0"))
+    badge = "ORCHESTRA · 分谱" if part_mode else "ORCHESTRA · 总谱"
+    parts_svg = _svg_head(W, H, st, score, sha, version, badge)
+
+    y0 = st.margin_top
+    header_h = int(page.running_header) if page_index > 0 else st.header_height
+    if page_index > 0:
+        parts_svg.append(f'<text x="{mx}" y="{y0 + 18}" class="meta">'
+                         f'{html_escape(score.title)}　（续）</text>')
+        parts_svg.append(f'<text x="{W - mx}" y="{y0 + 18}" class="composer">'
+                         f'{page_index + 1} / {page_count}</text>')
+    else:
+        badge_w = max(150, len(badge) * 14 + 30)
+        parts_svg.append(f'<rect x="{mx}" y="{y0}" width="{badge_w}" height="32" rx="6" '
+                         f'fill="{st.accent_bg}" stroke="{st.accent_border}"/>')
+        parts_svg.append(f'<text x="{mx + 14}" y="{y0 + 22}" class="badge">{badge}</text>')
+        key_txt = ("无升降号" if score.fifths == 0 else
+                   f"{abs(score.fifths)} 个{'升' if score.fifths > 0 else '降'}号")
+        parts_svg.append(f'<text x="{mx + badge_w + 14}" y="{y0 + 22}" class="meta">'
+                         f'{html_escape(score.time_sig)} · {key_txt} · '
+                         f'{len(parts)} 个 part</text>')
+        if score.composer:
+            parts_svg.append(f'<text x="{W - mx}" y="{y0 + 22}" class="composer">'
+                             f'{html_escape(score.composer)}</text>')
+        parts_svg.append(f'<text x="{W / 2}" y="{y0 + 44}" text-anchor="middle" '
+                         f'class="title">{html_escape(score.title)}</text>')
+    div_y = y0 + header_h - 12
+    parts_svg.append(f'<line x1="{mx}" y1="{div_y}" x2="{W - mx}" y2="{div_y}" '
+                     f'stroke="{st.rule_divider_color}" stroke-width="2"/>')
+
+    body_y = y0 + header_h
+    bottom_limit = H - 96
+    avail_v = max(0.0, bottom_limit - body_y)
+    n_sys = max(1, len(systems))
+    sys_step = max(sys_h + 24.0, avail_v / n_sys)
+
+    m = re.match(r"^(\d+)\s*/\s*(\d+)$", score.time_sig or "4/4")
+    time_num, time_den = (int(m.group(1)), int(m.group(2))) if m else (4, 4)
+
+    label_w = 0.0 if part_mode else LABEL_W
+    staff_x0 = mx + label_w
+    staff_x1 = W - mx
+
+    for sys_idx, m_idxs in enumerate(systems):
+        chunk = [mi for mi in m_idxs if mi < score.n_measures]
+        if not chunk:
+            continue
+        sy = body_y + sys_idx * sys_step
+        row_bots = [sy + y for y in ys]
+
+        # 系统左端竖线 + 家族方括号
+        pen.line(staff_x0 - 2, row_bots[0] - STAFF_H, staff_x0 - 2, row_bots[-1],
+                 1.2, st.barline_color)
+        if not part_mode:
+            _draw_brackets(pen, parts, row_bots, staff_x0)
+
+        # 谱表线 + 谱号 + 调号 + 拍号。头部右边界要**按最宽的那一行**算：
+        # 降号多的行调号更宽，按固定宽度留白会让首小节的音符压在调号上。
+        header_x = staff_x0 + 6
+        row_iter = list(zip(rows, row_bots))
+        head_end = staff_x0 + 6
+        # 分谱一律移调显示（演奏者读的是写谱音高）；总谱看 # pitch: 头。
+        transposed = score.transposed or part_mode
+        for (part, row_i, clef), bot in row_iter:
+            _draw_staff(pen, staff_x0, staff_x1, bot)
+            _draw_clef(pen, header_x, clef, bot, LG)
+            fifths = score.fifths
+            if transposed and part.inst is not None and part.inst.transposing:
+                fifths = inst_mod.written_fifths(score.fifths, score.minor, part.inst)
+            kx = _key_signature(pen, header_x + 30, clef, fifths, bot, LG)
+            end = kx
+            if sys_idx == 0 and first_system:
+                _draw_time_sig(pen, kx + 4, time_num, time_den, bot, LG)
+                end = kx + 4 + 34
+            head_end = max(head_end, end)
+            if row_i == 0 and not part_mode:
+                label = part.name if (sys_idx == 0 and first_system) else part.abbrev
+                pen.text(staff_x0 - 26, bot - 2 * LG + 5, label, cls="inst")
+
+        # 小节
+        n_m = len(chunk)
+        cursor = head_end + 14
+        avail_w = max(120.0, (staff_x1 - cursor) - 8)
+        weights = [max(0.5, _measure_weights(score, parts)[mi]) for mi in chunk]
+        total_w = sum(weights) or 1.0
+        # 小节号画在**系统顶部**并在音符之后：贴在谱表上方会被高音区的符头盖住，
+        # 而被盖住的号等于没写（读者定位不到）。
+        barnums: List[Tuple[float, int]] = []
+
+        for k, mi in enumerate(chunk):
+            m_w = avail_w * (weights[k] / total_w)
+            x0, x1 = cursor, cursor + m_w
+            cursor = x1
+            if mi > 0:
+                barnums.append((x0 + 3, mi + 1))
+
+            pos = _measure_positions(parts, mi, m_w - 32)
+            snap = sorted(pos)
+
+            def _x_of(onset: float, _pos=pos, _snap=snap, _left=x0 + 13):
+                key = round(float(onset), 6)
+                if key in _pos:
+                    return _left + _pos[key]
+                if not _snap:
+                    return _left
+                near = min(_snap, key=lambda t: abs(t - float(onset)))
+                return _left + _pos[near]
+
+            for (part, row_i, clef), bot in row_iter:
+                evs = part.measures[mi].get(row_i, [])
+                if not evs:
+                    _whole_rest(pen, (x0 + x1) / 2, bot)
+                    continue
+                bottom_step = inst_mod.CLEF_BOTTOM_STEP.get(clef, 30)
+                fifths = score.fifths
+                if transposed and part.inst is not None and part.inst.transposing:
+                    fifths = inst_mod.written_fifths(score.fifths, score.minor, part.inst)
+                _draw_row_notes(pen, evs, part, clef, bottom_step, bot, _x_of,
+                                fifths, transposed, bot + 24)
+
+            # 小节线：只跨本乐器的谱表行
+            for (part, row_i, clef), bot in row_iter:
+                pen.line(x1, bot - STAFF_H, x1, bot, BARLINE_W, st.barline_color)
+            last = (sys_idx == len(systems) - 1) and (k == n_m - 1)
+            if last:
+                for (part, row_i, clef), bot in row_iter:
+                    pen.line(x1 + 5, bot - STAFF_H, x1 + 5, bot, 4.0, st.barline_color)
+
+        for bx, num in barnums:
+            pen.text(bx, sy + 22, str(num), cls="mnum")
+
+    parts_svg.extend(pen.parts)
+    parts_svg.append("</svg>")
+    return "\n".join(parts_svg)
+
+
+def _draw_brackets(pen: _Pen, parts: Sequence[OPart], row_bots: List[float],
+                   staff_x0: float) -> None:
+    """家族方括号 + 两行谱表乐器的花括号。"""
+    idx = 0
+    spans: List[Tuple[int, int]] = []
+    start = 0
+    for i, p in enumerate(parts):
+        if i and p.family != parts[i - 1].family:
+            spans.append((start, i - 1))
+            start = i
+    if parts:
+        spans.append((start, len(parts) - 1))
+
+    # 把 part 下标换成行下标
+    row_of: Dict[int, Tuple[int, int]] = {}
+    r = 0
+    for i, p in enumerate(parts):
+        n = max(1, p.staves)
+        row_of[i] = (r, r + n - 1)
+        r += n
+
+    for a, b in spans:
+        if b <= a:
+            continue
+        ra, rb = row_of[a][0], row_of[b][1]
+        top = row_bots[ra] - STAFF_H
+        bot = row_bots[rb]
+        x = staff_x0 - 12
+        pen.line(x, top, x, bot, 2.4, pen.ink, role="bracket")
+        pen.line(x, top, x + 8, top, 2.4, pen.ink, role="bracket")
+        pen.line(x, bot, x + 8, bot, 2.4, pen.ink, role="bracket")
+
+    for i, p in enumerate(parts):
+        if p.staves > 1:
+            ra, rb = row_of[i]
+            _draw_brace(pen, staff_x0 - 10, row_bots[ra] - STAFF_H, row_bots[rb])
+
+
+def _pages_for(score: OScore, parts: Sequence[OPart], page: Any
+               ) -> Tuple[float, List[List[List[int]]]]:
+    systems = _system_plan(score, parts)
+    gap_scale, sys_h = _fit(parts, page)
+    per = page.systems_per_page(int(sys_h))
+    from . import paginate
+    spans = paginate.plan_pages(len(systems), per)
+    return gap_scale, [systems[a:b] for a, b in spans]
+
+
+def render_orchestra_pages(bundle: Any, style: UnifiedScoreStyle, page: Any) -> List[str]:
+    score = build_oscore(bundle)
+    parts = score.parts
+    gap_scale, pages = _pages_for(score, parts, page)
+    return [_render_page(score, parts, style, syss, page, i, len(pages), bundle,
+                         part_mode=False, first_system=(i == 0), gap_scale=gap_scale)
+            for i, syss in enumerate(pages)]
+
+
+def render_part_pages(bundle: Any, part_id: str, style: UnifiedScoreStyle,
+                      page: Any) -> List[str]:
+    score = build_oscore(bundle)
+    part = next((p for p in score.parts if p.id == part_id), None)
+    if part is None:
+        raise ValueError(f"谱面里没有 part '{part_id}'；"
+                         f"已有：{', '.join(p.id for p in score.parts)}")
+    score.title = f"{score.title} · {part.name}" if score.title else part.name
+    parts = [part]
+    gap_scale, pages = _pages_for(score, parts, page)
+    return [_render_page(score, parts, style, syss, page, i, len(pages), bundle,
+                         part_mode=True, first_system=(i == 0), gap_scale=gap_scale)
+            for i, syss in enumerate(pages)]
+
+
+def _png_pages(svgs: List[str], out_dir: str | Path, page: Any, stem: str,
+               pdf: bool) -> dict:
+    from . import pdfmerge
+    from .renderer import rasterize_svg
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    pngs: List[str] = []
+    svg_files: List[str] = []
+    for i, svg in enumerate(svgs, start=1):
+        svg_path = out / f"{stem}_p{i}.svg"
+        svg_path.write_text(svg, encoding="utf-8")
+        svg_files.append(str(svg_path))
+        png_path = out / f"{stem}_p{i}.png"
+        pngs.append(str(png_path) if rasterize_svg(svg_path, png_path,
+                                                   width=int(page.width))
+                    else str(svg_path))
+    pdf_path, check = "", {}
+    if pdf:
+        box = (0.0, 0.0, page.width / page.dpi * 72.0, page.height / page.dpi * 72.0)
+        res = pdfmerge.merge_svgs(svg_files, out / f"{stem}.pdf",
+                                  work_dir=out, media_box=box)
+        if res.get("ok"):
+            pdf_path, check = res["pdf"], res
+    return {"pages": len(svgs), "png": pngs, "pdf": pdf_path,
+            "page": page.name, "size": [page.width, page.height], "verify": check}
+
+
+def render_orchestra_png_pages(bundle: Any, style: UnifiedScoreStyle,
+                               out_dir: str | Path, page: Any = None,
+                               stem: str = "score", pdf: bool = True) -> dict:
+    from . import paginate
+    spec = page or paginate.SCORE_A3      # 总谱默认大页
+    return _png_pages(render_orchestra_pages(bundle, style, spec), out_dir, spec,
+                      stem, pdf)
+
+
+def render_part_png_pages(bundle: Any, part_id: str, style: UnifiedScoreStyle,
+                          out_dir: str | Path, page: Any = None,
+                          stem: str | None = None, pdf: bool = True) -> dict:
+    from . import paginate
+    spec = page or paginate.A4
+    return _png_pages(render_part_pages(bundle, part_id, style, spec), out_dir,
+                      spec, stem or f"part-{part_id}", pdf)
+
+
+__all__ = [
+    "OPart", "OScore", "DNote", "build_oscore", "render_orchestra_pages",
+    "render_part_pages", "render_orchestra_png_pages", "render_part_png_pages",
+]
