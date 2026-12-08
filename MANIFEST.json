@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -328,6 +328,22 @@
       "note": "古琴减字谱本体 / 词表 / KG-RAG"
     }
   ],
+  "delivery": {
+    "entry": "tools/ship.py",
+    "commands": [
+      "ship --check",
+      "ship -m",
+      "ship --skip-tests",
+      "ship --no-push"
+    ],
+    "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
+    "gates": {
+      "tests": "unittest discover -s tests 必须 OK（233 项，约 35 s）",
+      "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
+      "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
+    },
+    "journal": "SHIPLOG.md，推送成功后自动在顶部追加一条（哈希 / 测试数 / 成品页数 / 要点），使「哪一次交付把谱面变成现在这样」可回溯"
+  },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
     "scores": 48,
