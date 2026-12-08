@@ -1,0 +1,64 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "tab",
+  "rule": {
+    "id": "tab",
+    "version": "1.0.0"
+  },
+  "sources": [],
+  "metadata": {
+    "title": "Fingerstyle Etude No. 1",
+    "tuning": "E A D G B E",
+    "time": "4/4",
+    "tempo": "♩=92"
+  },
+  "nodes": [
+    {
+      "id": "t1",
+      "type": "note",
+      "surface": "s6f0",
+      "analysis": {
+        "string": 6,
+        "fret": 0,
+        "duration": "q"
+      }
+    },
+    {
+      "id": "t2",
+      "type": "note",
+      "surface": "s4f2",
+      "analysis": {
+        "string": 4,
+        "fret": 2,
+        "duration": "e",
+        "technique": "h"
+      }
+    },
+    {
+      "id": "t3",
+      "type": "note",
+      "surface": "s3f0",
+      "analysis": {
+        "string": 3,
+        "fret": 0,
+        "duration": "e"
+      }
+    },
+    {
+      "id": "t4",
+      "type": "note",
+      "surface": "s2f1",
+      "analysis": {
+        "string": 2,
+        "fret": 1,
+        "duration": "q"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    }
+  ]
+}

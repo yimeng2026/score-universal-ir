@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "sargam",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "sargam",
     "version": "1.0.0",
@@ -9,14 +9,69 @@
     "family": "pitch-relative",
     "nodeType": "sargamNote",
     "strategy": "vocab",
-    "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。"
+    "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。",
+    "render": {
+      "rendererKind": "jianpu",
+      "badgeLabel": "SARGAM · 萨尔甘",
+      "requiredHeaderFields": [
+        "title",
+        "raga",
+        "tala",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "swara",
+        "octave",
+        "ornament",
+        "matra"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "syllable": {
+        "Sa": {
+          "syllable": "Sa",
+          "scaleStep": 1
+        },
+        "Re": {
+          "syllable": "Re",
+          "scaleStep": 2
+        },
+        "Ga": {
+          "syllable": "Ga",
+          "scaleStep": 3
+        },
+        "Ma": {
+          "syllable": "Ma",
+          "scaleStep": 4
+        },
+        "Pa": {
+          "syllable": "Pa",
+          "scaleStep": 5
+        },
+        "Dha": {
+          "syllable": "Dha",
+          "scaleStep": 6
+        },
+        "Ni": {
+          "syllable": "Ni",
+          "scaleStep": 7
+        }
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/sargam/aroha.txt",
       "mediaType": "text/plain",
-      "sha256": "05d903f1d2091ad3cedc64d1c6ebd366a0ae2c8c9095444b3fe100e49176f81b",
-      "inlineText": "# title: Sargam 上行\nSa d=1/4\nRe d=1/4\nGa d=1/4\nMa d=1/4\nPa d=1/2\n|\nNi d=1/2\n"
+      "sha256": "88d62b0d0bb370279fb6ea87d1768226a31ddf9cd0c05ca0f1872fea8d9cd904",
+      "inlineText": "# title: Sargam 上行\n# raga: Yaman\n# tala: Teentaal\n# tempo: ♩=80\nSa d=1/4\nRe d=1/4\nGa d=1/4\nMa d=1/4\nPa d=1/2\n|\nNi d=1/2\n"
     }
   ],
   "nodes": [
@@ -41,7 +96,67 @@
       "tags": []
     },
     {
-      "id": "sargam.0002",
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "raga",
+        "value": "Yaman"
+      },
+      "surface": "# raga: Yaman",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tala",
+        "value": "Teentaal"
+      },
+      "surface": "# tala: Teentaal",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=80"
+      },
+      "surface": "# tempo: ♩=80",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/sargam/aroha.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "sargam.0005",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -67,7 +182,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:2"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -81,7 +196,7 @@
       "tags": []
     },
     {
-      "id": "sargam.0003",
+      "id": "sargam.0006",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -107,7 +222,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:3"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -121,7 +236,7 @@
       "tags": []
     },
     {
-      "id": "sargam.0004",
+      "id": "sargam.0007",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -147,7 +262,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:4"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -161,7 +276,7 @@
       "tags": []
     },
     {
-      "id": "sargam.0005",
+      "id": "sargam.0008",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -187,7 +302,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:5"
+          "locator": "line:8"
         }
       ],
       "provenance": {
@@ -201,7 +316,7 @@
       "tags": []
     },
     {
-      "id": "sargam.0006",
+      "id": "sargam.0009",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -227,7 +342,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:6"
+          "locator": "line:9"
         }
       ],
       "provenance": {
@@ -241,7 +356,7 @@
       "tags": []
     },
     {
-      "id": "bar.0007",
+      "id": "bar.0010",
       "type": "barline",
       "system": "meta",
       "analysis": {
@@ -252,7 +367,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:7"
+          "locator": "line:10"
         }
       ],
       "provenance": {},
@@ -260,7 +375,7 @@
       "tags": []
     },
     {
-      "id": "sargam.0008",
+      "id": "sargam.0011",
       "type": "sargamNote",
       "system": "sargam",
       "analysis": {
@@ -286,7 +401,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/sargam/aroha.txt",
-          "locator": "line:8"
+          "locator": "line:11"
         }
       ],
       "provenance": {
@@ -303,6 +418,6 @@
   "realizations": [],
   "metadata": {
     "title": "aroha",
-    "lineCount": 8
+    "lineCount": 11
   }
 }

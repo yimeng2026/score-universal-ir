@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scoreir:rule_render_extension.schema.json",
+  "title": "Rule Render Extension Schema",
+  "description": "Optional declarative `render` section for rules/<id>.json so new notation systems render cleanly with zero engine code changes.",
+  "type": "object",
+  "required": ["rendererKind", "badgeLabel", "requiredHeaderFields", "requiredEventFields"],
+  "properties": {
+    "rendererKind": {
+      "type": "string",
+      "enum": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"]
+    },
+    "badgeLabel": { "type": "string", "minLength": 1 },
+    "requiredHeaderFields": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "requiredEventFields": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "omittedDebugFields": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["_line", "_fallback", "sha256", "sourceRefs", "provenance"]
+    }
+  }
+}

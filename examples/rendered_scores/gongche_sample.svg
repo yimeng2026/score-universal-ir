@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="402" viewBox="0 0 1400 402">
+  <metadata><scoreir version="2.0.0" rule="gongche" sha256="12b6b5a49eb03cce64e618e03c6f69ea2fe5a2500588d7fc4269935c35f0dcba"/></metadata>
+  <rect width="1400" height="402" fill="#FFFFFF"/>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif; }
+    .title { font-size: 34px; font-weight: 700; fill: #111827; }
+    .meta { font-size: 16px; fill: #4B5563; }
+    .badge { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .mnum { font-size: 14px; font-weight: 700; fill: #4B5563; }
+    .sym { font-size: 24px; font-weight: 700; fill: #111827; }
+    .sym2 { font-size: 30px; font-weight: 700; fill: #111827; }
+    .ann { font-size: 14px; fill: #4B5563; }
+    .tech { font-size: 14px; font-weight: 700; fill: #1D4ED8; }
+    .foot { font-size: 13px; fill: #4B5563; }
+    .clef { font-size: 34px; font-weight: 700; fill: #111827; font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; }
+  </style>
+  <rect x="72" y="64" width="197" height="32" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="86" y="86" class="badge">GONGCHE · 工尺谱</text>
+  <text x="700.0" y="102" text-anchor="middle" class="title">Sample (gongche)</text>
+  <text x="700.0" y="136" text-anchor="middle" class="meta">工尺谱 (Gongche)</text>
+  <line x1="72" y1="162" x2="1328" y2="162" stroke="#E5E7EB" stroke-width="2"/>
+  <text x="76.0" y="190" class="mnum">1</text>
+  <line x1="72.0" y1="204" x2="72.0" y2="266" stroke="#1F2937" stroke-width="2"/>
+  <line x1="1322.0" y1="204" x2="1322.0" y2="266" stroke="#1F2937" stroke-width="1"/>
+  <line x1="1328.0" y1="204" x2="1328.0" y2="266" stroke="#1F2937" stroke-width="4"/>
+  <text x="332.4" y="238" text-anchor="middle" class="sym2">上</text>
+  <text x="948.4" y="238" text-anchor="middle" class="sym2">尺</text>
+  <line x1="72" y1="322" x2="1328" y2="322" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="72" y="336" class="foot">Score Universal IR v2.0.0  ·  GONGCHE</text>
+  <text x="1328" y="336" text-anchor="end" class="foot">ID: 12b6b5a49eb0   |   Page 1 / 1</text>
+</svg>

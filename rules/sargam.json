@@ -5,24 +5,85 @@
   "family": "pitch-relative",
   "description": "Sa Re Ga Ma Pa Dha Ni 唱名，与工尺谱同为相对音级体系，可共享 pc.* 锚点。",
   "nodeType": "sargamNote",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {
     "syllable": {
-      "Sa": {"syllable": "Sa", "scaleStep": 1},
-      "Re": {"syllable": "Re", "scaleStep": 2},
-      "Ga": {"syllable": "Ga", "scaleStep": 3},
-      "Ma": {"syllable": "Ma", "scaleStep": 4},
-      "Pa": {"syllable": "Pa", "scaleStep": 5},
-      "Dha": {"syllable": "Dha", "scaleStep": 6},
-      "Ni": {"syllable": "Ni", "scaleStep": 7}
+      "Sa": {
+        "syllable": "Sa",
+        "scaleStep": 1
+      },
+      "Re": {
+        "syllable": "Re",
+        "scaleStep": 2
+      },
+      "Ga": {
+        "syllable": "Ga",
+        "scaleStep": 3
+      },
+      "Ma": {
+        "syllable": "Ma",
+        "scaleStep": 4
+      },
+      "Pa": {
+        "syllable": "Pa",
+        "scaleStep": 5
+      },
+      "Dha": {
+        "syllable": "Dha",
+        "scaleStep": 6
+      },
+      "Ni": {
+        "syllable": "Ni",
+        "scaleStep": 7
+      }
     }
   },
-  "decoder": {"strategy": "vocab", "vocab": "syllable", "field": "syllable"},
-  "encoder": {"template": "{syllable}", "inverse": {}},
-  "anchors": {"pitch": "pc.{scaleStep}"},
+  "decoder": {
+    "strategy": "vocab",
+    "vocab": "syllable",
+    "field": "syllable"
+  },
+  "encoder": {
+    "template": "{syllable}",
+    "inverse": {}
+  },
+  "anchors": {
+    "pitch": "pc.{scaleStep}"
+  },
   "aiHints": {
     "semantics": "相对音级，基于拉格；与工尺谱 pc.1 等锚点天然对齐。",
     "generationTips": "大小写敏感；变音用行属性 variant= 标注。",
-    "examples": ["Sa d=1/4", "Re d=1/4", "Ga d=1/2"]
+    "examples": [
+      "Sa d=1/4",
+      "Re d=1/4",
+      "Ga d=1/2"
+    ]
+  },
+  "render": {
+    "rendererKind": "jianpu",
+    "badgeLabel": "SARGAM · 萨尔甘",
+    "requiredHeaderFields": [
+      "title",
+      "raga",
+      "tala",
+      "tempo"
+    ],
+    "requiredEventFields": [
+      "swara",
+      "octave",
+      "ornament",
+      "matra"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

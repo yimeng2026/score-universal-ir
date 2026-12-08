@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "gonggu",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "gonggu",
     "version": "1.0.0",
@@ -9,14 +9,64 @@
     "family": "percussion",
     "nodeType": "percussion",
     "strategy": "vocab",
-    "description": "状声字记打击乐器与节奏口诀，戏曲武场传承载体。"
+    "description": "状声字记打击乐器与节奏口诀，戏曲武场传承载体。",
+    "render": {
+      "rendererKind": "grid_symbol",
+      "badgeLabel": "GONGGU · 锣鼓经",
+      "requiredHeaderFields": [
+        "title",
+        "pattern",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "syllable",
+        "instrument",
+        "duration"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "syllable": {
+        "仓": {
+          "syllable": "仓",
+          "instrument": "daluo",
+          "stroke": "heavy"
+        },
+        "才": {
+          "syllable": "才",
+          "instrument": "bo",
+          "stroke": "light"
+        },
+        "台": {
+          "syllable": "台",
+          "instrument": "xiaoluo",
+          "stroke": "light"
+        },
+        "七": {
+          "syllable": "七",
+          "instrument": "naobo",
+          "stroke": "muted"
+        },
+        "乙": {
+          "syllable": "乙",
+          "instrument": "rest",
+          "stroke": "none"
+        }
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/gonggu/jijifeng.txt",
       "mediaType": "text/plain",
-      "sha256": "a6085be282c7efc756a67fe50666af362c45a403872825c6b0e2929f497f5e53",
-      "inlineText": "# title: 急急风\n仓 d=1/8\n仓 d=1/8\n才 d=1/8\n台 d=1/4\n乙 d=1/4\n|\n仓 d=1/2\n"
+      "sha256": "354382ca188f436427369c46c067e8ae5d9c32cff6eecb8bf5f634e854150928",
+      "inlineText": "# title: 急急风\n# pattern: 急急风\n# tempo: ♩=160\n仓 d=1/8\n仓 d=1/8\n才 d=1/8\n台 d=1/4\n乙 d=1/4\n|\n仓 d=1/2\n"
     }
   ],
   "nodes": [
@@ -41,49 +91,47 @@
       "tags": []
     },
     {
-      "id": "gonggu.0002",
-      "type": "percussion",
-      "system": "gonggu",
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
       "analysis": {
-        "_surface": "仓",
-        "_literals": {
-          "syllable": "仓"
-        },
-        "syllable": "仓",
-        "instrument": "daluo",
-        "stroke": "heavy",
-        "d": "1/8",
-        "_kv": [
-          [
-            "d",
-            "1/8"
-          ]
-        ],
-        "_line": "仓 d=1/8"
+        "key": "pattern",
+        "value": "急急风"
       },
-      "surface": "仓",
-      "anchor": {
-        "instrument": "i.daluo",
-        "stroke": "s.heavy"
-      },
+      "surface": "# pattern: 急急风",
+      "anchor": {},
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
           "locator": "line:2"
         }
       ],
-      "provenance": {
-        "rule": {
-          "id": "gonggu",
-          "version": "1.0.0"
-        },
-        "createdBy": "engine.compile"
-      },
+      "provenance": {},
       "confidence": 1.0,
       "tags": []
     },
     {
-      "id": "gonggu.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=160"
+      },
+      "surface": "# tempo: ♩=160",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/jijifeng.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0004",
       "type": "percussion",
       "system": "gonggu",
       "analysis": {
@@ -111,7 +159,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:3"
+          "locator": "line:4"
         }
       ],
       "provenance": {
@@ -125,7 +173,49 @@
       "tags": []
     },
     {
-      "id": "gonggu.0004",
+      "id": "gonggu.0005",
+      "type": "percussion",
+      "system": "gonggu",
+      "analysis": {
+        "_surface": "仓",
+        "_literals": {
+          "syllable": "仓"
+        },
+        "syllable": "仓",
+        "instrument": "daluo",
+        "stroke": "heavy",
+        "d": "1/8",
+        "_kv": [
+          [
+            "d",
+            "1/8"
+          ]
+        ],
+        "_line": "仓 d=1/8"
+      },
+      "surface": "仓",
+      "anchor": {
+        "instrument": "i.daluo",
+        "stroke": "s.heavy"
+      },
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gonggu/jijifeng.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {
+        "rule": {
+          "id": "gonggu",
+          "version": "1.0.0"
+        },
+        "createdBy": "engine.compile"
+      },
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gonggu.0006",
       "type": "percussion",
       "system": "gonggu",
       "analysis": {
@@ -153,7 +243,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:4"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -167,7 +257,7 @@
       "tags": []
     },
     {
-      "id": "gonggu.0005",
+      "id": "gonggu.0007",
       "type": "percussion",
       "system": "gonggu",
       "analysis": {
@@ -195,7 +285,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:5"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -209,7 +299,7 @@
       "tags": []
     },
     {
-      "id": "gonggu.0006",
+      "id": "gonggu.0008",
       "type": "percussion",
       "system": "gonggu",
       "analysis": {
@@ -237,7 +327,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:6"
+          "locator": "line:8"
         }
       ],
       "provenance": {
@@ -251,7 +341,7 @@
       "tags": []
     },
     {
-      "id": "bar.0007",
+      "id": "bar.0009",
       "type": "barline",
       "system": "meta",
       "analysis": {
@@ -262,7 +352,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:7"
+          "locator": "line:9"
         }
       ],
       "provenance": {},
@@ -270,7 +360,7 @@
       "tags": []
     },
     {
-      "id": "gonggu.0008",
+      "id": "gonggu.0010",
       "type": "percussion",
       "system": "gonggu",
       "analysis": {
@@ -298,7 +388,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gonggu/jijifeng.txt",
-          "locator": "line:8"
+          "locator": "line:10"
         }
       ],
       "provenance": {
@@ -315,6 +405,6 @@
   "realizations": [],
   "metadata": {
     "title": "jijifeng",
-    "lineCount": 8
+    "lineCount": 10
   }
 }

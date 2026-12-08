@@ -1,4 +1,7 @@
 # title: Sargam 上行
+# raga: Yaman
+# tala: Teentaal
+# tempo: ♩=80
 Sa d=1/4
 Re d=1/4
 Ga d=1/4

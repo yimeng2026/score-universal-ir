@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="432" viewBox="0 0 1400 432">
+  <metadata><scoreir version="2.0.0" rule="jianzipu" sha256="308cb74e1ab41d3867c27a9445102ed1748f9f6f92d4d8f0bdef22ae16ef4452"/></metadata>
+  <rect width="1400" height="432" fill="#FFFFFF"/>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif; }
+    .title { font-size: 34px; font-weight: 700; fill: #111827; }
+    .meta { font-size: 16px; fill: #4B5563; }
+    .badge { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .mnum { font-size: 14px; font-weight: 700; fill: #4B5563; }
+    .sym { font-size: 24px; font-weight: 700; fill: #111827; }
+    .sym2 { font-size: 30px; font-weight: 700; fill: #111827; }
+    .ann { font-size: 14px; fill: #4B5563; }
+    .tech { font-size: 14px; font-weight: 700; fill: #1D4ED8; }
+    .foot { font-size: 13px; fill: #4B5563; }
+    .clef { font-size: 34px; font-weight: 700; fill: #111827; font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; }
+  </style>
+  <rect x="72" y="64" width="210" height="32" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="86" y="86" class="badge">JIANZIPU · 减字谱</text>
+  <text x="700.0" y="102" text-anchor="middle" class="title">仙翁操 (古琴减字谱)</text>
+  <text x="700.0" y="136" text-anchor="middle" class="meta">定弦: 正调 (C D F G A c d)   ·   调式: 宫音</text>
+  <line x1="72" y1="162" x2="1328" y2="162" stroke="#E5E7EB" stroke-width="2"/>
+  <text x="76.0" y="190" class="mnum">段 1</text>
+  <line x1="72.0" y1="204" x2="72.0" y2="288" stroke="#E5E7EB" stroke-width="2"/>
+  <line x1="1328.0" y1="204" x2="1328.0" y2="288" stroke="#1F2937" stroke-width="3"/>
+  <rect x="245.8" y="204" width="46" height="68" rx="5" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="268.8" y="230" text-anchor="middle" class="ann">散</text>
+  <text x="268.8" y="262" text-anchor="middle" class="sym">挑七</text>
+  <text x="268.8" y="280" text-anchor="middle" class="ann">七弦</text>
+  <rect x="656.4666666666667" y="204" width="46" height="68" rx="5" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="679.4666666666667" y="230" text-anchor="middle" class="ann">大九</text>
+  <text x="679.4666666666667" y="262" text-anchor="middle" class="sym">勾六</text>
+  <text x="679.4666666666667" y="280" text-anchor="middle" class="ann">六弦</text>
+  <rect x="1067.1333333333334" y="204" width="46" height="68" rx="5" fill="#F9FAFB" stroke="#E5E7EB"/>
+  <text x="1090.1333333333334" y="230" text-anchor="middle" class="ann">名十</text>
+  <text x="1090.1333333333334" y="262" text-anchor="middle" class="sym">抹五</text>
+  <text x="1090.1333333333334" y="280" text-anchor="middle" class="ann">五弦</text>
+  <line x1="72" y1="352" x2="1328" y2="352" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="72" y="366" class="foot">Score Universal IR v2.0.0  ·  JIANZIPU</text>
+  <text x="1328" y="366" text-anchor="end" class="foot">ID: 308cb74e1ab4   |   Page 1 / 1</text>
+</svg>

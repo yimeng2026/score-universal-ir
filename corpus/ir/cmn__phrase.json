@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "cmn",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "cmn",
     "version": "1.0.0",
@@ -9,14 +9,38 @@
     "family": "pitch",
     "nodeType": "note",
     "strategy": "regex",
-    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。"
+    "description": "音名 + 八度 + 时值，音高与节奏精确；rest 等未匹配符号自动落入字面保底层。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "CMN · 五线谱",
+      "requiredHeaderFields": [
+        "title",
+        "key",
+        "time",
+        "tempo",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "pitch",
+        "duration",
+        "accidental",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/cmn/phrase.txt",
       "mediaType": "text/plain",
-      "sha256": "8cc05337bc30b0dd7994c726df1c40c34a4a321397b4c9113b8d1545eb53606b",
-      "inlineText": "# title: 五线谱短句\n# clef: treble\nC4 d=1/4 a=staccato\nE4 d=1/4\nG4 d=1/2\n|\nr d=1/4\n"
+      "sha256": "ed02425ea420a23f68fd44ed45dd8713ba32a667624475e11123ea42e1a751b3",
+      "inlineText": "# title: 五线谱短句\n# key: C Major\n# time: 4/4\n# tempo: ♩=96\n# clef: treble\nC4 d=1/4 a=staccato\nE4 d=1/4\nG4 d=1/2\n|\nr d=1/4\n"
     }
   ],
   "nodes": [
@@ -45,10 +69,10 @@
       "type": "header",
       "system": "meta",
       "analysis": {
-        "key": "clef",
-        "value": "treble"
+        "key": "key",
+        "value": "C Major"
       },
-      "surface": "# clef: treble",
+      "surface": "# key: C Major",
       "anchor": {},
       "sourceRefs": [
         {
@@ -61,7 +85,67 @@
       "tags": []
     },
     {
-      "id": "cmn.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=96"
+      },
+      "surface": "# tempo: ♩=96",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "treble"
+      },
+      "surface": "# clef: treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/cmn/phrase.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "cmn.0006",
       "type": "note",
       "system": "cmn",
       "analysis": {
@@ -93,7 +177,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/cmn/phrase.txt",
-          "locator": "line:3"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -107,7 +191,7 @@
       "tags": []
     },
     {
-      "id": "cmn.0004",
+      "id": "cmn.0007",
       "type": "note",
       "system": "cmn",
       "analysis": {
@@ -134,7 +218,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/cmn/phrase.txt",
-          "locator": "line:4"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -148,7 +232,7 @@
       "tags": []
     },
     {
-      "id": "cmn.0005",
+      "id": "cmn.0008",
       "type": "note",
       "system": "cmn",
       "analysis": {
@@ -175,7 +259,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/cmn/phrase.txt",
-          "locator": "line:5"
+          "locator": "line:8"
         }
       ],
       "provenance": {
@@ -189,7 +273,7 @@
       "tags": []
     },
     {
-      "id": "bar.0006",
+      "id": "bar.0009",
       "type": "barline",
       "system": "meta",
       "analysis": {
@@ -200,7 +284,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/cmn/phrase.txt",
-          "locator": "line:6"
+          "locator": "line:9"
         }
       ],
       "provenance": {},
@@ -208,7 +292,7 @@
       "tags": []
     },
     {
-      "id": "cmn.0007",
+      "id": "cmn.0010",
       "type": "note",
       "system": "cmn",
       "analysis": {
@@ -233,7 +317,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/cmn/phrase.txt",
-          "locator": "line:7"
+          "locator": "line:10"
         }
       ],
       "provenance": {
@@ -250,6 +334,6 @@
   "realizations": [],
   "metadata": {
     "title": "phrase",
-    "lineCount": 7
+    "lineCount": 10
   }
 }

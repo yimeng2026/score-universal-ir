@@ -5,29 +5,112 @@
   "family": "action",
   "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。",
   "nodeType": "gesture",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {
-    "technique": {"勾": "gou", "挑": "tiao", "抹": "mo", "剔": "ti", "托": "tuo", "擘": "bo", "打": "da", "摘": "zhai"},
-    "leftFinger": {"大": "thumb", "食": "index", "中": "middle", "名": "ring", "无": "pinky"},
-    "numeral": {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12, "十三": 13}
+    "technique": {
+      "勾": "gou",
+      "挑": "tiao",
+      "抹": "mo",
+      "剔": "ti",
+      "托": "tuo",
+      "擘": "bo",
+      "打": "da",
+      "摘": "zhai"
+    },
+    "leftFinger": {
+      "大": "thumb",
+      "食": "index",
+      "中": "middle",
+      "名": "ring",
+      "无": "pinky"
+    },
+    "numeral": {
+      "一": 1,
+      "二": 2,
+      "三": 3,
+      "四": 4,
+      "五": 5,
+      "六": 6,
+      "七": 7,
+      "八": 8,
+      "九": 9,
+      "十": 10,
+      "十一": 11,
+      "十二": 12,
+      "十三": 13
+    }
   },
   "decoder": {
     "strategy": "composite",
     "parts": [
-      {"field": "leftFinger", "vocab": "leftFinger", "optional": true},
-      {"field": "hui", "vocab": "numeral", "optional": true},
-      {"field": "technique", "vocab": "technique", "optional": false},
-      {"field": "string", "vocab": "numeral", "optional": true}
+      {
+        "field": "leftFinger",
+        "vocab": "leftFinger",
+        "optional": true
+      },
+      {
+        "field": "hui",
+        "vocab": "numeral",
+        "optional": true
+      },
+      {
+        "field": "technique",
+        "vocab": "technique",
+        "optional": false
+      },
+      {
+        "field": "string",
+        "vocab": "numeral",
+        "optional": true
+      }
     ]
   },
   "encoder": {
     "template": "{leftFinger}{hui}{technique}{string}",
-    "inverse": {"leftFinger": "leftFinger", "hui": "numeral", "technique": "technique", "string": "numeral"}
+    "inverse": {
+      "leftFinger": "leftFinger",
+      "hui": "numeral",
+      "technique": "technique",
+      "string": "numeral"
+    }
   },
-  "anchors": {"gesture": "g.{technique}.s{string}.h{hui}", "string": "s.{string}"},
+  "anchors": {
+    "gesture": "g.{technique}.s{string}.h{hui}",
+    "string": "s.{string}"
+  },
   "aiHints": {
     "semantics": "动作四元组；同一谱可有多种打谱实现，IR 不强制唯一时值。",
     "generationTips": "保持 technique 取自词表；string 为 1-7；hui 为 1-13。",
-    "examples": ["大九勾四 d=1/4", "中十挑五 d=1/8", "勾三 d=1/2"]
+    "examples": [
+      "大九勾四 d=1/4",
+      "中十挑五 d=1/8",
+      "勾三 d=1/2"
+    ]
+  },
+  "render": {
+    "rendererKind": "jianzipu",
+    "badgeLabel": "JIANZIPU · 减字谱",
+    "requiredHeaderFields": [
+      "title",
+      "tuning",
+      "mode"
+    ],
+    "requiredEventFields": [
+      "leftFinger",
+      "hui",
+      "technique",
+      "string"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

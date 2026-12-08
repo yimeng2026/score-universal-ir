@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 from . import engine, bridge
+from .ai_output_guard import AIResponseGuard
 from .model import IR_VERSION, IRBundle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -63,6 +64,17 @@ def rule_schema() -> dict:
             }},
             "anchors": {"type": "object"},
             "aiHints": {"type": "object"},
+            "render": {
+                "type": "object",
+                "description": "可选视觉契约：新增谱式零代码渲染（见 schema/rule_render_extension.schema.json）",
+                "properties": {
+                    "rendererKind": {"type": "string", "enum": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"]},
+                    "badgeLabel": {"type": "string"},
+                    "requiredHeaderFields": {"type": "array", "items": {"type": "string"}},
+                    "requiredEventFields": {"type": "array", "items": {"type": "string"}},
+                    "omittedDebugFields": {"type": "array", "items": {"type": "string"}},
+                },
+            },
         },
     }
 
@@ -102,7 +114,9 @@ def main() -> None:
     cr = sub.add_parser("create", help="B: 在 IR 层创作并输出任意谱式"); cr.add_argument("--system", required=True); cr.add_argument("--steps", type=int, default=4); cr.add_argument("--seed", type=int, default=7); cr.add_argument("--out")
     sub.add_parser("tools", help="B: 输出给大模型的工具定义")
     s = sub.add_parser("schema", help="输出规则 / IR 的 JSON Schema"); s.add_argument("--kind", default="rule", choices=["rule", "ir"])
-    sub.add_parser("demo", help="跑通两件事的全流程")
+    rd = sub.add_parser("render", help="C: IR -> 统一乐谱图片"); rd.add_argument("bundle"); rd.add_argument("-o", "--out-dir", default="artifacts/rendered_scores"); rd.add_argument("-f", "--format", choices=["png", "svg"], default="png"); rd.add_argument("--stem")
+    rb = sub.add_parser("render-batch", help="C: 批量渲染目录下全部 IR"); rb.add_argument("dir"); rb.add_argument("-o", "--out-dir", default="artifacts/rendered_scores"); rb.add_argument("-f", "--format", choices=["png", "svg"], default="png")
+    sub.add_parser("demo", help="跑通三件事的全流程")
 
     a = p.parse_args()
     reg = registry()
@@ -112,8 +126,9 @@ def main() -> None:
             "repo": "score-universal-ir", "irVersion": IR_VERSION,
             "A_lossless_codec": ["rules", "rule-add", "compile", "decompile", "roundtrip", "validate"],
             "B_ai_bridge": ["tokenize", "corpus-build", "train", "create", "tools", "schema"],
-            "coreInvariant": "surface 原字面 + analysis 结构化语义 + anchor 跨谱式锚点；compile/decompile 确定性且 sha256 可校验",
-            "extend": "新增任意乐谱只需 rules/<id>.json，零代码改动",
+            "C_unified_image_output": ["render", "render-batch"],
+            "coreInvariant": "surface 原字面 + analysis 结构化语义 + anchor 跨谱式锚点；compile/decompile 确定性且 sha256 可校验；渲染只读 IR，不改写谱面",
+            "extend": "新增任意乐谱只需 rules/<id>.json（含可选 render 段），零代码改动",
         }, ensure_ascii=False, indent=2))
     elif a.cmd == "rules":
         print(json.dumps(reg.list(), ensure_ascii=False, indent=2))
@@ -165,9 +180,26 @@ def main() -> None:
         if a.out:
             print(json.dumps({"system": a.system, "steps": a.steps, "seed": a.seed}, ensure_ascii=False))
     elif a.cmd == "tools":
-        print(json.dumps({"systemPrompt": bridge.SYSTEM_PROMPT, "tools": bridge.ai_tools()}, ensure_ascii=False, indent=2))
+        from .ai_output_guard import IMAGE_ONLY_SYSTEM_PROMPT, ai_image_tools
+        print(json.dumps({
+            "systemPrompt": bridge.SYSTEM_PROMPT,
+            "imageOnlySystemPrompt": IMAGE_ONLY_SYSTEM_PROMPT,
+            "tools": bridge.ai_tools(),
+            "imageTools": ai_image_tools(),
+        }, ensure_ascii=False, indent=2))
     elif a.cmd == "schema":
         print(json.dumps(rule_schema() if a.kind == "rule" else ir_schema(), ensure_ascii=False, indent=2))
+    elif a.cmd == "render":
+        data = json.loads(Path(a.bundle).read_text(encoding="utf-8"))
+        res = AIResponseGuard(a.out_dir).render_image_payload(data, fmt=a.format, filename_stem=a.stem)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    elif a.cmd == "render-batch":
+        guard = AIResponseGuard(a.out_dir)
+        items = []
+        for p in sorted(Path(a.dir).glob("*.json")):
+            data = json.loads(p.read_text(encoding="utf-8"))
+            items.append(guard.render_image_payload(data, fmt=a.format, filename_stem=p.stem))
+        print(json.dumps({"rendered": len(items), "items": items}, ensure_ascii=False, indent=2))
     elif a.cmd == "demo":
         print("A — 无损双向编解码")
         for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):
@@ -175,6 +207,12 @@ def main() -> None:
             print(f"  {path.parent.name:12s} {path.name:16s} ok={rep['ok']} structured={rep['structuredNodes']:2d} fallback={rep['fallbackNodes']}")
         print("B — AI 语料桥接")
         print(" ", json.dumps(bridge.build_corpus(ROOT, reg), ensure_ascii=False))
+        print("C — 统一乐谱图片输出")
+        guard = AIResponseGuard(ROOT / "artifacts" / "rendered_scores")
+        for path in sorted((ROOT / "corpus" / "ir").glob("*.json")):
+            res = guard.render_image_payload(
+                json.loads(path.read_text(encoding="utf-8")), fmt="svg", filename_stem=path.stem)
+            print(f"  {res['rule_id']:12s} {path.stem:26s} {res['format']:3s} measures={res['measures']:2d} title={res['title']}")
 
 
 if __name__ == "__main__":

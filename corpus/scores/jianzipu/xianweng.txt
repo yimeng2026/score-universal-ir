@@ -1,4 +1,6 @@
 # title: 仙翁操片段
+# tuning: 正调 (C D F G A c d)
+# mode: 宫音
 # note: 减字谱不记精确时值，d= 为打谱标注
 大九勾四 d=1/4 anchor=p.C4
 中十挑五 d=1/8 anchor=p.D4

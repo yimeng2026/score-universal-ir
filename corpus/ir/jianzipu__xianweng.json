@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "jianzipu",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "jianzipu",
     "version": "1.0.0",
@@ -9,14 +9,70 @@
     "family": "action",
     "nodeType": "gesture",
     "strategy": "composite",
-    "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。"
+    "description": "复合字形 = 左手指法 + 徽位 + 右手指法 + 弦序；记演奏动作，不记精确时值。",
+    "render": {
+      "rendererKind": "jianzipu",
+      "badgeLabel": "JIANZIPU · 减字谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "mode"
+      ],
+      "requiredEventFields": [
+        "leftFinger",
+        "hui",
+        "technique",
+        "string"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "technique": {
+        "勾": "gou",
+        "挑": "tiao",
+        "抹": "mo",
+        "剔": "ti",
+        "托": "tuo",
+        "擘": "bo",
+        "打": "da",
+        "摘": "zhai"
+      },
+      "leftFinger": {
+        "大": "thumb",
+        "食": "index",
+        "中": "middle",
+        "名": "ring",
+        "无": "pinky"
+      },
+      "numeral": {
+        "一": 1,
+        "二": 2,
+        "三": 3,
+        "四": 4,
+        "五": 5,
+        "六": 6,
+        "七": 7,
+        "八": 8,
+        "九": 9,
+        "十": 10,
+        "十一": 11,
+        "十二": 12,
+        "十三": 13
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/jianzipu/xianweng.txt",
       "mediaType": "text/plain",
-      "sha256": "740c02846901d24dfd3d86f9446edf19eb0d437d320dc806cf8fdf6dacbc896f",
-      "inlineText": "# title: 仙翁操片段\n# note: 减字谱不记精确时值，d= 为打谱标注\n大九勾四 d=1/4 anchor=p.C4\n中十挑五 d=1/8 anchor=p.D4\n勾三 d=1/2 anchor=p.E4\n|\n名十一抹六 d=1/4\n"
+      "sha256": "f2ca6dadd59a0cc5ee05413988e16e2c73f855ef4eb9d9be0bd6b44c0e9cdd54",
+      "inlineText": "# title: 仙翁操片段\n# tuning: 正调 (C D F G A c d)\n# mode: 宫音\n# note: 减字谱不记精确时值，d= 为打谱标注\n大九勾四 d=1/4 anchor=p.C4\n中十挑五 d=1/8 anchor=p.D4\n勾三 d=1/2 anchor=p.E4\n|\n名十一抹六 d=1/4\n"
     }
   ],
   "nodes": [
@@ -45,10 +101,10 @@
       "type": "header",
       "system": "meta",
       "analysis": {
-        "key": "note",
-        "value": "减字谱不记精确时值，d= 为打谱标注"
+        "key": "tuning",
+        "value": "正调 (C D F G A c d)"
       },
-      "surface": "# note: 减字谱不记精确时值，d= 为打谱标注",
+      "surface": "# tuning: 正调 (C D F G A c d)",
       "anchor": {},
       "sourceRefs": [
         {
@@ -61,7 +117,47 @@
       "tags": []
     },
     {
-      "id": "jianzipu.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "宫音"
+      },
+      "surface": "# mode: 宫音",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "减字谱不记精确时值，d= 为打谱标注"
+      },
+      "surface": "# note: 减字谱不记精确时值，d= 为打谱标注",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/jianzipu/xianweng.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "jianzipu.0005",
       "type": "gesture",
       "system": "jianzipu",
       "analysis": {
@@ -99,7 +195,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/jianzipu/xianweng.txt",
-          "locator": "line:3"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -113,7 +209,7 @@
       "tags": []
     },
     {
-      "id": "jianzipu.0004",
+      "id": "jianzipu.0006",
       "type": "gesture",
       "system": "jianzipu",
       "analysis": {
@@ -151,7 +247,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/jianzipu/xianweng.txt",
-          "locator": "line:4"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -165,7 +261,7 @@
       "tags": []
     },
     {
-      "id": "jianzipu.0005",
+      "id": "jianzipu.0007",
       "type": "gesture",
       "system": "jianzipu",
       "analysis": {
@@ -199,7 +295,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/jianzipu/xianweng.txt",
-          "locator": "line:5"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -213,7 +309,7 @@
       "tags": []
     },
     {
-      "id": "bar.0006",
+      "id": "bar.0008",
       "type": "barline",
       "system": "meta",
       "analysis": {
@@ -224,7 +320,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/jianzipu/xianweng.txt",
-          "locator": "line:6"
+          "locator": "line:8"
         }
       ],
       "provenance": {},
@@ -232,7 +328,7 @@
       "tags": []
     },
     {
-      "id": "jianzipu.0007",
+      "id": "jianzipu.0009",
       "type": "gesture",
       "system": "jianzipu",
       "analysis": {
@@ -264,7 +360,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/jianzipu/xianweng.txt",
-          "locator": "line:7"
+          "locator": "line:9"
         }
       ],
       "provenance": {
@@ -281,6 +377,6 @@
   "realizations": [],
   "metadata": {
     "title": "xianweng",
-    "lineCount": 7
+    "lineCount": 9
   }
 }

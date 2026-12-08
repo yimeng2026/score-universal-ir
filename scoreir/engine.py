@@ -55,14 +55,22 @@ class Rule:
         self.encoder = data.get("encoder", {})
         self.anchorTemplates = data.get("anchors", {})
         self.aiHints = data.get("aiHints", {})
+        self.render = data.get("render", {})
         self._inverse_cache: dict[str, dict] = {}
 
     def summary(self) -> dict:
-        return {
+        out = {
             "id": self.id, "version": self.version, "displayName": self.displayName,
             "family": self.family, "nodeType": self.nodeType,
             "strategy": self.decoder.get("strategy"), "description": self.data.get("description", ""),
         }
+        if self.render:
+            out["render"] = self.render
+        if self.vocabs:
+            # Carry the symbol vocabulary so renderers and AI can map machine
+            # ids (thumb/gou/9) back to printable glyphs (大/勾/九).
+            out["vocabularies"] = self.vocabs
+        return out
 
     # ---------- decode ----------
 

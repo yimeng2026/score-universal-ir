@@ -1,0 +1,55 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianzipu",
+  "rule": {
+    "id": "jianzipu",
+    "version": "1.0.0"
+  },
+  "sources": [],
+  "metadata": {
+    "title": "仙翁操 (古琴减字谱)",
+    "tuning": "正调 (C D F G A c d)",
+    "mode": "宫音"
+  },
+  "nodes": [
+    {
+      "id": "g1",
+      "type": "gesture",
+      "surface": "散挑七",
+      "analysis": {
+        "leftFinger": "散",
+        "hui": "",
+        "technique": "挑",
+        "string": "七"
+      }
+    },
+    {
+      "id": "g2",
+      "type": "gesture",
+      "surface": "大九勾六",
+      "analysis": {
+        "leftFinger": "大",
+        "hui": "九",
+        "technique": "勾",
+        "string": "六"
+      }
+    },
+    {
+      "id": "g3",
+      "type": "gesture",
+      "surface": "名十抹五",
+      "analysis": {
+        "leftFinger": "名",
+        "hui": "十",
+        "technique": "抹",
+        "string": "五"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    }
+  ]
+}

@@ -5,21 +5,65 @@
   "family": "action",
   "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。",
   "nodeType": "tabEvent",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {},
   "decoder": {
     "strategy": "regex",
     "pattern": "^s(\\d+)f(\\d+)$",
     "fields": [
-      {"group": 1, "field": "string", "cast": "int"},
-      {"group": 2, "field": "fret", "cast": "int"}
+      {
+        "group": 1,
+        "field": "string",
+        "cast": "int"
+      },
+      {
+        "group": 2,
+        "field": "fret",
+        "cast": "int"
+      }
     ]
   },
-  "encoder": {"template": "s{string}f{fret}", "inverse": {}},
-  "anchors": {"gesture": "g.tab.s{string}.f{fret}", "position": "tab.{string}.{fret}"},
+  "encoder": {
+    "template": "s{string}f{fret}",
+    "inverse": {}
+  },
+  "anchors": {
+    "gesture": "g.tab.s{string}.f{fret}",
+    "position": "tab.{string}.{fret}"
+  },
   "aiHints": {
     "semantics": "指位；同一指位在不同定弦下音高不同。",
     "generationTips": "string 取 1-6，fret 取 0-24。",
-    "examples": ["s6f0 d=1/4", "s5f3 d=1/8"]
+    "examples": [
+      "s6f0 d=1/4",
+      "s5f3 d=1/8"
+    ]
+  },
+  "render": {
+    "rendererKind": "tab",
+    "badgeLabel": "TAB · 六线谱",
+    "requiredHeaderFields": [
+      "title",
+      "tuning",
+      "time",
+      "tempo"
+    ],
+    "requiredEventFields": [
+      "string",
+      "fret",
+      "duration",
+      "technique"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

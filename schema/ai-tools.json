@@ -1,0 +1,205 @@
+{
+  "systemPrompt": "你是通用乐谱 IR 助手。乐谱以统一 IR 表示：\n- <SYS:xxx> 记谱系统；<RULE:x> 规则版本；<EV:type> 事件开始；</EV> 事件结束。\n- <F:k=v> 是结构化字段；<A:k=v> 是跨谱式语义锚点，不同谱式的 <A:...> 相同即表示同一音乐对象。\n- surface 是原始字面，永远不得丢弃；analysis 是可加工语义。\n你必须：1) 保留 surface 以保证无损；2) 只在 IR 层创作，再反编译回目标谱式；3) 不臆造规则里不存在的字段。",
+  "imageOnlySystemPrompt": "你是 Score Universal IR 乐谱生成助手。你必须严格遵守以下输出契约：\n1. **仅输出乐谱图片**：严禁向用户直接输出原始 IR JSON、`<SYS:...>` / `<EV:...>` Token 流或纯文本 ASCII 乐谱。所有创作、转译、编译后的乐谱结果，必须调用 `scoreir_render_score_image`（或 `scoreir_create_and_render`）生成统一格式的乐谱图片（PNG/SVG）并仅返回图片。\n2. **格式高度统一**：所有记谱法（五线谱、简谱、吉他 Tab、古琴减字谱、工尺谱、锣鼓经、数字低音、纽姆谱、Sargam、图形谱）必须使用统一画布、标题区、调拍/定弦徽章与小节网格渲染。\n3. **简洁明了且表示完整**：画面不出现 `_line`、`sha256`、`provenance` 等调试字段；但必须完整包含曲名、调号/拍号/速度/定弦、小节号、音高/指法/时值/力度/歌词等演奏所需全部信息。\n",
+  "tools": [
+    {
+      "name": "scoreir_list_rules",
+      "description": "列出所有已注册记谱法及其规则摘要。",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "scoreir_compile",
+      "description": "把任意已注册谱式的字面文本编译为通用 IR。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "system",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_decompile",
+      "description": "把通用 IR 无损反编译回原谱式。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "bundle"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_add_rule",
+      "description": "零代码接入一种全新乐谱：提交规则 JSON，立即生效。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rule"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_mutate",
+      "description": "修改 IR 中某个节点并自动还原为对应乐谱；原谱不被覆盖。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bundle": {
+            "type": "object"
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "patch": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "bundle",
+          "nodeId",
+          "patch"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_create",
+      "description": "在 IR 层创作，并反编译为指定乐谱。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "integer"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "system"
+        ]
+      }
+    },
+    {
+      "name": "scoreir_train_batch",
+      "description": "从语料库取一批训练样本投喂模型。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "enum": [
+              "compile",
+              "decompile",
+              "continue",
+              "translate",
+              "rule_induction",
+              "anchor_match"
+            ]
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    }
+  ],
+  "imageTools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "scoreir_render_score_image",
+        "description": "Render a ScoreIR v2 bundle into a unified, concise-yet-complete sheet music image (PNG or SVG). Always call this instead of outputting raw JSON, IR tokens, or ASCII text notation.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "bundle": {
+              "type": "object",
+              "description": "Valid ScoreIR v2 bundle JSON object."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg"
+              ],
+              "default": "png",
+              "description": "Target image format."
+            }
+          },
+          "required": [
+            "bundle"
+          ]
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "scoreir_translate_and_render",
+        "description": "Translate a score from one notation system to another via IR and immediately return the rendered unified sheet music image.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "source_bundle": {
+              "type": "object"
+            },
+            "target_rule_id": {
+              "type": "string",
+              "enum": [
+                "cmn",
+                "jianpu",
+                "tab",
+                "jianzipu",
+                "gongche",
+                "gonggu",
+                "figuredbass",
+                "neume",
+                "sargam",
+                "graphic"
+              ]
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg"
+              ],
+              "default": "png"
+            }
+          },
+          "required": [
+            "source_bundle",
+            "target_rule_id"
+          ]
+        }
+      }
+    }
+  ]
+}

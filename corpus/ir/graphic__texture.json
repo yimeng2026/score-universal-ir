@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "graphic",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "graphic",
     "version": "1.0.0",
@@ -9,14 +9,60 @@
     "family": "visual",
     "nodeType": "graphicPrimitive",
     "strategy": "vocab",
-    "description": "图元 + 坐标 + 语义区间；视觉层由属性逐点保真，语义层以锚点叠加。"
+    "description": "图元 + 坐标 + 语义区间；视觉层由属性逐点保真，语义层以锚点叠加。",
+    "render": {
+      "rendererKind": "graphic",
+      "badgeLabel": "GRAPHIC · 图形谱",
+      "requiredHeaderFields": [
+        "title",
+        "duration",
+        "ensemble"
+      ],
+      "requiredEventFields": [
+        "shape",
+        "register",
+        "timeSpan",
+        "dynamic"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "primitive": {
+        "line": {
+          "primitive": "line",
+          "shape": "linear"
+        },
+        "circle": {
+          "primitive": "circle",
+          "shape": "point"
+        },
+        "rect": {
+          "primitive": "rect",
+          "shape": "area"
+        },
+        "text": {
+          "primitive": "text",
+          "shape": "label"
+        },
+        "path": {
+          "primitive": "path",
+          "shape": "free"
+        }
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/graphic/texture.txt",
       "mediaType": "text/plain",
-      "sha256": "e4d382d83ec0eb958d075f4d7bd44fb8df603f1798d290d2ab611a2a81e19f8a",
-      "inlineText": "# title: 图形谱纹理\n# note: 坐标逐点原样保存，语义仅以锚点叠加\nline x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free\ncircle cx=60 cy=40 r=8 pitchBand=low d=free\nrect x1=10 y1=50 x2=90 y2=70 density=0.3 d=free\n"
+      "sha256": "05d695375bc0e8c1e76383b3e4f8d86117e615acfba3dfa48507efe70516d823",
+      "inlineText": "# title: 图形谱纹理\n# duration: 1'30\"\n# ensemble: 室内乐团\n# note: 坐标逐点原样保存，语义仅以锚点叠加\nline x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free\ncircle cx=60 cy=40 r=8 pitchBand=low d=free\nrect x1=10 y1=50 x2=90 y2=70 density=0.3 d=free\n"
     }
   ],
   "nodes": [
@@ -45,10 +91,10 @@
       "type": "header",
       "system": "meta",
       "analysis": {
-        "key": "note",
-        "value": "坐标逐点原样保存，语义仅以锚点叠加"
+        "key": "duration",
+        "value": "1'30\""
       },
-      "surface": "# note: 坐标逐点原样保存，语义仅以锚点叠加",
+      "surface": "# duration: 1'30\"",
       "anchor": {},
       "sourceRefs": [
         {
@@ -61,7 +107,47 @@
       "tags": []
     },
     {
-      "id": "graphic.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "ensemble",
+        "value": "室内乐团"
+      },
+      "surface": "# ensemble: 室内乐团",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "坐标逐点原样保存，语义仅以锚点叠加"
+      },
+      "surface": "# note: 坐标逐点原样保存，语义仅以锚点叠加",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/graphic/texture.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "graphic.0005",
       "type": "graphicPrimitive",
       "system": "graphic",
       "analysis": {
@@ -118,7 +204,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/graphic/texture.txt",
-          "locator": "line:3"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -132,7 +218,7 @@
       "tags": []
     },
     {
-      "id": "graphic.0004",
+      "id": "graphic.0006",
       "type": "graphicPrimitive",
       "system": "graphic",
       "analysis": {
@@ -179,7 +265,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/graphic/texture.txt",
-          "locator": "line:4"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -193,7 +279,7 @@
       "tags": []
     },
     {
-      "id": "graphic.0005",
+      "id": "graphic.0007",
       "type": "graphicPrimitive",
       "system": "graphic",
       "analysis": {
@@ -245,7 +331,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/graphic/texture.txt",
-          "locator": "line:5"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -262,6 +348,6 @@
   "realizations": [],
   "metadata": {
     "title": "texture",
-    "lineCount": 5
+    "lineCount": 7
   }
 }

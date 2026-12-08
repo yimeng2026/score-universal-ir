@@ -1,4 +1,7 @@
 # title: TAB 短句
+# tuning: E A D G B E
+# time: 4/4
+# tempo: ♩=92
 s6f0 d=1/4
 s5f3 d=1/8
 s4f2 d=1/8

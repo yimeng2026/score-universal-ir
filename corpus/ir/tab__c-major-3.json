@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "tab",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "tab",
     "version": "1.0.0",
@@ -9,14 +9,37 @@
     "family": "action",
     "nodeType": "tabEvent",
     "strategy": "regex",
-    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。"
+    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。",
+    "render": {
+      "rendererKind": "tab",
+      "badgeLabel": "TAB · 六线谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "string",
+        "fret",
+        "duration",
+        "technique"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/tab/c-major-3.txt",
       "mediaType": "text/plain",
-      "sha256": "7252943c19ace194a9b707abc1243d17e922907ea208ce00b39690842c4961fb",
-      "inlineText": "# title: C 大调三音（TAB 语义标注）\n# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算\ns5f3 d=1/4 anchor=p.C4\ns5f5 d=1/4 anchor=p.D4\ns4f2 d=1/2 anchor=p.E4\n"
+      "sha256": "73dcaeabfa5bd472e5679080b2d28c08712002e09b4c71bfe8bc9cdb82533686",
+      "inlineText": "# title: C 大调三音（TAB 语义标注）\n# tuning: E A D G B E\n# time: 4/4\n# tempo: ♩=92\n# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算\ns5f3 d=1/4 anchor=p.C4\ns5f5 d=1/4 anchor=p.D4\ns4f2 d=1/2 anchor=p.E4\n"
     }
   ],
   "nodes": [
@@ -45,10 +68,10 @@
       "type": "header",
       "system": "meta",
       "analysis": {
-        "key": "anchor_note",
-        "value": "TAB 记指位，anchor 是显式语义对齐标注，非声学换算"
+        "key": "tuning",
+        "value": "E A D G B E"
       },
-      "surface": "# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算",
+      "surface": "# tuning: E A D G B E",
       "anchor": {},
       "sourceRefs": [
         {
@@ -61,7 +84,67 @@
       "tags": []
     },
     {
-      "id": "tab.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=92"
+      },
+      "surface": "# tempo: ♩=92",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0005",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "anchor_note",
+        "value": "TAB 记指位，anchor 是显式语义对齐标注，非声学换算"
+      },
+      "surface": "# anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/c-major-3.txt",
+          "locator": "line:5"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0006",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -92,7 +175,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/c-major-3.txt",
-          "locator": "line:3"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -106,7 +189,7 @@
       "tags": []
     },
     {
-      "id": "tab.0004",
+      "id": "tab.0007",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -137,7 +220,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/c-major-3.txt",
-          "locator": "line:4"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -151,7 +234,7 @@
       "tags": []
     },
     {
-      "id": "tab.0005",
+      "id": "tab.0008",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -182,7 +265,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/c-major-3.txt",
-          "locator": "line:5"
+          "locator": "line:8"
         }
       ],
       "provenance": {
@@ -199,6 +282,6 @@
   "realizations": [],
   "metadata": {
     "title": "c-major-3",
-    "lineCount": 5
+    "lineCount": 8
   }
 }

@@ -1,4 +1,6 @@
 # title: C 大调三音（工尺）
+# diao: 小工调
+# ban: 一板三眼
 # anchor_note: 与 cmn/sargam/tab 共享同一组 anchor
 上 d=1/4 anchor=p.C4
 尺 d=1/4 anchor=p.D4

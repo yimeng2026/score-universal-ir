@@ -1,10 +1,11 @@
 {
   "repo": "yimeng2026/score-universal-ir",
-  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接",
+  "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 跨语料库 AI 桥接 + 统一乐谱图片输出",
+  "version": "2.1.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
-  "twoSubsystems": {
+  "subsystems": {
     "A_lossless_codec": {
       "goal": "任意一种乐谱 ⇄ 通用格式，双向无损；通用格式可无损还原为对应乐谱内容",
       "implementation": "scoreir/engine.py",
@@ -19,16 +20,33 @@
       "key": "统一 token 词表 + 跨谱式语义锚点 <A:...>。同一 anchor 出现在不同谱式的 token 流中，模型由此学到跨谱式等价。",
       "trainingTasks": ["compile", "decompile", "translate", "continue", "rule_induction", "anchor_match"],
       "commands": ["tokenize", "corpus-build", "train", "create", "tools", "schema"]
+    },
+    "C_unified_image_output": {
+      "goal": "把 IR 渲染为版式统一、简洁且表示完整的乐谱图片（PNG/SVG），并使大模型只输出图片",
+      "implementation": "scoreir/renderer.py + scoreir/visual_spec.py + scoreir/ai_output_guard.py",
+      "key": "一套画布与三段式版面贯穿 10 种记谱法；每种谱式有完整性契约；调试字段永不进入画面，ir_sha256 隐式写入 PNG tEXt / SVG metadata。",
+      "rendererKinds": ["staff", "jianpu", "tab", "jianzipu", "grid_symbol", "graphic"],
+      "notationProfiles": ["cmn", "jianpu", "tab", "jianzipu", "gongche", "gonggu", "figuredbass", "neume", "sargam", "graphic"],
+      "imageContract": {
+        "systemPrompt": "IMAGE_ONLY_SYSTEM_PROMPT",
+        "tools": ["scoreir_render_score_image", "scoreir_translate_and_render"],
+        "guard": "AIResponseGuard.enforce_or_recover"
+      },
+      "pngFallback": "Pillow → Inkscape → rsvg-convert → ImageMagick → SVG（degraded 标记）",
+      "commands": ["render", "render-batch"]
     }
   },
   "directory": {
-    "scoreir/": "引擎（A）、桥接层（B）、CLI 与数据模型",
-    "rules/": "声明式记谱法规则；_template.json 说明如何零代码新增任意乐谱",
-    "schema/": "规则与 IR 的 JSON Schema",
+    "scoreir/": "引擎（A）、桥接层（B）、渲染与拦截（C）、CLI 与数据模型",
+    "rules/": "声明式记谱法规则（含可选 render 视觉段）；_template.json 说明如何零代码新增任意乐谱",
+    "schema/": "rule / ir / visual_output / rule_render_extension 的 JSON Schema",
     "corpus/scores/": "多谱式原始谱料（字面层，无损源）",
     "corpus/ir/": "编译后的通用 IR（由 corpus-build 生成）",
     "corpus/alignments/": "跨谱式语义对齐标注",
-    "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）"
+    "corpus/train/": "JSONL 训练语料 + 统一词表 + systemPrompt + tools（随时投喂模型）",
+    "examples/": "5 种谱式样例 bundle 与实测 PNG/SVG 渲染图",
+    "tests/": "渲染器、AI 拦截器与真实语料回归测试",
+    "docs/": "架构与改进方案"
   },
   "quickstart": [
     "python -m scoreir.cli about",
@@ -38,7 +56,9 @@
     "python -m scoreir.cli decompile out.json",
     "python -m scoreir.cli corpus-build",
     "python -m scoreir.cli train --task translate --limit 2",
-    "python -m scoreir.cli tools"
+    "python -m scoreir.cli tools",
+    "python -m scoreir.cli render out.json -o out_images -f png",
+    "python -m scoreir.cli render-batch corpus/ir -o out_images -f svg"
   ],
   "externalCorpusSources": [
     {"name": "IMSLP / Petrucci", "license": "Public Domain 为主，混合 CC BY-SA，需逐份核验"},

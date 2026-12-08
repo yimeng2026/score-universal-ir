@@ -5,22 +5,76 @@
   "family": "visual",
   "description": "图元 + 坐标 + 语义区间；视觉层由属性逐点保真，语义层以锚点叠加。",
   "nodeType": "graphicPrimitive",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {
     "primitive": {
-      "line": {"primitive": "line", "shape": "linear"},
-      "circle": {"primitive": "circle", "shape": "point"},
-      "rect": {"primitive": "rect", "shape": "area"},
-      "text": {"primitive": "text", "shape": "label"},
-      "path": {"primitive": "path", "shape": "free"}
+      "line": {
+        "primitive": "line",
+        "shape": "linear"
+      },
+      "circle": {
+        "primitive": "circle",
+        "shape": "point"
+      },
+      "rect": {
+        "primitive": "rect",
+        "shape": "area"
+      },
+      "text": {
+        "primitive": "text",
+        "shape": "label"
+      },
+      "path": {
+        "primitive": "path",
+        "shape": "free"
+      }
     }
   },
-  "decoder": {"strategy": "vocab", "vocab": "primitive", "field": "primitive"},
-  "encoder": {"template": "{primitive}", "inverse": {}},
-  "anchors": {"visual": "v.{primitive}", "density": "d.{density}"},
+  "decoder": {
+    "strategy": "vocab",
+    "vocab": "primitive",
+    "field": "primitive"
+  },
+  "encoder": {
+    "template": "{primitive}",
+    "inverse": {}
+  },
+  "anchors": {
+    "visual": "v.{primitive}",
+    "density": "d.{density}"
+  },
   "aiHints": {
     "semantics": "不确定记谱；坐标与含义允许多套解释并存。",
     "generationTips": "坐标写在行属性里，IR 原样保留，不推断音高。",
-    "examples": ["line x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free", "circle cx=60 cy=40 r=8 pitchBand=low d=free"]
+    "examples": [
+      "line x1=0 y1=0 x2=120 y2=30 pitchBand=high density=0.6 d=free",
+      "circle cx=60 cy=40 r=8 pitchBand=low d=free"
+    ]
+  },
+  "render": {
+    "rendererKind": "graphic",
+    "badgeLabel": "GRAPHIC · 图形谱",
+    "requiredHeaderFields": [
+      "title",
+      "duration",
+      "ensemble"
+    ],
+    "requiredEventFields": [
+      "shape",
+      "register",
+      "timeSpan",
+      "dynamic"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

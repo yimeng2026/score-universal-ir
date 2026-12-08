@@ -81,6 +81,44 @@
     },
     "aiHints": {
       "type": "object"
+    },
+    "render": {
+      "type": "object",
+      "description": "可选视觉契约：新增谱式零代码渲染（见 schema/rule_render_extension.schema.json）",
+      "properties": {
+        "rendererKind": {
+          "type": "string",
+          "enum": [
+            "staff",
+            "jianpu",
+            "tab",
+            "jianzipu",
+            "grid_symbol",
+            "graphic"
+          ]
+        },
+        "badgeLabel": {
+          "type": "string"
+        },
+        "requiredHeaderFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredEventFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "omittedDebugFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

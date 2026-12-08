@@ -5,22 +5,69 @@
   "family": "harmony",
   "description": "低音音名 + 数字标记；只给和声骨架，填充由演奏者即兴。",
   "nodeType": "figuredBass",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {},
   "decoder": {
     "strategy": "regex",
     "pattern": "^([A-G][#b]?)(\\d)$",
     "fields": [
-      {"group": 1, "field": "bassNote"},
-      {"group": 2, "field": "octave", "cast": "int"}
+      {
+        "group": 1,
+        "field": "bassNote"
+      },
+      {
+        "group": 2,
+        "field": "octave",
+        "cast": "int"
+      }
     ],
-    "derive": [{"field": "bassMidi", "func": "name_to_midi", "arg": "_surface"}]
+    "derive": [
+      {
+        "field": "bassMidi",
+        "func": "name_to_midi",
+        "arg": "_surface"
+      }
+    ]
   },
-  "encoder": {"template": "{bassNote}{octave}", "inverse": {}},
-  "anchors": {"bass": "p.{bassMidi}", "harmony": "h.{fig}"},
+  "encoder": {
+    "template": "{bassNote}{octave}",
+    "inverse": {}
+  },
+  "anchors": {
+    "bass": "p.{bassMidi}",
+    "harmony": "h.{fig}"
+  },
   "aiHints": {
     "semantics": "和弦骨架；fig 属性为数字标记，允许多种实现。",
     "generationTips": "fig 用斜杠分隔，如 6/4、7、6/5。",
-    "examples": ["C3 fig=6/4 d=1/2", "G2 fig=7 d=1/2"]
+    "examples": [
+      "C3 fig=6/4 d=1/2",
+      "G2 fig=7 d=1/2"
+    ]
+  },
+  "render": {
+    "rendererKind": "staff",
+    "badgeLabel": "FIGURED BASS · 数字低音",
+    "requiredHeaderFields": [
+      "title",
+      "key",
+      "time"
+    ],
+    "requiredEventFields": [
+      "bass",
+      "figures",
+      "duration"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

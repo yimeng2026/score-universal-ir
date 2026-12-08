@@ -1,0 +1,96 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "jianpu",
+  "rule": {
+    "id": "jianpu",
+    "version": "1.0.0"
+  },
+  "sources": [],
+  "metadata": {
+    "title": "茉莉花 (简谱)",
+    "composer": "中国民歌",
+    "key": "1=C",
+    "time": "4/4",
+    "tempo": "♩=84"
+  },
+  "nodes": [
+    {
+      "id": "j1",
+      "type": "note",
+      "surface": "3",
+      "analysis": {
+        "degree": "3",
+        "octave": 0,
+        "duration": "q",
+        "lyric": "好"
+      }
+    },
+    {
+      "id": "j2",
+      "type": "note",
+      "surface": "3",
+      "analysis": {
+        "degree": "3",
+        "octave": 0,
+        "duration": "e",
+        "lyric": "一"
+      }
+    },
+    {
+      "id": "j3",
+      "type": "note",
+      "surface": "5",
+      "analysis": {
+        "degree": "5",
+        "octave": 0,
+        "duration": "e",
+        "lyric": "朵"
+      }
+    },
+    {
+      "id": "j4",
+      "type": "note",
+      "surface": "6",
+      "analysis": {
+        "degree": "6",
+        "octave": 0,
+        "duration": "e",
+        "lyric": "美"
+      }
+    },
+    {
+      "id": "j5",
+      "type": "note",
+      "surface": "1'",
+      "analysis": {
+        "degree": "1",
+        "octave": 1,
+        "duration": "e",
+        "lyric": "丽"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    },
+    {
+      "id": "j6",
+      "type": "note",
+      "surface": "6",
+      "analysis": {
+        "degree": "6",
+        "octave": 0,
+        "duration": "h",
+        "lyric": "花"
+      }
+    },
+    {
+      "id": "b2",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    }
+  ]
+}

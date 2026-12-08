@@ -1,4 +1,7 @@
 # title: C 大调三音（TAB 语义标注）
+# tuning: E A D G B E
+# time: 4/4
+# tempo: ♩=92
 # anchor_note: TAB 记指位，anchor 是显式语义对齐标注，非声学换算
 s5f3 d=1/4 anchor=p.C4
 s5f5 d=1/4 anchor=p.D4

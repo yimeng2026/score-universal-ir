@@ -1,0 +1,95 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "cmn",
+  "rule": {
+    "id": "cmn",
+    "version": "1.0.0"
+  },
+  "sources": [],
+  "metadata": {
+    "title": "小星星主题变奏 (CMN)",
+    "composer": "W. A. Mozart",
+    "key": "C Major",
+    "time": "4/4",
+    "tempo": "♩=100",
+    "clef": "Treble"
+  },
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "note",
+      "surface": "C4",
+      "analysis": {
+        "pitch": "C4",
+        "duration": "q",
+        "dynamic": "mf"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "note",
+      "surface": "C4",
+      "analysis": {
+        "pitch": "C4",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "note",
+      "surface": "G4",
+      "analysis": {
+        "pitch": "G4",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "note",
+      "surface": "G4",
+      "analysis": {
+        "pitch": "G4",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    },
+    {
+      "id": "n5",
+      "type": "note",
+      "surface": "A4",
+      "analysis": {
+        "pitch": "A4",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "note",
+      "surface": "A4",
+      "analysis": {
+        "pitch": "A4",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "note",
+      "surface": "G4",
+      "analysis": {
+        "pitch": "G4",
+        "duration": "h"
+      }
+    },
+    {
+      "id": "b2",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    }
+  ]
+}

@@ -7,3 +7,7 @@ venv/
 Thumbs.db
 .pytest_cache/
 *.bundle.json.tmp
+
+# 渲染产物（图片是可再生结果；仓库只保留 examples/ 下的少量样例）
+artifacts/
+*.svg.tmp

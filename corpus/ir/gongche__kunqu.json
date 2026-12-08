@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "gongche",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "gongche",
     "version": "1.0.0",
@@ -9,14 +9,63 @@
     "family": "pitch-relative",
     "nodeType": "gongcheChar",
     "strategy": "vocab",
-    "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。"
+    "description": "汉字谱字记相对音级，板眼记节奏；昆曲、戏曲与民间器乐通用。",
+    "render": {
+      "rendererKind": "grid_symbol",
+      "badgeLabel": "GONGCHE · 工尺谱",
+      "requiredHeaderFields": [
+        "title",
+        "diao",
+        "ban"
+      ],
+      "requiredEventFields": [
+        "syllable",
+        "banyan",
+        "octave"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "symbol": {
+        "合": "he",
+        "四": "si",
+        "上": "shang",
+        "尺": "chi",
+        "工": "gong",
+        "凡": "fan",
+        "六": "liu",
+        "五": "wu",
+        "乙": "yi",
+        "板": "ban",
+        "眼": "yan"
+      },
+      "step": {
+        "合": 1,
+        "四": 2,
+        "上": 1,
+        "尺": 2,
+        "工": 3,
+        "凡": 4,
+        "六": 5,
+        "五": 6,
+        "乙": 7,
+        "板": 0,
+        "眼": 0
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/gongche/kunqu.txt",
       "mediaType": "text/plain",
-      "sha256": "484e6c1388ca5390ea88c72524c4e513ea671f1f6193bab4bd74954ea8c1f1de",
-      "inlineText": "# title: 昆曲工尺片段\n# note: 板眼为节奏标记\n上 d=1/4\n尺 d=1/4\n工 d=1/2\n板 d=1/4\n四 d=1/2\n眼 d=1/4\n"
+      "sha256": "9695354cc44f66dbb2ca97408f2062cf0fed84299fa2c84cb5c681a7c932dc71",
+      "inlineText": "# title: 昆曲工尺片段\n# diao: 小工调\n# ban: 一板三眼\n# note: 板眼为节奏标记\n上 d=1/4\n尺 d=1/4\n工 d=1/2\n板 d=1/4\n四 d=1/2\n眼 d=1/4\n"
     }
   ],
   "nodes": [
@@ -45,10 +94,10 @@
       "type": "header",
       "system": "meta",
       "analysis": {
-        "key": "note",
-        "value": "板眼为节奏标记"
+        "key": "diao",
+        "value": "小工调"
       },
-      "surface": "# note: 板眼为节奏标记",
+      "surface": "# diao: 小工调",
       "anchor": {},
       "sourceRefs": [
         {
@@ -61,7 +110,47 @@
       "tags": []
     },
     {
-      "id": "gongche.0003",
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "ban",
+        "value": "一板三眼"
+      },
+      "surface": "# ban: 一板三眼",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "note",
+        "value": "板眼为节奏标记"
+      },
+      "surface": "# note: 板眼为节奏标记",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/gongche/kunqu.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "gongche.0005",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -87,7 +176,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:3"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -101,7 +190,7 @@
       "tags": []
     },
     {
-      "id": "gongche.0004",
+      "id": "gongche.0006",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -127,7 +216,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:4"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -141,7 +230,7 @@
       "tags": []
     },
     {
-      "id": "gongche.0005",
+      "id": "gongche.0007",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -167,7 +256,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:5"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -181,7 +270,7 @@
       "tags": []
     },
     {
-      "id": "gongche.0006",
+      "id": "gongche.0008",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -207,7 +296,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:6"
+          "locator": "line:8"
         }
       ],
       "provenance": {
@@ -221,7 +310,7 @@
       "tags": []
     },
     {
-      "id": "gongche.0007",
+      "id": "gongche.0009",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -247,7 +336,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:7"
+          "locator": "line:9"
         }
       ],
       "provenance": {
@@ -261,7 +350,7 @@
       "tags": []
     },
     {
-      "id": "gongche.0008",
+      "id": "gongche.0010",
       "type": "gongcheChar",
       "system": "gongche",
       "analysis": {
@@ -287,7 +376,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/gongche/kunqu.txt",
-          "locator": "line:8"
+          "locator": "line:10"
         }
       ],
       "provenance": {
@@ -304,6 +393,6 @@
   "realizations": [],
   "metadata": {
     "title": "kunqu",
-    "lineCount": 8
+    "lineCount": 10
   }
 }

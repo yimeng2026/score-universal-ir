@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "neume",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "neume",
     "version": "1.0.0",
@@ -9,14 +9,79 @@
     "family": "contour",
     "nodeType": "neume",
     "strategy": "vocab",
-    "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。"
+    "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。",
+    "render": {
+      "rendererKind": "staff",
+      "badgeLabel": "NEUME · 纽姆谱",
+      "requiredHeaderFields": [
+        "title",
+        "mode",
+        "clef"
+      ],
+      "requiredEventFields": [
+        "neumeType",
+        "pitches",
+        "syllable"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    },
+    "vocabularies": {
+      "neume": {
+        "punctum": {
+          "neumeType": "punctum",
+          "contour": "flat",
+          "components": 1
+        },
+        "virga": {
+          "neumeType": "virga",
+          "contour": "flat",
+          "components": 1
+        },
+        "pes": {
+          "neumeType": "pes",
+          "contour": "up",
+          "components": 2
+        },
+        "clivis": {
+          "neumeType": "clivis",
+          "contour": "down",
+          "components": 2
+        },
+        "scandicus": {
+          "neumeType": "scandicus",
+          "contour": "up-up",
+          "components": 3
+        },
+        "climacus": {
+          "neumeType": "climacus",
+          "contour": "down",
+          "components": 3
+        },
+        "torculus": {
+          "neumeType": "torculus",
+          "contour": "up-down",
+          "components": 3
+        },
+        "porrectus": {
+          "neumeType": "porrectus",
+          "contour": "down-up",
+          "components": 3
+        }
+      }
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/neume/kyrie.txt",
       "mediaType": "text/plain",
-      "sha256": "4651064db3108d6dd8c05849a0ff246a93250e9d9b94cdf9f98ea785744e7199",
-      "inlineText": "# title: Kyrie 纽姆片段\npunctum syllable=Ky d=1/4\nvirga syllable=ri d=1/4\npes syllable=e d=1/2\nclivis syllable=lei d=1/4\n"
+      "sha256": "1c0b3fd58d529bae416772056c8440a676bc52c12ea781a2ac8beca3c6c57a38",
+      "inlineText": "# title: Kyrie 纽姆片段\n# mode: Dorian\n# clef: Treble\npunctum syllable=Ky d=1/4\nvirga syllable=ri d=1/4\npes syllable=e d=1/2\nclivis syllable=lei d=1/4\n"
     }
   ],
   "nodes": [
@@ -41,7 +106,47 @@
       "tags": []
     },
     {
-      "id": "neume.0002",
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "mode",
+        "value": "Dorian"
+      },
+      "surface": "# mode: Dorian",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "clef",
+        "value": "Treble"
+      },
+      "surface": "# clef: Treble",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/neume/kyrie.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "neume.0004",
       "type": "neume",
       "system": "neume",
       "analysis": {
@@ -74,7 +179,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/neume/kyrie.txt",
-          "locator": "line:2"
+          "locator": "line:4"
         }
       ],
       "provenance": {
@@ -88,7 +193,7 @@
       "tags": []
     },
     {
-      "id": "neume.0003",
+      "id": "neume.0005",
       "type": "neume",
       "system": "neume",
       "analysis": {
@@ -121,7 +226,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/neume/kyrie.txt",
-          "locator": "line:3"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -135,7 +240,7 @@
       "tags": []
     },
     {
-      "id": "neume.0004",
+      "id": "neume.0006",
       "type": "neume",
       "system": "neume",
       "analysis": {
@@ -168,7 +273,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/neume/kyrie.txt",
-          "locator": "line:4"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -182,7 +287,7 @@
       "tags": []
     },
     {
-      "id": "neume.0005",
+      "id": "neume.0007",
       "type": "neume",
       "system": "neume",
       "analysis": {
@@ -215,7 +320,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/neume/kyrie.txt",
-          "locator": "line:5"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -232,6 +337,6 @@
   "realizations": [],
   "metadata": {
     "title": "kyrie",
-    "lineCount": 5
+    "lineCount": 7
   }
 }

@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "tab",
-  "createdAt": "2026-12-08T03:43:23+00:00",
+  "createdAt": "2026-12-08T04:16:55+00:00",
   "rule": {
     "id": "tab",
     "version": "1.0.0",
@@ -9,14 +9,37 @@
     "family": "action",
     "nodeType": "tabEvent",
     "strategy": "regex",
-    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。"
+    "description": "s<弦>f<品>；记按弦位置而非音名，音高依赖定弦。",
+    "render": {
+      "rendererKind": "tab",
+      "badgeLabel": "TAB · 六线谱",
+      "requiredHeaderFields": [
+        "title",
+        "tuning",
+        "time",
+        "tempo"
+      ],
+      "requiredEventFields": [
+        "string",
+        "fret",
+        "duration",
+        "technique"
+      ],
+      "omittedDebugFields": [
+        "_line",
+        "_fallback",
+        "sha256",
+        "sourceRefs",
+        "provenance"
+      ]
+    }
   },
   "sources": [
     {
       "uri": "corpus/scores/tab/riff.txt",
       "mediaType": "text/plain",
-      "sha256": "4dca1d2797d5d233ee4eb08dc6453c9c15ff44591b0a80663d5d3b283d795e75",
-      "inlineText": "# title: TAB 短句\ns6f0 d=1/4\ns5f3 d=1/8\ns4f2 d=1/8\n|\ns6f3 d=1/2\n"
+      "sha256": "41ac816743ed188174cd1e14e69b0731403033e68b1295c656fdd7faebffd9c4",
+      "inlineText": "# title: TAB 短句\n# tuning: E A D G B E\n# time: 4/4\n# tempo: ♩=92\ns6f0 d=1/4\ns5f3 d=1/8\ns4f2 d=1/8\n|\ns6f3 d=1/2\n"
     }
   ],
   "nodes": [
@@ -41,7 +64,67 @@
       "tags": []
     },
     {
-      "id": "tab.0002",
+      "id": "meta.0002",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tuning",
+        "value": "E A D G B E"
+      },
+      "surface": "# tuning: E A D G B E",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/riff.txt",
+          "locator": "line:2"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0003",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "time",
+        "value": "4/4"
+      },
+      "surface": "# time: 4/4",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/riff.txt",
+          "locator": "line:3"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "meta.0004",
+      "type": "header",
+      "system": "meta",
+      "analysis": {
+        "key": "tempo",
+        "value": "♩=92"
+      },
+      "surface": "# tempo: ♩=92",
+      "anchor": {},
+      "sourceRefs": [
+        {
+          "uri": "corpus/scores/tab/riff.txt",
+          "locator": "line:4"
+        }
+      ],
+      "provenance": {},
+      "confidence": 1.0,
+      "tags": []
+    },
+    {
+      "id": "tab.0005",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -66,7 +149,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/riff.txt",
-          "locator": "line:2"
+          "locator": "line:5"
         }
       ],
       "provenance": {
@@ -80,7 +163,7 @@
       "tags": []
     },
     {
-      "id": "tab.0003",
+      "id": "tab.0006",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -105,7 +188,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/riff.txt",
-          "locator": "line:3"
+          "locator": "line:6"
         }
       ],
       "provenance": {
@@ -119,7 +202,7 @@
       "tags": []
     },
     {
-      "id": "tab.0004",
+      "id": "tab.0007",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -144,7 +227,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/riff.txt",
-          "locator": "line:4"
+          "locator": "line:7"
         }
       ],
       "provenance": {
@@ -158,7 +241,7 @@
       "tags": []
     },
     {
-      "id": "bar.0005",
+      "id": "bar.0008",
       "type": "barline",
       "system": "meta",
       "analysis": {
@@ -169,7 +252,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/riff.txt",
-          "locator": "line:5"
+          "locator": "line:8"
         }
       ],
       "provenance": {},
@@ -177,7 +260,7 @@
       "tags": []
     },
     {
-      "id": "tab.0006",
+      "id": "tab.0009",
       "type": "tabEvent",
       "system": "tab",
       "analysis": {
@@ -202,7 +285,7 @@
       "sourceRefs": [
         {
           "uri": "corpus/scores/tab/riff.txt",
-          "locator": "line:6"
+          "locator": "line:9"
         }
       ],
       "provenance": {
@@ -219,6 +302,6 @@
   "realizations": [],
   "metadata": {
     "title": "riff",
-    "lineCount": 6
+    "lineCount": 9
   }
 }

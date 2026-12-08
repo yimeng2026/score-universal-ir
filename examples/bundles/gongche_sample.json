@@ -1,0 +1,39 @@
+{
+  "irVersion": "2.0.0",
+  "profile": "gongche",
+  "rule": {
+    "id": "gongche",
+    "version": "1.0.0"
+  },
+  "sources": [],
+  "metadata": {
+    "title": "Sample (gongche)",
+    "tempo": "♩=90"
+  },
+  "nodes": [
+    {
+      "id": "e1",
+      "type": "note",
+      "surface": "上",
+      "analysis": {
+        "syllable": "上",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "note",
+      "surface": "尺",
+      "analysis": {
+        "syllable": "尺",
+        "duration": "q"
+      }
+    },
+    {
+      "id": "b1",
+      "type": "bar",
+      "surface": "|",
+      "analysis": {}
+    }
+  ]
+}

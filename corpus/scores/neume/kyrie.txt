@@ -1,4 +1,6 @@
 # title: Kyrie 纽姆片段
+# mode: Dorian
+# clef: Treble
 punctum syllable=Ky d=1/4
 virga syllable=ri d=1/4
 pes syllable=e d=1/2

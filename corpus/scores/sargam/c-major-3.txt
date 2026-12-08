@@ -1,4 +1,7 @@
 # title: C 大调三音（Sargam）
+# raga: Yaman
+# tala: Teentaal
+# tempo: ♩=80
 # anchor_note: 与工尺谱同为相对音级体系
 Sa d=1/4 anchor=p.C4
 Re d=1/4 anchor=p.D4

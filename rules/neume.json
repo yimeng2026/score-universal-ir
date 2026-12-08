@@ -5,25 +5,94 @@
   "family": "contour",
   "description": "中世纪圣咏符号，记旋律走向而非绝对音高；类型本身是语义声明。",
   "nodeType": "neume",
-  "line": {"commentPrefix": "#", "barline": "|", "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"},
+  "line": {
+    "commentPrefix": "#",
+    "barline": "|",
+    "attribute": "^([A-Za-z_][A-Za-z0-9_]*)=(.*)$"
+  },
   "vocabularies": {
     "neume": {
-      "punctum": {"neumeType": "punctum", "contour": "flat", "components": 1},
-      "virga": {"neumeType": "virga", "contour": "flat", "components": 1},
-      "pes": {"neumeType": "pes", "contour": "up", "components": 2},
-      "clivis": {"neumeType": "clivis", "contour": "down", "components": 2},
-      "scandicus": {"neumeType": "scandicus", "contour": "up-up", "components": 3},
-      "climacus": {"neumeType": "climacus", "contour": "down", "components": 3},
-      "torculus": {"neumeType": "torculus", "contour": "up-down", "components": 3},
-      "porrectus": {"neumeType": "porrectus", "contour": "down-up", "components": 3}
+      "punctum": {
+        "neumeType": "punctum",
+        "contour": "flat",
+        "components": 1
+      },
+      "virga": {
+        "neumeType": "virga",
+        "contour": "flat",
+        "components": 1
+      },
+      "pes": {
+        "neumeType": "pes",
+        "contour": "up",
+        "components": 2
+      },
+      "clivis": {
+        "neumeType": "clivis",
+        "contour": "down",
+        "components": 2
+      },
+      "scandicus": {
+        "neumeType": "scandicus",
+        "contour": "up-up",
+        "components": 3
+      },
+      "climacus": {
+        "neumeType": "climacus",
+        "contour": "down",
+        "components": 3
+      },
+      "torculus": {
+        "neumeType": "torculus",
+        "contour": "up-down",
+        "components": 3
+      },
+      "porrectus": {
+        "neumeType": "porrectus",
+        "contour": "down-up",
+        "components": 3
+      }
     }
   },
-  "decoder": {"strategy": "vocab", "vocab": "neume", "field": "neume"},
-  "encoder": {"template": "{neume}", "inverse": {}},
-  "anchors": {"contour": "c.{contour}"},
+  "decoder": {
+    "strategy": "vocab",
+    "vocab": "neume",
+    "field": "neume"
+  },
+  "encoder": {
+    "template": "{neume}",
+    "inverse": {}
+  },
+  "anchors": {
+    "contour": "c.{contour}"
+  },
   "aiHints": {
     "semantics": "轮廓 + 组件数；无精确音高，依赖口头传统。",
     "generationTips": "components 与 neumeType 必须一致，否则视为编码错误。",
-    "examples": ["punctum syllable=Ky d=1/4", "pes syllable=e d=1/2"]
+    "examples": [
+      "punctum syllable=Ky d=1/4",
+      "pes syllable=e d=1/2"
+    ]
+  },
+  "render": {
+    "rendererKind": "staff",
+    "badgeLabel": "NEUME · 纽姆谱",
+    "requiredHeaderFields": [
+      "title",
+      "mode",
+      "clef"
+    ],
+    "requiredEventFields": [
+      "neumeType",
+      "pitches",
+      "syllable"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

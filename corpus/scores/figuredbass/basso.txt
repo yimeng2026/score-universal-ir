@@ -1,4 +1,7 @@
 # title: 通奏低音骨架
+# key: C Major
+# time: 4/4
+# clef: Bass
 C3 fig=6/4 d=1/2
 G2 fig=7 d=1/2
 |

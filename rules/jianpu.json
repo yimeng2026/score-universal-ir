@@ -66,5 +66,29 @@
       "5 d=1/2",
       "0 d=1/4"
     ]
+  },
+  "render": {
+    "rendererKind": "jianpu",
+    "badgeLabel": "JIANPU · 简谱",
+    "requiredHeaderFields": [
+      "title",
+      "key",
+      "time",
+      "tempo"
+    ],
+    "requiredEventFields": [
+      "degree",
+      "octave",
+      "duration",
+      "dots",
+      "lyric"
+    ],
+    "omittedDebugFields": [
+      "_line",
+      "_fallback",
+      "sha256",
+      "sourceRefs",
+      "provenance"
+    ]
   }
 }

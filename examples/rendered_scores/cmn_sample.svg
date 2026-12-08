@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="420" viewBox="0 0 1400 420">
+  <metadata><scoreir version="2.0.0" rule="cmn" sha256="aa64aaa2752705dfc8d381b0aeca3bb0b6791be979238968a576dd298ed1ddee"/></metadata>
+  <rect width="1400" height="420" fill="#FFFFFF"/>
+  <style>
+    text { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans", sans-serif; }
+    .title { font-size: 34px; font-weight: 700; fill: #111827; }
+    .meta { font-size: 16px; fill: #4B5563; }
+    .badge { font-size: 15px; font-weight: 700; fill: #1D4ED8; }
+    .mnum { font-size: 14px; font-weight: 700; fill: #4B5563; }
+    .sym { font-size: 24px; font-weight: 700; fill: #111827; }
+    .sym2 { font-size: 30px; font-weight: 700; fill: #111827; }
+    .ann { font-size: 14px; fill: #4B5563; }
+    .tech { font-size: 14px; font-weight: 700; fill: #1D4ED8; }
+    .foot { font-size: 13px; fill: #4B5563; }
+    .clef { font-size: 34px; font-weight: 700; fill: #111827; font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; }
+  </style>
+  <rect x="72" y="64" width="145" height="32" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="86" y="86" class="badge">CMN · 五线谱</text>
+  <text x="1328" y="86" text-anchor="end" class="meta">W. A. Mozart</text>
+  <text x="700.0" y="102" text-anchor="middle" class="title">小星星主题变奏 (CMN)</text>
+  <text x="700.0" y="136" text-anchor="middle" class="meta">调号: C Major   ·   拍号: 4/4   ·   速度: ♩=100   ·   谱号: Treble</text>
+  <line x1="72" y1="162" x2="1328" y2="162" stroke="#E5E7EB" stroke-width="2"/>
+  <line x1="72" y1="204" x2="1328.0" y2="204" stroke="#374151" stroke-width="1"/>
+  <line x1="72" y1="216" x2="1328.0" y2="216" stroke="#374151" stroke-width="1"/>
+  <line x1="72" y1="228" x2="1328.0" y2="228" stroke="#374151" stroke-width="1"/>
+  <line x1="72" y1="240" x2="1328.0" y2="240" stroke="#374151" stroke-width="1"/>
+  <line x1="72" y1="252" x2="1328.0" y2="252" stroke="#374151" stroke-width="1"/>
+  <text x="76" y="240" class="clef">𝄞</text>
+  <text x="76.0" y="190" class="mnum">1</text>
+  <line x1="72.0" y1="204" x2="72.0" y2="252" stroke="#1F2937" stroke-width="2"/>
+  <line x1="147.575" y1="264.0" x2="169.575" y2="264.0" stroke="#374151" stroke-width="1"/>
+  <ellipse cx="158.575" cy="264.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="164.575" y1="264.0" x2="164.575" y2="232.0" stroke="#111827" stroke-width="2"/>
+  <text x="158.575" y="274" text-anchor="middle" class="ann">mf</text>
+  <line x1="292.075" y1="264.0" x2="314.075" y2="264.0" stroke="#374151" stroke-width="1"/>
+  <ellipse cx="303.075" cy="264.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="309.075" y1="264.0" x2="309.075" y2="232.0" stroke="#111827" stroke-width="2"/>
+  <ellipse cx="447.575" cy="240.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="453.575" y1="240.0" x2="453.575" y2="208.0" stroke="#111827" stroke-width="2"/>
+  <ellipse cx="592.075" cy="240.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="598.075" y1="240.0" x2="598.075" y2="208.0" stroke="#111827" stroke-width="2"/>
+  <text x="704.0" y="190" class="mnum">2</text>
+  <line x1="700.0" y1="204" x2="700.0" y2="252" stroke="#1F2937" stroke-width="2"/>
+  <line x1="1322.0" y1="204" x2="1322.0" y2="252" stroke="#1F2937" stroke-width="1"/>
+  <line x1="1328.0" y1="204" x2="1328.0" y2="252" stroke="#1F2937" stroke-width="4"/>
+  <ellipse cx="787.5333333333333" cy="234.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="793.5333333333333" y1="234.0" x2="793.5333333333333" y2="202.0" stroke="#111827" stroke-width="2"/>
+  <ellipse cx="986.1999999999999" cy="234.0" rx="7" ry="5" fill="#111827" stroke="#111827" stroke-width="2"/>
+  <line x1="992.1999999999999" y1="234.0" x2="992.1999999999999" y2="202.0" stroke="#111827" stroke-width="2"/>
+  <ellipse cx="1184.8666666666666" cy="240.0" rx="7" ry="5" fill="#FFFFFF" stroke="#111827" stroke-width="2"/>
+  <line x1="1190.8666666666666" y1="240.0" x2="1190.8666666666666" y2="208.0" stroke="#111827" stroke-width="2"/>
+  <line x1="72" y1="340" x2="1328" y2="340" stroke="#E5E7EB" stroke-width="1"/>
+  <text x="72" y="354" class="foot">Score Universal IR v2.0.0  ·  CMN</text>
+  <text x="1328" y="354" text-anchor="end" class="foot">ID: aa64aaa27527   |   Page 1 / 1</text>
+</svg>
