@@ -251,6 +251,11 @@
       "file": "piano/night-voyage.txt",
       "source": "原创《夜航》，compositions/night_voyage.py 生成",
       "license": "CC0"
+    },
+    {
+      "file": "piano/evening-star.txt",
+      "source": "原创《长庚》，compositions/evening_star.py 生成",
+      "license": "CC0"
     }
   ]
 }

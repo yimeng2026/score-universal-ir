@@ -49,6 +49,8 @@ FIXTURES: dict[str, str] = {
     "phrase_missing": score(
         "C5 d=3/4 phrase=true\n|\nD5 d=3/4\n|\nE5 d=3/4 phrase=true\n|\nF5 d=3/4 phrase=true\n|\n",
         form="A(2)-B(2)"),
+    # 两声部同时把同一个音名写成不同的升降号：左手 E♭、右手 E♮
+    "cross_relation": (HEAD + "E5 d=3/4\n|\n# voice: lh\nEb4 d=3/4\n|\n"),
 }
 
 # 近似样本：写法上像有问题，实际上完全合法。判据必须**不报**。
@@ -62,6 +64,9 @@ NEAR_MISSES: dict[str, str] = {
         "C5 d=3/4 dyn=p cresc=true\n|\nD5 d=3/4\n|\nE5 d=3/4 dyn=f hairpinEnd=true\n|\n"),
     # 跨小节的同音连音：两端音高完全一致，只是中间隔了一条小节线
     "tie_over_barline": score("A4+C5 d=1/2 tie=true\n|\nA4+C5 d=1/2\n|\n"),
+    # 同一个字母、不同的升降，但**不同时响**：这是半音进行，不是矛盾
+    "same_letter_but_sequential": (
+        HEAD + "Eb5 d=1/4\nR d=1/2\n|\n# voice: lh\nR d=1/2\nE4 d=1/4\n|\n"),
 }
 
 
@@ -90,6 +95,25 @@ class FixtureTest(unittest.TestCase):
             with self.subTest(name=name):
                 res = audit_sem.audit(text)
                 self.assertEqual(res["defects"], [], f"{name} 是合法写法，不该报缺陷")
+
+
+class CrossRelationTest(unittest.TestCase):
+    """交叉关系只看**同时发声**。"""
+
+    def test_octave_apart_still_conflicts(self) -> None:
+        text = HEAD + "E5 d=3/4\n|\n# voice: lh\nEb2 d=3/4\n|\n"
+        codes = [d["code"] for d in audit_sem.audit(text)["defects"]]
+        self.assertIn("cross_relation", codes, "隔两个八度仍是同一个音级")
+
+    def test_same_accidental_is_fine(self) -> None:
+        text = HEAD + "E5 d=3/4\n|\n# voice: lh\nE3 d=3/4\n|\n"
+        self.assertEqual(audit_sem.audit(text)["defects"], [])
+
+    def test_enharmonic_spelling_is_not_this_defect(self) -> None:
+        """F♮ 与 E♯ 是同一个键，但不是同一个音级的两个答案 —— 归同音异名管，不归这里。"""
+        text = HEAD + "F5 d=3/4\n|\n# voice: lh\nE#2 d=3/4\n|\n"
+        codes = [d["code"] for d in audit_sem.audit(text)["defects"]]
+        self.assertNotIn("cross_relation", codes)
 
 
 class ParseTest(unittest.TestCase):

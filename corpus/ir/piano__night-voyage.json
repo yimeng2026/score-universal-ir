@@ -1,7 +1,7 @@
 {
   "irVersion": "2.0.0",
   "profile": "piano",
-  "createdAt": "2026-12-08T10:01:52+00:00",
+  "createdAt": "2026-12-08T12:15:42+00:00",
   "rule": {
     "id": "piano",
     "version": "1.0.0",
@@ -39,8 +39,8 @@
     {
       "uri": "corpus/scores/piano/night-voyage.txt",
       "mediaType": "text/plain",
-      "sha256": "b54a2edfed1a1a272b5b410bf404391ad2aea131226943e853bf0adf5bb04c1e",
-      "inlineText": "# title: 夜航（Nocturne in F minor）\n# composer: ScoreIR AI\n# key: F minor\n# time: 3/4\n# tempo: Largo cantabile  ♩=58\n# voices: rh,lh\n# form: Intro(2)-Intro'(4)-A(12)-A'(8)-T(4)-B(12)-B'(10)-P(6)-P'(6)-A''(12)-Coda(16)\n# voice: rh\nR d=3/4 dyn=p\n|\nR d=3/4 phrase=true\n|\nC5 d=3/8 dyn=pp slurStart=true\nF5 d=3/8\n|\nG5 d=3/8\nF5 d=3/8 slurEnd=true\n|\nDb5 d=1/4 slurStart=true\nF5 d=1/4\nAb5 d=1/4\n|\nG5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5 d=1/4 dyn=p slurStart=true\nF5 d=1/8\nAb5 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5 d=3/8\nDb5 d=1/8\nC5 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/4\n|\nF5 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5 d=1/8\nAb5 d=1/4\nC6 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5 d=1/4\n|\nF5 d=1/2\nAb5 d=1/8\nC6 d=1/8 slurEnd=true\n|\nDb6 d=1/4 slurStart=true\nC6 d=1/8\nAb5 d=3/8\n|\nDb6 d=1/4\nC6 d=1/8\nBb5 d=1/8\nF5 d=1/4 slurEnd=true\n|\nC6 d=1/4 slurStart=true\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4\n|\nF5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5+C4 d=1/4 dyn=mp slurStart=true\nF5 d=1/8\nAb5+Ab4 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5+Eb4 d=3/8\nDb5 d=1/8\nC5+C4 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5+Eb4 d=1/4\n|\nF5+F4 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5+F4 d=1/8\nAb5 d=1/4\nC6+C5 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5+Bb4 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5+G4 d=1/4\n|\nF5+F4 d=1/2\nAb5 d=1/8\nC6+C5 d=1/8 slurEnd=true phrase=true\n|\nDb6 d=1/4 dyn=mf slurStart=true\nEb6 d=1/8\nDb6 d=1/8\nAb5 d=1/4\n|\nC6 d=1/4\nBb5 d=1/8\nAb5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nEb6 d=1/4 slurStart=true\nD6 d=1/8\nBb5 d=1/8\nG5 d=1/4\n|\nAb5 d=1/2\nC6 d=1/4 slurEnd=true phrase=true\n|\nEb5 d=3/8 dyn=mp slurStart=true\nAb5 d=3/8\n|\nF5 d=1/4\nAb5 d=1/8\nDb6 d=1/8\nF5 d=1/4\n|\nC6 d=3/8\nEb6 d=1/8\nC6 d=1/4 slurEnd=true\n|\nBb5 d=1/4 slurStart=true\nG5 d=1/8\nEb5 d=3/8\n|\nAb5 d=3/8\nC6 d=3/8\n|\nDb6 d=1/4\nC6 d=1/8\nAb5 d=3/8 slurEnd=true\n|\nBb5 d=1/8 slurStart=true\nEb6 d=1/4\nD6 d=1/8\nEb6 d=1/4\n|\nC6 d=1/2\nBb5 d=1/4\n|\nAb5 d=1/4\nDb6 d=1/4\nEb6 d=1/4 slurEnd=true\n|\nDb6 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=3/8\n|\nBb5 d=1/4\nG5 d=1/8\nEb5 d=1/8\nD5 d=1/4\n|\nC6 d=1/2\nAb5 d=1/4 slurEnd=true phrase=true\n|\nAb5 d=1/4 dyn=mf slurStart=true\nDb6 d=1/4\nEb6 d=1/4\n|\nBb5 d=1/4\nDb6 d=1/8\nEb6 d=1/8\nBb5 d=1/4 slurEnd=true\n|\nAb5 d=3/8 slurStart=true\nDb6 d=3/8\n|\nC6 d=1/4\nBb5 d=1/8\nAb5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nF5 d=1/4 slurStart=true\nBb5 d=1/4\nDb6 d=1/4\n|\nDb6 d=3/8\nC6 d=3/8 slurEnd=true\n|\nEb6 d=1/4 slurStart=true\nDb6 d=1/8\nC6 d=3/8\n|\nDb6 d=1/2\nAb5 d=1/4 slurEnd=true\n|\nC6 d=1/4 slurStart=true\nBb5 d=1/8\nG5 d=1/8\nEb5 d=1/4\n|\nF5 d=3/8\nDb5 d=3/8 slurEnd=true phrase=true\n|\nAb5 d=1/8 dyn=p slurStart=true cresc=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/8\nDb5 d=1/8\nEb5 d=1/8\n|\nF5 d=1/8\nEb5 d=1/8\nDb5 d=1/8\nC5 d=1/8\nDb5 d=1/8\nF5 d=1/8 slurEnd=true\n|\nG5 d=1/8 slurStart=true\nF5 d=1/8\nEb5 d=1/8\nD5 d=1/8\nEb5 d=1/8\nG5 d=1/8\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nAb5 d=1/8 dyn=mp slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/8\nF5 d=1/8\nAb5 d=1/8\n|\nC6 d=3/8\nBb5 d=1/8\nAb5 d=1/4 slurEnd=true phrase=true\n|\nBb5 d=1/8 dyn=f slurStart=true\nA5 d=1/8\nG5 d=1/8\nF5 d=1/8\nE5 d=1/8\nG5 d=1/8\n|\nC6 d=1/4\nEb6 d=1/8\nD6 d=1/8\nC6 d=1/4 slurEnd=true\n|\nF6 d=3/8 dyn=ff slurStart=true\nEb6 d=1/8\nD6 d=1/4 hairpinEnd=true\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4 slurEnd=true\n|\nD6 d=3/8 dyn=f slurStart=true\nBb5 d=3/8\n|\nC6 d=1/2\nG5 d=1/4 slurEnd=true phrase=true\n|\nC5+C4 d=1/4 dyn=mp slurStart=true dim=true\nF5 d=1/8\nAb5+Ab4 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5+Eb4 d=3/8\nDb5 d=1/8\nC5+C4 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5+Eb4 d=1/4\n|\nF5+F4 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5+F4 d=1/8\nAb5 d=1/4\nC6+C5 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5+Bb4 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5+G4 d=1/4\n|\nF5+F4 d=1/2\nAb5 d=1/8\nC6+C5 d=1/8 slurEnd=true hairpinEnd=true\n|\nGb5 d=1/4 dyn=p slurStart=true\nF5 d=1/8\nDb5 d=1/8\nBb4 d=1/4\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4 slurEnd=true\n|\nF5 d=1/8 slurStart=true\nE5 d=1/8\nD5 d=1/8\nC5 d=1/4\nBb4 d=1/8\n|\nF5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5 d=3/8 dyn=pp slurStart=true\nF5 d=3/8\n|\nG5 d=3/8\nF5 d=3/8\n|\nAb5 d=3/8\nF5 d=3/8 slurEnd=true\n|\nEb5 d=3/8 slurStart=true\nDb5 d=3/8\n|\nF5 d=1/4\nBb5 d=1/4\nDb6 d=1/4\n|\nC6 d=1/2\nBb5 d=1/4 slurEnd=true\n|\nG5 d=1/4 slurStart=true\nBb5 d=1/4\nE5 d=1/4\n|\nD5 d=1/2\nC5 d=1/4\n|\nF5 d=1/2 dyn=p dim=true\nAb5 d=1/4 slurEnd=true\n|\nDb6 d=3/8 slurStart=true\nC6 d=3/8\n|\nGb5 d=3/8\nF5 d=3/8\n|\nE5 d=3/8 dyn=pp\nG5 d=3/8 slurEnd=true\n|\nF5 d=1/2 slurStart=true\nC5 d=1/4\n|\nAb5 d=3/8\nG5 d=3/8\n|\nF5 d=1/2\nEb5 d=1/4 slurEnd=true\n|\nF5+A5+C6 d=3/4 dyn=ppp phrase=true hairpinEnd=true\n|\n# voice: lh\nF2+F3 d=3/4\n|\nF2+F3 d=3/4 phrase=true\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2+Db3 d=3/8\nF3+Ab3+Db4 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC4 d=1/8\n|\nEb3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nG4 d=1/8\nBb4 d=1/8\nG4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC4 d=1/8\n|\nEb3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nG4 d=1/8\nBb4 d=1/8\nG4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2+Db3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nEb3+Eb4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Eb4 d=1/4\n|\nF2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Eb4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nBb2 d=1/4\nF3+Bb3 d=1/4\nF3+Bb3+Db4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Db4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nGb2 d=1/8\nGb3 d=1/8\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nBb3 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nGb2 d=1/8\nGb3 d=1/8\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nGb3 d=1/8\nC4 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nGb3 d=1/8\nC4 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb4 d=1/8\nDb4 d=1/8\n|\nDb2 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC5 d=1/8\nEb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC5 d=1/8\nEb4 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb4 d=1/8\nC4 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb4 d=1/8\nC4 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2+Db3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nEb3+Eb4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2+Bb3 d=1/4\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nGb2+Gb3 d=1/4\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2+F3 d=1/4\nF3+Ab3+C4 d=1/4\nF3+Ab3+C4 d=1/4\n|\nDb2+Db3 d=1/4\nF3+Ab3+Db4 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nGb2+Gb3 d=3/8\nDb3+Gb3+Bb3 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2+Db3 d=3/8\nF3+Ab3+Db4 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2+F3 d=3/8\nF3+A3+C4 d=3/8\n|\n"
+      "sha256": "402a8b3fdbf8dbe3909669743698721a4aad66be64ff06741d8c1e4e9af9b07a",
+      "inlineText": "# title: 夜航（Nocturne in F minor）\n# composer: ScoreIR AI\n# key: F minor\n# time: 3/4\n# tempo: Largo cantabile  ♩=58\n# voices: rh,lh\n# form: Intro(2)-Intro'(4)-A(12)-A'(8)-T(4)-B(12)-B'(10)-P(6)-P'(6)-A''(12)-Coda(16)\n# voice: rh\nR d=3/4 dyn=p\n|\nR d=3/4 phrase=true\n|\nC5 d=3/8 dyn=pp slurStart=true\nF5 d=3/8\n|\nG5 d=3/8\nF5 d=3/8 slurEnd=true\n|\nDb5 d=1/4 slurStart=true\nF5 d=1/4\nAb5 d=1/4\n|\nG5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5 d=1/4 dyn=p slurStart=true\nF5 d=1/8\nAb5 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5 d=3/8\nDb5 d=1/8\nC5 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/4\n|\nF5 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5 d=1/8\nAb5 d=1/4\nC6 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5 d=1/4\n|\nF5 d=1/2\nAb5 d=1/8\nC6 d=1/8 slurEnd=true\n|\nDb6 d=1/4 slurStart=true\nC6 d=1/8\nAb5 d=3/8\n|\nDb6 d=1/4\nC6 d=1/8\nBb5 d=1/8\nF5 d=1/4 slurEnd=true\n|\nC6 d=1/4 slurStart=true\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4\n|\nF5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5+C4 d=1/4 dyn=mp slurStart=true\nF5 d=1/8\nAb5+Ab4 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5+Eb4 d=3/8\nDb5 d=1/8\nC5+C4 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5+Eb4 d=1/4\n|\nF5+F4 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5+F4 d=1/8\nAb5 d=1/4\nC6+C5 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5+Bb4 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5+G4 d=1/4\n|\nF5+F4 d=1/2\nAb5 d=1/8\nC6+C5 d=1/8 slurEnd=true phrase=true\n|\nDb6 d=1/4 dyn=mf slurStart=true\nEb6 d=1/8\nDb6 d=1/8\nAb5 d=1/4\n|\nC6 d=1/4\nBb5 d=1/8\nAb5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nEb6 d=1/4 slurStart=true\nD6 d=1/8\nBb5 d=1/8\nG5 d=1/4\n|\nAb5 d=1/2\nC6 d=1/4 slurEnd=true phrase=true\n|\nEb5 d=3/8 dyn=mp slurStart=true\nAb5 d=3/8\n|\nF5 d=1/4\nAb5 d=1/8\nDb6 d=1/8\nF5 d=1/4\n|\nC6 d=3/8\nEb6 d=1/8\nC6 d=1/4 slurEnd=true\n|\nBb5 d=1/4 slurStart=true\nG5 d=1/8\nEb5 d=3/8\n|\nAb5 d=3/8\nC6 d=3/8\n|\nDb6 d=1/4\nC6 d=1/8\nAb5 d=3/8 slurEnd=true\n|\nBb5 d=1/8 slurStart=true\nEb6 d=1/4\nD6 d=1/8\nEb6 d=1/4\n|\nC6 d=1/2\nBb5 d=1/4\n|\nAb5 d=1/4\nDb6 d=1/4\nEb6 d=1/4 slurEnd=true\n|\nDb6 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=3/8\n|\nBb5 d=1/4\nG5 d=1/8\nEb5 d=1/8\nDb5 d=1/4\n|\nC6 d=1/2\nAb5 d=1/4 slurEnd=true phrase=true\n|\nAb5 d=1/4 dyn=mf slurStart=true\nDb6 d=1/4\nEb6 d=1/4\n|\nBb5 d=1/4\nDb6 d=1/8\nEb6 d=1/8\nBb5 d=1/4 slurEnd=true\n|\nAb5 d=3/8 slurStart=true\nDb6 d=3/8\n|\nC6 d=1/4\nBb5 d=1/8\nAb5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nF5 d=1/4 slurStart=true\nBb5 d=1/4\nDb6 d=1/4\n|\nDb6 d=3/8\nC6 d=3/8 slurEnd=true\n|\nEb6 d=1/4 slurStart=true\nDb6 d=1/8\nC6 d=3/8\n|\nDb6 d=1/2\nAb5 d=1/4 slurEnd=true\n|\nC6 d=1/4 slurStart=true\nBb5 d=1/8\nGb5 d=1/8\nEb5 d=1/4\n|\nF5 d=3/8\nDb5 d=3/8 slurEnd=true phrase=true\n|\nAb5 d=1/8 dyn=p slurStart=true cresc=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/8\nDb5 d=1/8\nEb5 d=1/8\n|\nF5 d=1/8\nEb5 d=1/8\nDb5 d=1/8\nC5 d=1/8\nDb5 d=1/8\nF5 d=1/8 slurEnd=true\n|\nG5 d=1/8 slurStart=true\nF5 d=1/8\nEb5 d=1/8\nD5 d=1/8\nEb5 d=1/8\nG5 d=1/8\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nEb5 d=1/4 slurEnd=true\n|\nAb5 d=1/8 dyn=mp slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5 d=1/8\nF5 d=1/8\nAb5 d=1/8\n|\nC6 d=3/8\nBb5 d=1/8\nAb5 d=1/4 slurEnd=true phrase=true\n|\nBb5 d=1/8 dyn=f slurStart=true\nA5 d=1/8\nG5 d=1/8\nF5 d=1/8\nE5 d=1/8\nG5 d=1/8\n|\nC6 d=1/4\nEb6 d=1/8\nD6 d=1/8\nC6 d=1/4 slurEnd=true\n|\nF6 d=3/8 dyn=ff slurStart=true\nE6 d=1/8\nD6 d=1/4 hairpinEnd=true\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4 slurEnd=true\n|\nD6 d=3/8 dyn=f slurStart=true\nBb5 d=3/8\n|\nC6 d=1/2\nG5 d=1/4 slurEnd=true phrase=true\n|\nC5+C4 d=1/4 dyn=mp slurStart=true dim=true\nF5 d=1/8\nAb5+Ab4 d=1/8\nG5 d=1/8\nF5 d=1/8\n|\nEb5+Eb4 d=3/8\nDb5 d=1/8\nC5+C4 d=1/4 slurEnd=true\n|\nAb5 d=1/4 slurStart=true\nG5 d=1/8\nF5 d=1/8\nEb5+Eb4 d=1/4\n|\nF5+F4 d=3/8\nEb5 d=1/8\nBb4 d=1/4 slurEnd=true\n|\nC5 d=1/8 slurStart=true\nF5+F4 d=1/8\nAb5 d=1/4\nC6+C5 d=1/4\n|\nDb6 d=1/4\nC6 d=1/8\nBb5+Bb4 d=3/8 slurEnd=true\n|\nA5 d=1/4 slurStart=true\nC6 d=1/8\nBb5 d=1/8\nG5+G4 d=1/4\n|\nF5+F4 d=1/2\nAb5 d=1/8\nC6+C5 d=1/8 slurEnd=true hairpinEnd=true\n|\nGb5 d=1/4 dyn=p slurStart=true\nF5 d=1/8\nDb5 d=1/8\nBb4 d=1/4\n|\nC6 d=1/4\nBb5 d=1/8\nG5 d=1/8\nE5 d=1/4 slurEnd=true\n|\nF5 d=1/8 slurStart=true\nE5 d=1/8\nD5 d=1/8\nC5 d=1/4\nBb4 d=1/8\n|\nF5 d=1/2\nC5 d=1/4 slurEnd=true phrase=true\n|\nC5 d=3/8 dyn=pp slurStart=true\nF5 d=3/8\n|\nG5 d=3/8\nF5 d=3/8\n|\nAb5 d=3/8\nF5 d=3/8 slurEnd=true\n|\nEb5 d=3/8 slurStart=true\nDb5 d=3/8\n|\nF5 d=1/4\nBb5 d=1/4\nDb6 d=1/4\n|\nC6 d=1/2\nBb5 d=1/4 slurEnd=true\n|\nG5 d=1/4 slurStart=true\nBb5 d=1/4\nE5 d=1/4\n|\nD5 d=1/2\nC5 d=1/4\n|\nF5 d=1/2 dyn=p dim=true\nAb5 d=1/4 slurEnd=true\n|\nDb6 d=3/8 slurStart=true\nC6 d=3/8\n|\nGb5 d=3/8\nF5 d=3/8\n|\nE5 d=3/8 dyn=pp\nG5 d=3/8 slurEnd=true\n|\nF5 d=1/2 slurStart=true\nC5 d=1/4\n|\nAb5 d=3/8\nG5 d=3/8\n|\nF5 d=1/2\nE5 d=1/4 slurEnd=true\n|\nF5+A5+C6 d=3/4 dyn=ppp phrase=true hairpinEnd=true\n|\n# voice: lh\nF2+F3 d=3/4\n|\nF2+F3 d=3/4 phrase=true\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2+Db3 d=3/8\nF3+Ab3+Db4 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC4 d=1/8\n|\nEb3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nG4 d=1/8\nBb4 d=1/8\nG4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC4 d=1/8\n|\nEb3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nG4 d=1/8\nBb4 d=1/8\nG4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2 d=1/8\nC3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2+Db3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nEb3+Eb4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Eb4 d=1/4\n|\nF2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Eb4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/4\nF3+Ab3 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nBb2 d=1/4\nF3+Bb3 d=1/4\nF3+Bb3+Db4 d=1/4\n|\nEb3 d=1/4\nG3+Bb3 d=1/4\nG3+Bb3+Db4 d=1/4\n|\nAb2 d=1/4\nEb3+Ab3 d=1/4\nEb3+Ab3+C4 d=1/4\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nGb2 d=1/8\nGb3 d=1/8\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2 d=1/8\nBb3 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nGb2 d=1/8\nGb3 d=1/8\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nGb3 d=1/8\nC4 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2 d=1/8\nAb3 d=1/8\nEb3 d=1/8\nGb3 d=1/8\nC4 d=1/8\nGb3 d=1/8\n|\nDb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nDb2 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb4 d=1/8\nDb4 d=1/8\n|\nDb2 d=1/8\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC5 d=1/8\nEb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nC4 d=1/8\nEb4 d=1/8\nC5 d=1/8\nEb4 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb4 d=1/8\nC4 d=1/8\n|\nAb2 d=1/8\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb4 d=1/8\nC4 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nDb2+Db3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nDb4 d=1/8\nAb3 d=1/8\n|\nAb2+Ab3 d=1/4\nEb3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nEb3+Eb4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nEb4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nBb2+Bb3 d=1/4\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nGb2+Gb3 d=1/4\nDb3 d=1/8\nGb3 d=1/8\nBb3 d=1/8\nGb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nC3+C4 d=1/4\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nBb3 d=1/8\n|\nF2+F3 d=1/4\nF3 d=1/8\nAb3 d=1/8\nC4 d=1/8\nAb3 d=1/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nDb2 d=1/8\nAb2 d=1/8\nDb3 d=1/8\nF3 d=1/8\nAb3 d=1/8\nF3 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nBb2 d=1/8\nF3 d=1/8\nBb3 d=1/8\nDb4 d=1/8\nF4 d=1/8\nDb4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nC3 d=1/8\nG3 d=1/8\nBb3 d=1/8\nE4 d=1/8\nG4 d=1/8\nE4 d=1/8\n|\nF2+F3 d=1/4\nF3+Ab3+C4 d=1/4\nF3+Ab3+C4 d=1/4\n|\nDb2+Db3 d=1/4\nF3+Ab3+Db4 d=1/4\nF3+Ab3+Db4 d=1/4\n|\nGb2+Gb3 d=3/8\nDb3+Gb3+Bb3 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2+F3 d=3/8\nF3+Ab3+C4 d=3/8\n|\nDb2+Db3 d=3/8\nF3+Ab3+Db4 d=3/8\n|\nC3+C4 d=3/8\nG3+Bb3+E4 d=3/8\n|\nF2+F3 d=3/8\nF3+A3+C4 d=3/8\n|\n"
     }
   ],
   "nodes": [
@@ -6821,12 +6821,12 @@
       "type": "note",
       "system": "piano",
       "analysis": {
-        "_surface": "D5",
+        "_surface": "Db5",
         "_literals": {},
         "noteName": "D",
-        "accidental": "",
+        "accidental": "b",
         "octave": 5,
-        "midi": 74,
+        "midi": 73,
         "d": "1/4",
         "_kv": [
           [
@@ -6834,12 +6834,12 @@
             "1/4"
           ]
         ],
-        "_line": "D5 d=1/4",
+        "_line": "Db5 d=1/4",
         "voice": "rh"
       },
-      "surface": "D5",
+      "surface": "Db5",
       "anchor": {
-        "pitch": "p.74",
+        "pitch": "p.73",
         "time": "t.1/4"
       },
       "sourceRefs": [
@@ -8247,12 +8247,12 @@
       "type": "note",
       "system": "piano",
       "analysis": {
-        "_surface": "G5",
+        "_surface": "Gb5",
         "_literals": {},
         "noteName": "G",
-        "accidental": "",
+        "accidental": "b",
         "octave": 5,
-        "midi": 79,
+        "midi": 78,
         "d": "1/8",
         "_kv": [
           [
@@ -8260,12 +8260,12 @@
             "1/8"
           ]
         ],
-        "_line": "G5 d=1/8",
+        "_line": "Gb5 d=1/8",
         "voice": "rh"
       },
-      "surface": "G5",
+      "surface": "Gb5",
       "anchor": {
-        "pitch": "p.79",
+        "pitch": "p.78",
         "time": "t.1/8"
       },
       "sourceRefs": [
@@ -10454,12 +10454,12 @@
       "type": "note",
       "system": "piano",
       "analysis": {
-        "_surface": "Eb6",
+        "_surface": "E6",
         "_literals": {},
         "noteName": "E",
-        "accidental": "b",
+        "accidental": "",
         "octave": 6,
-        "midi": 87,
+        "midi": 88,
         "d": "1/8",
         "_kv": [
           [
@@ -10467,12 +10467,12 @@
             "1/8"
           ]
         ],
-        "_line": "Eb6 d=1/8",
+        "_line": "E6 d=1/8",
         "voice": "rh"
       },
-      "surface": "Eb6",
+      "surface": "E6",
       "anchor": {
-        "pitch": "p.87",
+        "pitch": "p.88",
         "time": "t.1/8"
       },
       "sourceRefs": [
@@ -15026,12 +15026,12 @@
       "type": "note",
       "system": "piano",
       "analysis": {
-        "_surface": "Eb5",
+        "_surface": "E5",
         "_literals": {},
         "noteName": "E",
-        "accidental": "b",
+        "accidental": "",
         "octave": 5,
-        "midi": 75,
+        "midi": 76,
         "d": "1/4",
         "slurEnd": "true",
         "_kv": [
@@ -15044,12 +15044,12 @@
             "true"
           ]
         ],
-        "_line": "Eb5 d=1/4 slurEnd=true",
+        "_line": "E5 d=1/4 slurEnd=true",
         "voice": "rh"
       },
-      "surface": "Eb5",
+      "surface": "E5",
       "anchor": {
-        "pitch": "p.75",
+        "pitch": "p.76",
         "time": "t.1/4"
       },
       "sourceRefs": [

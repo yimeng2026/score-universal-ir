@@ -210,13 +210,18 @@ class RealDeliverableTest(unittest.TestCase):
         self.assertEqual(rep["serious"], 0, f"硬缺陷：{rep['byCode']}")
 
     def test_structure_is_recognised(self) -> None:
-        # 每页 7 个系统、有符头有弧线有小节号 —— 分类失败会让上面那条测试变成空转
+        # 每页满载 7–8 个系统（页面预算是 8，末页按篇幅均衡）、有符头有弧线有小节号
+        # —— 分类失败会让上面那条测试变成空转。
+        total = 0
         for f in self.files:
             rep = audit.audit_file(f)
-            self.assertEqual(rep["systems"], 7, f.name)
+            self.assertTrue(7 <= rep["systems"] <= 8, f"{f.name} 认出了 {rep['systems']} 个系统")
             self.assertGreater(rep["objects"].get("notehead", 0), 100, f.name)
             self.assertGreater(rep["objects"].get("arc", 0), 0, f.name)
             self.assertGreater(rep["objects"].get("barnum", 0), 10, f.name)
+            total += rep["systems"]
+        # 77 小节排满三页，系统数不能凭空多出一个或少一个
+        self.assertEqual(total, 22)
 
     def test_page_is_filled(self) -> None:
         for f in self.files:

@@ -1,7 +1,7 @@
 {
   "repo": "yimeng2026/score-universal-ir",
   "title": "通用乐谱 IR：规则即数据的双向无损编解码 + 乐理校验 + 跨语料库 AI 桥接 + 出版级版面渲染 + 任意来源入口",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "irVersion": "2.0.0",
   "zeroDependencies": true,
   "python": ">=3.10",
@@ -385,6 +385,7 @@
       "implementation": "scoreir/motifs.py",
       "key": "只认音程型与节奏型，四种形态分开数（原型 / 模进 / 碎片 / 倒影），覆盖率的分母是小节总数。混在一起的总数没有信息量 —— 任何下行级进都算「叹息」，那样一首音阶练习曲的连贯性也能刷到满分。",
       "why": "靠「再来一次 A 段」变长，覆盖率会升但模进与碎片会掉；一段一个新主题，覆盖率会掉。两条一起才锁得住「长而不散」。",
+      "motifFormsAreJudgedRhythmFirst": "倒影是旋律变形，保留原型节奏；先判方向会把一串上行八分音符记成倒影，《长庚》的倒影数一度是 194。先判节奏后：倒影 80、碎片 229。",
       "motifs": {
         "sigh": "叹息：下行大/小二度（sospiro）",
         "call": "呼唤：上行纯四/纯五度"
@@ -392,7 +393,7 @@
       "commands": [
         "motifs"
       ],
-      "evidence": "三部作品同一把尺：《夜航》92 小节覆盖 94%、密度 2.1 处/小节；《琉璃夜》50 小节 86%；《十二月的雨》77 小节 75%"
+      "evidence": "四部作品同一把尺：《长庚》212 小节覆盖 92%、密度 2.3 处/小节；《夜航》92 小节 94%、2.1；《琉璃夜》50 小节 86%；《十二月的雨》77 小节 75%"
     }
   },
   "directory": {
@@ -476,7 +477,7 @@
     ],
     "policy": "源码与语料、examples/ 下的成品进历史；artifacts/ 是可再生中间件，不进历史。准入靠白名单判定，不靠人工挑文件 —— 人一定会漏，也一定会手滑。",
     "gates": {
-      "tests": "unittest discover -s tests 必须 OK（381 项，约 46 s）",
+      "tests": "unittest discover -s tests 必须 OK（417 项，约 50 s）",
       "deliverables": "所有已入库 PDF 过 pdfmerge.verify() 对象图自检；含存量，不只本次改动 —— 渲染器改坏时旧 PDF 不会自己变红，而它才是对外承诺的那一份",
       "size": "单文件 > 5 MB 警告，> 45 MB 拒绝；git 历史里的二进制删不干净"
     },
@@ -484,10 +485,10 @@
   },
   "note": "本仓库不含任何凭据；批量入库外部谱料前请按各站许可与 robots 过滤，并在 sources 中登记来源与 sha256。",
   "corpus": {
-    "scores": 50,
+    "scores": 51,
     "systems": 11,
-    "trainingSamples": 237,
-    "vocabTokens": 623,
+    "trainingSamples": 243,
+    "vocabTokens": 652,
     "tasks": [
       "compile",
       "decompile",
@@ -496,7 +497,7 @@
       "rule_induction",
       "anchor_match"
     ],
-    "note": "50 份谱料为评测集与接口契约，不是训练规模；50 份训不出模型，但足以验证任何实现是否仍然无损。"
+    "note": "51 份谱料为评测集与接口契约，不是训练规模；51 份训不出模型，但足以验证任何实现是否仍然无损。"
   },
-  "compositions": 6
+  "compositions": 7
 }

@@ -174,7 +174,7 @@ Bb5 d=3/8
 Bb5 d=1/4
 G5 d=1/8
 Eb5 d=1/8
-D5 d=1/4
+Db5 d=1/4
 |
 C6 d=1/2
 Ab5 d=1/4 slurEnd=true phrase=true
@@ -212,7 +212,7 @@ Ab5 d=1/4 slurEnd=true
 |
 C6 d=1/4 slurStart=true
 Bb5 d=1/8
-G5 d=1/8
+Gb5 d=1/8
 Eb5 d=1/4
 |
 F5 d=3/8
@@ -268,7 +268,7 @@ D6 d=1/8
 C6 d=1/4 slurEnd=true
 |
 F6 d=3/8 dyn=ff slurStart=true
-Eb6 d=1/8
+E6 d=1/8
 D6 d=1/4 hairpinEnd=true
 |
 C6 d=1/4
@@ -383,7 +383,7 @@ Ab5 d=3/8
 G5 d=3/8
 |
 F5 d=1/2
-Eb5 d=1/4 slurEnd=true
+E5 d=1/4 slurEnd=true
 |
 F5+A5+C6 d=3/4 dyn=ppp phrase=true hairpinEnd=true
 |

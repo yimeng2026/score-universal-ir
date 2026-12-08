@@ -10,11 +10,12 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from html import escape as html_escape
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from . import expression, spacing
 from .visual_spec import UnifiedScoreStyle
@@ -381,12 +382,46 @@ def _draw_ledger(pen: _Pen, x: float, step: int, bottom_step: int, bottom_y: flo
             k += 2
 
 
-def _draw_sharp(pen: _Pen, x: float, y: float, size=18):
-    pen.glyph(x, y + 5, "\u266f", size=size)
+# 符号字形的视觉中心**不在**同一条线上，一个 +5 糊不了三个字形。
+# 实测（Segoe UI Symbol 18px，墨迹包围盒 12.25px 高，基线为 0）：
+#   ♯ ♮ 上下对称，墨迹中心在基线上方 6.4px；
+#   ♭ 的圆腹（最宽带）只占下半截，腹部中心在基线上方 3.2px，符干向上探到 12.4px。
+# 调号与临时记号都要「让该响的那一格正好落在符头中心」，所以按字形分别给偏移。
+# 共用一个数会让升号偏高 1.4px、降号偏低 1.8px —— 半个格的 1/4，放大图上看得出来。
+_ACC_CENTER = {"#": 6.4, "b": 3.2, "": 6.4}     # 基线上方多少 px 是视觉中心
+_ACC_REF_SIZE = 18.0
+
+# 字号 18 时 ♯ 的墨迹只有 12.25px 高 —— 正好一个谱间，和符号本身一样高。
+# 刻谱惯例里 ♯ 要跨两个谱间（两条横杠之间隔一个间，上下各再探出半个），
+# 也就是比符头高出一倍多。所以字号按谱间定，而不是沿用文本字号。
+ACC_SIZE = 26.0          # ≈ 1.5 个谱间；谱间 12px 时墨迹高 17.7px
+ACC_INK_W = 0.372        # 实测：墨迹宽 / 字号（18px → 6.7px）
+ACC_ADV = 0.70           # 调号里相邻两个记号的横向步进 / 字号
 
 
-def _draw_flat(pen: _Pen, x: float, y: float, size=18):
-    pen.glyph(x, y + 5, "\u266d", size=size)
+def _acc_left(size: float = ACC_SIZE) -> float:
+    """临时记号左移多少：让字形右缘离符头中心还有一格缝。"""
+    return 8.0 + ACC_INK_W * float(size)
+
+
+def _acc_dy(kind: str, size: float) -> float:
+    """把「视觉中心落在 y」翻译成「基线该写在哪」。"""
+    return _ACC_CENTER[kind] * (float(size) / _ACC_REF_SIZE)
+
+
+def _draw_sharp(pen: _Pen, x: float, y: float, size=None):
+    size = ACC_SIZE if size is None else size
+    pen.glyph(x, y + _acc_dy("#", size), "\u266f", size=size)
+
+
+def _draw_flat(pen: _Pen, x: float, y: float, size=None):
+    size = ACC_SIZE if size is None else size
+    pen.glyph(x, y + _acc_dy("b", size), "\u266d", size=size)
+
+
+def _draw_natural(pen: _Pen, x: float, y: float, size=None):
+    size = ACC_SIZE if size is None else size
+    pen.glyph(x, y + _acc_dy("", size), "\u266e", size=size)
 
 
 def _key_signature(pen: _Pen, x: float, clef: str, fifths: int, bottom_y: float, lg: float) -> float:
@@ -399,11 +434,12 @@ def _key_signature(pen: _Pen, x: float, clef: str, fifths: int, bottom_y: float,
     count = min(7, abs(fifths))
     for i in range(count):
         y = bottom_y - positions[i] * (lg / 2)
+        dx = x + i * ACC_ADV * ACC_SIZE
         if kind == "sharp":
-            _draw_sharp(pen, x + i * 12, y)
+            _draw_sharp(pen, dx, y)
         else:
-            _draw_flat(pen, x + i * 12, y)
-    return x + count * 12 + 6
+            _draw_flat(pen, dx, y)
+    return x + count * ACC_ADV * ACC_SIZE + 6
 
 
 def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0):
@@ -643,10 +679,9 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
     # 高度上，旋律一旦高过它，字和符头就抢同一个位置 —— 字是可以省的，符头不能。
     # 所以先量出每个系统的高音，写到那儿会撞就不写那一个小节号。
     top_ink: Dict[int, float] = {}
-    # 这一行到底有没有写小节号。写了，弧线就得给它让路；没写（旋律太高、
-    # 字已经腾了位置），弧线就不该再按字的位置压 —— 否则音符在小节号带上时，
-    # 弧高会被压到 4px，成一条几乎水平的线，从中间的高音符头里穿过去。
-    barnum_on: Dict[int, bool] = {}
+    # 每个小节号**画在哪**（横向范围）。弧线只给真正挡在它下面的那个字让路：
+    # 一行里只要有一个号就把整行的弧压下去，会把远离所有字的长弧压进符头。
+    barnum_x: Dict[int, List[float]] = {}
     for si, idxs in enumerate(systems):
         hi = -1e9
         for mi in idxs:
@@ -732,7 +767,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                                 row_top = max(row_top, (_n.step - 30) * (lg / 2))
                 if row_top + 20.0 < staff_h + BARNUM_DY - 2.6:
                     pen.text(x0 + 3, treble_top - BARNUM_DY, str(meas.number), cls="mnum")
-                    barnum_on[sys_idx] = True
+                    barnum_x.setdefault(sys_idx, []).extend((x0, x0 + 20.0))
             last_of_score = (sys_idx == n_systems - 1) and (mi == n_m - 1)
             pen.line(x1, treble_top, x1, treble_bot, 1.4, st.barline_color)
             pen.line(x1, bass_top, x1, bass_bot, 1.4, st.barline_color)
@@ -784,7 +819,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
 
                     # 调号已有的升降不重复标记；同小节内延续上一记号。
                     # 变音记号统一贴着最左那一列，不能压到错位后的符头上
-                    acc_x = cx + min(offsets) - 14
+                    acc_x = cx + min(offsets) - _acc_left()
                     for n in ev.notes:
                         key_alter = _key_altered(score.fifths, n.letter)
                         state = acc_state.get((n.letter, n.octave), key_alter)
@@ -795,7 +830,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                             elif n.acc == "b":
                                 _draw_flat(pen, acc_x, ny)
                             else:
-                                pen.glyph(acc_x, ny + 5, "\u266e", size=15)
+                                _draw_natural(pen, acc_x, ny)
                             acc_state[(n.letter, n.octave)] = n.acc
 
                     for n, dx in zip(ev.notes, offsets):
@@ -874,7 +909,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
         sys_bounds[sys_idx] = (left_col, left_col + span, bass_bot)
 
     # ---- 表情层：圆滑线 / 连音线 / 发卡线 ----
-    _draw_expression(pen, score, sys_pos_all, sys_bounds, lg, barnum_on)
+    _draw_expression(pen, score, sys_pos_all, sys_bounds, lg, barnum_x)
 
     fy = total_h - 46
     parts.append(f'<line x1="{mx}" y1="{fy - 16}" x2="{W - mx}" y2="{fy - 16}" stroke="{st.rule_divider_color}" stroke-width="1"/>')
@@ -979,7 +1014,7 @@ def _segments(pa: "Pos", pb: "Pos",
 def _draw_expression(pen: _Pen, score: PScore,
                      positions: Dict[Tuple[str, Tuple[int, int]], "Pos"],
                      bounds: Dict[int, Tuple[float, float, float]], lg: float,
-                     barnum_on: Optional[Dict[int, bool]] = None) -> None:
+                     barnum_x: Optional[Dict[int, List[float]]] = None) -> None:
     """把结构化记号画成符号。规则是"有跨度才画"，没写记号的谱完全不受影响。"""
     for voice in score.voice_order:
         # 高音谱表默认把圆滑线放在上方、低音谱表放下方（朝系统外侧）
@@ -1045,8 +1080,9 @@ def _draw_expression(pen: _Pen, score: PScore,
                 if span.kind != "tie":
                     # 端点算完才知道弧顶在哪，所以钳位放在这里、再回算一次端点。
                     # 只压 bulge 不回算，端点仍按旧弧高钳在谱表内侧，弧会整体下沉。
+                    xs = (barnum_x or {}).get(sys_idx, ())
                     capped = _cap_bulge(bulge, ya, yb, above, bot - lg * 4,
-                                        (barnum_on or {}).get(sys_idx, True))
+                                        bool(xs), xs, xa, xb)
                     if capped != bulge:
                         bulge = capped
                         ya, yb = _mark_y(pa, pb, seg, above, bot - lg * 4, bot, gap,
@@ -1072,33 +1108,69 @@ def _arc_xy(pen: _Pen, xa: float, xb: float, ya: float, yb: float, above: bool,
 
 
 def _cap_bulge(bulge: float, ya: float, yb: float, above: bool,
-               treble_top: float, clear_band: bool = True) -> float:
-    """弧顶不许钻进小节号所在的那条带。
+               treble_top: float, clear_band: bool = True,
+               xs: Sequence[float] = (), xa: float = 0.0, xb: float = 1.0) -> float:
+    """弧线在**小节号所在的那几个横坐标上**不许钻进字带。
 
-    小节号与小节号上方的圆滑线争的是同一条水平带：字基线在 `treble_top - BARNUM_DY`，
-    而谱表上方一条长句的弧顶恰好也在那附近 —— 结果就是弧线把小节号切成两半
-    （`scoreir/audit.py` 的 `barnum_arc_close` 就是量这个的，改之前实测 0.0px）。
+    小节号与谱表上方的圆滑线争的是同一条水平带：字基线在 `treble_top - BARNUM_DY`，
+    长句的弧顶恰好也在那附近 —— 弧线会把小节号切成两半（`audit.barnum_arc_close`
+    量这个，改之前实测 0.0px）。
 
-    只挪字解决不了：高音区的句子（A5/C6）弧的起点本身就高，弧顶能越过任何固定基线。
-    所以画弧时压一道上限，让弧顶停在字身下沿 + `ARC_CLEAR` 之下。
+    判据只跟**弧线在字所在的横坐标上的高度**有关，不跟弧顶有关：
+    一条横跨整行的长弧，顶点可能在行中间，而小节号在行首 —— 按弧顶压会把整条弧
+    压低十几像素，中途的高音符头就被穿过去了（《夜航》实测三处硬缺陷）。
+    所以要按每个字的 x 反解 y(t)，只在真的挡路时才压。
 
-    下限保 4px：真压到 4px 以下的时候，宁可让弧线贴着小节号走，也不要变成一条直线 ——
-    直线在长句上看起来更像谱表线，比略微拥挤难看得多。
+    几何：控制点横坐标取两端中点时，x(t) = xa + (xb-xa)·t 是线性的，于是
+        t = (bx - xa) / (xb - xa)
+        y(t) = (1-t)²·ya + t²·yb + 2t(1-t)·(mid - 2·bulge)
+    令 y(t) = limit 即得该字容许的最大 bulge。
     """
     if not above:
         return bulge
-    if clear_band:
-        band_bottom = treble_top - BARNUM_DY + 2.6      # 13px 字身的下沿
-        limit = band_bottom + ARC_CLEAR
-    else:
-        # 这一行没写小节号（旋律高到把字挤掉了），弧线只受页面空间约束。
-        # 仍留 96px 上限：再往上就要压到上一行的低音了。
-        limit = treble_top - 96.0
-    mid = (ya + yb) / 2.0
-    apex = mid - bulge
-    if apex >= limit:
+    floor = 1.0 if clear_band else 4.0
+    # 先压全局上限：弧再高也不能高过上一行的低音（96px 是系统框内的高度预算，
+    # 与有没有小节号无关）。少了这一道，避开小节号的弧会直接拱进上一行。
+    bulge = _cap_apex(bulge, ya, yb, treble_top - 96.0, 4.0)
+    if not clear_band:
         return bulge
-    return max(4.0, mid - limit)
+
+    band_bottom = treble_top - BARNUM_DY + 2.6          # 13px 字身的下沿
+    limit = band_bottom + ARC_CLEAR
+
+    mid = (ya + yb) / 2.0
+    span = xb - xa
+    best = bulge
+    for bx in (xs or ()):
+        if span < 1e-6 or not (xa - 1.0 <= bx <= xb + 1.0):
+            continue
+        t = min(1.0, max(0.0, (bx - xa) / span))
+        w = 2.0 * t * (1.0 - t)
+        if w < 1e-6:                      # 端点处：弧本来就贴在那儿，压不出空间
+            continue
+        base = (1.0 - t) ** 2 * ya + t * t * yb
+        if base >= limit:                 # 这个位置上弧线已经在字下方，不用让
+            continue
+        best = min(best, (mid - (limit - base) / w) / 2.0)
+
+    return max(floor, best)
+
+
+def _cap_apex(bulge: float, ya: float, yb: float, limit: float, floor: float) -> float:
+    """按**真实顶点**压弧高：两端不等高时，二次贝塞尔的顶点比 mid-bulge 更高。
+
+        y(t) = (1-t)²·ya + 2t(1-t)·cy + t²·yb,  cy = mid - 2·bulge
+        min y = (ya·yb - cy²) / (ya + yb - 2·cy)
+
+    两端差 48px、bulge 56px 时，真实顶点比 mid-56 高 3.4px —— 正好把小节号预留的
+    5px 间隙吃掉一半。令 min y = limit 得 bulge² - H·bulge + d²/4 = 0，取较大根。
+    """
+    mid = (ya + yb) / 2.0
+    d = abs(ya - yb) / 2.0
+    h = mid - limit
+    if h <= 0 or d >= h:
+        return floor                       # 端点已在限位之上，怎么拱都会碰
+    return max(floor, min(bulge, (h + math.sqrt(h * h - d * d)) / 2.0))
 
 
 def _slur_avoid(bulge: float, xa: float, xb: float, ya: float, yb: float,

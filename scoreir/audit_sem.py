@@ -46,6 +46,7 @@ CODES: dict[str, str] = {
     "hairpin_inverted": WARN,        # 渐强却以降得更低收尾（方向与记号相反）
     "dynamic_repeat": WARN,          # 连续两次写同样的力度
     "phrase_missing": WARN,          # 段落结束处没有换气点
+    "cross_relation": WARN,          # 两声部对同一个音级给了两个答案（E♮ 与 E♯ 同时响）
 }
 
 _FALSE = {"0", "false", "no", "off", "none", "-"}
@@ -108,7 +109,12 @@ class Score:
             return []
         out: list[tuple[str, int, int]] = []
         cur = 0
-        for name, count in re.findall(r"([A-Za-z\u4e00-\u9fff]+'*)\s*\(\s*(\d+)\s*\)", raw):
+        # 段名里允许数字（D1 / D2 / Dev2 都是正常写法）。原来的 `[A-Za-z]+` 遇到
+        # `D1(24)` 匹配不上就整段跳过，于是它后面每个段落的起止小节全部前移 42 小节
+        # ——「A'' 在第 126 小节结束」这种报错，判据没错，是解析器把谱面读错了。
+        # `theory.py` 的解析器一直允许数字，两边用的是同一个字符串，必须同一套规则。
+        for name, count in re.findall(
+                r"([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff']*)\s*\(\s*(\d+)\s*\)", raw):
             n = int(count)
             out.append((name, cur, cur + n - 1))
             cur += n
@@ -396,7 +402,65 @@ def _phrases(score: Score) -> list[dict]:
     return out
 
 
-CHECKS = (_tie, _slur, _hairpins, _dynamics, _phrases)
+_PITCH = re.compile(r"^([A-G])([#b]?)(-?\d)$")
+
+
+def _timeline(evs: list[Event]) -> list[tuple[float, float, Event]]:
+    """声部内每个事件的 [起, 止) 时间（单位：全音符）。"""
+    t, out = 0.0, []
+    for e in evs:
+        out.append((t, t + float(e.dur), e))
+        t += float(e.dur)
+    return out
+
+
+def _cross_relation(score: Score) -> list[dict]:
+    """同一时刻，两个声部把同一个音名写成了不同的升降号。
+
+    这不是「同音异名」（那只是拼写风格），而是**两个声部对同一个音级给了两个
+    答案**：左手 E♯、右手 E♮，同时按下去是小二度/增八度。在谱面上它完全合法
+    —— 每个音单独看都对，所以 `audit`（看像素）和以前每一条判据都抓不到它。
+
+    《长庚》初稿里有 26 处：旋律按自然小调写成 E，而属七的三音是 E♯。这个错
+    靠耳朵听不出来（钢琴上是一个键），只能靠读谱。所以它必须是一条判据。
+
+    只判**同时发声**（时间上真有重叠）：先 E♯ 后 E♮ 是半音进行，合法；同时响
+    才是矛盾。降为警告是因为倚音、经过音偶尔故意这么写，但它在本项目里一律修掉。
+    """
+    out: list[dict] = []
+    voices = list(score.voices.items())
+    for i in range(len(voices)):
+        for j in range(i + 1, len(voices)):
+            (va, ea), (vb, eb) = voices[i], voices[j]
+            ta, tb = _timeline(ea), _timeline(eb)
+            # 先按小节分桶，避免两千个事件两两相撞
+            for s1, e1, ev1 in ta:
+                if ev1.is_rest:
+                    continue
+                for s2, e2, ev2 in tb:
+                    if ev2.is_rest or ev2.measure != ev1.measure:
+                        continue
+                    if min(e1, e2) - max(s1, s2) <= 1e-9:
+                        continue
+                    for p1 in ev1.pitches:
+                        m1 = _PITCH.match(p1)
+                        if not m1:
+                            continue
+                        for p2 in ev2.pitches:
+                            m2 = _PITCH.match(p2)
+                            if not m2 or m1.group(1) != m2.group(1):
+                                continue
+                            if m1.group(2) == m2.group(2):
+                                continue
+                            out.append(_defect(
+                                "cross_relation", WARN, str(ev1),
+                                f"{va} 的 {p1} 与 {vb} 的 {p2} 同时发声："
+                                f"同一个 {m1.group(1)} 给了两个升降",
+                                ev1.measure))
+    return out
+
+
+CHECKS = (_tie, _slur, _hairpins, _dynamics, _phrases, _cross_relation)
 
 
 def audit(text_or_score: str | Score) -> dict:

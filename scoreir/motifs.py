@@ -90,10 +90,14 @@ def scan(events: Sequence[tuple[int, int, float]],
             proto.setdefault(name, (a, b))
             if (a, b) == proto[name]:
                 stats[name]["proto"] += 1
+            elif dur_a < _LONG:
+                # 先判节奏，再判方向。倒影是**旋律变形**，它保留原型的节奏；
+                # 一串八分音符的上行级进不是「叹息的倒影」，它是跑动。原来的
+                # 顺序先判方向，于是任何上行级进都记成倒影 —— 一首音阶练习曲
+                # 能数出几百个「倒影」，这个指标就废了。
+                stats[name]["frag"] += 1
             elif not forward:
                 stats[name]["inv"] += 1
-            elif dur_a < _LONG:
-                stats[name]["frag"] += 1
             else:
                 stats[name]["seq"] += 1
             bars.add(bar_a)
