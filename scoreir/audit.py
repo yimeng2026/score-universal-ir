@@ -32,6 +32,23 @@ SERIOUS = "serious"
 WARN = "warn"
 WEIGHT = {SERIOUS: 10, WARN: 1}
 
+# 审计能报出的**全部**缺陷类型，含严重度。
+#
+# 这张表是「测量覆盖」的分母，所以它必须写死，不能从运行结果里推。某个代码长期零
+# 命中，不代表「这类问题不存在」，只代表「这类问题还没被造出来过」—— 两者的区别，
+# 就是这个仓库能不能继续变好的区别。
+CODES: dict[str, str] = {
+    "notehead_overlap": SERIOUS,       # 两个符头咬在一起
+    "glyph_overlap_notehead": SERIOUS,  # 记号压住符头
+    "arc_runs_into_notehead": SERIOUS,  # 圆滑线扎进符头
+    "barnum_arc_close": SERIOUS,        # 小节号被弧线切过
+    "system_overlap": SERIOUS,          # 相邻系统墨迹重叠
+    "system_tight": WARN,               # 相邻系统挤得太近
+    "system_crowded": WARN,             # 系统内音高跨度过大
+    "ledger_excess": WARN,              # 同一列加线过多
+    "page_bottom_empty": WARN,          # 页底留白过多，最后一行白排
+}
+
 NS = "{http://www.w3.org/2000/svg}"
 
 
@@ -489,8 +506,13 @@ def _system_ink_gap(doc: Doc) -> list[dict]:
                       if o.role not in ("staff", "hline") and o.cy >= lo and o.cy <= hi])
 
     for i in range(len(doc.systems) - 1):
-        above = [o for o in bands[i] if o.cy <= doc.systems[i].bot + 90]
-        below = [o for o in bands[i + 1] if o.cy >= doc.systems[i + 1].top - 90]
+        a, b = doc.systems[i], doc.systems[i + 1]
+        # 按中位线切分归属，不能各扩 ±90px 去取：两行靠得近时窗口会重叠，同一个墨迹
+        # 会被同时算进"上一行的下方"和"下一行的上方"，于是拿它跟自己比间距，恒为负 ——
+        # `system_tight` 永远报不出来，而 `system_overlap` 只要有一个音落进中缝就误报。
+        mid = (a.bot + b.top) / 2
+        above = [o for o in bands[i] if o.cy < mid]
+        below = [o for o in bands[i + 1] if o.cy >= mid]
         if not above or not below:
             continue
         bottom = max(o.y1 for o in above)
@@ -559,8 +581,12 @@ def audit(text_or_doc: str | Doc, *, barnum_gap: float = 3.0) -> dict:
     for d in defects:
         by_code[d["code"]] = by_code.get(d["code"], 0) + 1
     counts = doc.counts()
-    arcs = [pts for _a, pts in getattr(doc, "arc_pts", []) if pts[-1][0] - pts[0][0] > 40]
+    arcs = [pts for _a, pts in getattr(doc, "arc_pts", []) if pts and pts[-1][0] - pts[0][0] > 40]
     sag = [_sagitta(p) for p in arcs]
+    # 只有谱表、没有音符的页面是合法的（封面、全休止页、刚分页的空行），
+    # 审计器不能因此崩 —— 崩一次，整条交付链就断了，而它本来该做的是报"这里没东西"。
+    spreads = [max(n.cy for n in s.notes) - min(n.cy for n in s.notes)
+               for s in doc.systems if s.notes]
     return {
         "ok": serious == 0,
         "score": serious * WEIGHT[SERIOUS] + warn * WEIGHT[WARN],
@@ -573,8 +599,7 @@ def audit(text_or_doc: str | Doc, *, barnum_gap: float = 3.0) -> dict:
         "arcCount": len(sag),
         "sagittaMean": round(sum(sag) / len(sag), 2) if sag else 0.0,
         "sagittaMin": round(min(sag), 2) if sag else 0.0,
-        "spreadMax": round(max((max(n.cy for n in s.notes) - min(n.cy for n in s.notes))
-                               for s in doc.systems if s.notes), 1) if doc.systems else 0,
+        "spreadMax": round(max(spreads), 1) if spreads else 0.0,
         "bottomRatio": round((doc.height - max((o.y1 for o in doc.objs), default=0)) / doc.height, 4)
         if doc.height else 0.0,
         "page": {"w": doc.width, "h": doc.height},

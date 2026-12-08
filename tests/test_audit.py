@@ -124,6 +124,75 @@ class SystemTest(unittest.TestCase):
         self.assertEqual(s.ledger_steps(184), 3)     # 再往下 3 条
 
 
+def grand(y: float) -> str:
+    """一个大谱表：两片谱表，间隔 78px（与渲染器一致）。"""
+    return staff(y) + staff(y + 126)
+
+
+# 每种缺陷一份「必须被抓到」的样本。
+#
+# 这张表是审计器可信度的**分母**：某个代码没在这里出现，就等于宣称「它永远不会报」，
+# 那种代码在覆盖率统计里恒为零，看起来像「这类问题不存在」，实际上只是没人验证过。
+# `test_every_code_has_a_fixture` 会盯着这张表和 audit.CODES 一致。
+FIXTURES: dict[str, str] = {
+    # 两个符头咬在一起
+    "notehead_overlap": head(100, 100) + head(104, 102),
+    # 休止符字形压在符头上
+    "glyph_overlap_notehead": head(100, 100) +
+        '<text x="100" y="104" class="mus" text-anchor="middle">\U0001D13D</text>',
+    # 弧顶正好落在符头里
+    "arc_runs_into_notehead": head(300, 150) + arc(100, 300, 300, 0, 500, 300),
+    # 小节号被弧线穿过
+    "barnum_arc_close": barnum(300, 150) + arc(100, 300, 300, 0, 500, 300),
+    # 两行的墨迹在中缝里咬住（上行的低音下探 349.6，下行的高音上探 346.4）
+    "system_overlap": grand(100) + grand(420) + head(120, 345) + head(600, 351),
+    # 两行只隔 0.8px：没碰上，但 300dpi 下已经粘在一起
+    "system_tight": grand(100) + grand(420) + head(120, 340) + head(600, 350),
+    # 一个系统里塞了跨两个八度的音
+    "system_crowded": grand(100) + head(120, 100) + head(300, 440),
+    # 一个音挂 8 根加线
+    "ledger_excess": grand(100) + head(300, 380),
+    # 页底 90% 是空白
+    "page_bottom_empty": staff(100),
+}
+
+
+class DetectorVerifiedTest(unittest.TestCase):
+    """检测器自身得先被验证过，才有资格去判别人的错。
+
+    实测教训：`system_overlap` / `system_tight` 写了两周、跑了上百次审计，
+    一次都没触发过 —— 不是谱面没问题，是它们各扩 ±90px 取墨，窗口重叠时同一个墨迹
+    会跟自己比间距，间距恒为负：`tight` 永远报不出来，`overlap` 一有音落进中缝就误报。
+    没有这条测试，这个洞会一直躺在「全部通过」里。
+    """
+
+    def test_every_code_has_a_fixture(self) -> None:
+        self.assertEqual(set(FIXTURES), set(audit.CODES),
+                         "新增缺陷类型必须同时给出能触发它的样本")
+
+    def test_every_code_actually_fires(self) -> None:
+        for code, body in FIXTURES.items():
+            with self.subTest(code=code):
+                rep = audit.audit(svg(body))
+                self.assertIn(code, rep["byCode"],
+                              f"{code} 的样本没能触发它：{rep['byCode']}")
+
+    def test_overlap_and_tight_do_not_share_a_sample(self) -> None:
+        # 两条判据必须分得开：同一份样本只能落进其中一档，否则阈值形同虚设
+        overlap = audit.audit(svg(FIXTURES["system_overlap"]))["byCode"]
+        tight = audit.audit(svg(FIXTURES["system_tight"]))["byCode"]
+        self.assertIn("system_overlap", overlap)
+        self.assertNotIn("system_tight", overlap)
+        self.assertIn("system_tight", tight)
+        self.assertNotIn("system_overlap", tight)
+
+    def test_one_note_in_the_gutter_is_not_an_overlap(self) -> None:
+        # 中缝里只有一个音时，它没有"对面那个音"，不该报系统重叠
+        body = grand(100) + grand(420) + head(120, 347)
+        self.assertNotIn("system_overlap", audit.audit(svg(body))["byCode"])
+        self.assertNotIn("system_tight", audit.audit(svg(body))["byCode"])
+
+
 class RealDeliverableTest(unittest.TestCase):
     """交付件的硬约束。这三份 PDF/PNG 是对外承诺，谱面缺陷必须为零。"""
 

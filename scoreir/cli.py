@@ -148,6 +148,12 @@ def main() -> None:
     tu.add_argument("--rounds", type=int, default=3)
     tu.add_argument("--apply", action="store_true", help="把胜出的常数写回源码")
     tu.add_argument("--skip-tests", action="store_true")
+    pr = sub.add_parser("propose", help="C: 提案-验证循环（模型提案，审计判决）")
+    pr.add_argument("bundle"); pr.add_argument("--page", default="a4")
+    pr.add_argument("--rounds", type=int, default=8)
+    pr.add_argument("--patience", type=int, default=3)
+    pr.add_argument("--ledger", default=None)
+    pr.add_argument("--json", action="store_true")
     mm = sub.add_parser("expand-macro", help="A: 展开宏指令（pattern / motif_ref / repeat）")
     mm.add_argument("file"); mm.add_argument("--system", required=True)
     mm.add_argument("--beats", type=float); mm.add_argument("--out")
@@ -343,6 +349,15 @@ def main() -> None:
         if a.skip_tests:
             argv.append("--skip-tests")
         raise SystemExit(loop.main(argv))
+    elif a.cmd == "propose":
+        from . import propose
+        argv = [a.bundle, "--page", a.page, "--rounds", str(a.rounds),
+                "--patience", str(a.patience)]
+        if a.ledger:
+            argv += ["--ledger", a.ledger]
+        if a.json:
+            argv.append("--json")
+        raise SystemExit(propose.main(argv))
     elif a.cmd == "demo":
         print("A — 无损双向编解码")
         for path in sorted((ROOT / "corpus" / "scores").glob("*/*.txt")):
