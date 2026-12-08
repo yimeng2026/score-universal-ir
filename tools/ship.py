@@ -211,9 +211,15 @@ def build_message(title: str, bullets: list[str], plan: dict) -> tuple[str, str]
 
 
 def append_shiplog(headline: str, bullets: list[str], plan: dict,
-                   tests: dict | None, pdfs: list[dict], sha: str) -> None:
+                   tests: dict | None, pdfs: list[dict]) -> None:
+    """写一条流水。
+
+    **故意不记提交哈希**：哈希由内容算出，把哈希写进被提交的文件里，就永远只能记到
+    「上一次的内容哈希」。第一版用「先提交、再写流水、再 amend」绕，结果 amend 又改了
+    哈希，写进去的还是错的那个。凭标题和日期在 `git log` 里定位，比记一个错的哈希好。
+    """
     when = datetime.now().strftime("%Y-%m-%d %H:%M")
-    meta = [f"`{sha[:7]}`", f"{len(plan['staged'])} 文件"]
+    meta = [f"{len(plan['staged'])} 文件"]
     if tests and tests.get("ran"):
         meta.append(f"{tests['ran']} 项测试通过")
     entry = [f"## {when} · {headline}", " · ".join(meta), ""]
@@ -224,9 +230,9 @@ def append_shiplog(headline: str, bullets: list[str], plan: dict,
             for r in pdfs if r["ok"]
         ]
     entry.append("")
+    block = "\n".join(entry)
 
     text = SHIPLOG.read_text(encoding="utf-8") if SHIPLOG.exists() else SHIPLOG_HEADER
-    block = "\n".join(entry)
     sep = "\n---\n"
     if sep in text:
         head, _, tail = text.partition(sep)
@@ -353,16 +359,15 @@ def main() -> int:
         print(f"本地落后远端 {behind} 个提交，先 `git pull --rebase` 再推。", file=sys.stderr)
         return 3
 
+    # 流水要在提交**之前**写好，和改动一起进这次提交。
+    # 顺序反了就只能靠 amend 补，而 amend 会改哈希 —— 于是流水里记的哈希恒为错的那个。
+    if "SHIPLOG.md" not in [p for _c, p in plan["staged"]]:
+        plan["staged"].append(("M" if SHIPLOG.exists() else "A", "SHIPLOG.md"))
+    append_shiplog(headline, args.bullet, plan, tests, pdfs)
+
     for _code, path in plan["staged"]:
         git("add", "--", path)
     git("commit", "-m", subject, "-m", body)
-    sha = git("rev-parse", "HEAD").stdout.strip()
-
-    # 流水要写进这次提交本身，所以先提交再补写、再 amend。
-    # 这是脚本自己刚造的、还没推出去的提交，amend 不触碰任何历史。
-    append_shiplog(headline, args.bullet, plan, tests, pdfs, sha)
-    git("add", "--", "SHIPLOG.md")
-    git("commit", "--amend", "--no-edit")
     sha = git("rev-parse", "HEAD").stdout.strip()
 
     pushed = False
