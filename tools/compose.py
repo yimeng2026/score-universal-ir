@@ -85,69 +85,189 @@ def batch_draft(model, vocab: T.Vocab, jobs: list[tuple[G.Block, G.PartPlan]],
     return out
 
 
+def _job_key(job: tuple[G.Block, G.PartPlan]) -> str:
+    b, p = job
+    return f"{b.index}|{p.id}"
+
+
+def _load_cache(path: str) -> dict[str, str]:
+    """读草稿缓存（JSONL）。一行一条 `{"k": 块|part, "t": 谱面文本}`。
+
+    为什么要落盘：一次全量是上千次外部调用，中途断网/额度耗尽/进程被杀都会把
+    已花的额度变成沉没成本。缓存让重跑只补缺口，也让「回退重跑」不重复买同样的东西。
+    """
+    out: dict[str, str] = {}
+    if not path:
+        return out
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue                    # 半行写坏（进程被杀）不算致命
+                if rec.get("k") and rec.get("t"):
+                    out[str(rec["k"])] = str(rec["t"])
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def _append_cache(path: str, items: list[tuple[str, str]]) -> None:
+    if not path or not items:
+        return
+    import os
+    d = os.path.dirname(path)
+    if d:
+        os.makedirs(d, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        for k, t in items:
+            f.write(json.dumps({"k": k, "t": t}, ensure_ascii=False) + "\n")
+
+
 def batch_draft_llm(jobs: list[tuple[G.Block, G.PartPlan]],
                     grids: dict[int, list[Fraction]], *, max_workers: int = 8,
                     max_tokens: int = 900, temperature: float | None = None,
-                    model: str = ""
+                    model: str = "", cache_path: str = "",
+                    requeue_rounds: int = 2, lead: str = "subject"
                     ) -> tuple[list[str], dict]:
-    """用 LLM 密钥池并发起草。返回 (谱面文本列表, 账)。
+    """分派起草：能算的算，只有真需要创作的才问 LLM。返回 (谱面文本列表, 账)。
 
-    并发靠 KeyPool 自己的在途计数挑最闲的 key；每把 key 独立 Slot，
-    所以 max_workers 可以大于 key 数而不冲突。失败全部显式记账并回退 pedal。
+    三路分派
+    --------
+    * 打击乐 → `gonggu`（锣鼓经模板，节奏的唯一事实源，顺带省掉全部 API 调用）；
+    * 领奏声部 → LLM（主题、对答、展开，真正需要创作的部分）；
+    * 其余伴奏 → `figure`（按和弦 + 音域 + 编制密度算出来的织体）。
+
+    为什么不再「每个块-part 都问 LLM」：四管编制一次全量是 7992 次外部调用，而真正
+    需要创作的只有 1351 次。伴奏交给 LLM 的三个后果都不轻 —— 烧掉 6 倍额度、同块内
+    40 多个声部各写各的（不和声）、织体随手漂移（不稳定）。而且额度是外部硬约束：
+    实测 15 把密钥里 10 把在 35 分钟后就被 403「quota is not enough」封掉，
+    这条路本来就撑不住全量。
+
+    断点与重跑
+    ----------
+    `cache_path` 非空时，每条成功草稿立刻追加落盘；重跑时命中的直接复用。
+    `requeue_rounds`：本轮没成功的（网络/额度抖动）再补几轮，补的时候降并发 ——
+    抖动多半是并发打出来的，用同样的并发重试等于重复制造失败。
     """
     from concurrent.futures import ThreadPoolExecutor, as_completed
+    from scoreir import figure as FIG
+    from scoreir import gonggu as GG
     from scoreir import llm as LL
     from scoreir import llm_drafter as LD
+    from scoreir import orchestration as ORCH
+    from scoreir import subject as SUBJ
 
     cfg = LL.load_config()
-    if not cfg.ready or not cfg.entries:
+    if lead == "llm" and (not cfg.ready or not cfg.entries):
         raise RuntimeError("没有可用的 LLM 密钥（~/.scoreir/keys.json 或 SCOREIR_LLM_KEYS）")
     if model:
         cfg.model = model
-    client = LL.Client(cfg)
-    print(f"LLM：{len(cfg.entries)} 把密钥 / {cfg.model} / 并发 {max_workers}", flush=True)
+    client = LL.Client(cfg) if (cfg.ready and cfg.entries) else None
 
     results: list[str | None] = [None] * len(jobs)
     # 共享账 + 锁：并发下 Ledger 的计数必须无丢失。
     import threading
     led = LD.Ledger()
     led_lock = threading.Lock()
-    d = LD.make_llm_drafter(client, max_tokens=max_tokens,
-                            temperature=temperature, ledger=led)
+    status: dict[int, str] = {}
+    by_key: dict[str, int] = {}
 
-    from scoreir import gonggu as GG
+    def note(block, part, st: str, detail: str = "") -> None:
+        i = by_key.get(f"{block.index}|{part.id}")
+        if i is not None:
+            status[i] = st
 
-    def one(i: int) -> tuple[int, str]:
-        b, p = jobs[i]
-        # 打击乐不走 LLM：锣鼓经由代码模板生成（唯一事实源），
-        # 省 API 调用，且节奏型真正落地而不是裸音高。
+    d = (LD.make_llm_drafter(client, max_tokens=max_tokens,
+                             temperature=temperature, ledger=led,
+                             on_result=note)
+         if client is not None else None)
+
+    # —— 1. 分派 ——
+    llm_idx: list[int] = []
+    det_fig = det_perc = det_subj = 0
+    for i, (b, p) in enumerate(jobs):
+        by_key[_job_key((b, p))] = i
         if p.family == "percussion":
+            # 打击乐不走 LLM：锣鼓经由代码模板生成（唯一事实源），
+            # 省 API 调用，且节奏型真正落地而不是裸音高。
             if p.instrument == "timpani":
-                # 定音鼓有音高：用当前调性主音（key 的第一段）作为击打音
-                tonic = b.key.replace("-", " ").split()[0]
+                tonic = b.key.replace("-", " ").split()[0]     # 定音鼓用当前调性主音
                 pit = f"{tonic}2"
             else:
-                pit = "C4"  # 无音高乐器：固定打击位标记（渲染器画 X 符头）
-            return i, GG.gonggu_drafter(b, p, grids[b.index], pitch=pit)
+                pit = "C4"                                      # 无音高：渲染器画 X 符头
+            results[i] = GG.gonggu_drafter(b, p, grids[b.index], pitch=pit)
+            det_perc += 1
+        elif ORCH.is_lead(b.section, b.movement, b.start_bar, p):
+            if lead == "llm":
+                llm_idx.append(i)
+            else:
+                results[i] = SUBJ.subject_drafter(b, p, grids[b.index])
+                det_subj += 1
+        else:
+            results[i] = FIG.figure_drafter(b, p, grids[b.index])
+            det_fig += 1
+
+    # —— 2. 缓存命中 ——
+    cache = _load_cache(cache_path)
+    pending: list[int] = []
+    hit = 0
+    for i in llm_idx:
+        k = _job_key(jobs[i])
+        if k in cache:
+            results[i] = cache[k]
+            status[i] = "ok"
+            hit += 1
+        else:
+            pending.append(i)
+
+    print(f"分派：主题 {det_subj} 条 / 织体 {det_fig} 条 / 锣鼓 {det_perc} 条；"
+          f"领奏走 LLM 的 {len(llm_idx)} 条（缓存命中 {hit}），"
+          f"本轮需起草 {len(pending)} 条；{len(cfg.entries)} 把密钥 / {cfg.model}",
+          flush=True)
+
+    # —— 3. LLM 起草 + 补轮 ——
+    def one(i: int) -> tuple[int, str]:
+        b, p = jobs[i]
+        assert d is not None, "领奏走 LLM 却没有可用客户端"
         return i, d(b, p, grids[b.index])
 
-    done = 0
-    with ThreadPoolExecutor(max_workers=max_workers) as ex:
-        futs = [ex.submit(one, i) for i in range(len(jobs))]
-        for f in as_completed(futs):
-            try:
-                i, text = f.result()
-            except Exception as exc:
-                # make_llm_drafter 内部已回退，这里只在它自己也崩时兜底。
-                with led_lock:
-                    led.errors.append(f"worker: {type(exc).__name__}: {exc}"[:120])
-                raise
-            results[i] = text
-            done += 1
-            if done % 200 == 0 or done == len(jobs):
-                print(f"  起草 {done}/{len(jobs)}（回退 {led.fallbacks}）", flush=True)
+    for rnd in range(max(0, requeue_rounds) + 1):
+        if not pending:
+            break
+        workers = max_workers if rnd == 0 else max(2, max_workers // 3)
+        if rnd > 0:
+            print(f"  补轮 {rnd}：重跑 {len(pending)} 条，并发降到 {workers}", flush=True)
+        done = 0
+        fresh: list[tuple[str, str]] = []
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(one, i) for i in pending]
+            for f in as_completed(futs):
+                try:
+                    i, text = f.result()
+                except Exception as exc:
+                    # make_llm_drafter 内部已回退，这里只在它自己也崩时兜底。
+                    with led_lock:
+                        led.errors.append(f"worker: {type(exc).__name__}: {exc}"[:120])
+                    continue
+                results[i] = text
+                if status.get(i) == "ok":
+                    fresh.append((_job_key(jobs[i]), text))
+                done += 1
+                if done % 100 == 0 or done == len(pending):
+                    print(f"  起草 {done}/{len(pending)}（回退累计 {led.fallbacks}）", flush=True)
+        _append_cache(cache_path, fresh)
+        pending = [i for i in pending if status.get(i) != "ok"]
+        if pending:
+            print(f"  仍有 {len(pending)} 条未成功（网络/额度），继续补", flush=True)
 
-    return [r for r in results], led.as_dict()
+    if pending:
+        print(f"  ** {len(pending)} 条最终回退 pedal（已记账）**", flush=True)
+    return [r if r is not None else "" for r in results], led.as_dict()
 
 
 def slice_bars(text: str, lo: int, hi: int) -> str:
@@ -230,12 +350,20 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", default="artifacts/work")
     ap.add_argument("--drafter", default="pedal", choices=["model", "pedal", "rest", "llm"])
     ap.add_argument("--ckpt", default="")
+    ap.add_argument("--lead", default="subject", choices=["subject", "llm"],
+                    help="领奏声部由谁写：subject=动机驱动的确定性主题（默认，零额度、"
+                         "结构可控）；llm=外部模型（额度充足时的增强，失败回退 pedal）")
     ap.add_argument("--llm-workers", type=int, default=8,
-                    help="LLM 并发数（默认 8；并发过高会触发网关 SSL 抖动）")
+                    help="LLM 并发数（默认 8）。实测拐点在 24~32：再高不会更快，"
+                         "密钥会互相排队；额度耗尽时并发越高失败越集中")
     ap.add_argument("--llm-max-tokens", type=int, default=2400,
                     help="LLM 输出预算；推理模型（gpt-5.5 等）会把大量 token 花在思考上，"
                          "低于 1000 常导致正文为空而回退")
     ap.add_argument("--llm-model", default="", help="覆盖 LLM 模型名（默认用密钥池配置）")
+    ap.add_argument("--llm-requeue", type=int, default=2,
+                    help="失败补轮次数（默认 2）：补轮会降并发重跑未成功的那些")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="不使用草稿缓存（默认写 <out>/drafts.jsonl，重跑只补缺口）")
     ap.add_argument("--movements", default="", help="只做指定乐章，如 1,4（调试用）")
     ap.add_argument("--max-jobs", type=int, default=0,
                     help="只起草前 N 个块-part 组合（预演用；0 表示全部）")
@@ -316,10 +444,12 @@ def main(argv: list[str]) -> int:
                           batch_size=a.batch_size, temperature=a.temperature,
                           top_k=a.top_k, device=device)
     elif a.drafter == "llm":
+        cache = "" if a.no_cache else str(Path(a.out) / "drafts.jsonl")
         raw, llm_ledger = batch_draft_llm(
             jobs, grids, max_workers=a.llm_workers,
             max_tokens=a.llm_max_tokens, temperature=a.temperature,
-            model=a.llm_model)
+            model=a.llm_model, cache_path=cache, requeue_rounds=a.llm_requeue,
+            lead=a.lead)
         print(f"LLM 起草：{llm_ledger['ok']}/{llm_ledger['calls']} 成功，"
               f"{llm_ledger['fallbacks']} 次回退 pedal")
     else:

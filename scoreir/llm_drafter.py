@@ -247,7 +247,7 @@ def parse_reply(text: str, grid, bars: int) -> str:
 def make_llm_drafter(client, *, max_tokens: int = 900,
                      temperature: float | None = None,
                      ledger: Ledger | None = None,
-                     fallback=None, retries: int = 4):
+                     fallback=None, retries: int = 4, on_result=None):
     """返回一个标准 Drafter，签名与 pedal_drafter 完全一致。
 
     fallback 缺省为 `gen_orch.pedal_drafter`：LLM 失败时回退到合法的持续音，
@@ -257,6 +257,10 @@ def make_llm_drafter(client, *, max_tokens: int = 900,
     一把 key 的失败又会把其他 key 一起打进冷却——没有重试时这种瞬时抖动会直接
     变成一次 pedal 回退（实测高并发下回退率能到 76%）。重试让退避期间冷却的
     key 恢复，把「瞬时故障」和「真失败」区分开：只有退避用完仍失败才回退。
+
+    `on_result(block, part, status)`：每条起草结束后的回调，status 取
+    `"ok" / "net" / "parse"`。调用方靠它区分「这次是真写出来的」还是「这次是回退的」，
+    才能把失败的那些单独挑出来补轮 —— 只在总数上记一笔，补轮就无从下手。
     """
     import time as _time
 
@@ -264,6 +268,14 @@ def make_llm_drafter(client, *, max_tokens: int = 900,
 
     fb = fallback or G.pedal_drafter
     led = ledger if ledger is not None else Ledger()
+
+    def _note(block, part, st: str) -> None:
+        if on_result is None:
+            return
+        try:
+            on_result(block, part, st)
+        except Exception:                            # 回调出错不能连累起草
+            pass
 
     def draft(block, part, grid) -> str:
         led.hit("calls")
@@ -285,13 +297,16 @@ def make_llm_drafter(client, *, max_tokens: int = 900,
         if text is None:
             led.error(f"{type(last_exc).__name__}: {last_exc}"[:120])
             led.hit("fallbacks")
+            _note(block, part, "net")
             return fb(block, part, grid)
         parsed = parse_reply(text, grid, block.bars)
         if not parsed:
             led.hit("parse_empty")
             led.hit("fallbacks")
+            _note(block, part, "parse")
             return fb(block, part, grid)
         led.hit("ok")
+        _note(block, part, "ok")
         return parsed
 
     draft.ledger = led                                # type: ignore[attr-defined]
