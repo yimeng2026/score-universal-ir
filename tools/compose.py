@@ -167,8 +167,6 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--no-score-pdf", action="store_true")
     ap.add_argument("--no-part-pdf", action="store_true")
     ap.add_argument("--parts-pdf", default="", help="只渲染这些分谱的 PDF（逗号分隔）")
-    ap.add_argument("--docx", action="store_true",
-                    help="把渲染出的谱页装订成 Word 乐谱册（总谱.docx / 分谱.docx）")
     a = ap.parse_args(argv[1:])
 
     out = Path(a.out)
@@ -356,28 +354,6 @@ def main(argv: list[str]) -> int:
             json.dumps(led, ensure_ascii=False, indent=1), encoding="utf-8")
         n_ok = sum(1 for x in led["score"] + led["parts"] if x["pdf"])
         print(f"PDF：{n_ok}/{len(led['score']) + len(led['parts'])} 份成功")
-
-    if a.docx:
-        from scoreir import wordbook as WB
-        from tools import build_wordbook as BW
-
-        sub = dict(title=plan.title, composer=plan.composer,
-                   subtitle="四乐章交响曲 · 合唱终曲", date="")
-        books: list[dict] = []
-        if not a.no_score_pdf:
-            secs = BW.collect_score(out)
-            if secs:
-                books.append(WB.build(WB.BookSpec(**sub, kind="score", sections=secs),
-                                      out / "总谱.docx"))
-        if not a.no_part_pdf:
-            secs = BW.collect_parts(out)
-            if secs:
-                books.append(WB.build(WB.BookSpec(**sub, kind="parts", sections=secs),
-                                      out / "分谱.docx"))
-        (out / "wordbook-ledger.json").write_text(
-            json.dumps({"books": books}, ensure_ascii=False, indent=1), encoding="utf-8")
-        for b in books:
-            print(f"Word 册：{b['kind']} / {b['images']} 图 → {b['out']}")
 
     print(f"用时 {time.time() - t0:.1f}s → {out}")
     return 0
