@@ -212,6 +212,17 @@ _PROGRESSIONS: dict[str, tuple[tuple[int, int], ...]] = {
 }
 
 
+# 复合动机：两个对比细胞构成「对答呼应」（同源《金蛇狂舞》的技法，音高轮廓完全原创）。
+# 下标是五声音级 0=宫 1=商 2=角 3=徵 4=羽。
+#   α 出征问句：宫-徵-羽-徵，停在属音「徵」——开放、悬而未决
+#   β 决胜答句：羽-徵-商-宫，停在主音「宫」——收束、落定
+# 两细胞共享「徵-羽」核心（下标 3、4），同源而对比，合起来是完整的问答乐句。
+_MOTIF_CELLS: dict[str, tuple[int, ...]] = {
+    "alpha": (0, 3, 4, 3),
+    "beta": (4, 3, 1, 0),
+}
+
+
 def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
     """某段第 n 小节的和弦名。
 

@@ -52,16 +52,27 @@ def test_prompt_has_range_role_chords(block_part_grid):
     assert "Markdown" in prompt           # 明确禁止代码块
 
 
-def test_prompt_has_motif_only_for_melodic(block_part_grid):
-    """动机提示只给旋律/全奏声部，铺底声部不塞主题，避免齐奏堆砌。"""
-    from scoreir.gen_orch import PartPlan
+def test_compound_motif_by_section(block_part_grid):
+    """复合动机按曲式段落分配：呈示用 α、副部用 β、展开用 α+β。"""
+    from scoreir.gen_orch import Block, PartPlan
     b, _p, grid = block_part_grid
-    mel = LD.build_prompt(b, PartPlan(id="fl1", instrument="flute", role="melody"), grid)
-    assert "# motif:" in mel
-    # D gong 五声音阶 D E F# A B，动机轮廓 (0,3,4,0,1,3,4,0) → D A B D E A B D
-    assert "D" in mel and "主题动机的音高轮廓" in mel
+    mel = PartPlan(id="fl1", instrument="flute", role="melody")
+
+    def prompt_of(section: str) -> str:
+        bb = Block(index=1, movement=1, section=section, start_bar=0, end_bar=2,
+                   key="D gong", time="4/4", chords=["D-maj", "A-maj"], active=["fl1"])
+        return LD.build_prompt(bb, mel, grid)
+
+    # D gong 五声 D E F# A B；α=(0,3,4,3)→D A B A，β=(4,3,1,0)→B A E D
+    expo = prompt_of("Expo.P")
+    assert "出征问句 α=D、A、B、A" in expo
+    side = prompt_of("Expo.S")
+    assert "决胜答句 β=B、A、E、D" in side
+    dev = prompt_of("Dev")
+    assert "D、A、B、A" in dev and "B、A、E、D" in dev and "模进" in dev
+    # 铺底声部不塞主题，避免齐奏堆砌
     pad = LD.build_prompt(b, PartPlan(id="hn1", instrument="french-horn", role="pad"), grid)
-    assert "# motif:" not in pad
+    assert "# motif" not in pad
 
 
 def test_parse_reply_rebuilds_bars(block_part_grid):

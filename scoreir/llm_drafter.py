@@ -102,15 +102,15 @@ def _chord_zh(chord: str) -> str:
 
 
 def _motif_line(block, part) -> str:
-    """把计划层的原创动机轮廓按当前调性转成可读音名，供提示使用。
+    """把计划层的原创**复合动机**按当前段落与调性转成提示，供旋律声部使用。
 
-    为什么要有这一行：没有它，13690 个块各自独立起草，LLM 只看得到和弦，
-    写出来的旋律调性统一但「各写各的」，缺少《金蛇狂舞》那种主题动机贯穿
-    全曲的结构感。动机轮廓复用 `work_plan._PROGRESSIONS["theme"]`——它本来
-    就是代码原创、且不引任何现成旋律，计划与起草共用同一份素材（唯一事实源）。
+    复合动机 = α 出征问句 + β 决胜答句（见 `work_plan._MOTIF_CELLS`），两细胞
+    共享徵-羽核心、一开一合，构成《金蛇狂舞》式的对答呼应。按曲式段落分配：
+    呈示部主部用 α、副部与再现用 β、展开/赋格/尾声用 α+β 变形发展。这样动机
+    不只是"反复出现"，而是随曲式推进被呈示—对比—展开—回归，有结构逻辑。
 
-    只在有旋律职能的声部强调动机；铺底/低音等声部照旧按和声骨架写，避免
-    把动机硬塞进每个声部造成齐奏式的主题堆砌。
+    动机素材复用计划层常量（代码原创、不引现成旋律），计划与起草共用一份事实源。
+    只在旋律/全奏声部强调；铺底/低音照和声骨架写，避免齐奏式主题堆砌。
     """
     if part.role not in ("melody", "tutti"):
         return ""
@@ -121,8 +121,25 @@ def _motif_line(block, part) -> str:
         tonic = parts[0] if parts else "D"
         mode = parts[1] if len(parts) > 1 else "gong"
         scale = W.scale_of(tonic, mode)
-        names = [scale[deg % len(scale)] for deg, _q in W._PROGRESSIONS["theme"]]
-        return "、".join(names)
+
+        def cell_zh(key: str) -> str:
+            return "、".join(scale[d % len(scale)] for d in W._MOTIF_CELLS[key])
+
+        alpha, beta = cell_zh("alpha"), cell_zh("beta")
+        sec = block.section
+        if sec in ("Expo.P", "Intro", "Recap.P"):
+            return (f"主部主题用出征问句 α={alpha}（停在属音、开放）；"
+                    "以此为核心做移位、倒影、节奏伸缩，清晰呈示主题。")
+        if sec in ("Expo.S", "Recap.S", "B", "A'", "A''", "Chorale", "Chorale'"):
+            return (f"副部/对比主题用决胜答句 β={beta}（停在主音、收束），"
+                    f"与问句 α={alpha} 呼应；写出问答对答的结构感。")
+        if sec in ("Dev", "Fugato", "Fugue", "Coda", "Expo.TR", "Expo.C", "Solo"):
+            return (f"展开/连接段落：以问句 α={alpha} 与答句 β={beta} 两细胞"
+                    "交替、模进、裁截与叠置来发展主题，形成推进与紧逼（螺丝结顶），"
+                    "不要原样机械重复。")
+        # 其余（A / 各变奏）以 α 为主、β 收尾
+        return (f"主题以出征问句 α={alpha} 为主、决胜答句 β={beta} 收束，"
+                "两细胞共享徵-羽核心，做移位与变形发展。")
     except Exception:                                    # 动机信息不可得时不添乱
         return ""
 
@@ -146,9 +163,8 @@ def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
     role = _ROLE_HINT.get(part.role, part.role)
     motif = _motif_line(block, part)
     motif_hint = (
-        f"\n# motif: 本曲原创主题动机的音高轮廓是 {motif}。"
-        "请以它为核心做移位、倒影、节奏伸缩等变形来写这条旋律线，"
-        "让主题在全曲反复可辨（不要原样机械重复，要有发展）。"
+        f"\n# motif（原创复合动机，务必据此写旋律）: {motif}\n"
+        "让主题动机在全曲反复可辨、随段落发展，不要写成无主题的随意音符。"
         if motif else ""
     )
     head = (
