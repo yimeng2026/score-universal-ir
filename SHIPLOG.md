@@ -8,6 +8,28 @@
 
 ---
 
+## 2026-12-09 22:37 · v3.9.4 交付入仓：战无不胜 v5 代表产物（总谱两页样张 + 女高音/长笛/定音鼓 A4 分谱 PDF，53/55 分谱已渲染完成）
+6 文件 · 863 项测试通过
+
+- examples/rendered_scores/zhan-v5：总谱 mv1 首页、mv4 高潮页样张（PNG）
+- 分谱样张：sop（含歌词分配）、fl1、timp，各为多页矢量 A4 PDF
+- 全量 55 分谱与总谱页图在本地 artifacts/zhan_v5 持续渲染，不入库（体积）
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-fl1.pdf` — 42 页，2501 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-sop.pdf` — 34 页，1090 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-timp.pdf` — 49 页，2447 KB，对象图自检通过
+
 ## 2026-12-09 22:07 · v3.9.4：战无不胜 v5 重生成——采纳 v3.9.3 工具改进（Dev 段配器瘦身），0 缺陷，55 部全量 MusicXML
 8 文件 · 863 项测试通过
 
