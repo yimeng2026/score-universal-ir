@@ -224,28 +224,59 @@ def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
 # ---------------------------------------------------------------------------
 
 BLOCK_BARS = 8
+# 总小节数：顶层 `symphony` 档位 `scale_in_range.min_bars` 是 1600（硬判据），
+# 取 1600 正好压线。改这个数之前先看 forms.get("symphony").checks。
+TOTAL_BARS = 1600
+
+
+def _movement_bars(total_bars: int) -> list[int]:
+    """按顶层 `symphony` 档位的蓝图权重把总小节数摊到四个乐章。
+
+    为什么不写死每乐章多少小节：`structure_orch._blueprint` 是硬判据，它拿
+    谱面声明的 `# form:` 段落小节数与**档位蓝图按比例算出的**小节数逐段比对。
+    写死的比例（420/300/320/560）与蓝图（200:150:120:400）不一致，判据必报。
+
+    「计划与判据用同一份蓝图」是这一层的设计前提 —— 所以计划的小节分配必须
+    从蓝图算，而不是从作曲家的直觉写。
+    """
+    from . import forms
+    bp = forms.get("symphony").blueprint
+    total_w = sum(b.weight for b in bp) or 1
+    exact = [total_bars * b.weight / total_w for b in bp]
+    base = [int(x) for x in exact]
+    left = total_bars - sum(base)
+    order = sorted(range(len(exact)), key=lambda i: -(exact[i] - base[i]))
+    for i in order[:left]:
+        base[i] += 1
+    return base
 
 
 def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
-               block_bars: int = BLOCK_BARS) -> G.Plan:
+               block_bars: int = BLOCK_BARS,
+               total_bars: int = TOTAL_BARS) -> G.Plan:
     """全局层：四乐章 → 段落 → 8 小节块。
 
-    段落按 `forms.get(form).blueprint` 的权重用最大余数法摊到该乐章的小节数上，
-    所以**计划与判据用的是同一份蓝图** —— 计划不会写出一个判据不认的曲式。
+    乐章小节数由顶层蓝图权重决定（见 `_movement_bars`），乐章内的段落按各自
+    档位的蓝图摊到该乐章的小节数上 —— 两级都读 `forms`，所以计划不会写出一个
+    判据不认的曲式。
     """
     from . import forms
 
     plan = G.Plan(title="金蛇姊妹篇 · 万灯", composer="ScoreIR")
     plan.parts = part_plans()
+    plan.form_spec = "symphony"
     idx = 0
     bar_cursor = 0
-    for mv in movements:
+    bars_by_mv = _movement_bars(total_bars)
+    plan.form_sections = list(zip(
+        [b.label for b in forms.get("symphony").blueprint], bars_by_mv))
+    for mv, mv_bars in zip(movements, bars_by_mv):
         spec = forms.get(mv.form)
         total_w = sum(b.weight for b in spec.blueprint) or 1
         # 最大余数法：先给整数部分，再把余数从大到小各补 1
-        exact = [mv.bars * b.weight / total_w for b in spec.blueprint]
+        exact = [mv_bars * b.weight / total_w for b in spec.blueprint]
         base = [int(x) for x in exact]
-        left = mv.bars - sum(base)
+        left = mv_bars - sum(base)
         order = sorted(range(len(exact)), key=lambda i: -(exact[i] - base[i]))
         for i in order[:left]:
             base[i] += 1
@@ -272,7 +303,7 @@ def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
                     key=f"{mv.tonic} {mv.mode}", time=mv.time,
                     chords=chords, texture=mv.texture, active=active))
             sec_start += n
-        bar_cursor += mv.bars
+        bar_cursor += mv_bars
     return plan
 
 

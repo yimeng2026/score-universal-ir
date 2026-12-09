@@ -117,13 +117,42 @@ class TestPlan(unittest.TestCase):
     def setUpClass(cls):
         cls.plan = W.build_plan()
 
-    def test_block_bars_sum_to_movement_bars(self):
+    def test_block_bars_sum_to_blueprint_allocation(self):
+        """每乐章的小节数必须等于**顶层蓝图**摊出来的数，不是 MOVEMENTS 里写的数。
+
+        `structure_orch._blueprint` 是硬判据：它拿谱面 `# form:` 的段落小节数与
+        档位蓝图按比例算出的数逐段比对。计划若按 MOVEMENTS 里写死的 420/300/320/560
+        走，与蓝图 200:150:120:400 必然对不上。
+        """
         by_mv: dict[int, int] = {}
         for b in self.plan.blocks:
             by_mv[b.movement] = by_mv.get(b.movement, 0) + b.bars
+        want = W._movement_bars(W.TOTAL_BARS)
         for m in W.MOVEMENTS:
-            self.assertEqual(by_mv.get(m.index, 0), m.bars,
-                             f"第 {m.index} 乐章小节数对不上")
+            self.assertEqual(by_mv.get(m.index, 0), want[m.index - 1],
+                             f"第 {m.index} 乐章小节数与蓝图分配对不上")
+
+    def test_total_bars_match_spec_minimum(self):
+        """总小节数必须压在 `symphony` 档位的 scale_in_range 下限之上。"""
+        from scoreir import forms
+        spec = forms.get("symphony")
+        lo = spec.checks["scale_in_range"]["min_bars"]
+        self.assertGreaterEqual(self.plan.bars, lo)
+
+    def test_finale_is_longest(self):
+        """`movement_balance` 判据：终曲必须是最长的乐章。"""
+        by_mv: dict[int, int] = {}
+        for b in self.plan.blocks:
+            by_mv[b.movement] = by_mv.get(b.movement, 0) + b.bars
+        self.assertEqual(max(by_mv, key=lambda k: by_mv[k]), 4)
+
+    def test_form_sections_match_blueprint_labels(self):
+        """`# form:` 的段名必须与蓝图 label 逐字一致，判据按名字逐段比对。"""
+        from scoreir import forms
+        labels = [b.label for b in forms.get("symphony").blueprint]
+        self.assertEqual([n for n, _ in self.plan.form_sections], labels)
+        self.assertEqual(sum(c for _, c in self.plan.form_sections),
+                         self.plan.bars)
 
     def test_blocks_are_contiguous(self):
         """块与块之间不能有空隙 —— 空隙就是丢段。"""

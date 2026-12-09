@@ -103,6 +103,11 @@ class Plan:
     composer: str = ""
     parts: list[PartPlan] = field(default_factory=list)
     blocks: list[Block] = field(default_factory=list)
+    # 顶层曲式：[(段名, 小节数)] 与档位名。写进谱面的 `# form:` / `# form-spec:`，
+    # `structure_orch._blueprint` 才有东西可核对。不写的话判据只能报
+    # 「声明了 form-spec 却没有写 form」—— 计划层明明有曲式，谱面却没写出来。
+    form_sections: list[tuple[str, int]] = field(default_factory=list)
+    form_spec: str = ""
 
     @property
     def bars(self) -> int:
@@ -111,7 +116,9 @@ class Plan:
     def to_dict(self) -> dict:
         return {"title": self.title, "composer": self.composer, "bars": self.bars,
                 "parts": [p.__dict__ for p in self.parts],
-                "blocks": [b.to_dict() for b in self.blocks]}
+                "blocks": [b.to_dict() for b in self.blocks],
+                "formSections": [list(x) for x in self.form_sections],
+                "formSpec": self.form_spec}
 
 
 # ---------------------------------------------------------------------------
@@ -252,7 +259,12 @@ def pedal_drafter(block: Block, part: PartPlan, grid: list[Fraction]) -> str:
 
 
 def _chord_root(chord: str, part: PartPlan) -> str:
-    """和弦名 → 该 part 音域内的一个音。取不到返回空串（调用方写休止）。"""
+    """和弦名 → 该 part 音域内的一个音。取不到返回空串（调用方写休止）。
+
+    八度从**乐器音域的中点**往外找，而不是固定从 4 开始试：固定从 4 开始，
+    低音提琴（实音 E1–C5）会拿到 D3 之类的音 —— 在 bass 谱号下挂 4 根加线，
+    `clef_mismatch` 判据每次都报。中点起找则各乐器都落在自己的舒适区。
+    """
     if not chord or chord in ("R", "?"):
         return ""
     m = re.match(r"^([A-G][#b]?)", chord)
@@ -262,14 +274,19 @@ def _chord_root(chord: str, part: PartPlan) -> str:
     if inst is None:
         return ""
     name = m.group(1)
-    for octave in (4, 3, 5, 2, 6, 1, 7):
+    mid = (inst.low + inst.high) // 2
+    # 在音域内枚举全部八度，取**最接近音域中点**的那个。
+    best = ""
+    best_d = None
+    for octave in range(0, 9):
         cand = f"{name}{octave}"
         midi = I.name_to_midi(cand)
-        if midi is None:
+        if midi is None or not (inst.low <= midi <= inst.high):
             continue
-        if inst.low <= midi <= inst.high:
-            return cand
-    return ""
+        d = abs(midi - mid)
+        if best_d is None or d < best_d:
+            best, best_d = cand, d
+    return best
 
 
 def make_model_drafter(model, vocab: T.Vocab, *, max_new: int = 900,
@@ -311,6 +328,12 @@ def render_score(plan: Plan, fills: dict[str, dict[int, str]]) -> str:
     """
     lines = [f"# title: {plan.title}", f"# composer: {plan.composer}",
              f"# parts: {','.join(p.id for p in plan.parts)}"]
+    if plan.form_spec:
+        lines.append(f"# form-spec: {plan.form_spec}")
+    if plan.form_sections:
+        # 段名必须与档位蓝图的 label 逐字一致（`I.Sonata` 这种），
+        # `_blueprint` 是按名字逐段比对的。
+        lines.append("# form: " + "-".join(f"{n}({c})" for n, c in plan.form_sections))
     if plan.blocks:
         lines.append(f"# key: {plan.blocks[0].key}")
         lines.append(f"# time: {plan.blocks[0].time}")
@@ -327,7 +350,15 @@ def render_score(plan: Plan, fills: dict[str, dict[int, str]]) -> str:
                 lines.append("# unpitched: 1")
         got = fills.get(p.id, {})
         for b in plan.blocks:
-            lines.append(got.get(b.index, ""))
+            text = got.get(b.index)
+            if text is None:
+                # 这个 part 在这一块不响。**必须写整小节休止，不能写空串** ——
+                # 写空串会让这个 part 比全曲少几小节，后面所有事件的小节索引跟着
+                # 错位。实测：女高音在第二乐章不写，判据拿「第 428 小节」去查她的
+                # 事件，查到的是第三乐章的音，于是报了 63 条假 cross_part_relation
+                # （单簧管的 A♭ 与女高音的 A「同时发声」—— 她们根本不在同一小节）。
+                text = rest_drafter(b, p, grid_for(b.time, b.texture or "normal"))
+            lines.append(text)
     return "\n".join(lines) + "\n"
 
 
@@ -378,7 +409,7 @@ def judge(text: str, *, spec: str | None = None) -> dict:
 
 
 def repair(plan: Plan, text: str, report: dict, *, max_rounds: int = 4,
-           drafter: Drafter | None = None) -> tuple[str, dict]:
+           drafter: Drafter | None = None, spec: str | None = None) -> tuple[str, dict]:
     """修复循环：按缺陷类型定向修，而不是「重来一次」。
 
     定向修的理由很实际：越音域是音高问题，重写整块只会得到另一批越音域；
@@ -403,7 +434,9 @@ def repair(plan: Plan, text: str, report: dict, *, max_rounds: int = 4,
         history.append({"round": rnd + 1, "codes": sorted(codes), "fixed": fixed})
         if not fixed:
             break
-        rep = judge(cur)
+        # 重判必须用**同一个档位**：换个档位重判，等于让修复循环把谱面
+        # 改成另一个档位的形状，而初始判决用的是第一个档位。
+        rep = judge(cur, spec=spec)
     return cur, {"rounds": history, "final": rep}
 
 

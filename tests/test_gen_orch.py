@@ -179,13 +179,24 @@ class TestBuild(unittest.TestCase):
         cl = doc.part("cl")
         self.assertIn("transpose", cl.headers)
 
-    def test_inactive_part_is_not_written(self):
+    def test_inactive_part_gets_full_bar_rests(self):
+        """不活跃的声部必须写整小节休止，不能写空串。
+
+        写空串会让这个 part 少几小节，后面所有事件的小节索引跟着漂移；
+        跨 part 判据拿同一个小节号去查不同声部，就会拿错音，报出假的
+        cross_part_relation。实测整曲曾因此报 63 条假警报。
+
+        本测试用故障注入的反向形式：若写空串，小节线数会少，断言就失败。
+        """
         plan = self._plan()
         plan.blocks[0].active = ["fl"]
         text, _ = G.build(plan, G.pedal_drafter)
         doc = audit_orch.parse(text)
         vc = doc.part("vc")
-        self.assertEqual(len(vc.events), 0)
+        self.assertGreater(len(vc.events), 0, "不活跃声部应补整小节休止")
+        self.assertTrue(all(e.is_rest for e in vc.events))
+        # 小节数必须和活跃声部一致，否则索引会漂移
+        self.assertEqual(vc.bars, doc.part("fl").bars)
 
 
 class TestRepair(unittest.TestCase):

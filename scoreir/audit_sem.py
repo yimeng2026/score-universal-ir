@@ -125,8 +125,11 @@ class Score:
         # `D1(24)` 匹配不上就整段跳过，于是它后面每个段落的起止小节全部前移 42 小节
         # ——「A'' 在第 126 小节结束」这种报错，判据没错，是解析器把谱面读错了。
         # `theory.py` 的解析器一直允许数字，两边用的是同一个字符串，必须同一套规则。
+        # 段名还要允许 `.`：顶层交响曲档位的蓝图段名就是 `I.Sonata` / `IV.Finale`
+        # 这种「罗马数字.曲式」写法。不允许 `.` 的话整份谱的曲式解析成空表，
+        # blueprint 判据只能报「没有写 # form」，而真正的原因在解析器。
         for name, count in re.findall(
-                r"([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff']*)\s*\(\s*(\d+)\s*\)", raw):
+                r"([A-Za-z\u4e00-\u9fff][A-Za-z0-9.\u4e00-\u9fff']*)\s*\(\s*(\d+)\s*\)", raw):
             n = int(count)
             out.append((name, cur, cur + n - 1))
             cur += n

@@ -35,6 +35,7 @@ from scoreir import audit_orch                      # noqa: E402
 from scoreir import export_musicxml as X            # noqa: E402
 from scoreir import gen_orch as G                   # noqa: E402
 from scoreir import instruments as I                # noqa: E402
+from scoreir import lyrics as LY                  # noqa: E402
 from scoreir import tokenizer_orch as T             # noqa: E402
 from scoreir import work_plan as W                  # noqa: E402
 
@@ -160,6 +161,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--top-k", type=int, default=40)
     ap.add_argument("--repair-rounds", type=int, default=4)
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--aest-baseline", default="",
+                    help="语料美学基线 JSON（tools/train/measure_aesthetics.py 产出）")
     ap.add_argument("--pdf", action="store_true", help="渲染总谱分册与分谱 PDF")
     ap.add_argument("--no-score-pdf", action="store_true")
     ap.add_argument("--no-part-pdf", action="store_true")
@@ -176,7 +179,16 @@ def main(argv: list[str]) -> int:
     if a.movements:
         want = {int(x) for x in a.movements.split(",") if x.strip()}
         plan.blocks = [b for b in plan.blocks if b.movement in want]
-        print(f"只做乐章 {sorted(want)}：{len(plan.blocks)} 块 / {plan.bars} 小节")
+        # 只生成部分乐章时，谱头不能声明全曲曲式：声明了就会同时撞上
+        # scale_in_range（735 < 1600）与 blueprint（段落小节数对不上）。
+        # 调试模式就是调试模式，不要让它伪装成完整作品。
+        plan.form_sections = []
+        plan.form_spec = ""
+        print(f"只做乐章 {sorted(want)}：{len(plan.blocks)} 块 / {plan.bars} 小节"
+              f"（调试模式：不写 form 头，不按整部档位判）")
+
+    # 有合唱的乐章才配歌词。前三乐章是纯器乐。
+    chorus_movements = {m.index for m in W.MOVEMENTS if m.has_chorus}
 
     jobs: list[tuple[G.Block, G.PartPlan]] = []
     grids: dict[int, list[Fraction]] = {}
@@ -215,20 +227,31 @@ def main(argv: list[str]) -> int:
     # —— 3. conform + 组装 ——
     fills: dict[str, dict[int, str]] = {}
     ledger: list[dict] = []
+    lyric_ledger: list[dict] = []
     for (b, p), text in zip(jobs, raw):
         fixed = G.conform(text, grids[b.index], b.bars, p.id)
+        # 合唱声部配歌词：`chorus_forces` 是硬判据，SATB 没有歌词直接报 hard。
+        if p.instrument in LY._VOICE_KEYS and b.movement in chorus_movements:
+            fixed, lp = LY.assign(p.instrument, fixed)
+            lyric_ledger.append({**lp.as_dict(), "block": b.index})
         fills.setdefault(p.id, {})[b.index] = fixed
         ledger.append({"block": b.index, "part": p.id, "bars": b.bars,
                        "movement": b.movement, "rawChars": len(text)})
+    if lyric_ledger:
+        tot = sum(x["assigned"] for x in lyric_ledger)
+        print(f"歌词：{len(lyric_ledger)} 个声部块，共配 {tot} 个字")
     score_text = G.render_score(plan, fills)
     (out / "score.txt").write_text(score_text, encoding="utf-8")
     print(f"组装完成：{len(score_text) / 1e6:.1f} MB 谱面文本")
 
     # —— 4. 审计 + 修复 ——
-    rep = G.judge(score_text)
+    # 判据必须按**顶层档位**判：四乐章整部用 `symphony`，
+    # 它的蓝图/编制/终曲最长/SATB 带歌词都是硬判据。
+    rep = G.judge(score_text, spec=plan.form_spec or None)
     n0 = len(rep["defects"])
     print(f"审计：{n0} 条缺陷")
-    fixed_text, fix = G.repair(plan, score_text, rep, max_rounds=a.repair_rounds)
+    fixed_text, fix = G.repair(plan, score_text, rep, max_rounds=a.repair_rounds,
+                               spec=plan.form_spec or None)
     final = fix["final"]
     (out / "score.txt").write_text(fixed_text, encoding="utf-8")
     print(f"修复 {len(fix['rounds'])} 轮，剩余缺陷 {len(final['defects'])} 条")
@@ -243,11 +266,50 @@ def main(argv: list[str]) -> int:
         "defectsBefore": n0,
         "defectsAfter": len(final["defects"]),
         "repairRounds": fix["rounds"],
+        "lyrics": {"chars": LY.char_count(),
+                   "assigned": sum(x["assigned"] for x in lyric_ledger)},
         "defects": final["defects"][:200],
         "seconds": round(time.time() - t0, 1),
     }
     (out / "audit.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # —— 4.5 美学实测 ——
+    # 审计只保证「没错」，不保证「好听」。四项可测不变量提供第二视角：
+    # 与真实语料的实测分布对照，而不是凭感觉下结论。
+    if a.aest_baseline and Path(a.aest_baseline).exists():
+        from scoreir import aesthetics as AE
+        bl = json.loads(Path(a.aest_baseline).read_text(encoding="utf-8"))
+        m = AE.NgramModel()
+        m.total = bl["ngram"]["total"]
+        for prev, cur, n in bl["ngram"]["counts"]:
+            m.counts[(None if prev < 0 else prev, cur)] = n
+        ae = AE.analyze(audit_orch.parse(fixed_text), m)
+
+        def cmp(key: str, val: float) -> dict:
+            b = bl["metrics"][key]
+            return {"value": round(val, 3),
+                    "corpusP10": round(b["p10"], 3),
+                    "corpusMedian": round(b["median"], 3),
+                    "corpusP90": round(b["p90"], 3),
+                    "inBand": b["p10"] <= val <= b["p90"]}
+        sc = ae["breath"]["scales"]
+        ae["comparison"] = {
+            "surprisal": cmp("surprisal", ae["surprisal"]["mean"]),
+            "tensionPeak": cmp("peakPosition", ae["tension"]["peakPosition"]),
+            "tensionRange": cmp("dynamicRange", ae["tension"]["dynamicRange"]),
+            "breathSlope": cmp("breathSlope", ae["breath"]["slope"]),
+            "crowding": cmp("crowdingMean", ae["crowding"]["mean"]),
+        }
+        ae["corpus"] = {"n": bl["n"], "minBars": bl["minBars"]}
+        (out / "aesthetics.json").write_text(
+            json.dumps(ae, ensure_ascii=False, indent=1), encoding="utf-8")
+        band = sum(1 for x in ae["comparison"].values() if x["inBand"])
+        print(f"美学实测：{band}/{len(ae['comparison'])} 项落在语料 p10–p90 区间")
+        for k, v in ae["comparison"].items():
+            flag = "OK" if v["inBand"] else "超出"
+            print(f"   {k:14s} {v['value']:8.3f}  语料 {v['corpusP10']:7.3f}"
+                  f"/{v['corpusMedian']:7.3f}/{v['corpusP90']:7.3f}  {flag}")
 
     if a.no_export:
         print("跳过导出")

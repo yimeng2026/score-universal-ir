@@ -70,7 +70,10 @@ _REQUIRED: tuple[str, ...] = (
 )
 
 # 合唱声部的歌词键。`text=` 与 `lyr=` 等价。
-_TEXT_KEYS = ("text", "lyr", "lyrics")
+# 歌词属性的**唯一事实源**：写入端（lyrics.py）与判定端（_chorus_forces）必须
+# 用同一组键。原来这里只有 text/lyr/lyrics，而 lyrics.py 写的是 `lyric=`，
+# 结果配了 2811 个字，审计仍报「四个声部都没有歌词」—— 交付物自己判不过自己。
+_TEXT_KEYS = ("text", "lyr", "lyrics", "lyric")
 
 
 @dataclass
