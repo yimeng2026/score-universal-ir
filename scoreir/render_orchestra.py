@@ -785,6 +785,14 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                 if not evs:
                     _whole_rest(pen, (x0 + x1) / 2, bot)
                     continue
+                # 整小节休止要**居中**，不能按起音位置画在左边缘：全休止符挂在
+                # 小节中间是记谱惯例，贴着小节线画会被读成"某种起音"。
+                bar_beats = (score.measure_beats[mi]
+                             if mi < len(score.measure_beats) else score.beats)
+                if (len(evs) == 1 and evs[0].rest
+                        and evs[0].dur >= bar_beats - 1e-6):
+                    _whole_rest(pen, (x0 + x1) / 2, bot)
+                    continue
                 bottom_step = inst_mod.CLEF_BOTTOM_STEP.get(clef, 30)
                 fifths = score.fifths
                 if transposed:
