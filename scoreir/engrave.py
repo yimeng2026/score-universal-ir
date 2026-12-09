@@ -581,6 +581,34 @@ def _draw_ornaments(pen: _Pen, ev: "PEvent", cx: float, ys: List[float],
                      w=1.4, role="ornament")
 
 
+def _draw_articulation(pen: _Pen, artic: str, cx: float, y: float, up: bool) -> None:
+    """在符头上/下方画演奏法记号：跳音点、重音「>」、保持音横线、强重音「^」。
+
+    位置：符干朝上时记号在下方，朝下时在上方 —— 永远让开符干。
+    `y` 是符头（和弦取靠记号一侧的音）的纵坐标。
+    """
+    if not artic:
+        return
+    a = artic.strip().lower()
+    yy = y + 16.0 if up else y - 16.0
+    if a in ("staccato", "stacc.", "stacc"):
+        pen.ellipse(cx, yy, 2.3, 2.3, filled=True, stroke=0.0, role="artic")
+    elif a in ("tenuto", "ten"):
+        pen.line(cx - 7.0, yy, cx + 7.0, yy, 1.6, role="artic")
+    elif a in ("marcato", "strong-accent", "^"):
+        # 强重音：∧/∨ 尖顶朝外的高楔形
+        if up:
+            pen.path(f"M {cx - 7:.1f} {yy - 3:.1f} L {cx:.1f} {yy + 4:.1f} "
+                     f"L {cx + 7:.1f} {yy - 3:.1f}", w=1.7, role="artic")
+        else:
+            pen.path(f"M {cx - 7:.1f} {yy + 3:.1f} L {cx:.1f} {yy - 4:.1f} "
+                     f"L {cx + 7:.1f} {yy + 3:.1f}", w=1.7, role="artic")
+    else:
+        # 重音：水平「>」楔形（与强重音的 ∧ 明显不同）
+        pen.path(f"M {cx - 6:.1f} {yy - 4:.1f} L {cx + 6:.1f} {yy:.1f} "
+                 f"L {cx - 6:.1f} {yy + 4:.1f}", w=1.7, role="artic")
+
+
 def _pedal_close(pen: _Pen, x0: float, x1: float, y: float, ty: float) -> None:
     """踏板段收尾：水平线 + 末端直角 + 抬起的 `*`。"""
     if x1 - x0 < 3.0:

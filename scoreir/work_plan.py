@@ -308,13 +308,11 @@ def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
                 idx += 1
                 chords = [chord_for(mv.tonic, mv.mode, bp.role, lo + j)
                           for j in range(take)]
-                active = [p.id for p in plan.parts
-                          if not (bp.role in ("intro", "episode") and p.role == "melody"
-                                  and p.family in ("strings", "voice"))]
-                if not mv.has_chorus:
-                    active = [a for a in active
-                              if I.BY_KEY[next(p.instrument for p in plan.parts
-                                               if p.id == a)].family != "voice"]
+                # 配器疏密走唯一事实源（orchestration 模块）：按段落给声部组层级，
+                # 不再是恒定全集。慢板去铜管、谐谑加锣鼓、合唱段收薄乐队。
+                from . import orchestration as ORCH
+                active = ORCH.active_ids(bp.label, mv.index, bar_cursor + sec_start + lo,
+                                         plan.parts, has_chorus=mv.has_chorus)
                 plan.blocks.append(G.Block(
                     index=idx, movement=mv.index, section=bp.label,
                     start_bar=bar_cursor + sec_start + lo,
@@ -373,6 +371,33 @@ def dynamics_for(block, bar_in_block: int = 0) -> str:
     if bar_in_block == 0 and block.section in ("Fugue", "Dev", "Expo.C"):
         return "sfz"
     return base if bar_in_block == 0 else ""
+
+
+def expression_for(block, part) -> dict:
+    """这一块这个声部的句法/演奏法/发卡线（唯一事实源，conform 据此附加）。
+
+    * 跳音：鏖战（谐谑乐章）短促锋利，全声部跳音。
+    * 重音：激越段（小结尾/展开/再现主部/尾声）每小节首拍重音，慢板不加。
+    * 连音线：抒情歌唱段（副部/慢板变奏/合唱/独奏）给**领奏**旋律声部按 2 小节分句。
+    * 发卡线：推向高潮的段落 cresc、收束段落 dim。
+    """
+    from . import orchestration as ORCH
+
+    sec = block.section
+    mv = block.movement
+    staccato = (mv == 3)
+    accent = mv != 2 and sec in ("Expo.C", "Dev", "Recap.P", "Coda")
+    lead = ORCH.is_lead(sec, mv, block.start_bar, part)
+    slur_bars = 2 if (lead and sec in (
+        "Expo.S", "Recap.S", "A", "B", "Chorale", "Chorale'", "Solo")) else 0
+    if sec in ("Expo.TR", "Dev", "Expo.C", "A''"):
+        hairpin = "cresc"
+    elif sec in ("Coda", "Chorale'"):
+        hairpin = "dim"
+    else:
+        hairpin = ""
+    return {"slur_bars": slur_bars, "accent": accent,
+            "staccato": staccato, "hairpin": hairpin}
 
 
 def summary(plan: G.Plan) -> dict:

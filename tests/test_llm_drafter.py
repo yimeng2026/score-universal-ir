@@ -53,26 +53,35 @@ def test_prompt_has_range_role_chords(block_part_grid):
 
 
 def test_compound_motif_by_section(block_part_grid):
-    """复合动机按曲式段落分配：呈示用 α、副部用 β、展开用 α+β。"""
-    from scoreir.gen_orch import Block, PartPlan
-    b, _p, grid = block_part_grid
-    mel = PartPlan(id="fl1", instrument="flute", role="melody")
+    """复合动机按曲式段落分配：呈示用 α、副部用 β、展开用 α+β。
 
-    def prompt_of(section: str) -> str:
-        bb = Block(index=1, movement=1, section=section, start_bar=0, end_bar=2,
-                   key="D gong", time="4/4", chords=["D-maj", "A-maj"], active=["fl1"])
-        return LD.build_prompt(bb, mel, grid)
+    动机只给**领奏组**（配器层决定谁承担主题）：Expo.P 弦乐领奏、Expo.S 木管
+    领奏、Dev 按块轮转（start_bar=0 → 弦乐）。所以这里用领奏组的乐器验动机，
+    并用非领奏组验证"伴奏不塞主题"。
+    """
+    from scoreir.gen_orch import Block, PartPlan
+    _b, _p, grid = block_part_grid
+    vn = PartPlan(id="vn1", instrument="violin", role="melody")     # 弦乐领奏
+    fl = PartPlan(id="fl1", instrument="flute", role="melody")      # 木管
+
+    def prompt_of(section: str, part, start: int = 0) -> str:
+        bb = Block(index=1, movement=1, section=section, start_bar=start, end_bar=2,
+                   key="D gong", time="4/4", chords=["D-maj", "A-maj"], active=[part.id])
+        return LD.build_prompt(bb, part, grid)
 
     # D gong 五声 D E F# A B；α=(0,3,4,3)→D A B A，β=(4,3,1,0)→B A E D
-    expo = prompt_of("Expo.P")
+    expo = prompt_of("Expo.P", vn)
     assert "出征问句 α=D、A、B、A" in expo
-    side = prompt_of("Expo.S")
+    side = prompt_of("Expo.S", fl)
     assert "决胜答句 β=B、A、E、D" in side
-    dev = prompt_of("Dev")
+    dev = prompt_of("Dev", vn)
     assert "D、A、B、A" in dev and "B、A、E、D" in dev and "模进" in dev
     # 铺底声部不塞主题，避免齐奏堆砌
-    pad = LD.build_prompt(b, PartPlan(id="hn1", instrument="french-horn", role="pad"), grid)
+    pad = LD.build_prompt(_b, PartPlan(id="hn1", instrument="french-horn", role="pad"), grid)
     assert "# motif" not in pad
+    # 伴奏声部（Expo.P 由弦乐领奏时，长笛不是领奏）不塞主题
+    nonlead = prompt_of("Expo.P", fl)
+    assert "# motif" not in nonlead
 
 
 def test_parse_reply_rebuilds_bars(block_part_grid):

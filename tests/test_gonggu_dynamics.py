@@ -91,6 +91,68 @@ class TestDynamics(unittest.TestCase):
         self.assertEqual("".join(out), "")
 
 
+class TestExpression(unittest.TestCase):
+    """句法/演奏法/发卡线：conform 附加 → 导出器认 → 时值不被破坏。"""
+
+    GRID = [Fraction(1, 2)] * 8
+
+    def _conform(self, notes="C4 d=1/2\n|", bars=1, **expr):
+        return G.conform(notes, self.GRID, bars, expr=expr)
+
+    def test_slur_spans_phrase(self):
+        # 2 小节都发声，slur_bars=2 → 首音 slurStart、末音 slurEnd
+        txt = self._conform("C4 d=1/2\n|\nD4 d=1/2\n|", bars=2, slur_bars=2)
+        self.assertIn("slurStart=true", txt)
+        self.assertIn("slurEnd=true", txt)
+        self.assertLess(txt.index("slurStart"), txt.index("slurEnd"))
+
+    def test_accent_first_sounding_each_bar(self):
+        txt = self._conform("R d=1/2\nC4 d=1/2\n|", bars=1, accent=True)
+        first = [l for l in txt.splitlines() if l and l != "|"][1]  # 第 1 格发声
+        self.assertIn("artic=accent", first)
+
+    def test_staccato_on_sounding(self):
+        txt = self._conform("C4 d=1/2\nR d=1/2\n|", bars=1, staccato=True)
+        self.assertIn("artic=staccato", txt)
+
+    def test_hairpin_open_close(self):
+        txt = self._conform("C4 d=1/2\n|\nE4 d=1/2\n|", bars=2, hairpin="cresc")
+        self.assertIn("cresc=true", txt)
+        self.assertIn("hairpinEnd=true", txt)
+
+    def test_marks_only_on_sounding(self):
+        # 全休止块不该出现任何演奏法/连音记号
+        txt = self._conform("R d=1/2\n|", bars=1, accent=True, staccato=True,
+                            slur_bars=1, hairpin="cresc")
+        for tok in ("artic=", "slurStart", "slurEnd", "cresc=", "hairpinEnd"):
+            self.assertNotIn(tok, txt)
+
+    def test_expr_keeps_rhythm(self):
+        txt = self._conform("C4 d=1/2\n|\nD4 d=1/2\n|", bars=2, slur_bars=2,
+                            accent=True, hairpin="cresc")
+        rep = G.judge(txt)
+        self.assertEqual(rep.get("defects"), [], "加句法后时值仍须守恒")
+
+    def test_export_artic(self):
+        from scoreir import audit_orch as A
+        for art, tag in (("accent", "accent"), ("staccato", "staccato"),
+                         ("marcato", "strong-accent"), ("tenuto", "tenuto")):
+            text = ("# title: t\n# key: C major\n# time: 4/4\n"
+                    f"# part: fl1|Flute|flute\nC4 d=4 artic={art}\n|\n")
+            doc = A.parse(text)
+            out: list[str] = []
+            X._artic_xml(doc.parts[0].events[0], out)
+            self.assertIn(f"<{tag}/>", "".join(out), art)
+
+    def test_expression_tokens_recognised(self):
+        from scoreir import expression as E
+        # 渲染器从 analysis 读这些 key；确认 tokens 能识别（否则画不出来）
+        self.assertIn("slur:open", E.tokens({"slurStart": "true"}))
+        self.assertIn("slur:close", E.tokens({"slurEnd": "true"}))
+        self.assertIn("hairpin:cresc", E.tokens({"cresc": "true"}))
+        self.assertIn("hairpin:close", E.tokens({"hairpinEnd": "true"}))
+
+
 class TestGonggu(unittest.TestCase):
     def test_patterns_are_boolean(self):
         for name, pat in GG.PATTERNS.items():

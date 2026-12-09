@@ -38,6 +38,7 @@ from .engrave import (
     _draw_brace,
     _draw_clef,
     _draw_flat,
+    _draw_articulation,
     _draw_ledger,
     _draw_natural,
     _draw_notehead,
@@ -214,6 +215,7 @@ def build_oscore(bundle: Any) -> OScore:
         ev = PEvent(onset=0.0, dur=dur, notes=notes, rest=rest,
                     dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
                     text=str(a.get("text") or ""),
+                    artic=str(a.get("artic") or ""),
                     expr=expression.tokens(a),
                     pedal=pedal, ornaments=tuple(ornaments), staff="")
 
@@ -409,7 +411,8 @@ def _measure_positions(parts: Sequence[OPart], mi: int, avail: float) -> Dict[fl
 
 def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
                     bottom_step: int, bot: float, x_of, fifths: int,
-                    transposed: bool, dyn_y: float) -> None:
+                    transposed: bool, dyn_y: float,
+                    expr_items: Optional[list] = None) -> None:
     acc_state: Dict[Tuple[str, int], int] = {}
     beams = _beam_groups_local(events)
     placed: List[Tuple[int, float, bool, float, float, float]] = []
@@ -453,10 +456,15 @@ def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
 
         placed.append((i, cx, up, y_top, y_bot, ev.dur))
         _draw_ornaments(pen, ev, cx, ys, bottom_step, bot, LG)
+        if getattr(ev, "artic", ""):
+            _draw_articulation(pen, ev.artic, cx, max(ys) if up else min(ys), up)
         if ev.dynamic:
             pen.text(cx, dyn_y, ev.dynamic, cls="dyn", anchor="middle")
         if ev.text:
             pen.text(cx, bot - STAFF_H - 8, ev.text, cls="tempo", anchor="middle")
+        if ev.expr:
+            # 记下这个发声事件的位置与记号，供系统级统一画圆滑线/发卡线。
+            expr_items.append((cx, y_top, y_bot, up, tuple(ev.expr)))
 
     _draw_beams(pen, placed, beams)
 
@@ -703,6 +711,9 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
         # 小节号画在**系统顶部**并在音符之后：贴在谱表上方会被高音区的符头盖住，
         # 而被盖住的号等于没写（读者定位不到）。
         barnums: List[Tuple[float, int]] = []
+        # 本系统里每个声部的发声事件位置（供系统级画圆滑线/发卡线）
+        sys_expr: Dict[Tuple[str, int], list] = {}
+        rows_meta: Dict[Tuple[str, int], Tuple[float, str]] = {}
 
         for k, mi in enumerate(chunk):
             m_w = avail_w * (weights[k] / total_w)
@@ -735,7 +746,9 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                     fifths = inst_mod.written_fifths(
                         score.fifths, score.minor, **_transpose_of(part))
                 _draw_row_notes(pen, evs, part, clef, bottom_step, bot, _x_of,
-                                fifths, transposed, bot + 24)
+                                fifths, transposed, bot + 24,
+                                expr_items=sys_expr.setdefault((part.id, row_i), []))
+                rows_meta[(part.id, row_i)] = (bot, clef)
 
             # 小节线：只跨本乐器的谱表行
             for (part, row_i, clef), bot in row_iter:
@@ -749,12 +762,81 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
 
         # 系统级的东西不归任何一个 part
         pen.part = ""
+        # 圆滑线 / 发卡线：按声部在本系统内统一画（可跨小节，受系统边界截断）
+        for key, items in sys_expr.items():
+            if not items:
+                continue
+            bot, clef = rows_meta[key]
+            pen.part = key[0]
+            _draw_expr_items(pen, items, bot, clef)
+        pen.part = ""
         for bx, num in barnums:
             pen.text(bx, sy + 22, str(num), cls="mnum")
 
     parts_svg.extend(pen.parts)
     parts_svg.append("</svg>")
     return "\n".join(parts_svg)
+
+
+def _draw_slur_arc(pen: _Pen, a, b, above: bool) -> None:
+    """两音之间画圆滑线（二次贝塞尔）。a/b 是 (cx, y_top, y_bot, up, tokens)。"""
+    ax, bx = a[0], b[0]
+    if abs(bx - ax) < 6:
+        return
+    span = abs(bx - ax)
+    bulge = max(12.0, min(46.0, span * 0.11))
+    if above:
+        ya, yb = a[1] - 8, b[1] - 8
+        cy = min(ya, yb) - bulge
+    else:
+        ya, yb = a[2] + 8, b[2] + 8
+        cy = max(ya, yb) + bulge
+    mx = (ax + bx) / 2
+    pen.path(f"M {ax:.1f} {ya:.1f} Q {mx:.1f} {cy:.1f} {bx:.1f} {yb:.1f}",
+             w=1.8, role="slur")
+
+
+def _draw_hairpin(pen: _Pen, a, b, staff_bot: float, label: str) -> None:
+    """发卡线：cresc 由窄到宽，dim 由宽到窄。画在**谱表底线之下**。"""
+    ax, bx = a[0], b[0]
+    if abs(bx - ax) < 6:
+        return
+    y = staff_bot + 15
+    gap = 6.0
+    if label == "dim":
+        pen.path(f"M {ax:.1f} {y - gap:.1f} L {bx:.1f} {y:.1f} "
+                 f"L {ax:.1f} {y + gap:.1f}", w=1.2, role="hairpin")
+    else:
+        pen.path(f"M {ax:.1f} {y:.1f} L {bx:.1f} {y - gap:.1f} "
+                 f"M {ax:.1f} {y:.1f} L {bx:.1f} {y + gap:.1f}",
+                 w=1.2, role="hairpin")
+
+
+def _draw_expr_items(pen: _Pen, items: list, bot: float, clef: str) -> None:
+    """系统内一个声部的圆滑线与发卡线。items 按时间顺序。
+
+    圆滑线两端在同一系统内就画；跨系统被系统边界切断时，未闭合的线收到本系统末音。
+    发卡线同理。
+    """
+    above = clef != "bass"
+    slur_stack: list[int] = []
+    hairpin_open = None
+    for idx, it in enumerate(items):
+        for t in it[4]:
+            if t == "slur:open":
+                slur_stack.append(idx)
+            elif t == "slur:close" and slur_stack:
+                _draw_slur_arc(pen, items[slur_stack.pop()], it, above)
+            elif t.startswith("hairpin:"):
+                lab = t.split(":", 1)[1]
+                if lab in ("cresc", "dim") and hairpin_open is None:
+                    hairpin_open = (idx, lab)
+                elif lab == "close" and hairpin_open:
+                    s, lb = hairpin_open
+                    _draw_hairpin(pen, items[s], it, bot, lb)
+                    hairpin_open = None
+    # 未在同一系统内闭合的跨度一律不画：跨系统画到系统末音会变成贯穿全行的
+    # 大弧（比缺一条连音线更糟）。宁缺勿错。
 
 
 def _draw_brackets(pen: _Pen, parts: Sequence[OPart], row_bots: List[float],

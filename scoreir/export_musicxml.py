@@ -214,6 +214,21 @@ def _ornament_xml(ev: OEvent, out: list[str]) -> None:
     out.append("</ornaments></notations>")
 
 
+def _artic_xml(ev: OEvent, out: list[str]) -> None:
+    """演奏法记号。谱面 `artic=staccato|accent|tenuto|marcato` → <articulations>。"""
+    art = (ev.keys.get("artic") or "").strip().lower()
+    tag = {
+        "staccato": "staccato", "stacc.": "staccato", "stacc": "staccato",
+        "staccatissimo": "staccatissimo",
+        "accent": "accent", ">": "accent",
+        "tenuto": "tenuto", "ten": "tenuto",
+        "marcato": "strong-accent", "strong-accent": "strong-accent", "^": "strong-accent",
+    }.get(art)
+    if tag is None:
+        return
+    out.append(f"<notations><articulations><{tag}/></articulations></notations>")
+
+
 def _dynamics_xml(ev: OEvent, out: list[str]) -> None:
     """力度记号。谱面 `dyn=f` 这类值直接映射到 MusicXML 的 <dynamics>。
 
@@ -343,6 +358,7 @@ def _note_xml(ev: OEvent, part: OPartScore, *, transposed: bool, divisions: int,
         if i == 0:
             _lyric_xml(ev, out)
             _ornament_xml(ev, out)
+            _artic_xml(ev, out)
             _dynamics_xml(ev, out)
         out.append("</note>")
 

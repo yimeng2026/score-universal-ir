@@ -167,13 +167,25 @@ class TestPlan(unittest.TestCase):
                              f"第 {b.index} 块和弦数不等于小节数")
 
     def test_chorus_only_in_finale(self):
+        """合唱只在终曲的合唱段落唱，器乐段（引子/赋格/独奏）不唱。
+
+        早先的假设是「终曲每块都有人声」，但那是错的：赋格、引子、独奏是纯器乐，
+        合唱在这些段落静默、在 Chorale/Chorale'/Coda 进入，才是合唱终曲的正常写法
+        （贝九、马勒八都是合唱中途进入并贯穿到尾声）。
+        """
         voice_ids = {p.id for p in self.plan.parts if p.family == "voice"}
+        choral = {"Chorale", "Chorale'", "Coda"}
         for b in self.plan.blocks:
             has = bool(voice_ids & set(b.active))
             if b.movement != 4:
                 self.assertFalse(has, f"第 {b.index} 块（乐章 {b.movement}）不该有合唱")
+            elif b.section in choral:
+                self.assertTrue(has, f"第 {b.index} 块（终曲 {b.section}）该有合唱")
             else:
-                self.assertTrue(has, f"第 {b.index} 块（终曲）缺合唱")
+                self.assertFalse(has, f"第 {b.index} 块（终曲 {b.section}）器乐段不该有合唱")
+        # 至少要有一段合唱（否则「合唱终曲」名不副实）
+        self.assertTrue(any(b.movement == 4 and b.section in choral
+                            for b in self.plan.blocks))
 
     def test_every_block_has_active_parts(self):
         for b in self.plan.blocks:

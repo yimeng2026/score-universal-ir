@@ -112,7 +112,9 @@ def _motif_line(block, part) -> str:
     动机素材复用计划层常量（代码原创、不引现成旋律），计划与起草共用一份事实源。
     只在旋律/全奏声部强调；铺底/低音照和声骨架写，避免齐奏式主题堆砌。
     """
-    if part.role not in ("melody", "tutti"):
+    from . import orchestration as ORCH
+    # 只有这一块的领奏组才写主题；伴奏声部（哪怕 role=melody）不抢旋律。
+    if not ORCH.is_lead(block.section, block.movement, block.start_bar, part):
         return ""
     try:
         from . import work_plan as W
@@ -167,6 +169,16 @@ def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
         "让主题动机在全曲反复可辨、随段落发展，不要写成无主题的随意音符。"
         if motif else ""
     )
+    # 配器指令：这一块谁领奏、谁伴奏 —— 让主题在声部组间接力，而不是齐奏。
+    from . import orchestration as ORCH
+    lead = ORCH.lead_choir(block.section, block.movement, block.start_bar)
+    is_lead = ORCH.is_lead(block.section, block.movement, block.start_bar, part)
+    if is_lead:
+        orch_hint = (f"\n# orchestration: 本块主题领奏组=你所在的声部（{lead}）。"
+                     "你写主旋律，用动机清晰呈示主题。")
+    else:
+        orch_hint = (f"\n# orchestration: 本块主题由{lead}领奏。你是伴奏/衬托声部，"
+                     "写和声、对位或节奏衬托，**不要抢主旋律**，音区与音量让开主题。")
     head = (
         f"你是一位经验丰富的管弦乐配器师。请为一个声部写 {block.bars} 小节的音符。\n"
         f"# key: {block.key}\n# time: {block.time}\n"
@@ -177,6 +189,7 @@ def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
         f"# real-range: {lo}–{hi}（实音；写出的每个音必须落在此区间内）{written}\n"
         f"# slots: 每小节 {slots} 个事件位\n"
         f"{motif_hint}"
+        f"{orch_hint}"
         f"{bars_hint}"
     )
     body = (
@@ -234,12 +247,19 @@ def parse_reply(text: str, grid, bars: int) -> str:
 def make_llm_drafter(client, *, max_tokens: int = 900,
                      temperature: float | None = None,
                      ledger: Ledger | None = None,
-                     fallback=None):
+                     fallback=None, retries: int = 4):
     """返回一个标准 Drafter，签名与 pedal_drafter 完全一致。
 
     fallback 缺省为 `gen_orch.pedal_drafter`：LLM 失败时回退到合法的持续音，
     保证修复循环仍有收敛起点。每一次回退都记进 ledger，不静默。
+
+    `retries`：单次调用的重试次数（指数退避）。网关会瞬时抛 SSL/证书错误，
+    一把 key 的失败又会把其他 key 一起打进冷却——没有重试时这种瞬时抖动会直接
+    变成一次 pedal 回退（实测高并发下回退率能到 76%）。重试让退避期间冷却的
+    key 恢复，把「瞬时故障」和「真失败」区分开：只有退避用完仍失败才回退。
     """
+    import time as _time
+
     from . import gen_orch as G
 
     fb = fallback or G.pedal_drafter
@@ -248,13 +268,22 @@ def make_llm_drafter(client, *, max_tokens: int = 900,
     def draft(block, part, grid) -> str:
         led.hit("calls")
         prompt = build_prompt(block, part, grid)
-        try:
-            reply = client.chat(
-                [{"role": "user", "content": prompt}],
-                max_tokens=max_tokens, temperature=temperature)
-            text = reply.content or ""
-        except Exception as exc:                     # 网关故障 / 全部 key 冷却
-            led.error(f"{type(exc).__name__}: {exc}"[:120])
+        text = None
+        last_exc: Exception | None = None
+        for attempt in range(retries + 1):
+            try:
+                reply = client.chat(
+                    [{"role": "user", "content": prompt}],
+                    max_tokens=max_tokens, temperature=temperature)
+                text = reply.content or ""
+                break
+            except Exception as exc:                 # 网关故障 / 全部 key 冷却（瞬时）
+                last_exc = exc
+                if attempt < retries:
+                    _time.sleep(min(24.0, 2.0 * (2 ** attempt)))
+                    continue
+        if text is None:
+            led.error(f"{type(last_exc).__name__}: {last_exc}"[:120])
             led.hit("fallbacks")
             return fb(block, part, grid)
         parsed = parse_reply(text, grid, block.bars)

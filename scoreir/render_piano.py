@@ -89,6 +89,7 @@ class PEvent:
     rest: bool = False
     dynamic: str = ""
     text: str = ""
+    artic: str = ""                                 # staccato / accent / tenuto / marcato
     expr: List[str] = field(default_factory=list)   # slur:open / tie / hairpin:cresc …
     pedal: str = ""                                 # down / up / change；整曲一条时间线
     ornaments: Tuple["po.Ornament", ...] = ()      # 依附本事件的装饰音
@@ -218,6 +219,7 @@ def build_pscore(bundle: Any) -> PScore:
         ev = PEvent(onset=on, dur=dur, notes=notes, rest=rest,
                     dynamic=str(a.get("dynamic") or a.get("dyn") or ""),
                     text=str(a.get("text") or ""),
+                    artic=str(a.get("artic") or ""),
                     expr=expression.tokens(a),
                     pedal=pedal, ornaments=tuple(ornaments), staff=staff)
         bars[-1].append(ev)

@@ -230,7 +230,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--out", default="artifacts/work")
     ap.add_argument("--drafter", default="pedal", choices=["model", "pedal", "rest", "llm"])
     ap.add_argument("--ckpt", default="")
-    ap.add_argument("--llm-workers", type=int, default=8, help="LLM 并发数（默认 8）")
+    ap.add_argument("--llm-workers", type=int, default=8,
+                    help="LLM 并发数（默认 8；并发过高会触发网关 SSL 抖动）")
     ap.add_argument("--llm-max-tokens", type=int, default=2400,
                     help="LLM 输出预算；推理模型（gpt-5.5 等）会把大量 token 花在思考上，"
                          "低于 1000 常导致正文为空而回退")
@@ -333,7 +334,9 @@ def main(argv: list[str]) -> int:
     for (b, p), text in zip(jobs, raw):
         # 力度轮廓由代码按曲式算（唯一事实源），conform 附加到每小节首音。
         dyn = [W.dynamics_for(b, k) for k in range(b.bars)]
-        fixed = G.conform(text, grids[b.index], b.bars, p.id, dynamics=dyn)
+        # 句法/演奏法/发卡线也由代码算；打击乐已自带锣鼓节奏，不另加记号。
+        expr = None if p.family == "percussion" else W.expression_for(b, p)
+        fixed = G.conform(text, grids[b.index], b.bars, p.id, dynamics=dyn, expr=expr)
         # 合唱声部配歌词：`chorus_forces` 是硬判据，SATB 没有歌词直接报 hard。
         if p.instrument in LY._VOICE_KEYS and b.movement in chorus_movements:
             fixed, lp = LY.assign(p.instrument, fixed)

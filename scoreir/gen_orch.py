@@ -159,7 +159,8 @@ def grid_for(time_sig: str, density: str = "normal") -> list[Fraction]:
 
 
 def conform(part_text: str, grid: list[Fraction], bars: int,
-            part_id: str = "", dynamics: list[str] | None = None) -> str:
+            part_id: str = "", dynamics: list[str] | None = None,
+            expr: dict | None = None) -> str:
     """把模型填出来的 part 文本**强行拉回网格**。
 
     这是本模块最重要的一条保证：不管模型写了什么，出来的谱面每小节时值总和
@@ -170,28 +171,70 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
     也可能这一小节写了 5 个事件而别的 part 写了 4 个 —— 两种情况都会让总谱
     无法演奏，而谱面上看不出来。
 
-    `dynamics`（可选，长度 = bars）是代码按曲式算出的力度轮廓（见
-    work_plan.dynamics_for）。它附加到每小节第 0 个事件上，长度不足时该小节
-    不写力度。力度不由模型写、也不从模型文本里读 —— 它是唯一事实源算出来的，
-    这样 conform 的"只取音高"保证不被破坏，同时把表现层接回管线。
+    `dynamics`（可选，长度 = bars）是代码按曲式算出的力度轮廓
+    （见 work_plan.dynamics_for），附加到每小节第 0 个事件上。
+
+    `expr`（可选）是句法/演奏法/发卡线，字段：
+      slur_bars  int   每几小节一句连音线（0=不连线），连到句内发声事件
+      accent     bool  每小节第一个发声事件加重音
+      staccato   bool  所有发声事件加跳音（重音优先于跳音）
+      hairpin    str   "cresc"/"dim"，块首发声起、块末发声收
+    只落在**发声事件**上（休止不画这些记号）。这些也都由代码算，唯一事实源。
     """
-    lines: list[str] = []
     events = _parse_events(part_text)
     n_slots = len(grid)
+
+    def head_at(b: int, i: int) -> str:
+        got = events[b] if b < len(events) else []
+        if i < len(got):
+            pitches = got[i]
+            return "+".join(pitches) if pitches else "R"
+        return "R"
+
+    # —— 句法/演奏法/发卡线：先算每个位置的附加串 ——
+    marks: dict[tuple[int, int], list[str]] = {}
+    if expr:
+        slur_bars = int(expr.get("slur_bars") or 0)
+        accent = bool(expr.get("accent"))
+        staccato = bool(expr.get("staccato"))
+        hairpin = str(expr.get("hairpin") or "").strip()
+        sounding = {b: [i for i in range(n_slots) if head_at(b, i) != "R"]
+                    for b in range(bars)}
+        all_sounding = [(b, i) for b in range(bars) for i in sounding[b]]
+        for b in range(bars):
+            first = sounding[b][0] if sounding[b] else -1
+            for i in range(n_slots):
+                if head_at(b, i) == "R":
+                    continue
+                if accent and i == first:
+                    marks.setdefault((b, i), []).append("artic=accent")
+                elif staccato:
+                    marks.setdefault((b, i), []).append("artic=staccato")
+        if slur_bars > 0:
+            for b0 in range(0, bars, slur_bars):
+                seg = [(b, i) for b in range(b0, min(b0 + slur_bars, bars))
+                       for i in sounding[b]]
+                if len(seg) >= 2:
+                    marks.setdefault(seg[0], []).append("slurStart=true")
+                    marks.setdefault(seg[-1], []).append("slurEnd=true")
+        if hairpin and all_sounding:
+            tok = "cresc=true" if hairpin == "cresc" else "dim=true"
+            marks.setdefault(all_sounding[0], []).append(tok)
+            marks.setdefault(all_sounding[-1], []).append("hairpinEnd=true")
+
+    lines: list[str] = []
     dropped = 0
     for b in range(bars):
         got = events[b] if b < len(events) else []
         dyn = (dynamics[b] if dynamics is not None and b < len(dynamics) else "") or ""
         for i, d in enumerate(grid):
-            if i < len(got):
-                pitches = got[i]
-                head = "+".join(pitches) if pitches else "R"
-            else:
-                head = "R"
-                if i == 0 and not got:
-                    pass
-            mark = f" dyn={dyn}" if (i == 0 and dyn) else ""
-            lines.append(f"{head} d={_fmt(d)}{mark}")
+            head = head_at(b, i)
+            suffix = ""
+            if i == 0 and dyn:
+                suffix += f" dyn={dyn}"
+            for tok in marks.get((b, i), []):
+                suffix += f" {tok}"
+            lines.append(f"{head} d={_fmt(d)}{suffix}")
         if len(got) > n_slots:
             dropped += len(got) - n_slots
         lines.append("|")
