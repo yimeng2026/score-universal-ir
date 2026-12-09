@@ -69,20 +69,25 @@ class MergeTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.shared = tempfile.TemporaryDirectory()
+        # 用 mkdtemp 而不是 TemporaryDirectory：后者的清理挂在对象终结器上，
+        # 在这个环境里会在用例开跑前就把目录收走（实测 s1.pdf 到用例里已不存在，
+        # 而 setUpClass 里的 assert 是过的 —— 说明文件当时真的写出来了）。
+        # 目录生命周期就显式交给 tearDownClass，别依赖终结时机。
+        cls.shared_dir = tempfile.mkdtemp(prefix="pdfmerge-")
         cls.svgs: list[Path] = []
         cls.pdfs: list[Path] = []
-        base = Path(cls.shared.name)
+        base = Path(cls.shared_dir)
         for i, y in enumerate((20, 40, 60), start=1):
             svg = make_svg(base / f"s{i}.svg", y)
             pdf = base / f"s{i}.pdf"
             assert pdfmerge.svg_to_pdf(svg, pdf), "Inkscape 导出失败"
+            assert pdf.exists(), f"Inkscape 报了成功但没写出 {pdf.name}"
             cls.svgs.append(svg)
             cls.pdfs.append(pdf)
 
     @classmethod
     def tearDownClass(cls) -> None:
-        cls.shared.cleanup()
+        shutil.rmtree(cls.shared_dir, ignore_errors=True)
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
@@ -127,11 +132,16 @@ class MergeTest(unittest.TestCase):
             pdfmerge.merge([self.dir / "ghost.pdf"], self.dir / "x.pdf")
 
     def test_merge_svgs_end_to_end(self) -> None:
-        # merge_svgs 自己会再调一次 Inkscape，所以复用同一批 SVG
-        rep = pdfmerge.merge_svgs(self.svgs, self.dir / "all.pdf",
-                                  work_dir=self.dir)
+        # 必须用**副本**：`merge_svgs` 合完之后会把每页的同名 .pdf 删掉
+        # （它把那些单页 PDF 当临时文件）。直接传共享的 `cls.svgs`，就会顺手
+        # 把 `cls.pdfs` 删掉 —— 表现是后面三个用例报「没有可合并的 PDF」，
+        # 而 setUpClass 里的断言当时是过的。这是用例间的串扰，不是功能坏。
+        local = [shutil.copy(p, self.dir / p.name) for p in self.svgs]
+        rep = pdfmerge.merge_svgs(local, self.dir / "all.pdf", work_dir=self.dir)
         self.assertTrue(rep["ok"], rep)
         self.assertEqual(rep["pages"], 3)
+        # merge_svgs 的约定也一并钉住：单页 PDF 是中间产物，不留下
+        self.assertFalse([p for p in local if p.with_suffix(".pdf").exists()])
 
     def test_media_box_is_applied(self) -> None:
         out = pdfmerge.merge(self.pdfs[:1], self.dir / "box.pdf",

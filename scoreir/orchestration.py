@@ -33,6 +33,9 @@ WW_MAIN = ("pic1", "fl1", "fl2", "ob1", "ob2",
            "cl1", "cl2", "fg1", "fg2")              # 木管主体（每族一对）
 STR_LIGHT = ("vn1", "va", "vc", "cb")               # 轻弦乐（去第二小提琴）
 BRASS_LIGHT = ("hn1", "hn2", "hn3", "hn4", "tba")   # 圆号铺底 + 大号低音
+# 独奏组：慢板的真正底色。誓师不是全乐队齐奏，是几件乐器贴着说话。
+STR_SOLO = ("vn1", "va", "vc")
+WW_SOLO = ("fl1", "ob1", "cl1", "fg1")
 
 
 def _by_family(parts, fam: str) -> list[str]:
@@ -50,6 +53,10 @@ def _choir_ids(choir: str, parts) -> list[str]:
         return _by_family(parts, "strings")
     if choir == "str_light":
         return [x for x in STR_LIGHT if x in have]
+    if choir == "str_solo":
+        return [x for x in STR_SOLO if x in have]
+    if choir == "ww_solo":
+        return [x for x in WW_SOLO if x in have]
     if choir == "brass_all":
         return _by_family(parts, "brass")
     if choir == "brass_light":
@@ -87,6 +94,24 @@ _TIERS: dict[str, tuple[str, ...]] = {
     "Chorale'": ("voice", "str_all", "ww_all", "brass_light"),
 }
 
+# ---------------------------------------------------------------------------
+# 乐章专属层级：慢板必须是**低谷**
+# ---------------------------------------------------------------------------
+# `_TIERS` 只按段落定层级，四个乐章共用一套 —— 于是慢板也用了 21~39 个声部，
+# 力度实测 0.54~0.57，和鏖战、终曲几乎一样。结果全曲的张力弧是一条平线：
+# 峰值落在第 451 小节（22% 处），一条 55 分钟的交响曲从头到尾强度相同。
+#
+# 慢板（第二乐章 · 誓师）在戏剧上是**战前的静**：几件乐器贴着说话，音区低、
+# 声部少、留白多。所以这里给它一套专属层级，键是 (乐章号, 段落名)，优先于
+# `_TIERS`。这不是"减配"，是把张弛对比做出来 —— 没有低谷，高潮就不算高潮。
+_TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {
+    (2, "A"):   ("str_solo", "ww_solo", "mallet"),
+    (2, "A'"):  ("str_light", "ww_solo", "mallet"),
+    (2, "B"):   ("ww_solo", "str_solo"),
+    (2, "A''"): ("str_all", "ww_main", "brass_light", "timp"),
+    (2, "Coda"): ("str_all", "ww_all", "brass_light", "timp"),
+}
+
 # 段落 → 领奏组（主题由谁承担）。"tutti" 表示所有旋律声部齐奏主题。
 _LEAD: dict[str, str] = {
     "Intro":    "strings",
@@ -109,6 +134,55 @@ _LEAD: dict[str, str] = {
 }
 
 
+# ---------------------------------------------------------------------------
+# 段落**内部**的加厚曲线
+# ---------------------------------------------------------------------------
+# `_TIERS` 只给「这个段落用哪几组」，粒度是整段。但一个段落动辄 100~200 小节
+# （`Fugue` 207、`Coda` 151、`Dev` 138），整段一个配器 = 一百多小节同一批人在
+# 响。实测就是这样：`Fugue` 全程 15 个声部、`Coda` 全程 55 个声部 —— 前者
+# 薄得像室内乐，后者连续六分钟全奏，耳朵很快就钝了。
+#
+# 真实的配器是**在段落内部呼吸**的：随位置逐渐加层（或先撤后堆）。所以这里再
+# 加一层以「段内相对位置 p∈[0,1]」为自变量的曲线，阈值是唯一的定义处。
+_RAMP: dict[str, tuple[tuple[float, str], ...]] = {
+    # 段落后半段才进来的组：(p 阈值, 声部组)
+    "Intro":    ((0.35, "mallet"), (0.78, "timp")),
+    "Expo.P":   ((0.30, "mallet"), (0.55, "timp"), (0.80, "brass_light")),
+    "Expo.C":   ((0.55, "mallet"), (0.80, "rhythm")),
+    "Dev":      ((0.20, "mallet"), (0.40, "rhythm"), (0.66, "brass_all")),
+    "Fugato":   ((0.25, "brass_light"), (0.55, "rhythm"), (0.80, "brass_all")),
+    "Fugue":    ((0.20, "brass_light"), (0.45, "rhythm"),
+                 (0.70, "brass_all"), (0.88, "mallet")),
+    "Recap.S":  ((0.50, "brass_all"), (0.80, "rhythm")),
+    "A'":       ((0.40, "brass_all"), (0.75, "timp")),
+    "A''":      ((0.50, "ww_all"), (0.80, "rhythm")),
+    "B":        ((0.45, "brass_light"),),
+    "Chorale":  ((0.55, "brass_light"),),
+    "Chorale'": ((0.30, "brass_all"), (0.65, "rhythm"), (0.85, "timp")),
+}
+
+# 需要**留白**的段落：(起, 止, 撤掉的组)。尾声与再现主部若一路全奏到底，
+# 强的段落就不再是"高潮"而是"背景"。中段撤掉重炮，末段再堆回来。
+_ARCH: dict[str, tuple[float, float, str]] = {
+    "Coda":    (0.28, 0.55, "brass_all"),
+    "Recap.P": (0.40, 0.65, "brass_all"),
+}
+
+# 色彩轮换：薄段落里那几件色彩乐器不该整段同时响，按块换人。
+# `Solo` 92 小节若始终是同一组马林巴+钟琴，色彩就退化成音色背景。
+_ROTATE_COLOR: frozenset[str] = frozenset({"Intro", "B", "Solo", "Chorale"})
+
+
+def _color_rotation(start_bar: int, parts) -> list[str]:
+    """薄段落的色彩乐器：每 8 小节换一对（滑动窗口，不是随机）。"""
+    have = {p.id for p in parts}
+    pool = [x for x in MALLET + KEYS if x in have]
+    if len(pool) <= 2:
+        return pool
+    k = (start_bar // 8) % len(pool)
+    return [pool[k], pool[(k + 1) % len(pool)]]
+
+
 def _first_role(parts, role: str, have: set[str]) -> str | None:
     for p in parts:
         if p.role == role and p.id not in have:
@@ -117,14 +191,19 @@ def _first_role(parts, role: str, have: set[str]) -> str | None:
 
 
 def active_ids(section: str, movement: int, start_bar: int, parts, *,
-               has_chorus: bool = False) -> list[str]:
+               has_chorus: bool = False,
+               span: tuple[int, int] | None = None) -> list[str]:
     """这一块有哪些声部在响。
 
     * 段落层级决定声部组；谐谑乐章加锣鼓与定音鼓。
     * 合唱段的 Coda 补人声（合唱在终曲的尾声要唱）。
+    * `span=(段起, 段止)` 给出段落的绝对小节范围时，再叠加**段内加厚曲线**：
+      位置越靠后进来的组越多（`_RAMP`），或中段撤掉重炮（`_ARCH`）；
+      不传 `span` 则退化为整段一个配器（旧行为，供旧调用方使用）。
     * 保证至少一个旋律声部和一个低音声部（否则这一块没有主题也没有地基）。
     """
-    choirs = list(_TIERS.get(section, ("str_all", "ww_all", "timp")))
+    choirs = list(_TIERS_MV.get((movement, section))
+                  or _TIERS.get(section, ("str_all", "ww_all", "timp")))
     if movement == 3:
         # 谐谑（鏖战）：锣鼓与定音鼓推动律动
         for c in ("rhythm", "timp"):
@@ -134,10 +213,31 @@ def active_ids(section: str, movement: int, start_bar: int, parts, *,
         if "voice" not in choirs:
             choirs.append("voice")
 
+    # —— 段内曲线：p 是这一块在段落里的相对位置 ——
+    if span is not None:
+        lo, hi = span
+        p = (start_bar - lo) / max(1, hi - lo)
+        p = 0.0 if p < 0 else 1.0 if p > 1 else p
+        for thresh, c in _RAMP.get(section, ()):
+            if p >= thresh and c not in choirs:
+                choirs.append(c)
+        arch = _ARCH.get(section)
+        if arch and arch[0] <= p <= arch[1]:
+            choirs = [c for c in choirs if c != arch[2]]
+            # 撤掉重炮时也要撤掉锣鼓，否则留白留不住
+            choirs = [c for c in choirs if c != "rhythm"]
+        # 保底：撤到没有低音组时把铜管低位或低音弦补回来
+        if not choirs:
+            choirs = ["str_all"]
+
     out: list[str] = []
     seen: set[str] = set()
     for c in choirs:
-        for pid in _choir_ids(c, parts):
+        if c == "mallet" and section in _ROTATE_COLOR and span is not None:
+            ids = _color_rotation(start_bar, parts)
+        else:
+            ids = _choir_ids(c, parts)
+        for pid in ids:
             if pid not in seen:
                 seen.add(pid)
                 out.append(pid)

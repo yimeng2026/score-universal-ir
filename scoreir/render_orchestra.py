@@ -62,6 +62,9 @@ STAFF_H = 4 * LG
 ROW_GAP = 26.0          # 同一乐器的两行谱表之间
 PART_GAP = 30.0         # 相邻乐器之间
 FAMILY_GAP = 38.0       # 不同家族之间
+# 行距压缩的下限。0.28 倍时行距只剩 8px，谱号（上下各探出约 18px）会咬进相邻
+# 谱表 —— 这是「放得下但读不出来」，必须报错而不是照画。
+MIN_GAP_SCALE = 0.55
 LABEL_W = 138.0         # 乐器名栏（要放得下全名 + 方括号）
 SYS_TOP_PAD = 58.0
 SYS_BOT_PAD = 46.0
@@ -382,18 +385,34 @@ def _fit(parts: Sequence[OPart], page: Any) -> Tuple[float, float]:
     """找出能把这套编制放进一页的最小空隙压缩比；放不下就**报错**。
 
     静默截断是最坏的结果：谱面下半截没了，而 PDF 看起来一切正常。
+
+    压缩比有下限 `MIN_GAP_SCALE`：`ROW_GAP * 0.28` 只剩 8px，比谱表线距（12px）
+    还窄，谱号与调号上下咬在一起 —— 页面"放得下"，但读不出来，缩略图上还看不出。
+    55 行谱表的总谱在 A3 上就是这种情况（实测整页压字），必须换 A2 而不是继续压。
     """
     avail = (page.height - page.margin_top - page.header_height
              - page.margin_bottom - page.footer_height - 20)
+    # 先按 1.0 倍算一次基准：它是「不放大也不压缩」的自然行距。
+    _, base = _row_layout(parts, 1.0)
+    base_per_page = page.systems_per_page(base) if hasattr(page, "systems_per_page") else 1
+    # 放大只用于「一页本来只放得下一个系统」的场合（55 行谱表的总谱就是这样，
+    # 不放大就空半个版面）。若放大后会挤掉一个系统（A3 上 20 行的谱本来能放 3 个），
+    # 那就宁可不放大 —— 大页的意义是装更多系统，不是把行距吹开。
+    if base_per_page <= 1:
+        for scale in (1.9, 1.6, 1.35, 1.2):
+            _ys, total = _row_layout(parts, scale)
+            if total <= avail:
+                return scale, total
     last = 0.0
-    for scale in (1.0, 0.85, 0.7, 0.55, 0.45, 0.35, 0.28):
+    for scale in (1.0, 0.85, 0.7, 0.6, MIN_GAP_SCALE):
         _ys, total = _row_layout(parts, scale)
         last = total
         if total <= avail:
             return scale, total
     raise ValueError(
-        f"这一页放不下 {len(parts)} 个 part：压缩到极限仍需 {last:.0f}px，"
-        f"页面只给 {avail:.0f}px。请改用更大的页面（总谱建议 score-a3）"
+        f"这一页放不下 {len(parts)} 个 part：压缩到可读下限（{MIN_GAP_SCALE:.2f} 倍，"
+        f"行距 {ROW_GAP * MIN_GAP_SCALE:.0f}px）仍需 {last:.0f}px，页面只给 {avail:.0f}px。"
+        f"请改用更大的页面（{getattr(page, 'name', '')} → score-a2）"
         f"或减少同时出现的 part。")
 
 

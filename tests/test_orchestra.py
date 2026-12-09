@@ -10,6 +10,7 @@ from pathlib import Path
 
 from scoreir import engine, instruments as I, paginate
 from scoreir.render_orchestra import (
+    MIN_GAP_SCALE,
     _fit,
     build_oscore,
     render_orchestra_pages,
@@ -257,8 +258,22 @@ class OrchestraRenderTest(unittest.TestCase):
     def test_fit_compresses_gaps_before_giving_up(self) -> None:
         parts = self.score.parts * 10          # 30 行
         scale, total = _fit(parts, paginate.SCORE_A3)
-        self.assertLessEqual(scale, 1.0)
+        # 压缩比是「行距倍率」，不是「谱表缩比」：页面有余量时会**放大**行距把
+        # 系统撑满页高（1.9 倍上限），放不下时才往 1.0 以下压，压到可读下限就报错。
+        self.assertGreaterEqual(scale, MIN_GAP_SCALE)
+        self.assertLessEqual(scale, 1.9)
         self.assertGreater(total, 0)
+
+    def test_fit_refuses_illegible_gap_instead_of_squashing(self) -> None:
+        # 55 行谱表在 A3 竖排上「放得下」但行距只剩 10px，谱号会咬进相邻谱表。
+        # 这种情况必须报错（改用 A2），不能静默画出一页压字的谱。
+        parts = self.score.parts * 3           # 约 15 行 → 故意用极矮页面
+        squat = paginate.PageSpec("squat", 1200, 700, margin_x=20, margin_top=40,
+                                  margin_bottom=40, header_height=40,
+                                  running_header=30, footer_height=20)
+        with self.assertRaises(ValueError) as cm:
+            _fit(parts, squat)
+        self.assertIn("score-a2", str(cm.exception))
 
 
 def _style():

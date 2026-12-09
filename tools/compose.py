@@ -332,8 +332,8 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
                 score_page=None) -> dict:
     """谱面文本 → 总谱分册 PDF + 分谱 PDF。返回账。
 
-    score_page 可传更大的页面规格（如 SCORE_A3_TALL）以容纳全编制总谱；
-    缺省仍用 SCORE_A3，不改变既有调用方。
+    score_page 可传页面规格以容纳全编制总谱；缺省 SCORE_A2（55 行谱表在 A3 上
+    会被压到谱号互相咬字，`_fit` 现在会直接报错而不是照画）。
     """
     from scoreir import engine, paginate
     from scoreir import render_orchestra as RO
@@ -341,7 +341,7 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
     from scoreir import paginate
     R = engine.RuleRegistry(Path("rules"))
     style = RO.UnifiedScoreStyle()
-    score_spec = score_page or paginate.SCORE_A3
+    score_spec = score_page or paginate.SCORE_A2
     ledger: dict = {"score": [], "parts": []}
 
     if score_pdf:

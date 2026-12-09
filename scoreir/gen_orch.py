@@ -86,6 +86,18 @@ class Block:
     chords: list[str] = field(default_factory=list)
     texture: str = ""
     active: list[str] = field(default_factory=list)   # 这一块要写的 part id
+    # 块在本段落里的位置（不含小节号）。力度曲线、加厚曲线、句法位置都要用
+    # 「段内相对位置」，只有绝对小节号是算不出来的 —— 段落起点各不相同。
+    section_bars: int = 0          # 所在段落共多少小节
+    section_offset: int = 0        # 本块首小节在段落内的偏移
+
+    @property
+    def progress(self) -> float:
+        """块首在段落内的相对位置 0..1（段落未知时为 0）。"""
+        if self.section_bars <= 0:
+            return 0.0
+        p = self.section_offset / self.section_bars
+        return 0.0 if p < 0 else 1.0 if p > 1 else p
 
     @property
     def bars(self) -> int:
@@ -95,7 +107,8 @@ class Block:
         return {"index": self.index, "movement": self.movement, "section": self.section,
                 "startBar": self.start_bar, "endBar": self.end_bar, "key": self.key,
                 "time": self.time, "chords": self.chords, "texture": self.texture,
-                "active": self.active}
+                "active": self.active, "sectionBars": self.section_bars,
+                "sectionOffset": self.section_offset}
 
 
 @dataclass
@@ -637,7 +650,9 @@ def _load_plan(path: Path) -> Plan:
                                  start_bar=b["startBar"], end_bar=b["endBar"],
                                  key=b.get("key", "C major"), time=b.get("time", "4/4"),
                                  chords=b.get("chords", []), texture=b.get("texture", ""),
-                                 active=b.get("active", [])))
+                                 active=b.get("active", []),
+                                 section_bars=b.get("sectionBars", 0),
+                                 section_offset=b.get("sectionOffset", 0)))
     return plan
 
 

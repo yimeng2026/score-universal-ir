@@ -116,12 +116,21 @@ _CLEF_MIDI = {"treble": 71, "bass": 50, "alto": 60, "tenor": 55,
 
 
 def _band(inst: I.Instrument) -> tuple[int, int]:
-    """该乐器**写谱可读**的实音区间（谱表中间 ±1 个八度，再与音域求交）。"""
+    """该乐器**写谱可读**的实音区间（谱表中间 ±1 个八度，再与音域求交）。
+
+    低八度移调乐器（低音提琴、低音大管，`_SOUNDS_ABOVE_WRITTEN` 为负）还要再
+    抬一次底：它们实音比记谱低八度，`target - 12` 会一路探到谱表底下三根加线
+    的位置。实测低音大管的 1639/6467 个音要挂 ≥4 根加线（判据阈值是 1/4），
+    就是这一步探得太低造成的 —— 不是音域不够，是记谱位置不合法。
+    谱表底线约在中位下方四度（bass 谱号：中位 D3、底线 G2），所以底线 = 中位 − 7。
+    """
     mid_written = _CLEF_MIDI.get(getattr(inst, "clef", "treble"), 71)
     off = _SOUNDS_ABOVE_WRITTEN.get(getattr(inst, "key", ""), 0)
     target = mid_written + off
     lo = max(inst.low, target - 12)
     hi = min(inst.high, target + 12)
+    if off < 0:                            # 实音低于记谱的乐器：别探到谱表底下
+        lo = max(lo, target - 7)
     if hi - lo < 12:                       # 音域太窄：退回音域本身
         lo, hi = inst.low, inst.high
     return lo, hi
@@ -301,9 +310,31 @@ def _sparkle(tones: list[str], slots: int) -> list[str]:
     return out
 
 
-def pattern_for(part: G.PartPlan, *, ensemble: int, solo: bool = False) -> str:
-    """段落密度 + 声部角色 → 织体图案名。越厚越简，是这里唯一的硬规则。"""
+def pattern_for(part: G.PartPlan, *, ensemble: int, solo: bool = False,
+                texture: str = "") -> str:
+    """段落密度 + 声部角色 → 织体图案名。越厚越简，是这里唯一的硬规则。
+
+    `texture="sparse"`（慢板）单列一条：稀疏段落的判据不是"声部少"，是**动作少**。
+    按声部数选图案时，慢板的 15 个声部会被判成"不厚也不薄"，弦乐因此拿到
+    `trem`（震音）—— 一秒钟七八个音的震音墙，配上 ♩=58 的誓师，听感是发抖
+    而不是凝神。慢板的底色是长音：低音拉根音、上声部拉和音，只有色彩乐器
+    偶点点缀。
+    """
     fam, role = part.family, part.role
+    if texture == "sparse":
+        if role == "bass":
+            return "pedal"                 # 低音拖住，别来回跳
+        if fam == "voice":
+            return "sustain_dyad"
+        if fam == "keyboard":
+            return "sparkle" if solo else "sustain"
+        if fam == "brass":
+            return "sustain_dyad"
+        if fam == "woodwind":
+            return "sparkle" if role == "color" else "sustain"
+        if fam == "strings":
+            return "sustain_dyad"
+        return "sustain"
     if role == "bass":
         return "pulse"
     if fam == "voice":
@@ -337,7 +368,8 @@ def figure_drafter(block: G.Block, part: G.PartPlan, grid: list[Fraction]) -> st
     """
     slots = max(1, len(grid))
     solo = len(block.active) <= 12          # 编制薄 = 每个人都要说话，可以稍稍花一点
-    pat = pattern_for(part, ensemble=len(block.active), solo=solo)
+    pat = pattern_for(part, ensemble=len(block.active), solo=solo,
+                      texture=block.texture)
     bias = _BIAS.get(part.role, 0.5)
     scale_pcs = scale_pcs_of(block)
     # 相位由 part id 散列：同块内不同声部错开，不会全挤在同一个和弦音上
@@ -351,6 +383,15 @@ def figure_drafter(block: G.Block, part: G.PartPlan, grid: list[Fraction]) -> st
             r, f = bass_pair(chord, part, scale_pcs=scale_pcs)
             heads = _pulse(r, f, slots, phase=0)   # 低音必须踩在正拍上，不参与相位错开
             tones = [r] if r else []
+        elif pat == "pedal":
+            # 慢板低音：整小节一根长音（`~` 撑满），和声换了才换音
+            r, _f = bass_pair(chord, part, scale_pcs=scale_pcs)
+            if not r:
+                out.extend([f"R d={G._fmt(d)}" for d in grid])
+                out.append("|")
+                continue
+            heads = _sustain([r], slots)
+            tones = [r]
         else:
             tones = chord_tones(chord, part, center_bias=bias, scale_pcs=scale_pcs)
             if not tones:

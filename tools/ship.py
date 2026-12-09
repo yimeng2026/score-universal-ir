@@ -42,7 +42,8 @@ ALLOWED_TOP = {
     "scoreir", "tests", "compositions", "corpus", "rules",
     "theory_rules", "schema", "docs", "examples", "tools",
 }
-ALLOWED_ROOT_FILES = {"README.md", "MANIFEST.json", "SHIPLOG.md", ".gitignore"}
+ALLOWED_ROOT_FILES = {"README.md", "HANDOVER.md", "MANIFEST.json", "SHIPLOG.md",
+                      ".gitignore"}
 
 # 成品后缀：这三类进仓库，其余（.json 中间件、.tmp）不进
 DELIVERABLE_SUFFIX = {".png", ".svg", ".pdf"}

@@ -233,8 +233,14 @@ _MOTIF_CELLS: dict[str, tuple[int, ...]] = {
 }
 
 
-def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
+def chord_for(tonic: str, mode: str, role: str, bar_in_section: int, *,
+              seq: int = 0, cadence: int | None = None,
+              hepta: bool = False) -> str:
     """某段第 n 小节的和弦名。
+
+    `seq` 是整句的级数位移（模进），`cadence` 非空时强制作终止级数
+    （0=宫 全终止，3=徵 半终止）。两者都由 `harmony_for_section` 按句法给，
+    缺省 0/None 时行为与旧版完全一致。
 
     和弦**按五声音级叠置**（根音 + 隔一个音级 + 再隔一个音级），而不是照十二
     平均律补大三/小三度。理由是可判定的：G 五声（G A B D E）上按三度叠置的
@@ -247,7 +253,11 @@ def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
     """
     prog = _PROGRESSIONS.get(role, _PROGRESSIONS["theme"])
     deg, qual = prog[bar_in_section % len(prog)]
-    sc = scale_of(tonic, mode)
+    if cadence is not None:
+        deg = cadence
+    elif seq:
+        deg = (deg + seq) % 5
+    sc = scale_of(tonic, mode, hepta)
     n = len(sc)
     if n < 3:                                   # 防御：调式表异常时退回旧行为
         name = sc[deg % n]
@@ -281,6 +291,63 @@ _QUALITY_BY_INTERVALS: dict[tuple[int, int], str] = {
     (3, 6): "dim",
     (4, 8): "aug",
 }
+
+
+# ---------------------------------------------------------------------------
+# 段落内的和声句法：模进 + 终止
+# ---------------------------------------------------------------------------
+# 只有一张 `_PROGRESSIONS` 是不够的。它是 8 小节的**一句**，而段落动辄 70~207
+# 小节 —— 直接按 `% 8` 取，一个段落里同一串 8 小节和弦要原样走十几遍，配器又
+# 整段不变，于是谱面成了「8 小节循环 × N」。实测终曲 1490–1820 共 330 小节里
+# 全奏签名只有 24 种，其中一个小节原样出现 44 次：这不是音乐，是复制粘贴。
+#
+# 补的是把一句抬成一段的**句法**，两级位移，都是确定的整数运算：
+#
+# * **句级模进**（每 8 小节一层）：`_SEQ_PHRASE = (0,1,2,1)`，起-承-转-合。
+#   第 3 句上移两级（转，离调感最强），第 4 句回落一级准备终止。
+# * **句组级模进**（每 32 小节一层）：`_SEQ_UNIT = (0,1,2,1,3,2,1,0)`，
+#   一条跨 256 小节的拱形 —— 中段推到最高点，末段逐级回落到原位。
+#   两级相加再 mod 5，所以相邻句不同、整段又不离开主调。
+# * **句组交替**：奇数句组换用对比进行（主题组↔连接组、展开组↔收束组），
+#   段落内部因此有「陈述—对比—收束」的小型曲式，而不是一条进行到底。
+# * **终止**：句组第 2 句末落徵（半终止），第 4 句末落宫（全终止）；
+#   段落最后一小节强制落主音，给段落一个真正的收束点。
+_SEQ_PHRASE: tuple[int, ...] = (0, 1, 2, 1)
+_SEQ_UNIT: tuple[int, ...] = (0, 1, 2, 1, 3, 2, 1, 0)
+_CADENCE_AT: dict[int, int] = {1: 3, 3: 0}          # 句组内句序 → 终止级数
+
+# 句组交替：奇数句组用对比进行。键与值都必须在 `_PROGRESSIONS` 里。
+_CONTRAST: dict[str, str] = {
+    "theme": "transition", "transition": "theme",
+    "development": "closing", "closing": "development",
+    "intro": "theme", "coda": "theme",
+    "fugato": "fugue", "fugue": "fugato",
+    "episode": "development", "variation": "theme",
+    "scherzo": "trio", "trio": "scherzo",
+}
+
+
+def harmony_for_section(tonic: str, mode: str, role: str, n_bars: int) -> list[str]:
+    """一个段落的完整和弦序列（逐小节），长度恰为 `n_bars`。
+
+    生成与审计共用这一条路径：谱面里的 `# chords:`、伴奏的音级、主题的强拍
+    都从这里取，不存在「计划一套、谱面另一套」。
+    """
+    prog = _PROGRESSIONS.get(role, _PROGRESSIONS["theme"])
+    phrase = len(prog) or 8
+    out: list[str] = []
+    for i in range(n_bars):
+        k = i // phrase                 # 句号
+        u, ki = k // 4, k % 4           # 句组号 / 句组内句序
+        seq = (_SEQ_UNIT[u % len(_SEQ_UNIT)] + _SEQ_PHRASE[ki]) % 5
+        sec = role if u % 2 == 0 else _CONTRAST.get(role, role)
+        cadence = None
+        if i % phrase == phrase - 1:    # 句末才有终止，句中是半终止/全终止交替
+            cadence = _CADENCE_AT.get(ki)
+        if i == n_bars - 1:             # 段落末：落主音
+            cadence = 0
+        out.append(chord_for(tonic, mode, sec, i, seq=seq, cadence=cadence))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -348,24 +415,28 @@ def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
             base[i] += 1
         sec_start = 0
         for bp, n in zip(spec.blueprint, base):
+            # 整段一次算好和声（含句级/句组级模进与终止），块只是切片。
+            harm = harmony_for_section(mv.tonic, mv.mode, bp.role, n)
+            span = (bar_cursor + sec_start, bar_cursor + sec_start + n)
             for lo in range(0, n, block_bars):
                 take = min(block_bars, n - lo)
                 if take <= 0:
                     continue
                 idx += 1
-                chords = [chord_for(mv.tonic, mv.mode, bp.role, lo + j)
-                          for j in range(take)]
+                chords = harm[lo:lo + take]
                 # 配器疏密走唯一事实源（orchestration 模块）：按段落给声部组层级，
-                # 不再是恒定全集。慢板去铜管、谐谑加锣鼓、合唱段收薄乐队。
+                # 并在段落内部按相对位置加厚/留白（span 传入段落范围）。
                 from . import orchestration as ORCH
-                active = ORCH.active_ids(bp.label, mv.index, bar_cursor + sec_start + lo,
-                                         plan.parts, has_chorus=mv.has_chorus)
+                active = ORCH.active_ids(bp.label, mv.index, span[0] + lo,
+                                         plan.parts, has_chorus=mv.has_chorus,
+                                         span=span)
                 plan.blocks.append(G.Block(
                     index=idx, movement=mv.index, section=bp.label,
                     start_bar=bar_cursor + sec_start + lo,
                     end_bar=bar_cursor + sec_start + lo + take,
                     key=f"{mv.tonic} {mv.mode}", time=mv.time,
-                    chords=chords, texture=mv.texture, active=active))
+                    chords=chords, texture=mv.texture, active=active,
+                    section_bars=n, section_offset=lo))
             sec_start += n
         bar_cursor += mv_bars
     return plan
@@ -411,7 +482,14 @@ def dynamics_for(block, bar_in_block: int = 0) -> str:
     """
     base = _DYNAMIC_BY_SECTION.get(block.section, "f")
     floor = _MOVEMENT_DYNAMIC_FLOOR.get(block.movement, "f")
-    # 慢板乐章（底色 p）压低：把 f/ff 降到 mf，保持 p/mp 原样
+    # 终曲尾声：151 小节一路 ff 就等于没有力度。按段内位置分三级往上顶，
+    # 最后三分之一到 fff —— 这是全曲唯一的 fff，收束才真的落地。
+    if block.section == "Coda":
+        p = block.progress
+        base = "f" if p < 0.28 else ("ff" if p < 0.62 else "fff")
+    # 慢板乐章（底色 p）压低：把 f/ff 降到 mf，保持 p/mp 原样。
+    # 这条必须放在 Coda 曲线**之后**：慢板也有尾声，不能因为尾声要顶上去就把
+    # 慢板的底色破了（判据 `slow_movement_damped` 就是这么量的）。
     if _dyn_rank(floor) <= _dyn_rank("p") and _dyn_rank(base) > _dyn_rank("mf"):
         base = "mf"
     # 展开部与赋格的块首给一次强击（sfz），块内其余回到基础力度
@@ -439,8 +517,12 @@ def expression_for(block, part) -> dict:
         "Expo.S", "Recap.S", "A", "B", "Chorale", "Chorale'", "Solo")) else 0
     if sec in ("Expo.TR", "Dev", "Expo.C", "A''"):
         hairpin = "cresc"
-    elif sec in ("Coda", "Chorale'"):
-        hairpin = "dim"
+    elif sec == "Coda":
+        # 尾声不再是"一路渐弱"：中段收（留白），末段再推上去。
+        p = block.progress
+        hairpin = "cresc" if p >= 0.60 else ("dim" if 0.28 <= p < 0.55 else "")
+    elif sec in ("Chorale'",):
+        hairpin = "cresc"
     else:
         hairpin = ""
     return {"slur_bars": slur_bars, "accent": accent,

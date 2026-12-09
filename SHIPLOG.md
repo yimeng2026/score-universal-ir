@@ -8,6 +8,29 @@
 
 ---
 
+## 2026-12-09 20:09 · v3.9.0：拆掉段落内的 8 小节循环，配器在段落内呼吸，总谱改 A2 开本
+13 文件 · 853 项测试通过
+
+- work_plan.harmony_for_section：句级模进(0,1,2,1)+句组级拱形模进(0,1,2,1,3,2,1,0)+句组对比进行+句末终止；实测不同小节 221→1400，最长连续重复 51→8
+- orchestration：_RAMP 段内加厚、_ARCH 中段留白、色彩乐器按块轮换、_TIERS_MV 给慢板专属层级（誓师乐章必须是真的低谷）
+- figure.pattern_for(texture=sparse)：慢板用长音/pedal，不再是震音墙；_band 给低八度移调乐器抬底，修掉低音大管 1639 个音的 clef_mismatch
+- 总谱开本 A3-tall→A2：55 行谱表在 A3 上被压到 0.35 倍、谱号互相咬字；_fit 现在设 MIN_GAP_SCALE=0.55，并对单系统页面放大行距撑满页高
+- dynamics_for：Coda 分三级 f/ff/fff，全曲唯一的 fff 落在尾声；尾声发卡线改 cresc
+- tests：修 MergeTest 用例串扰（merge_svgs 会删同名 .pdf）、修 _fit 断言口径；859 项通过
+- HANDOVER.md：按症状查 bug 的手册、判据地图、已知问题与下一步
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-08 22:24 · v3.2.0：跨谱表记谱 + 踏板与装饰音判定规则文档
 52 文件 · 513 项测试通过
 

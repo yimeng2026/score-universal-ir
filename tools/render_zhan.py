@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
     print(f"渲染：总谱 {len(mvs)} 册 / 分谱 {len(parts)} 份", flush=True)
     led = render_pdfs(score, plan, out, movements=mvs, parts=parts,
                       score_pdf=not a.no_score, part_pdf=not a.no_parts,
-                      score_page=paginate.SCORE_A3_TALL)   # 55 分谱全编制需要更大开本
+                      score_page=paginate.SCORE_A2)   # 55 行谱表要 A2 才读得出来
     (out / "render-ledger.json").write_text(
         json.dumps(led, ensure_ascii=False, indent=1), encoding="utf-8")
 

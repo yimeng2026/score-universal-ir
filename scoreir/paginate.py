@@ -62,6 +62,16 @@ SCORE_A3_TALL = PageSpec("score-a3-tall", 4961, 3900, margin_x=150, margin_top=1
                          margin_bottom=110, header_height=170, running_header=70,
                          footer_height=70, system_gap=40)
 
+# 55 行谱表的总谱页：A2 竖排（420×594mm）。
+# 为什么必须再大一档：A3 竖排给 55 行谱表只剩 3420px，`_fit` 会把行间空隙压到
+# 0.35 倍（行距 10.5px，而一个谱号上下各要探出约 18px），于是谱号与调号上下
+# 咬在一起 —— 实测整页 55 行谱表全部互相压字，缩略图上却看不出来。
+# 开本只加高不加宽（宽度仍是 4961px），所以每行的小节数与断行完全不变，
+# 只是把行距还给谱表。A2 是马勒级总谱的常用开本，不是超规格。
+SCORE_A2 = PageSpec("score-a2", 4961, 7016, margin_x=150, margin_top=110,
+                    margin_bottom=110, header_height=170, running_header=70,
+                    footer_height=70, system_gap=40)
+
 
 def get_page(name: str | None) -> PageSpec:
     key = str(name or "a4").strip().lower()
@@ -73,6 +83,8 @@ def get_page(name: str | None) -> PageSpec:
         return SCORE_A3
     if key in ("score-tall", "score-a3-tall", "a3-tall"):
         return SCORE_A3_TALL
+    if key in ("score-a2", "a2"):
+        return SCORE_A2
     return A4
 
 
