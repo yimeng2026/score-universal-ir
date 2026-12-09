@@ -198,11 +198,10 @@ print([(b.movement,b.section,b.start_bar,len(b.active)) for b in p.blocks][:40])
    （中位 0.136、p90 0.296）。五项由「5/5 在带内」变为 **3/5**：
    `tensionPeak` 与 `tensionRange` 超出上界。范围大不算缺陷（比 90% 语料更有起伏），
    真问题是**峰值贴在最后一小节**，以及下面这条：
-2. **第一乐章展开部过满（真正待修）**：201–290 小节（全曲 10%–15%）已是 44→51 个声部、
+2. **第一乐章展开部过满（已实测修法，未启用）**：153–290 小节已是 44→51 个声部、
    247 音/小节，比终曲尾声（223 音/小节）还满。55 分钟的作品在第 10% 处就给出了终点的高度，
-   后面三个乐章再没有能上去的地方。修法是给 `Dev` 段一条**分层加厚**（Dev.P1 ≈28 声部、
-   Dev.P2 ≈36、Dev.C ≈44），把 tutti 留给第一乐章尾声与终曲；改 `orchestration._TIERS`/`_RAMP`
-   即可，不动和声。代价是重新生成 + 全量重渲（约 2 小时），因此是否做需要拍板。
+   后面三个乐章再没有能上去的地方。修法、实测数字与四步采用流程见 **§11**；
+   本版决定保持现状（已交付的四册总谱 + 55 份分谱即当前 master 的样子）。
 3. **总谱只能 A2、一页一系统**：55 行谱表在 A3 上即使压到极限（行距 14px）也放不下，谱号会咬字。
    要回到 A3，必须做**同类乐器合并谱表**（fl2/3/4 合成 a3、ob2/3/4 合成 a3…），这会同时改
    `_rows_of`、`score.txt` 的声部映射与分谱导出——是独立的一块活。
@@ -224,7 +223,7 @@ print([(b.movement,b.section,b.start_bar,len(b.active)) for b in p.blocks][:40])
 | Inkscape | 1.4.4（`inkscape --export-type=pdf`） |
 | 字体 | 谱面文字用系统字体即可；**休止符不用字体**（矢量绘制，避免缺字体乱码） |
 | 页面 | 总谱 `SCORE_A2` 4961×7016px@300dpi；分谱 `A4` 2480×3508px |
-| 测试 | 859 项（含 308 subtests），约 85 秒 |
+| 测试 | 860 项（含 308 subtests），约 90 秒 |
 
 ---
 
@@ -234,3 +233,86 @@ print([(b.movement,b.section,b.start_bar,len(b.active)) for b in p.blocks][:40])
 - 提交前必须 `pytest tests -q` 全绿 + `audit.json` 缺陷 0。
 - `SHIPLOG.md` 按倒序追加：改了什么、为什么、实测数字。
 - 渲染产物不进 git（`artifacts/` 已被忽略），源码 + 规则 + 语料 + 测试才是仓库。
+
+---
+
+## 11. 待采用：第一乐章展开部瘦身（已实测通过，代码**未**启用）
+
+### 为什么
+
+新张力口径实测出的结构问题：第一乐章展开部 153–290 小节（全曲 7%–15%）用 **44→51 个声部、
+247 音/小节**，比终曲尾声（223 音/小节）还满。55 分钟的作品在第 10% 处就给出了终点的高度，
+后面三个乐章再没有能上去的地方。
+
+### 改哪两行（都在 `scoreir/orchestration.py`）
+
+```python
+# _TIERS —— 展开部不要一上来就 44 个声部
+- "Dev": ("str_all", "ww_all", "brass_light", "timp", "rhythm"),      # 44，段末 51
++ "Dev": ("str_light", "ww_main", "brass_light", "timp"),             # 19 起步
+
+# _RAMP —— 展开部是积蓄：分层加厚，把 tutti 留给尾声
+- "Dev": ((0.20, "mallet"), (0.40, "rhythm"), (0.66, "brass_all")),
++ "Dev": ((0.15, "mallet"), (0.30, "rhythm"), (0.55, "ww_all"), (0.80, "brass_all")),
+```
+
+采用后各块规模（实测，非估算）：153–176 → 19 声部；177–200 → 26；201–232 → 31；
+233–264 → 43；265–290 → 50。
+
+### 实测对照（同一套判据，两版各自 `--out` 到独立目录后比较）
+
+| 指标 | 现状 v3.9.1 | 瘦身后 |
+| :--- | :--- | :--- |
+| 展开部张力均值（153–290） | 0.556 | **0.509** |
+| 第一乐章张力均值 | 0.498 | **0.483** |
+| 展开部最大声部数 | 51 | 50（但**起点** 44→19） |
+| `audit.json` 缺陷 | 0 | 0 |
+| `pytest tests -q` | 860 绿 | 860 绿 |
+| `peakPosition` / `dynamicRange` | 0.997 / 0.333 | 0.997 / 0.333（不变） |
+
+最后一行要看清：峰值位置与动态范围**没有变化**，因为顶点落在终曲尾声、低谷落在第二乐章，
+都与展开部无关。这一改的收益是**听觉上的**（第一乐章有真正的"起步—积蓄—爆发"），
+不是把指标刷进带内。指望它把 `tensionPeak` 拉回语料区间是错的期待。
+
+### 怎么采用（四步，约 2 小时）
+
+```bash
+# 1. 改上面两行，先确认没有回归
+env -u PYTHONPATH py -3.14 -m pytest tests -q                     # 应 860 绿
+
+# 2. 生成到**独立目录**验证，绝不覆盖已交付的 artifacts/zhan_v385
+env -u PYTHONPATH py -3.14 tools/compose.py --out artifacts/zhan_v4 \
+    --drafter llm --lead subject \
+    --aest-baseline D:/score-corpus-raw/aesthetics-baseline-v2.json --no-export
+#    判读：audit.json defectsAfter = 0；aesthetics.json 的 comparison 五项
+
+# 3. 全量渲染（总谱 4 册 + 55 分谱，70~80 分钟）
+env -u PYTHONPATH py -3.14 tools/render_zhan.py \
+    --score artifacts/zhan_v4/score.txt --out artifacts/zhan_v4 --all
+
+# 4. 校验：四册总谱 + 55 份分谱逐份 pdfmerge.verify()，应为 4/4 与 55/55、约 2156 页
+```
+
+**断点续渲**：渲染器没有续渲逻辑，进程被中断就停在半个分谱上。续渲用差集：
+
+```bash
+env -u PYTHONPATH py -3.14 tools/render_zhan.py --score <新 score.txt> --out <新目录> \
+    --no-score --parts "$(py -3.14 -c "
+from pathlib import Path
+from scoreir import work_plan as W
+done=[d.name for d in Path('<新目录>/parts-pdf').iterdir() if d.is_dir()
+      and any(d.glob('part-*.pdf')) and not list(d.glob('part-*_p*.pdf'))]
+print(','.join(p.id for p in W.part_plans() if p.id not in done))")"
+```
+
+注意判"完成"的写法：目录里 `part-xx.pdf` 存在**且没有** `part-xx_p*.pdf` 才算完成 ——
+旧进程被杀时会留下半截单页 PDF，只看 `.pdf` 是否存在会把没渲完的当成渲完了。
+
+### 边界
+
+- 这一改只动配器规模，不动和声、动机、力度，所以缺陷数仍是 0；听感变化集中在全曲前 15%。
+- 若不想动展开部、只想缓解"顶点贴最后一小节"，另一条路是给 `figure`/`subject` 加**段内音区偏移**
+  把终曲尾声抬上去 —— 那会改音高内容，风险高得多，先别动。
+- 本次试验产物在 `artifacts/zhan_v310_dev/`（未进 git），可作 A/B 对照；不要拿它去覆盖
+  `artifacts/zhan_v385/`，后者是已交付的那一套。
+

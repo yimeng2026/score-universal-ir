@@ -8,6 +8,26 @@
 
 ---
 
+## 2026-12-09 21:26 · v3.9.2：交接补 §11 展开部瘦身的采用流程（已实测，未启用）
+2 文件 · 854 项测试通过
+
+- §11 给出两行 diff、采用后各块声部数（19/26/31/43/50）、与现状的六项实测对照，以及四步采用流程
+- 写明峰值位置与动态范围在这一改后不变（顶点在终曲尾声、低谷在第二乐章），避免把它误当成刷指标的开关
+- 补断点续渲写法：判完成要「有 part-xx.pdf 且无 part-xx_p*.pdf」，只看存在会把半截分谱当完成
+- §8 已知问题第 2 条改为指向 §11，标明本版保持现状
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-09 20:40 · v3.9.1：张力密度项改为与编制规模无关，语料基线重标定
 4 文件 · 854 项测试通过
 
