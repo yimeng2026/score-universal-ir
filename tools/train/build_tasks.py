@@ -345,19 +345,60 @@ BUILDERS = {
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("imported")
+    ap.add_argument("imported", nargs="+",
+                    help="一个或多个导入目录（每个含 <slug>/<slug>__s<N>.txt 与 manifest.jsonl）")
     ap.add_argument("out")
     ap.add_argument("--limit", type=int, default=0, help="只读前 N 份谱（调试用）")
     ap.add_argument("--seed", type=int, default=20261209)
+    ap.add_argument("--no-license-gate", action="store_true",
+                    help="跳过许可门禁（**只用于调试**，产出的任务集不可用于训练）")
     args = ap.parse_args(argv[1:])
 
     rng = random.Random(args.seed)
-    src = Path(args.imported)
-    files = sorted(src.glob("*/*.txt"))
-    if args.limit:
-        files = files[:args.limit]
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    # —— 许可门禁：只有判定为 keep 的谱才进训练集 ——
+    #
+    # 语料目录里混着 PDMX / Klangwelt 的全部产物，其中相当一部分是受版权保护的
+    # （塞尔达传说、Undertale、久石让、John Rutter…）。训练集里混进这些，等于
+    # 把别人的作品洗进「原创」生成结果里。所以这一层不是可选的卫生检查，
+    # 是构建训练集的前置条件。
+    gate = None
+    if not args.no_license_gate:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "corpus"))
+        import license_gate as G
+        gate = G
+
+    files: list[Path] = []
+    n_rejected = 0
+    for src in args.imported:
+        src = Path(src)
+        man = src / "manifest.jsonl"
+        allowed: set[str] | None = None
+        if gate is not None and man.exists():
+            allowed = set()
+            for line in man.open(encoding="utf-8"):
+                line = line.strip()
+                if not line:
+                    continue
+                rec = json.loads(line)
+                if gate.judge(rec)["verdict"] != "keep":
+                    n_rejected += 1
+                    continue
+                for seg in rec.get("segments", []):
+                    allowed.add(seg["file"].replace("\\", "/"))
+        for f in sorted(src.glob("*/*.txt")):
+            rel = f.relative_to(src).as_posix()
+            if allowed is not None and rel not in allowed:
+                n_rejected += 1
+                continue
+            files.append(f)
+
+    if args.limit:
+        files = files[:args.limit]
+    print(f"许可门禁：放行 {len(files)} 份谱文件，拒收 {n_rejected} 份"
+          + ("（已跳过门禁 —— 产物不可用于训练）" if gate is None else ""))
 
     buckets: dict[str, list[dict]] = {k: [] for k in BUILDERS}
     n_doc = n_bad = 0
@@ -394,7 +435,10 @@ def main(argv: list[str]) -> int:
 
     (out_dir / "stats.json").write_text(
         json.dumps({"documents": n_doc, "unparsable": n_bad, "tasks": stats,
-                    "seed": args.seed, "blockBars": BLOCK_BARS},
+                    "seed": args.seed, "blockBars": BLOCK_BARS,
+                    "licenseGate": gate is not None,
+                    "licenseRejected": n_rejected,
+                    "sources": [str(Path(x)) for x in args.imported]},
                    ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"文档 {n_doc} 份，解析失败 {n_bad} 份")
     return 0

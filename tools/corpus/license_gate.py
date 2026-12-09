@@ -312,9 +312,13 @@ def judge(rec: dict) -> dict:
     elif RIGHTS_PD.search(rights):
         basis = "rights 明示公有领域"
 
-    # 2. 商业作品线索（标题）
+    # 2. 标题里的商业作品线索与编曲署名
+    #    标题常写成「作品名 - 作曲家名」，据此推断作曲者；但如果标题里带
+    #    arr/编曲 字样，那个名字可能是**编曲者**而不是作曲者 —— 编曲仍受保护。
     if COMMERCIAL_HINT.search(title):
         reasons.append(f"标题像商业作品（游戏/影视/流行）：{title[:50]!r}")
+    if ARRANGER.search(title):
+        reasons.append(f"标题含编曲署名：{title[:50]!r}")
 
     # 3. 作曲者
     orig, arranger = _strip_arranger(composer)

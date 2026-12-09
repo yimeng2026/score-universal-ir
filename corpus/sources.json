@@ -287,5 +287,22 @@
       "source": "原创机制示例：双手越位（左手升进高音谱表 / 右手下探低音谱表）",
       "license": "CC0"
     }
-  ]
+  ],
+  "external": {
+    "gate": "tools/corpus/license_gate.py",
+    "rule": "外部语料一律先过许可门禁再入库。判据：rights 有版权主张即拒；作曲者不在公有领域作曲家表（逝世年份 + 70 年 ≤ 今年）即拒；合编里任一人认不出即拒；查不到即拒（查不到 ≠ 没版权）。",
+    "why": "PDMX 与 Klangwelt 都声称只收 publicdomain / cc-zero，实测不成立：PDMX 全量 132 份管弦乐里 45 份的 <rights> 直接写 ©，含《塞尔达传说》(©1986 Nintendo)、《Undertale》(2015)、《Time To Say Goodbye》(©2017)、久石让、John Rutter、植松伸夫；Klangwelt 那 474 份同样混进 Shostakovich、Hindemith、Malcolm Arnold、下村阳子、Murray Gold、John Williams、Howard Shore、Coldplay。数据集标的 license 列同样不可信 —— 《塞尔达传说》也标 publicdomain。「数据集体面」不是授权。",
+    "measured": {
+      "klangwelt_plus_pdmx_orchestra": {
+        "total": 606,
+        "kept": 138
+      },
+      "pdmx_full_min4_tracks": {
+        "total": 254077,
+        "kept": 1037
+      },
+      "note": "两批的放行依据逐份记在 D:/score-corpus-raw/license-report.jsonl 与 pd-licensed.json；拒收原因同样逐份记账，不静默丢。"
+    },
+    "storage": "原始语料与导入产物在仓库之外（D:/score-corpus-raw/），不进 git。"
+  }
 }

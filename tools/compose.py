@@ -1,0 +1,218 @@
+#!/usr/bin/env python
+"""作品编排器：计划 → 生成 → 审计 → 修复 → 交付。
+
+这是 #31 与 #32 的接缝。前面几层各管一段：
+    work_plan   四乐章 + SATB 的编制与 8 小节块计划（结构由判据的蓝图决定）
+    gen_orch    网格、conform、judge、repair
+    export_musicxml  总谱实音 / 分谱移调
+这一层把它们串成一次可复现的运行，并把**账**记全：哪一块用了哪个起草器、
+审计报了什么、修复轮了几轮、最终还剩什么。
+
+为什么生成要批量
+----------------
+计划是 211 块 × 52 个活跃 part ≈ 10988 个「块-part」组合。逐条调用自回归模型
+（每条 900 token）单条 1–2 秒，串行要 3–6 小时；批量（32 条一炉）只要十几分钟。
+所以这里先收集全部组合、批量生成、再统一 conform —— 而不是照 `gen_orch.build`
+那样一条一条调。
+
+用法：
+    python tools/compose.py --out artifacts/work [--drafter model|pedal|rest]
+                            [--ckpt path.pt] [--movements 1,2,3,4]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scoreir import audit_orch                      # noqa: E402
+from scoreir import export_musicxml as X            # noqa: E402
+from scoreir import gen_orch as G                   # noqa: E402
+from scoreir import instruments as I                # noqa: E402
+from scoreir import tokenizer_orch as T             # noqa: E402
+from scoreir import work_plan as W                  # noqa: E402
+
+
+def _prompt(block: G.Block, part: G.PartPlan) -> str:
+    """与 `gen_orch.make_model_drafter` 的提示逐字一致 —— 训练时就是这么喂的。"""
+    return (
+        f"# task: orchestrate\n"
+        f"# key: {block.key}\n# time: {block.time}\n"
+        f"# bars: {block.bars}\n"
+        f"# chords: {' '.join(block.chords)}\n"
+        f"# part: {part.id}\n# instrument: {part.instrument}\n"
+    )
+
+
+def batch_draft(model, vocab: T.Vocab, jobs: list[tuple[G.Block, G.PartPlan]],
+                *, max_new: int, batch_size: int, temperature: float, top_k: int,
+                device: str) -> list[str]:
+    """批量自回归生成。返回与 jobs 等长的谱面文本列表。
+
+    短提示补 PAD 到等长，生成时屏蔽 PAD/BOS；生成完按各自提示长度截断。
+    """
+    import torch
+
+    forbid = tuple(vocab.index[t] for t in (T.PAD, T.BOS) if t in vocab.index)
+    stop_id = vocab.index[T.EOS]
+    out: list[str] = []
+
+    for i in range(0, len(jobs), batch_size):
+        chunk = jobs[i:i + batch_size]
+        prompts = [T.tokenize(_prompt(b, p), vocab) for b, p in chunk]
+        n = max(len(x) for x in prompts)
+        pad = vocab.index[T.PAD]
+        x = torch.full((len(chunk), n), pad, dtype=torch.long, device=device)
+        for j, ids in enumerate(prompts):
+            x[j, :len(ids)] = torch.tensor(ids, dtype=torch.long, device=device)
+        gen = model.generate(x, max_new=max_new, temperature=temperature,
+                            top_k=top_k, stop_id=stop_id, forbid=forbid)
+        for j, ids in enumerate(prompts):
+            tail = gen[j].tolist()[n:]
+            out.append(T.detokenize(tail, vocab))
+        print(f"  生成 {min(i + batch_size, len(jobs))}/{len(jobs)}", flush=True)
+    return out
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", default="artifacts/work")
+    ap.add_argument("--drafter", default="pedal", choices=["model", "pedal", "rest"])
+    ap.add_argument("--ckpt", default="")
+    ap.add_argument("--movements", default="", help="只做指定乐章，如 1,4（调试用）")
+    ap.add_argument("--batch-size", type=int, default=32)
+    ap.add_argument("--max-new", type=int, default=900)
+    ap.add_argument("--temperature", type=float, default=0.9)
+    ap.add_argument("--top-k", type=int, default=40)
+    ap.add_argument("--repair-rounds", type=int, default=4)
+    ap.add_argument("--no-export", action="store_true")
+    a = ap.parse_args(argv[1:])
+
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+
+    # —— 1. 计划 ——
+    plan = W.build_plan()
+    dens = W.densities(plan)
+    if a.movements:
+        want = {int(x) for x in a.movements.split(",") if x.strip()}
+        plan.blocks = [b for b in plan.blocks if b.movement in want]
+        print(f"只做乐章 {sorted(want)}：{len(plan.blocks)} 块 / {plan.bars} 小节")
+
+    jobs: list[tuple[G.Block, G.PartPlan]] = []
+    grids: dict[int, list[Fraction]] = {}
+    for b in plan.blocks:
+        grids[b.index] = G.grid_for(b.time, dens.get(b.index, b.texture or "normal"))
+        for p in plan.parts:
+            if p.id in b.active:
+                jobs.append((b, p))
+    print(f"计划：{len(plan.parts)} 分谱 / {len(plan.blocks)} 块 / {plan.bars} 小节，"
+          f"{len(jobs)} 个块-part 组合")
+
+    # —— 2. 生成 ——
+    raw: list[str]
+    if a.drafter == "model":
+        import torch
+        from scoreir import model_orch as M
+        if not a.ckpt:
+            print("** --drafter model 需要 --ckpt **", file=sys.stderr)
+            return 2
+        ck = torch.load(a.ckpt, map_location="cpu", weights_only=False)
+        cfg = M.ModelConfig(**ck["config"])
+        model = M.build(cfg)
+        model.load_state_dict(ck["state_dict"])
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model.to(device).eval()
+        vocab = T.build_vocab()
+        print(f"模型：{M.n_params(model) / 1e6:.1f}M 参数，device={device}")
+        raw = batch_draft(model, vocab, jobs, max_new=a.max_new,
+                          batch_size=a.batch_size, temperature=a.temperature,
+                          top_k=a.top_k, device=device)
+    else:
+        d = G.rest_drafter if a.drafter == "rest" else G.pedal_drafter
+        raw = [d(b, p, grids[b.index]) for b, p in jobs]
+        print(f"起草器 {a.drafter}：{len(raw)} 条")
+
+    # —— 3. conform + 组装 ——
+    fills: dict[str, dict[int, str]] = {}
+    ledger: list[dict] = []
+    for (b, p), text in zip(jobs, raw):
+        fixed = G.conform(text, grids[b.index], b.bars, p.id)
+        fills.setdefault(p.id, {})[b.index] = fixed
+        ledger.append({"block": b.index, "part": p.id, "bars": b.bars,
+                       "movement": b.movement, "rawChars": len(text)})
+    score_text = G.render_score(plan, fills)
+    (out / "score.txt").write_text(score_text, encoding="utf-8")
+    print(f"组装完成：{len(score_text) / 1e6:.1f} MB 谱面文本")
+
+    # —— 4. 审计 + 修复 ——
+    rep = G.judge(score_text)
+    n0 = len(rep["defects"])
+    print(f"审计：{n0} 条缺陷")
+    fixed_text, fix = G.repair(plan, score_text, rep, max_rounds=a.repair_rounds)
+    final = fix["final"]
+    (out / "score.txt").write_text(fixed_text, encoding="utf-8")
+    print(f"修复 {len(fix['rounds'])} 轮，剩余缺陷 {len(final['defects'])} 条")
+
+    report = {
+        "title": plan.title,
+        "composer": plan.composer,
+        "plan": W.summary(plan),
+        "drafter": a.drafter,
+        "ckpt": a.ckpt,
+        "jobs": len(jobs),
+        "defectsBefore": n0,
+        "defectsAfter": len(final["defects"]),
+        "repairRounds": fix["rounds"],
+        "defects": final["defects"][:200],
+        "seconds": round(time.time() - t0, 1),
+    }
+    (out / "audit.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    if a.no_export:
+        print("跳过导出")
+        return 0
+
+    # —— 5. 交付：总谱 + 分谱 MusicXML ——
+    doc = audit_orch.parse(fixed_text)
+    score_res = X.export(doc, transposed=False,
+                         title=plan.title, composer=plan.composer)
+    if score_res.errors:
+        print(f"** 总谱导出有 {len(score_res.errors)} 处错误 **")
+        for e in score_res.errors[:10]:
+            print("   ", e)
+    else:
+        (out / "score.musicxml").write_text(score_res.xml, encoding="utf-8")
+        print(f"总谱 → {out / 'score.musicxml'}")
+
+    parts_dir = out / "parts"
+    parts_dir.mkdir(exist_ok=True)
+    n_ok = n_err = 0
+    errs: list[str] = []
+    for p in plan.parts:
+        r = X.export(doc, transposed=True, part_ids=[p.id],
+                     title=plan.title, composer=plan.composer)
+        if r.errors:
+            n_err += 1
+            errs.extend(r.errors[:2])
+            continue
+        (parts_dir / f"{p.id}.musicxml").write_text(r.xml, encoding="utf-8")
+        n_ok += 1
+    print(f"分谱：{n_ok} 份成功，{n_err} 份有错")
+    for e in errs[:10]:
+        print("   ", e)
+
+    print(f"用时 {time.time() - t0:.1f}s → {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
