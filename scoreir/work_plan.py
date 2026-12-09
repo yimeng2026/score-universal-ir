@@ -1,4 +1,6 @@
-"""作品计划：四乐章 + 合唱终曲，四管大型编制 + 色彩乐器 + SATB。
+"""作品计划：《战无不胜》—— 四乐章 + 合唱终曲，四管大型编制 + 色彩乐器 + SATB。
+
+中心思想「激越」。与《金蛇狂舞》同源在锣鼓气概与昂扬精神，不共用任何素材。
 
 这份计划是 #32 的**全局层**。它决定：多少乐章、每乐章多少小节、每个段落什么
 调性、每个 part 在哪一段出现。音符由 `gen_orch` 的填充器写，这里一个音都不写。
@@ -22,9 +24,12 @@
 * **锣鼓经**：打击乐声部的节奏型取自「急急风」「四击头」「水底鱼」等
   锣鼓经的典型节奏，落在时值网格上 —— 网格是代码给的，所以它们天然对齐。
 * **主题原创**：所有旋律动机在本文件里由代码生成，**不引用任何现成旋律**。
-  《金蛇狂舞》的关系是同源气质，不是同素材。
+  与《金蛇狂舞》的关系是同源气质（锣鼓、昂扬），不是同素材。
+* **中心思想「激越」**：体现在板式速度（出征 132 / 鏖战 160）、锣鼓经密度、
+  以及终曲歌词的金鼓意象上；慢板（誓师）作为张弛对比存在，不改整体气质。
 
 主题素材的来源约束（用户确认）：完全原创，不引任何现成旋律。
+篇幅约束（用户确认）：比普通交响乐大 —— 四乐章 1880 小节，四管全编制。
 """
 
 from __future__ import annotations
@@ -140,14 +145,15 @@ class Movement:
 # 四乐章 + 合唱终曲。篇幅按 `forms` 档位的 `scale_in_range` 下限定：
 # 终曲 ≥400 小节；前三乐章按马勒的比例给足，总长远超一般交响曲。
 MOVEMENTS: tuple[Movement, ...] = (
-    Movement(1, "symphony-sonata", "第一乐章 · 蛇行",
-             "D", "gong", 420, "4/4", "♩=126", density="normal", texture="normal"),
-    Movement(2, "symphony-slow", "第二乐章 · 灯影",
-             "G", "yu", 300, "3/4", "♩=54", density="sparse", texture="sparse"),
-    Movement(3, "symphony-scherzo", "第三乐章 · 鼓阵",
-             "A", "shang", 320, "2/4", "♩=152", density="dense", texture="dense"),
-    Movement(4, "symphony-finale-choral", "第四乐章 · 万灯",
-             "D", "gong", 560, "4/4", "♩=88", density="normal", texture="normal",
+    # bars 字段是文档值，实际分配由 _movement_bars(total_bars) 按蓝图权重算。
+    Movement(1, "symphony-sonata", "第一乐章 · 出征",
+             "D", "gong", 460, "4/4", "♩=132", density="normal", texture="normal"),
+    Movement(2, "symphony-slow", "第二乐章 · 誓师",
+             "G", "yu", 345, "3/4", "♩=58", density="sparse", texture="sparse"),
+    Movement(3, "symphony-scherzo", "第三乐章 · 鏖战",
+             "A", "shang", 276, "2/4", "♩=160", density="dense", texture="dense"),
+    Movement(4, "symphony-finale-choral", "第四乐章 · 战无不胜",
+             "D", "gong", 919, "4/4", "♩=96", density="normal", texture="normal",
              has_chorus=True),
 )
 
@@ -226,7 +232,7 @@ def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
 BLOCK_BARS = 8
 # 总小节数：顶层 `symphony` 档位 `scale_in_range.min_bars` 是 1600（硬判据），
 # 取 1600 正好压线。改这个数之前先看 forms.get("symphony").checks。
-TOTAL_BARS = 1600
+TOTAL_BARS = 2000
 
 
 def _movement_bars(total_bars: int) -> list[int]:
@@ -234,10 +240,12 @@ def _movement_bars(total_bars: int) -> list[int]:
 
     为什么不写死每乐章多少小节：`structure_orch._blueprint` 是硬判据，它拿
     谱面声明的 `# form:` 段落小节数与**档位蓝图按比例算出的**小节数逐段比对。
-    写死的比例（420/300/320/560）与蓝图（200:150:120:400）不一致，判据必报。
+    写死的比例（MOVEMENTS 里的 bars 字段只是文档值）与蓝图（200:150:120:400）
+    不一致，判据必报。
 
     「计划与判据用同一份蓝图」是这一层的设计前提 —— 所以计划的小节分配必须
-    从蓝图算，而不是从作曲家的直觉写。
+    从蓝图算，而不是从作曲家的直觉写。TOTAL_BARS=2000 时分配到四乐章约
+    460/345/276/919，终曲近 920 小节，篇幅远超一般交响曲。
     """
     from . import forms
     bp = forms.get("symphony").blueprint
@@ -262,7 +270,7 @@ def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
     """
     from . import forms
 
-    plan = G.Plan(title="金蛇姊妹篇 · 万灯", composer="ScoreIR")
+    plan = G.Plan(title="战无不胜", composer="ScoreIR")
     plan.parts = part_plans()
     plan.form_spec = "symphony"
     idx = 0
