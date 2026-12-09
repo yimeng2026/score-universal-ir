@@ -853,6 +853,11 @@ def _png_pages(svgs: List[str], out_dir: str | Path, page: Any, stem: str,
                                   work_dir=out, media_box=box)
         if res.get("ok"):
             pdf_path, check = res["pdf"], res
+        else:
+            # 失败原因不能丢。渲染成功但 PDF 没出来时，只看到 `pdf: ""` 是没用的
+            # —— 交付物缺了最关键的一环却查不出为什么。
+            check = {"ok": False, "reason": res.get("reason", "未知原因"),
+                     "page": res.get("page")}
     return {"pages": len(svgs), "png": pngs, "pdf": pdf_path,
             "page": page.name, "size": [page.width, page.height], "verify": check}
 

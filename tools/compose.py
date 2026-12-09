@@ -80,6 +80,74 @@ def batch_draft(model, vocab: T.Vocab, jobs: list[tuple[G.Block, G.PartPlan]],
     return out
 
 
+def slice_bars(text: str, lo: int, hi: int) -> str:
+    """从总谱文本里切出 [lo, hi) 小节，保留全部 part 与谱头。
+
+    总谱渲染是内存大户：55 行谱表 × 420 小节就把进程撑爆过一次。
+    按乐章分册既绕开这个限制，也符合实际排练的做法（指挥不会拿一整本 1600 小节
+    的总谱上台）。
+    """
+    out: list[str] = []
+    bar = 0
+    for line in text.splitlines():
+        if line.startswith("#"):
+            out.append(line)
+            continue
+        if line == "|":
+            bar += 1
+            if lo < bar <= hi:
+                out.append(line)
+            continue
+        if lo <= bar < hi:
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
+                parts: list[str], score_pdf: bool, part_pdf: bool) -> dict:
+    """谱面文本 → 总谱分册 PDF + 分谱 PDF。返回账。"""
+    from scoreir import engine, paginate
+    from scoreir import render_orchestra as RO
+
+    R = engine.RuleRegistry(Path("rules"))
+    style = RO.UnifiedScoreStyle()
+    ledger: dict = {"score": [], "parts": []}
+
+    if score_pdf:
+        # 每乐章的小节范围来自计划，不靠数小节线 —— 数出来的会跟计划漂。
+        spans: dict[int, list[int]] = {}
+        for b in plan.blocks:
+            lo, hi = spans.get(b.movement, (b.start_bar, b.end_bar))
+            spans[b.movement] = (min(lo, b.start_bar), max(hi, b.end_bar))
+        for mv in movements:
+            if mv not in spans:
+                continue
+            lo, hi = spans[mv]
+            sub = slice_bars(score_text, lo, hi)
+            bundle = engine.compile_score(sub, "orchestra", R)
+            d = out / f"score-mv{mv}"
+            res = RO.render_orchestra_png_pages(bundle, style, d, paginate.SCORE_A3,
+                                                f"score-mv{mv}", pdf=True)
+            ledger["score"].append({"movement": mv, "bars": [lo, hi],
+                                    "pages": res["pages"],
+                                    "pdf": res["pdf"],
+                                    "verify": res["verify"]})
+            print(f"  总谱乐章 {mv}：{res['pages']} 页 → {res['pdf'] or '（PDF 失败）'}",
+                  flush=True)
+
+    if part_pdf:
+        bundle = engine.compile_score(score_text, "orchestra", R)
+        for pid in parts:
+            d = out / "parts-pdf" / pid
+            res = RO.render_part_png_pages(bundle, pid, style, d, paginate.A4,
+                                           f"part-{pid}", pdf=True)
+            ledger["parts"].append({"part": pid, "pages": res["pages"],
+                                    "pdf": res["pdf"], "verify": res["verify"]})
+            print(f"  分谱 {pid}：{res['pages']} 页 → {res['pdf'] or '（PDF 失败）'}",
+                  flush=True)
+    return ledger
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="artifacts/work")
@@ -92,6 +160,10 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--top-k", type=int, default=40)
     ap.add_argument("--repair-rounds", type=int, default=4)
     ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--pdf", action="store_true", help="渲染总谱分册与分谱 PDF")
+    ap.add_argument("--no-score-pdf", action="store_true")
+    ap.add_argument("--no-part-pdf", action="store_true")
+    ap.add_argument("--parts-pdf", default="", help="只渲染这些分谱的 PDF（逗号分隔）")
     a = ap.parse_args(argv[1:])
 
     out = Path(a.out)
@@ -209,6 +281,17 @@ def main(argv: list[str]) -> int:
     print(f"分谱：{n_ok} 份成功，{n_err} 份有错")
     for e in errs[:10]:
         print("   ", e)
+
+    if a.pdf:
+        mvs = sorted({b.movement for b in plan.blocks})
+        want = [x for x in a.parts_pdf.split(",") if x.strip()] or [p.id for p in plan.parts]
+        print(f"渲染 PDF：总谱 {len(mvs)} 册 + 分谱 {len(want)} 份", flush=True)
+        led = render_pdfs(fixed_text, plan, out, movements=mvs, parts=want,
+                          score_pdf=not a.no_score_pdf, part_pdf=not a.no_part_pdf)
+        (out / "pdf-ledger.json").write_text(
+            json.dumps(led, ensure_ascii=False, indent=1), encoding="utf-8")
+        n_ok = sum(1 for x in led["score"] + led["parts"] if x["pdf"])
+        print(f"PDF：{n_ok}/{len(led['score']) + len(led['parts'])} 份成功")
 
     print(f"用时 {time.time() - t0:.1f}s → {out}")
     return 0

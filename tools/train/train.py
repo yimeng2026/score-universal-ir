@@ -110,6 +110,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=20261209)
     ap.add_argument("--val-frac", type=float, default=0.02)
+    ap.add_argument("--accum", type=int, default=1,
+                    help="梯度累积步数：有效批量 = batch-tokens × accum。"
+                         "显存不够时调小 batch-tokens、调大 accum，数学上等价。")
     args = ap.parse_args(argv[1:])
 
     import torch
@@ -187,6 +190,7 @@ def main(argv: list[str]) -> int:
     t0 = time.time()
     step = 0
     epoch = 0
+    pending = 0
     best = float("inf")
     while step < args.steps:
         epoch += 1
@@ -197,10 +201,17 @@ def main(argv: list[str]) -> int:
                 g["lr"] = lr_at(step)
             x, y, m = collate(b, train)
             _, loss = model(x, y, m)
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
+            # 梯度累积：每 accum 个 micro-batch 才更新一次参数。
+            # 除以 accum 是为了让累积后的梯度等于「一个大 batch」的梯度，
+            # 否则学习率会被隐式放大 accum 倍。
+            (loss / args.accum).backward()
+            pending += 1
+            if pending < args.accum:
+                continue
+            pending = 0
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
+            opt.zero_grad(set_to_none=True)
             step += 1
             if step % 20 == 0:
                 print(f"  step {step:6d}  loss {loss.item():.4f}  "
@@ -214,10 +225,11 @@ def main(argv: list[str]) -> int:
                 print(f"  == step {step}  val_loss {vl:.4f}", flush=True)
                 if vl < best:
                     best = vl
-                    torch.save({"model": model.state_dict(), "cfg": cfg.to_dict(),
+                    torch.save({"state_dict": model.state_dict(),
+                                "config": cfg.to_dict(),
                                 "step": step, "val_loss": vl},
                                out / "ckpt_best.pt")
-    torch.save({"model": model.state_dict(), "cfg": cfg.to_dict(),
+    torch.save({"state_dict": model.state_dict(), "config": cfg.to_dict(),
                 "step": step, "val_loss": best}, out / "ckpt_last.pt")
     log.close()
     print(f"完成 {step} 步，最好 val_loss {best:.4f}，用时 {time.time() - t0:.0f}s")

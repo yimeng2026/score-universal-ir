@@ -114,19 +114,24 @@ def main() -> int:
         "--out", str(out),
         "--device", "cuda" if torch.cuda.is_available() else "cpu",
         "--steps", os.environ.get("SCOREIR_STEPS", "30000"),
-        "--batch-tokens", os.environ.get("SCOREIR_BATCH_TOKENS", "32768"),
+        "--batch-tokens", os.environ.get("SCOREIR_BATCH_TOKENS", "8192"),
+        # T4 只有 14.56 GiB：batch-tokens 32768 在 12 层 d=512 下直接 OOM。
+        # 小 micro-batch + 梯度累积在数学上等价于大 batch，但显存可控。
+        "--accum", os.environ.get("SCOREIR_ACCUM", "4"),
         "--max-len", os.environ.get("SCOREIR_MAX_LEN", "1024"),
-        "--d-model", os.environ.get("SCOREIR_D_MODEL", "512"),
-        "--n-head", os.environ.get("SCOREIR_N_HEAD", "8"),
-        "--n-layer", os.environ.get("SCOREIR_N_LAYER", "12"),
-        "--d-ff", os.environ.get("SCOREIR_D_FF", "2048"),
+        "--d-model", os.environ.get("SCOREIR_D_MODEL", "384"),
+        "--n-head", os.environ.get("SCOREIR_N_HEAD", "6"),
+        "--n-layer", os.environ.get("SCOREIR_N_LAYER", "8"),
+        "--d-ff", os.environ.get("SCOREIR_D_FF", "1536"),
         "--lr", os.environ.get("SCOREIR_LR", "3e-4"),
         "--warmup", os.environ.get("SCOREIR_WARMUP", "1000"),
         "--eval-every", os.environ.get("SCOREIR_EVAL_EVERY", "1000"),
     ]
     print("运行：", " ".join(cmd), flush=True)
     env = dict(os.environ)
-    env["PYTHONPATH"] = str(ROOT)
+    env["PYTHONPATH"] = str(data_root)
+    # 减少显存碎片：12 层模型在 T4 上碎片化很严重
+    env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     r = subprocess.run(cmd, env=env)
     if r.returncode != 0:
         print(f"训练失败，退出码 {r.returncode}", flush=True)
