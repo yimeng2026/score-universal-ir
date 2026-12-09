@@ -128,28 +128,30 @@ def _transform(cell: tuple[int, ...], kind: str, amount: int,
     return tuple(cell)
 
 
+_ANSWER_SECTIONS = ("Expo.S", "Recap.S", "B", "Solo", "Chorale", "Chorale'")
+
+
 def _onsets(slots: int, density: int, *, section: str) -> list[bool]:
     """每小节的起音位（长度 = slots）。
 
-    密度不是均匀铺满：问句前紧后空、答句前空后紧，展开才全驱动。
-    均匀铺满 8 小节听起来像练习曲，正是「激越」最怕的机械感。
+    密度不等于「从头铺满 N 个音」：那样 2 个音会挤在第 1、2 格，后半小节空着，
+    听起来像抢拍。这里把起音**均分**到小节里，2 个音就是两个二分音符的骨架。
+    答句段落整体推到后半（先听问句，再回答），全驱动段落才逐格发声。
     """
     out = [False] * slots
     if slots <= 0:
         return out
     if density >= slots:                       # 全驱动（展开/赋格/尾声）
         return [True] * slots
-    if section in ("Expo.S", "Recap.S", "B", "Solo", "Chorale", "Chorale'"):
-        # 答句：后半起（先听问句，再回答）
-        start = slots // 2
-        for i in range(start, min(slots, start + density)):
-            out[i] = True
-        return out
-    # 问句 / 一般段：前半起，末格留气口
-    for i in range(min(slots, density)):
-        out[i] = True
-    if slots > 1:
-        out[-1] = False
+    d = max(1, density)
+    answer = section in _ANSWER_SECTIONS and d * 2 <= slots
+    start = slots // 2 if answer else 0
+    span = slots - start
+    for i in range(d):
+        pos = start + int(i * span / d)
+        out[min(slots - 1, pos)] = True
+    if not answer and slots > 1:
+        out[-1] = False                        # 问句末格留气口
     return out
 
 
@@ -185,6 +187,9 @@ def subject_drafter(block: G.Block, part: G.PartPlan, grid) -> str:
         chord = block.chords[b] if b < len(block.chords) else ""
         root = F.chord_root_pc(chord)
         chord_pcs = {(root + s) % 12 for s in F.chord_pcs(chord)} if root is not None else set()
+        # 强拍只吸**调内**的和弦音：和弦的三音是照十二平均律补的，在五声里可能
+        # 落在调外（B♭ 宫上的 F 大三和弦带 A♮），吸上去就等于主题自己跑调。
+        snap_pcs = (chord_pcs & set(scale_pcs)) or chord_pcs
 
         # 块内第 b 小节 → 起承转合里的哪一步。8 小节一块 = 一个乐句，
         # 变奏来自和声（每块和弦不同）与配器接力，而不是把同一个细胞换个花样重复。
@@ -204,25 +209,31 @@ def subject_drafter(block: G.Block, part: G.PartPlan, grid) -> str:
                 onsets[0] = True
 
         per_oct = max(1, len(scale_pcs))
-        idxs: list[int] = []
+        heads: list[str] = []
         k = 0
         for i in range(slots):
             if not onsets[i]:
-                idxs.append(-1)
+                heads.append("R")
                 continue
             deg = notes[k % len(notes)]
             k += 1
             j = _wrap(base + deg, len(ladder), per_oct)
             # 强拍（正拍与中点拍）吸到和弦音，弱拍留在调式阶梯上
-            if i in (0, slots // 2) and chord_pcs:
-                j = _snap_chord_tone(ladder, j, chord_pcs)
+            if i in (0, slots // 2) and snap_pcs:
+                j = _snap_chord_tone(ladder, j, snap_pcs)
             if phrase_end and i == 0:
                 # 收束音回主音（宫），不落在色彩音上
-                j = _snap_chord_tone(ladder, base, {_pc(tonic)} | chord_pcs)
-            idxs.append(max(0, min(len(ladder) - 1, j)))
+                j = _snap_chord_tone(ladder, base, {_pc(tonic)} | snap_pcs)
+            heads.append(F._ascii_name(ladder[max(0, min(len(ladder) - 1, j))]))
 
-        for j, d in zip(idxs, grid):
-            head = "R" if j < 0 else F._ascii_name(ladder[j])
+        # 稀疏段落把音**按住**：`~` 延到下一个起音。不写延音的话，所有慢速段落
+        # 都会变成一串八分音符点，律动对了、气息全丢。
+        if density <= 2 or phrase_end:
+            for i in range(slots - 1):
+                if heads[i] not in ("R", G.HOLD) and heads[i + 1] == "R":
+                    heads[i + 1] = G.HOLD
+
+        for head, d in zip(heads, grid):
             out.append(f"{head} d={G._fmt(d)}")
         out.append("|")
     return "\n".join(out) + "\n"

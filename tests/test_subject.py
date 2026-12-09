@@ -16,7 +16,7 @@ from scoreir import instruments as I
 from scoreir import subject as S
 from scoreir import work_plan as W
 
-HEAD = re.compile(r"^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)$")
+HEAD = re.compile(r"^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R|~)$")
 
 
 def _plan():
@@ -56,10 +56,16 @@ class TestOnsets(unittest.TestCase):
         self.assertTrue(all(S._onsets(8, 8, section="Dev")))
 
     def test_answer_sections_start_in_second_half(self):
+        # 密度不超过半小节时，答句整体推到后半（先听问句，再回答）
         for sec in ("Expo.S", "Recap.S", "B"):
-            o = S._onsets(8, 5, section=sec)
+            o = S._onsets(8, 4, section=sec)
             self.assertFalse(any(o[:4]), f"{sec} 答句应在后半起")
             self.assertTrue(any(o[4:]), f"{sec} 答句没有起音")
+
+    def test_density_two_spreads_not_clusters(self):
+        """2 个音要均分成两个二分骨架，不能挤在第 1、2 格。"""
+        o = S._onsets(8, 2, section="Intro")
+        self.assertEqual([i for i, v in enumerate(o) if v], [0, 4])
 
     def test_question_sections_start_immediately(self):
         o = S._onsets(8, 6, section="Expo.P")
@@ -97,7 +103,7 @@ class TestSubjectOutput(unittest.TestCase):
                     if ln == "|":
                         continue
                     head = ln.split(" d=")[0]
-                    if head == "R":
+                    if head in ("R", "~"):      # ~ 是延音，不产生新音
                         continue
                     midi = I.name_to_midi(head)
                     self.assertIsNotNone(midi, f"{pid} 音名非法 {head}")
@@ -123,7 +129,7 @@ class TestSubjectOutput(unittest.TestCase):
                     if pos >= len(evs):
                         continue
                     head = evs[pos].split(" d=")[0]
-                    if head == "R":
+                    if head in ("R", "~"):
                         continue
                     midi = I.name_to_midi(head)
                     self.assertIn(midi % 12, tones,

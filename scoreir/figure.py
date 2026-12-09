@@ -41,6 +41,12 @@ _INTERVALS = {
     "7": (0, 4, 7, 10),
     "maj7": (0, 4, 7, 11),
     "min7": (0, 3, 7, 10),
+    # 五声音级叠置出来的和音：不是三度叠置，但在调内，是五声语汇的本色。
+    "6": (0, 4, 9),
+    "m6": (0, 3, 9),
+    "sus6": (0, 5, 9),
+    "sus2": (0, 2, 7),
+    "q4": (0, 5, 10),
 }
 
 _CHORD = re.compile(r"^([A-G][#b]?)\s*[-_]?\s*([a-zA-Z0-9]*)")
@@ -104,13 +110,19 @@ def _place(pc: int, inst: I.Instrument, target: float) -> int | None:
 
 
 def chord_tones(chord: str, part: G.PartPlan, *, center_bias: float = 0.5,
-                count: int = 3) -> list[str]:
+                count: int = 3, scale_pcs: set[int] | None = None) -> list[str]:
     """把和弦音放进该 part 的舒适音域，按由低到高返回。
 
     八度从**音域中点**往外找（与 `gen_orch._chord_root` 同一策略）：固定从 4 开始，
     低音提琴会拿到 D3 挂在 bass 谱号下加四根线，`clef_mismatch` 判据每次都报。
 
     `center_bias`：0=贴音域底部（低音乐器），1=贴顶部（色彩/高音乐器），0.5=中点。
+
+    `scale_pcs`：本块的调式音级。给了就把**调外和弦音滤掉**（至少留 2 个才滤）。
+    为什么必须滤：和弦名只写到「根音 + 大/小」，三音是照十二平均律补的，在五声
+    调式里常常落在调外 —— B♭ 宫五声（B♭ C D F G）上建 F 大三和弦会带出 A♮，
+    与旋律里的 B♭ 撞成半音，跨声部判据一次报 26 条。滤掉三音后剩下 F+C 的
+    开放五度，这正是五声语汇里本来该有的写法。
     """
     inst = I.BY_KEY.get(part.instrument) or I.resolve(part.id)
     if inst is None:
@@ -119,8 +131,16 @@ def chord_tones(chord: str, part: G.PartPlan, *, center_bias: float = 0.5,
     if root is None:
         return []
     target = inst.low + (inst.high - inst.low) * max(0.0, min(1.0, center_bias))
+    steps = chord_pcs(chord)[:count]
+    if scale_pcs:
+        # 严格只留调内音：和弦是照「根音 + 大/小」补的三音，五声里常常整条都在调外
+        # （G 五声上的 B 大三和弦 = B D# F#，三个音里两个不在调内）。留下根音
+        # 反而正是五声语汇的做法 —— 八度叠置的开放八五度，比硬塞一个调外三音好得多。
+        kept = [s for s in steps if (root + s) % 12 in scale_pcs]
+        if kept:
+            steps = kept
     midis: list[int] = []
-    for step in chord_pcs(chord)[:count]:
+    for step in steps:
         m = _place((root + step) % 12, inst, target)
         if m is not None and m not in midis:
             midis.append(m)
@@ -128,7 +148,22 @@ def chord_tones(chord: str, part: G.PartPlan, *, center_bias: float = 0.5,
     return [_ascii_name(m) for m in midis]
 
 
-def bass_pair(chord: str, part: G.PartPlan) -> tuple[str, str]:
+def scale_pcs_of(block: G.Block) -> set[int]:
+    """本块的调式音级集合。块头写的是「A shang」这种，空格或连字符都能吃。"""
+    from . import work_plan as W
+    parts = block.key.replace("-", " ").split()
+    tonic = parts[0] if parts else "D"
+    mode = parts[1] if len(parts) > 1 else "gong"
+    out: set[int] = set()
+    for name in W.scale_of(tonic, mode):
+        m = I.name_to_midi(f"{name}4")
+        if m is not None:
+            out.add(m % 12)
+    return out
+
+
+def bass_pair(chord: str, part: G.PartPlan,
+              scale_pcs: set[int] | None = None) -> tuple[str, str]:
     """低音声部要的两个音：根音 + 它上方的五度（上方放不下才往下取）。
 
     低音不能拿 `chord_tones[0]` 当根音 —— 那个是「音域内最低的和弦音」，
@@ -143,6 +178,8 @@ def bass_pair(chord: str, part: G.PartPlan) -> tuple[str, str]:
     if r is None:
         return "", ""
     fifth_pc = (root + 7) % 12
+    if scale_pcs and fifth_pc not in scale_pcs:
+        return _ascii_name(r), _ascii_name(r)      # 五度在调外：只留根音，别硬塞
     up = _place(fifth_pc, inst, r + 7)
     dn = _place(fifth_pc, inst, r - 5)
     f = up if (up is not None and up > r) else (dn if dn is not None else r)
@@ -154,9 +191,13 @@ def bass_pair(chord: str, part: G.PartPlan) -> tuple[str, str]:
 # head 是音高 / R / "A4+F4" 这种叠置。
 
 def _sustain(tones: list[str], slots: int, *, which: int = 0) -> list[str]:
-    """持续音：整小节一个长音，其余休止。厚段落的主力写法。"""
+    """持续音：整小节一个**长音**（用 `~` 延音占满其余格）。厚段落的主力写法。
+
+    写成「音 + 一串休止」的话，谱面上是敲一下就静音，而 conform 又不能凭空
+    拉长时值 —— 所以延音必须由起草器显式给出来。
+    """
     head = tones[which] if len(tones) > which else (tones[0] if tones else "R")
-    return [head] + ["R"] * (slots - 1)
+    return [head] + [G.HOLD] * (slots - 1)
 
 
 def _sustain_dyad(tones: list[str], slots: int) -> list[str]:
@@ -164,7 +205,7 @@ def _sustain_dyad(tones: list[str], slots: int) -> list[str]:
     if not tones:
         return ["R"] * slots
     head = "+".join(tones[:2]) if len(tones) >= 2 else tones[0]
-    return [head] + ["R"] * (slots - 1)
+    return [head] + [G.HOLD] * (slots - 1)
 
 
 def _blocks(tones: list[str], slots: int) -> list[str]:
@@ -172,7 +213,7 @@ def _blocks(tones: list[str], slots: int) -> list[str]:
     if not tones:
         return ["R"] * slots
     head = "+".join(tones[:2]) if len(tones) >= 2 else tones[0]
-    out = ["R"] * slots
+    out = [G.HOLD] * slots
     out[0] = head
     mid = slots // 2
     if mid > 0:
@@ -218,7 +259,7 @@ def _sparkle(tones: list[str], slots: int) -> list[str]:
     if not tones:
         return ["R"] * slots
     top = tones[-1]
-    out = ["R"] * slots
+    out = [G.HOLD] * slots          # 钟琴/钢片琴的余音本来就长，按延音写
     out[0] = top
     mid = slots // 2
     if mid > 0:
@@ -232,17 +273,17 @@ def pattern_for(part: G.PartPlan, *, ensemble: int, solo: bool = False) -> str:
     if role == "bass":
         return "pulse"
     if fam == "voice":
-        return "sustain_dyad" if ensemble >= 30 else "sustain"
+        return "sustain_dyad" if ensemble >= 30 else "sustain"   # 合唱拖住，才有"众声"
     if fam == "brass":
-        return "sustain_dyad" if ensemble >= 45 else "blocks"
+        return "blocks"            # 铜管就是用来给棱角的：半小节柱式，别拖长音
     if fam == "keyboard":
         return "sparkle" if solo else ("blocks" if ensemble >= 30 else "arp")
     if fam == "strings":
-        return "sustain" if ensemble >= 30 else "trem"
+        return "blocks" if ensemble >= 30 else "trem"
     if fam == "woodwind":
         if role == "color":
-            return "sparkle" if ensemble < 24 else "sustain"
-        return "sustain" if ensemble >= 24 else "arp"
+            return "sparkle" if ensemble < 24 else "blocks"
+        return "blocks" if ensemble >= 24 else "arp"
     return "sustain"
 
 
@@ -264,6 +305,7 @@ def figure_drafter(block: G.Block, part: G.PartPlan, grid: list[Fraction]) -> st
     solo = len(block.active) <= 12          # 编制薄 = 每个人都要说话，可以稍稍花一点
     pat = pattern_for(part, ensemble=len(block.active), solo=solo)
     bias = _BIAS.get(part.role, 0.5)
+    scale_pcs = scale_pcs_of(block)
     # 相位由 part id 散列：同块内不同声部错开，不会全挤在同一个和弦音上
     phase = _seed(part.id) % 3
 
@@ -272,11 +314,11 @@ def figure_drafter(block: G.Block, part: G.PartPlan, grid: list[Fraction]) -> st
         chord = block.chords[b] if b < len(block.chords) else ""
         if pat == "pulse":
             # 低音不用「音域内最低的和弦音」，要的是根音 + 上方五度
-            r, f = bass_pair(chord, part)
+            r, f = bass_pair(chord, part, scale_pcs=scale_pcs)
             heads = _pulse(r, f, slots, phase=0)   # 低音必须踩在正拍上，不参与相位错开
             tones = [r] if r else []
         else:
-            tones = chord_tones(chord, part, center_bias=bias)
+            tones = chord_tones(chord, part, center_bias=bias, scale_pcs=scale_pcs)
             if not tones:
                 out.extend([f"R d={G._fmt(d)}" for d in grid])
                 out.append("|")

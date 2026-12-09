@@ -205,7 +205,8 @@ def batch_draft_llm(jobs: list[tuple[G.Block, G.PartPlan]],
                 pitches = []
                 for k in range(b.bars):
                     ch = b.chords[k] if k < len(b.chords) else ""
-                    ts = FIG.chord_tones(ch, p, center_bias=0.6)
+                    ts = FIG.chord_tones(ch, p, center_bias=0.6,
+                                         scale_pcs=FIG.scale_pcs_of(b))
                     pitches.append(ts[0] if ts else "")
                 results[i] = GG.gonggu_drafter(b, p, grids[b.index], pitches=pitches)
             det_perc += 1

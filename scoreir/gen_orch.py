@@ -227,6 +227,10 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
     for b in range(bars):
         got = events[b] if b < len(events) else []
         dyn = (dynamics[b] if dynamics is not None and b < len(dynamics) else "") or ""
+        # 先按格收集，再合并延音：`~` 不另起事件，而是把前一个音的时值加上这一格。
+        # 这样时值总和仍然恒等于拍号（每格都被消耗掉），但谱面上是真的长音 ——
+        # 一律写死成网格时值的话，所有「持续和弦」都会变成敲一下就静音的八分音符。
+        built: list[list] = []          # [head, dur, suffix]
         for i, d in enumerate(grid):
             head = head_at(b, i)
             suffix = ""
@@ -234,7 +238,16 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
                 suffix += f" dyn={dyn}"
             for tok in marks.get((b, i), []):
                 suffix += f" {tok}"
-            lines.append(f"{head} d={_fmt(d)}{suffix}")
+            if head == HOLD and built and built[-1][0] != "R":
+                built[-1][1] = built[-1][1] + d
+                built[-1][2] = str(built[-1][2]) + suffix    # 记号归到被延长的那个音
+                continue
+            if head == HOLD:                                  # 前面没有可延长的音
+                built.append(["R", d, suffix])
+                continue
+            built.append([head, d, suffix])
+        for head, dur, suffix in built:
+            lines.append(f"{head} d={_fmt(dur)}{suffix}")
         if len(got) > n_slots:
             dropped += len(got) - n_slots
         lines.append("|")
@@ -246,10 +259,11 @@ def _fmt(d: Fraction) -> str:
 
 
 _NOTE = re.compile(r"^[A-G][#b]{0,2}\d$")
+HOLD = "~"          # 延音记号：这一格不另起音，把前一个音延长
 
 
 def _parse_events(text: str) -> list[list[list[str]]]:
-    """模型输出 → 每小节一个事件列表，每个事件是音高列表。"""
+    """模型输出 → 每小节一个事件列表，每个事件是音高列表（或 [HOLD]）。"""
     bars: list[list[list[str]]] = []
     cur: list[list[str]] = []
     for raw in text.splitlines():
@@ -266,7 +280,9 @@ def _parse_events(text: str) -> list[list[list[str]]]:
             if "=" in t:
                 continue
             for p in t.split("+"):
-                if _NOTE.match(p):
+                if p == HOLD:
+                    pitches.append(HOLD)
+                elif _NOTE.match(p):
                     pitches.append(p)
         cur.append(pitches)
     if cur:

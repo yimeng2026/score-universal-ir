@@ -22,7 +22,7 @@ from scoreir import gen_orch as G
 from scoreir import instruments as I
 from scoreir import work_plan as W
 
-HEAD = re.compile(r"^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R)$")
+HEAD = re.compile(r"^([A-G][#b]?\d(?:\+[A-G][#b]?\d)*|R|~)$")
 
 
 def _grid(time_sig: str) -> list[Fraction]:
@@ -79,6 +79,7 @@ class TestFigureHarmony(unittest.TestCase):
                 inst = I.BY_KEY.get(part.instrument)
                 if inst is None:
                     continue
+                scale = F.scale_pcs_of(b)
                 text = F.figure_drafter(b, part, grid)
                 seen = 0
                 # 按小节线切段：第 idx 段就是第 idx 小节（这样不会差一小节）
@@ -92,12 +93,15 @@ class TestFigureHarmony(unittest.TestCase):
                         if not ln.strip():
                             continue
                         head = ln.split(" d=")[0]
-                        if head == "R":
+                        if head in ("R", "~"):      # ~ 是延音，不是新音
                             continue
                         for name in head.split("+"):
                             midi = I.name_to_midi(name)
                             self.assertIsNotNone(midi, f"{part.id} 音名非法：{name}")
-                            self.assertIn(midi % 12, pcs,
+                            # 低音按「根音 + 上方五度」写（开放五度），五度未必是和弦音，
+                            # 但必须在调内 —— 五声语汇里低音本来就靠五度撑，不靠三音。
+                            allowed = pcs | scale if part.role == "bass" else pcs
+                            self.assertIn(midi % 12, allowed,
                                           f"{part.id} 第{idx}小节 {name} 不是 {chord} 的和弦音")
                             self.assertTrue(inst.low <= midi <= inst.high,
                                             f"{part.id} {name} 超出音域 {inst.low}-{inst.high}")
@@ -131,11 +135,21 @@ class TestFigureHarmony(unittest.TestCase):
 
 class TestFigureDensity(unittest.TestCase):
     def test_thicker_ensemble_writes_less(self):
-        """编制越厚，单声部越简 —— 这条反了就是糊成一团。"""
-        thin = G.PartPlan(id="x1", instrument="horn", family="brass", role="harmony")
-        thick = G.PartPlan(id="x2", instrument="horn", family="brass", role="harmony")
-        self.assertEqual(F.pattern_for(thin, ensemble=12), "blocks")
-        self.assertEqual(F.pattern_for(thick, ensemble=52), "sustain_dyad")
+        """编制越厚，单声部越简 —— 这条反了就是糊成一团。
+
+        具体到弦乐：薄段落用震音式等值交替（每格都动），厚段落收成半小节柱式
+        （每小节两个音），把动作留给领奏与打击乐。
+        """
+        thin = G.PartPlan(id="x1", instrument="violin", family="strings", role="harmony")
+        thick = G.PartPlan(id="x2", instrument="violin", family="strings", role="harmony")
+        self.assertEqual(F.pattern_for(thin, ensemble=12), "trem")
+        self.assertEqual(F.pattern_for(thick, ensemble=52), "blocks")
+
+    def test_tutti_keeps_attacks_not_drones(self):
+        """55 声部一起拖长音会把张力拉平，也不会「激越」：厚段落要有棱角。"""
+        for fam, inst in (("brass", "horn"), ("woodwind", "flute")):
+            p = G.PartPlan(id="x3", instrument=inst, family=fam, role="harmony")
+            self.assertIn(F.pattern_for(p, ensemble=52), ("blocks", "sparkle"))
 
     def test_all_parts_all_families_write_something(self):
         p, _ = _plan()

@@ -236,14 +236,51 @@ _MOTIF_CELLS: dict[str, tuple[int, ...]] = {
 def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
     """某段第 n 小节的和弦名。
 
-    和弦名只写到「根音 + 大/小」这一层，交给 `gen_orch._chord_root` 去落到
-    具体 part 的音域里。返回的字符串形如 `D-min` / `A-maj`。
+    和弦**按五声音级叠置**（根音 + 隔一个音级 + 再隔一个音级），而不是照十二
+    平均律补大三/小三度。理由是可判定的：G 五声（G A B D E）上按三度叠置的
+    「B 大三和弦」= B D# F#，三个音里两个在调外 —— 伴奏一按，旋律里的 D 就与
+    D# 撞半音（实测这种冲突一次报 26 条）。按音级叠置得到 B D E / G B E 这类
+    和音，全部在调内，也正是五声语汇本来的写法（四度、五度叠置的开放和音）。
+
+    性质名由**实际音程**回推（`_INTERVALS` 里查得到就写清楚），所以下游
+    `figure.chord_tones` 拿到的和弦骨架与谱面听到的完全一致。
     """
     prog = _PROGRESSIONS.get(role, _PROGRESSIONS["theme"])
     deg, qual = prog[bar_in_section % len(prog)]
-    pcs = scale_of(tonic, mode)
-    name = pcs[deg % len(pcs)]
-    return f"{name}-{'min' if qual else 'maj'}"
+    sc = scale_of(tonic, mode)
+    n = len(sc)
+    if n < 3:                                   # 防御：调式表异常时退回旧行为
+        name = sc[deg % n]
+        return f"{name}-{'min' if qual else 'maj'}"
+    root = sc[deg % n]
+    third = sc[(deg + 2) % n]
+    fifth = sc[(deg + 4) % n]
+
+    def _pc(name: str) -> int | None:
+        m = I.name_to_midi(f"{name}4")
+        return None if m is None else m % 12
+
+    r, t, f = _pc(root), _pc(third), _pc(fifth)
+    if r is None or t is None or f is None:
+        return f"{root}-{'min' if qual else 'maj'}"
+    key = ((t - r) % 12, (f - r) % 12)
+    return f"{root}-{_QUALITY_BY_INTERVALS.get(key, 'maj')}"
+
+
+# 音程对 → 性质名。与 `figure._INTERVALS` 一一对应；查不到的性质按大三处理。
+_QUALITY_BY_INTERVALS: dict[tuple[int, int], str] = {
+    (4, 7): "maj",
+    (3, 7): "min",
+    (5, 7): "sus",
+    (2, 7): "sus2",
+    (4, 9): "6",
+    (3, 9): "m6",
+    (5, 9): "sus6",
+    (5, 10): "q4",
+    (4, 6): "dim",
+    (3, 6): "dim",
+    (4, 8): "aug",
+}
 
 
 # ---------------------------------------------------------------------------
