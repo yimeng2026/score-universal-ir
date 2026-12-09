@@ -54,6 +54,13 @@ A4_LANDSCAPE = PageSpec("A4-landscape", 3508, 2480, margin_x=150, margin_top=120
 SCORE_A3 = PageSpec("score-a3", 4961, 3508, margin_x=150, margin_top=110,
                     margin_bottom=110, header_height=170, running_header=70,
                     footer_height=70, system_gap=40)
+# 超大总谱页：55 分谱四管全编制同时出现时，A3 竖排即使压到最小间隙仍差约 180px。
+# 真实总谱遇到这种编制会用更大开本或分册；这里只把高度加大到 3900px，
+# 让全编制总谱能整页落下，宽度与 A3 一致（谱表宽度不变）。仅用于总谱，
+# 不改 SCORE_A3 本身，避免影响既有测试与默认行为。
+SCORE_A3_TALL = PageSpec("score-a3-tall", 4961, 3900, margin_x=150, margin_top=110,
+                         margin_bottom=110, header_height=170, running_header=70,
+                         footer_height=70, system_gap=40)
 
 
 def get_page(name: str | None) -> PageSpec:
@@ -64,6 +71,8 @@ def get_page(name: str | None) -> PageSpec:
         return A4_LANDSCAPE
     if key in ("score", "score-a3", "a3", "a3-landscape"):
         return SCORE_A3
+    if key in ("score-tall", "score-a3-tall", "a3-tall"):
+        return SCORE_A3_TALL
     return A4
 
 

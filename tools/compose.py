@@ -162,13 +162,20 @@ def slice_bars(text: str, lo: int, hi: int) -> str:
 
 
 def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
-                parts: list[str], score_pdf: bool, part_pdf: bool) -> dict:
-    """谱面文本 → 总谱分册 PDF + 分谱 PDF。返回账。"""
+                parts: list[str], score_pdf: bool, part_pdf: bool,
+                score_page=None) -> dict:
+    """谱面文本 → 总谱分册 PDF + 分谱 PDF。返回账。
+
+    score_page 可传更大的页面规格（如 SCORE_A3_TALL）以容纳全编制总谱；
+    缺省仍用 SCORE_A3，不改变既有调用方。
+    """
     from scoreir import engine, paginate
     from scoreir import render_orchestra as RO
 
+    from scoreir import paginate
     R = engine.RuleRegistry(Path("rules"))
     style = RO.UnifiedScoreStyle()
+    score_spec = score_page or paginate.SCORE_A3
     ledger: dict = {"score": [], "parts": []}
 
     if score_pdf:
@@ -184,7 +191,7 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
             sub = slice_bars(score_text, lo, hi)
             bundle = engine.compile_score(sub, "orchestra", R)
             d = out / f"score-mv{mv}"
-            res = RO.render_orchestra_png_pages(bundle, style, d, paginate.SCORE_A3,
+            res = RO.render_orchestra_png_pages(bundle, style, d, score_spec,
                                                 f"score-mv{mv}", pdf=True)
             ledger["score"].append({"movement": mv, "bars": [lo, hi],
                                     "pages": res["pages"],
