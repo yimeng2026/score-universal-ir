@@ -101,10 +101,36 @@ def _chord_zh(chord: str) -> str:
     return f"{root} {_CHORD_QUALITY.get(quality, quality)}"
 
 
+def _motif_line(block, part) -> str:
+    """把计划层的原创动机轮廓按当前调性转成可读音名，供提示使用。
+
+    为什么要有这一行：没有它，13690 个块各自独立起草，LLM 只看得到和弦，
+    写出来的旋律调性统一但「各写各的」，缺少《金蛇狂舞》那种主题动机贯穿
+    全曲的结构感。动机轮廓复用 `work_plan._PROGRESSIONS["theme"]`——它本来
+    就是代码原创、且不引任何现成旋律，计划与起草共用同一份素材（唯一事实源）。
+
+    只在有旋律职能的声部强调动机；铺底/低音等声部照旧按和声骨架写，避免
+    把动机硬塞进每个声部造成齐奏式的主题堆砌。
+    """
+    if part.role not in ("melody", "tutti"):
+        return ""
+    try:
+        from . import work_plan as W
+        # key 实际格式是 "D gong" / "A shang"（空格），也兼容 "D-gong"。
+        parts = block.key.replace("-", " ").split()
+        tonic = parts[0] if parts else "D"
+        mode = parts[1] if len(parts) > 1 else "gong"
+        scale = W.scale_of(tonic, mode)
+        names = [scale[deg % len(scale)] for deg, _q in W._PROGRESSIONS["theme"]]
+        return "、".join(names)
+    except Exception:                                    # 动机信息不可得时不添乱
+        return ""
+
+
 def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
     """给 LLM 的写谱提示。字段与 make_model_drafter 同源，但额外给了
-    乐器音域 / 声部角色 / 织体 / 可读和弦 —— 这些都是模型提示里没有的，
-    因为本地小模型上下文装不下，LLM 装得下。
+    乐器音域 / 声部角色 / 织体 / 可读和弦 / 原创动机 —— 这些都是模型提示里
+    没有的，因为本地小模型上下文装不下，LLM 装得下。
     """
     inst = I.BY_KEY.get(part.instrument)
     lo = I.midi_name(inst.low) if inst else "C4"
@@ -118,6 +144,13 @@ def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
         chord_line += f" ……（共 {len(block.chords)} 小节）"
     slots = len(grid)
     role = _ROLE_HINT.get(part.role, part.role)
+    motif = _motif_line(block, part)
+    motif_hint = (
+        f"\n# motif: 本曲原创主题动机的音高轮廓是 {motif}。"
+        "请以它为核心做移位、倒影、节奏伸缩等变形来写这条旋律线，"
+        "让主题在全曲反复可辨（不要原样机械重复，要有发展）。"
+        if motif else ""
+    )
     head = (
         f"你是一位经验丰富的管弦乐配器师。请为一个声部写 {block.bars} 小节的音符。\n"
         f"# key: {block.key}\n# time: {block.time}\n"
@@ -127,6 +160,7 @@ def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
         f"# texture: {block.texture or 'normal'}\n"
         f"# real-range: {lo}–{hi}（实音；写出的每个音必须落在此区间内）{written}\n"
         f"# slots: 每小节 {slots} 个事件位\n"
+        f"{motif_hint}"
         f"{bars_hint}"
     )
     body = (

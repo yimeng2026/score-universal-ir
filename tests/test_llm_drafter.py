@@ -52,6 +52,18 @@ def test_prompt_has_range_role_chords(block_part_grid):
     assert "Markdown" in prompt           # 明确禁止代码块
 
 
+def test_prompt_has_motif_only_for_melodic(block_part_grid):
+    """动机提示只给旋律/全奏声部，铺底声部不塞主题，避免齐奏堆砌。"""
+    from scoreir.gen_orch import PartPlan
+    b, _p, grid = block_part_grid
+    mel = LD.build_prompt(b, PartPlan(id="fl1", instrument="flute", role="melody"), grid)
+    assert "# motif:" in mel
+    # D gong 五声音阶 D E F# A B，动机轮廓 (0,3,4,0,1,3,4,0) → D A B D E A B D
+    assert "D" in mel and "主题动机的音高轮廓" in mel
+    pad = LD.build_prompt(b, PartPlan(id="hn1", instrument="french-horn", role="pad"), grid)
+    assert "# motif:" not in pad
+
+
 def test_parse_reply_rebuilds_bars(block_part_grid):
     b, p, grid = block_part_grid
     # LLM 写了 4 行音高 + 乱七八糟的解释 + 错的 | + Markdown 围栏
