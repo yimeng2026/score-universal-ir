@@ -8,6 +8,26 @@
 
 ---
 
+## 2026-12-09 22:07 · v3.9.4：战无不胜 v5 重生成——采纳 v3.9.3 工具改进（Dev 段配器瘦身），0 缺陷，55 部全量 MusicXML
+8 文件 · 863 项测试通过
+
+- 合入 v3.9.3 改进：orchestration Dev 段 str_all→str_light、色彩递进（ww_all 0.55 入场、brass 0.80、mallet 提前收紧），pdfmerge/render/compose 同步更新
+- test_svgs_to_pdfs_reuses 改为环境无关断言（True⇔磁盘存在非空 PDF；已有 p1.pdf 不被覆写），全量 863+308 通过
+- compose 重生成 artifacts/zhan_v5：2000 小节/55 部/7573 作业，defects=0，43.7s，含总谱 MusicXML 44.7MB
+- render_zhan 后台续渲染 A4 分谱（resume+workers4+verify），完成后出 parts-A4 包
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-09 21:26 · v3.9.2：交接补 §11 展开部瘦身的采用流程（已实测，未启用）
 2 文件 · 854 项测试通过
 

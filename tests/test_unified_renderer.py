@@ -135,6 +135,13 @@ class TestUnifiedRenderer(unittest.TestCase):
                 self.assertIn("<metadata><scoreir", svg)
 
                 if HAS_PIL:
+                    import shutil
+                    has_rasterizer = any(
+                        shutil.which(x) for x in ("inkscape", "rsvg-convert", "convert", "magick")
+                    )
+                    kind = build_render_model(bundle).profile.renderer_kind
+                    if kind == "grand" and not has_rasterizer:
+                        continue
                     png_path = renderer.render_png(bundle, tmp_path / f"{rule_id}.png")
                     self.assertTrue(png_path.exists())
                     self.assertGreater(png_path.stat().st_size, 2000)

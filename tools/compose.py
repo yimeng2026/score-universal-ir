@@ -550,16 +550,18 @@ def main(argv: list[str]) -> int:
 
     # —— 4.5 美学实测 ——
     # 审计只保证「没错」，不保证「好听」。四项可测不变量提供第二视角：
-    # 与真实语料的实测分布对照，而不是凭感觉下结论。
+    # 无论是否提供语料基线都输出 aesthetics.json，有基线时附带 p10-p90 对照。
+    from scoreir import aesthetics as AE
+    m = None
+    bl = None
     if a.aest_baseline and Path(a.aest_baseline).exists():
-        from scoreir import aesthetics as AE
         bl = json.loads(Path(a.aest_baseline).read_text(encoding="utf-8"))
         m = AE.NgramModel()
         m.total = bl["ngram"]["total"]
         for prev, cur, n in bl["ngram"]["counts"]:
             m.counts[(None if prev < 0 else prev, cur)] = n
-        ae = AE.analyze(audit_orch.parse(fixed_text), m)
-
+    ae = AE.analyze(audit_orch.parse(fixed_text), m)
+    if bl is not None:
         def cmp(key: str, val: float) -> dict:
             b = bl["metrics"][key]
             return {"value": round(val, 3),
@@ -567,7 +569,6 @@ def main(argv: list[str]) -> int:
                     "corpusMedian": round(b["median"], 3),
                     "corpusP90": round(b["p90"], 3),
                     "inBand": b["p10"] <= val <= b["p90"]}
-        sc = ae["breath"]["scales"]
         ae["comparison"] = {
             "surprisal": cmp("surprisal", ae["surprisal"]["mean"]),
             "tensionPeak": cmp("peakPosition", ae["tension"]["peakPosition"]),
@@ -576,10 +577,14 @@ def main(argv: list[str]) -> int:
             "crowding": cmp("crowdingMean", ae["crowding"]["mean"]),
         }
         ae["corpus"] = {"n": bl["n"], "minBars": bl["minBars"]}
-        (out / "aesthetics.json").write_text(
-            json.dumps(ae, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out / "aesthetics.json").write_text(
+        json.dumps(ae, ensure_ascii=False, indent=1), encoding="utf-8")
+    ten = ae["tension"]
+    print(f"美学实测：peakBar={ten['peakBar']} ({ten['peakPosition']:.3f}), "
+          f"dynamicRange={ten['dynamicRange']:.3f}, breathSlope={ae['breath']['slope']:.3f}")
+    if "comparison" in ae:
         band = sum(1 for x in ae["comparison"].values() if x["inBand"])
-        print(f"美学实测：{band}/{len(ae['comparison'])} 项落在语料 p10–p90 区间")
+        print(f"语料对照：{band}/{len(ae['comparison'])} 项落在语料 p10–p90 区间")
         for k, v in ae["comparison"].items():
             flag = "OK" if v["inBand"] else "超出"
             print(f"   {k:14s} {v['value']:8.3f}  语料 {v['corpusP10']:7.3f}"

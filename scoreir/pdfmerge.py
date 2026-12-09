@@ -298,7 +298,8 @@ def verify(pdf_path: str | Path) -> dict:
             "parentsOk": parents_ok, "ok": ok, "bytes": len(data)}
 
 
-def svg_to_pdf(svg_path: str | Path, pdf_path: str | Path) -> bool:
+def svg_to_pdf(svg_path: str | Path, pdf_path: str | Path,
+               env: dict[str, str] | None = None) -> bool:
     """用 Inkscape 把一页 SVG 导成矢量 PDF（不引入 Cairo / Pillow 依赖）。"""
     import shutil
     import subprocess
@@ -308,38 +309,48 @@ def svg_to_pdf(svg_path: str | Path, pdf_path: str | Path) -> bool:
     try:
         subprocess.run(["inkscape", str(svg_path), "--export-type=pdf",
                         f"--export-filename={pdf_path}"],
-                       check=True, capture_output=True, timeout=120)
+                       check=True, capture_output=True, timeout=120, env=env)
     except Exception:
         return False
     p = Path(pdf_path)
     return p.exists() and p.stat().st_size > 0
 
 
-def svgs_to_pdfs(svg_paths: Iterable[str | Path], chunk: int = 40) -> dict[str, bool]:
-    """批量导出矢量 PDF：一次启动处理多张，导出到各 SVG 同名的 .pdf。"""
+def svgs_to_pdfs(svg_paths: Iterable[str | Path], chunk: int = 40,
+                 env: dict[str, str] | None = None) -> dict[str, bool]:
+    """批量导出矢量 PDF：跳过已存在的非空单页 PDF，其余分批调用 Inkscape。"""
     import shutil
     import subprocess
 
     paths = [Path(p) for p in svg_paths]
     ok: dict[str, bool] = {str(p): False for p in paths}
-    if not paths or not shutil.which("inkscape"):
+    if not paths:
         return ok
-    for i in range(0, len(paths), chunk):
-        group = paths[i:i + chunk]
+    todo: list[Path] = []
+    for p in paths:
+        pdf = p.with_suffix(".pdf")
+        if pdf.exists() and pdf.stat().st_size > 0:
+            ok[str(p)] = True
+        else:
+            todo.append(p)
+    if not todo or not shutil.which("inkscape"):
+        return ok
+    for i in range(0, len(todo), chunk):
+        group = todo[i:i + chunk]
         try:
             subprocess.run(["inkscape", "--export-type=pdf",
                             *[str(p) for p in group]],
-                           check=True, capture_output=True, timeout=600)
+                           check=True, capture_output=True, timeout=600, env=env)
         except Exception:
             continue
         for p in group:
             pdf = p.with_suffix(".pdf")
             if pdf.exists() and pdf.stat().st_size > 0:
                 ok[str(p)] = True
-    for p in paths:                       # 零头逐张补
+    for p in todo:                       # 零头逐张补
         if ok[str(p)]:
             continue
-        ok[str(p)] = svg_to_pdf(p, p.with_suffix(".pdf"))
+        ok[str(p)] = svg_to_pdf(p, p.with_suffix(".pdf"), env=env)
     return ok
 
 
