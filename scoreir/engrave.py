@@ -117,10 +117,18 @@ _PITCH_RE = re.compile(r"^([A-G])([#b]?)(\d)$")
 
 
 class _Pen:
-    def __init__(self, style: UnifiedScoreStyle):
+    def __init__(self, style: UnifiedScoreStyle, part: str = ""):
         self.st = style
         self.parts: List[str] = []
         self.ink = style.ink_primary
+        # 当前正在画的 part。管弦乐渲染器在每个 part 的绘制循环里设置它，
+        # 几何审计靠 `data-part` 判断「这个加线/符头属于哪片谱表」——
+        # 管弦乐谱表间距只有 30px，一个音挂 3 根加线就伸进相邻声部的谱表区，
+        # 靠「最近的那片谱表」猜归属会猜错。钢琴渲染器不设它，输出逐字节不变。
+        self.part = part
+
+    def _tag(self) -> str:
+        return f' data-part="{self.part}"' if self.part else ""
 
     @staticmethod
     def _role(role: str) -> str:
@@ -136,21 +144,21 @@ class _Pen:
         r = self._role(role)
         self.parts.append(
             f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
-            f'stroke="{color or self.st.staff_line_color}" stroke-width="{w}" stroke-linecap="butt"{r}/>')
+            f'stroke="{color or self.st.staff_line_color}" stroke-width="{w}" stroke-linecap="butt"{r}{self._tag()}/>')
 
     def text(self, x, y, s, cls="meta", anchor="start", size=None, color=None, role=""):
         extra = f' style="font-size:{size}px"' if size else ""
         fill = f' fill="{color}"' if color else ""
         r = self._role(role)
         self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}{r}>'
+            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}{r}{self._tag()}>'
             f'{html_escape(s)}</text>')
 
     def glyph(self, x, y, s, size=22, anchor="middle", role=""):
         r = self._role(role)
         self.parts.append(
             f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
-            f'text-anchor="{anchor}"{r}>{html_escape(s)}</text>')
+            f'text-anchor="{anchor}"{r}{self._tag()}>{html_escape(s)}</text>')
 
     def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role="",
                 cross=False):
@@ -161,19 +169,19 @@ class _Pen:
         c = ' data-cross="1"' if cross else ""
         self.parts.append(
             f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx}" ry="{ry}" fill="{fill}" '
-            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}{c}/>')
+            f'stroke="{self.ink}" stroke-width="{stroke}" transform="rotate({rot} {cx:.1f} {cy:.1f})"{r}{c}{self._tag()}/>')
 
     def path(self, d, w=1.6, color=None, fill="none", role=""):
         r = self._role(role)
         self.parts.append(
             f'<path d="{d}" fill="{fill}" stroke="{color or self.ink}" stroke-width="{w}" '
-            f'stroke-linecap="round" stroke-linejoin="round"{r}/>')
+            f'stroke-linecap="round" stroke-linejoin="round"{r}{self._tag()}/>')
 
     def rect(self, x, y, w, h, rx=0, fill=None, stroke=None, sw=1.0, role=""):
         f = f' fill="{fill}"' if fill else ' fill="none"'
         s = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ''
         r = self._role(role)
-        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"{f}{s}{r}/>')
+        self.parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"{f}{s}{r}{self._tag()}/>')
 
 
 def _dur_beats(value: Any) -> float:

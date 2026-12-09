@@ -652,7 +652,8 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
         sy = body_y + sys_idx * sys_step
         row_bots = [sy + y for y in ys]
 
-        # 系统左端竖线 + 家族方括号
+        # 系统左端竖线 + 家族方括号（系统级，不归任何一个 part）
+        pen.part = ""
         pen.line(staff_x0 - 2, row_bots[0] - STAFF_H, staff_x0 - 2, row_bots[-1],
                  1.2, st.barline_color)
         if not part_mode:
@@ -666,6 +667,7 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
         # 分谱一律移调显示（演奏者读的是写谱音高）；总谱看 # pitch: 头。
         transposed = score.transposed or part_mode
         for (part, row_i, clef), bot in row_iter:
+            pen.part = part.id
             _draw_staff(pen, staff_x0, staff_x1, bot)
             _draw_clef(pen, header_x, clef, bot, LG)
             fifths = score.fifths
@@ -684,7 +686,13 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
             head_end = max(head_end, end)
             if row_i == 0 and not part_mode:
                 label = part.name if (sys_idx == 0 and first_system) else part.abbrev
-                pen.text(staff_x0 - 26, bot - 2 * LG + 5, label, cls="inst")
+                # **右对齐**到谱表左侧。第一版用默认 anchor="start" 从 staff_x0-26
+                # 向右画，「Klarinette in B」宽 122px，x1=306 直接压过谱号位置（216）——
+                # 压在谱号上的乐器名等于没写，读者不知道这一行是谁的。
+                # 留 16px：谱号的外框从 staff_x0-2 起（0.5em 宽、居中于 +6），
+                # 名字右边界再往右就会与它相交。
+                pen.text(staff_x0 - 16, bot - 2 * LG + 5, label, cls="inst",
+                         anchor="end")
 
         # 小节
         n_m = len(chunk)
@@ -716,6 +724,7 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                 return _left + _pos[near]
 
             for (part, row_i, clef), bot in row_iter:
+                pen.part = part.id
                 evs = part.measures[mi].get(row_i, [])
                 if not evs:
                     _whole_rest(pen, (x0 + x1) / 2, bot)
@@ -730,12 +739,16 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
 
             # 小节线：只跨本乐器的谱表行
             for (part, row_i, clef), bot in row_iter:
+                pen.part = part.id
                 pen.line(x1, bot - STAFF_H, x1, bot, BARLINE_W, st.barline_color)
             last = (sys_idx == len(systems) - 1) and (k == n_m - 1)
             if last:
                 for (part, row_i, clef), bot in row_iter:
+                    pen.part = part.id
                     pen.line(x1 + 5, bot - STAFF_H, x1 + 5, bot, 4.0, st.barline_color)
 
+        # 系统级的东西不归任何一个 part
+        pen.part = ""
         for bx, num in barnums:
             pen.text(bx, sy + 22, str(num), cls="mnum")
 

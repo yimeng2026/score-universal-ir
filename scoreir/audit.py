@@ -67,6 +67,7 @@ class Obj:
     text: str = ""
     stroke_w: float = 0.0
     cross: bool = False     # 跨谱表符头：渲染器打的 data-cross 标记
+    part: str = ""          # 渲染器打的 data-part；钢琴谱为空
 
     @property
     def cx(self) -> float:
@@ -87,9 +88,21 @@ class Obj:
 
 @dataclass
 class System:
-    """一个大谱表系统 = 上下两片五线谱 + 它们之间的空隙。"""
+    """一个系统。钢琴是上下两片五线谱；管弦乐是 N 片（18 个分谱就是 18 片）。
+
+    `staff_parts[i]` 是第 i 片谱表归属的 part —— 管弦乐谱表间距只有 30px，
+    一个音挂 3 根加线就伸进相邻声部的谱表区，靠「最近的那片谱表」猜归属会猜错。
+    """
     staves: list[tuple[float, float]]
     notes: list[Obj] = field(default_factory=list)
+    staff_parts: list[str] = field(default_factory=list)
+
+    def staff_of(self, part: str) -> tuple[float, float] | None:
+        """这个 part 的谱表；没有 data-part（钢琴）时返回 None。"""
+        for span, pid in zip(self.staves, self.staff_parts):
+            if pid and pid == part:
+                return span
+        return None
 
     @property
     def top(self) -> float:
@@ -106,8 +119,19 @@ class System:
     def inside_any_staff(self, y: float) -> bool:
         return any(a <= y <= b for a, b in self.staves)
 
-    def ledger_steps(self, y: float) -> int:
-        """音符离开最近一片谱表多少条加线的距离。12px = 一个音级。"""
+    def ledger_steps(self, y: float, part: str = "") -> int:
+        """音符离开**它自己那片谱表**多少条加线的距离。12px = 一个音级。
+
+        有 `part` 时按归属算：管弦乐谱表间距只有 30px，一个音挂 3 根加线（36px）
+        就伸进相邻声部的谱表区，「最近的那片谱表」会把它算到别人头上 —— 报出
+        「长笛的高音挂 0 根加线」这种不存在的缺陷。
+        """
+        own = self.staff_of(part) if part else None
+        if own is not None:
+            if own[0] <= y <= own[1]:
+                return 0
+            dist = min(abs(y - own[0]), abs(y - own[1]))
+            return max(0, int(round(dist / 12.0)))
         if self.inside_any_staff(y):
             return 0
         dist = min(min(abs(y - a), abs(y - b)) for a, b in self.staves)
@@ -159,7 +183,10 @@ def _char_w(ch: str, size: float) -> float:
     if 0x4E00 <= code <= 0x9FFF:          # CJK 全角
         return size
     if 0x1D100 <= code <= 0x1D1FF:        # Musical Symbols
-        return size * 0.95
+        # 字身框是正方形，但 𝄞 / 𝄢 / 𝄴 的**墨迹**只占一半宽。第一版用 0.95em，
+        # 谱号 font-size=69.6 时算出 66px 宽的外框，把左边的乐器名「压」进去 ——
+        # 语料里一报 144 条，判据直接失去意义。
+        return size * 0.5
     return size * 0.54
 
 
@@ -241,13 +268,14 @@ def parse_svg(text: str) -> Doc:
         # 踏板线是长横线（会被数成第六根谱表线），颤音波浪线是 Q 路径
         # （会被当成圆滑线去判「扎进符头」）。显式标记优先于几何猜测。
         forced = o.get("data-role") or ""
+        owner = o.get("data-part") or ""
         if tag == "ellipse":
             cx, cy = _num(o.get("cx")), _num(o.get("cy"))
             rx, ry = _num(o.get("rx")), _num(o.get("ry"))
             role = forced or ("notehead" if rx >= 5.0 else "dot")
             raw.append(Obj(role, cx - rx, cy - ry, cx + rx, cy + ry,
                            stroke_w=_num(o.get("stroke-width")),
-                           cross=o.get("data-cross") == "1"))
+                           cross=o.get("data-cross") == "1", part=owner))
         elif tag == "line":
             x1, y1 = _num(o.get("x1")), _num(o.get("y1"))
             x2, y2 = _num(o.get("x2")), _num(o.get("y2"))
@@ -265,12 +293,12 @@ def parse_svg(text: str) -> Doc:
             else:
                 role = "hline"
             raw.append(Obj(forced or role, min(x1, x2), min(y1, y2),
-                           max(x1, x2), max(y1, y2), stroke_w=w))
+                           max(x1, x2), max(y1, y2), stroke_w=w, part=owner))
         elif tag == "text":
             x0, y0, x1, y1, s, _size = _text_box(o, sizes)
             cls = o.get("class", "meta")
             role = "barnum" if cls == "mnum" else ("glyph" if cls == "mus" else "label")
-            raw.append(Obj(forced or role, x0, y0, x1, y1, text=s))
+            raw.append(Obj(forced or role, x0, y0, x1, y1, text=s, part=owner))
         elif tag == "path":
             d = o.get("d", "")
             cmds = _path_points(d)
@@ -294,6 +322,7 @@ def parse_svg(text: str) -> Doc:
             box = Obj(role, min(p[0] for p in pts), min(p[1] for p in pts),
                       max(p[0] for p in pts), max(p[1] for p in pts),
                       stroke_w=_num(o.get("stroke-width")))
+            box.part = owner
             raw.append(box)
             if role == "arc":
                 arcs.append((box, pts))
@@ -346,12 +375,15 @@ def _build_systems(objs: list[Obj]) -> list[System]:
             staves.append([o])
 
     spans = [(g[0].cy, g[-1].cy) for g in staves if len(g) >= 4]
+    owners = [next((o.part for o in g if o.part), "") for g in staves
+              if len(g) >= 4]
     systems: list[System] = []
-    for span in spans:
+    for span, owner in zip(spans, owners):
         if systems and span[0] - systems[-1].bot < 130:
             systems[-1].staves.append(span)
+            systems[-1].staff_parts.append(owner)
         else:
-            systems.append(System(staves=[span]))
+            systems.append(System(staves=[span], staff_parts=[owner]))
     return systems
 
 
@@ -477,7 +509,7 @@ def _ledger_excess(doc: Doc, limit: int = 5) -> list[dict]:
         worst = 0
         worst_note = None
         for n in s.notes:
-            steps = s.ledger_steps(n.cy)
+            steps = s.ledger_steps(n.cy, n.part)
             if steps > worst:
                 worst, worst_note = steps, n
         if worst > limit and worst_note is not None:
@@ -638,13 +670,101 @@ def _crossstaff_geometry(doc: Doc) -> list[dict]:
         # 谱表正下方的那一个「间」不需要加线（第一根加线在线位 step-2 上）。
         # 用「离谱表多少个音级」判，而不是用「在不在五条线之间」判 ——
         # 后者会把整个间都算成谱表外，报出一堆不存在的缺线。
-        if owner.ledger_steps(n.cy) <= 0:
+        if owner.ledger_steps(n.cy, n.part) <= 0:
             continue
         near = [lg for lg in ledgers
                 if abs(lg.cx - n.cx) <= 60 and abs(lg.cy - n.cy) <= 13]
         if not near:
             out.append(_defect("crossstaff_ledger_missing", SERIOUS, (n.cx, n.cy),
                                "跨谱表的音落在目标谱表之外，却没有加线支撑"))
+    return out
+
+
+def _staff_collision(doc: Doc) -> list[dict]:
+    """一个 part 的墨迹侵入了**别的 part** 的谱表区。
+
+    管弦乐总谱的谱表间距只有 30px（压缩后更小），而一个音挂 3 根加线就是 36px ——
+    高音区的加线会直接压到上方声部的谱表上，力度记号会掉进下方声部的谱表里。
+    读谱的人在总谱上分不清哪条线是谁的，而这种错在分谱上完全看不到。
+
+    只在有 `data-part` 时判（钢琴谱没有 part 归属，它的跨谱表另有判据）。
+    按 (part, 被侵入的 part) 聚合，每对只报一次并带次数 —— 18 片谱表逐个元素报
+    会刷屏。
+    """
+    out: list[dict] = []
+    if not any(s.staff_parts and any(s.staff_parts) for s in doc.systems):
+        return out
+    watch = ("notehead", "ledger", "stem", "arc", "flag", "glyph", "shape")
+    hits: dict[tuple[str, str], list[Obj]] = {}
+    for s in doc.systems:
+        for o in doc.objs:
+            if not o.part or o.role not in watch:
+                continue
+            if s.staff_of(o.part) is None:
+                continue
+            for span, pid in zip(s.staves, s.staff_parts):
+                if not pid or pid == o.part:
+                    continue
+                if span[0] <= o.cy <= span[1]:
+                    hits.setdefault((o.part, pid), []).append(o)
+                    break
+    for (src, dst), objs in sorted(hits.items()):
+        first = min(objs, key=lambda o: (o.y0, o.x0))
+        out.append(_defect(
+            "staff_collision", SERIOUS, (first.cx, first.cy),
+            f"{src} 的 {first.role} 压进 {dst} 的谱表区（{len(objs)} 处）"))
+    return out
+
+
+def _label_overlap(doc: Doc) -> list[dict]:
+    """乐器名压到谱表或音符上。
+
+    乐器名栏 `LABEL_W=138px` 是固定的；分谱数多、名字长的时候，名字会伸进
+    谱表起点的位置。压在谱表线上的乐器名等于没写 —— 读者不知道这一行是谁的。
+    """
+    out: list[dict] = []
+    labels = [o for o in doc.role("label") if o.part]
+    if not labels:
+        return out
+    targets = doc.role("staff") + doc.role("notehead") + doc.role("glyph")
+    seen: set[str] = set()
+    for lb in labels:
+        for t in targets:
+            if not _inter(lb, t):
+                continue
+            if lb.part in seen:
+                break
+            seen.add(lb.part)
+            out.append(_defect(
+                "label_overlap", SERIOUS, (lb.cx, lb.cy),
+                f"{lb.part} 的乐器名「{lb.text}」压到 {t.role} 上"))
+            break
+    return out
+
+
+def _gap_compressed(doc: Doc, readable: float = 20.0, minimal: float = 12.0) -> list[dict]:
+    """谱表间距被压缩到读不出来。
+
+    渲染器的 `_fit` 会把间距压到 0.28 倍来把编制塞进一页 —— 压到 30×0.28 = 8.4px
+    时，谱表间距比谱表线距（12px）还窄，加线必然压到相邻声部。`_fit` 放不下会
+    报错，但「放得下」不等于「读得出来」，这条判据管的是后者。
+    """
+    out: list[dict] = []
+    for si, s in enumerate(doc.systems):
+        if len(s.staves) < 2:
+            continue
+        for i in range(len(s.staves) - 1):
+            gap = s.staves[i + 1][0] - s.staves[i][1]
+            if gap >= readable:
+                continue
+            a = s.staff_parts[i] if i < len(s.staff_parts) else ""
+            b = s.staff_parts[i + 1] if i + 1 < len(s.staff_parts) else ""
+            sev = SERIOUS if gap < minimal else WARN
+            out.append(_defect(
+                "gap_compressed", sev,
+                (0.0, (s.staves[i][1] + s.staves[i + 1][0]) / 2),
+                f"系统 {si + 1} 里 {a or '?'} 与 {b or '?'} 的谱表间距只有 "
+                f"{gap:.1f}px（可读下限 {readable}px）"))
     return out
 
 
@@ -680,6 +800,9 @@ def audit(text_or_doc: str | Doc, *, barnum_gap: float = 3.0) -> dict:
     defects += _pedal_geometry(doc)
     defects += _ornament_geometry(doc)
     defects += _crossstaff_geometry(doc)
+    defects += _staff_collision(doc)
+    defects += _label_overlap(doc)
+    defects += _gap_compressed(doc)
 
     serious = sum(1 for d in defects if d["severity"] == SERIOUS)
     warn = len(defects) - serious
