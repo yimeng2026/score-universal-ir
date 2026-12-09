@@ -16,8 +16,12 @@
 那样一条一条调。
 
 用法：
-    python tools/compose.py --out artifacts/work [--drafter model|pedal|rest]
+    python tools/compose.py --out artifacts/work [--drafter model|pedal|rest|llm]
                             [--ckpt path.pt] [--movements 1,2,3,4]
+
+--drafter llm 用 scoreir.llm 的密钥池（仓库外 ~/.scoreir/keys.json）并发起草：
+每个块-part 一次 chat，失败或空回复显式回退到 pedal 并记账。审计/修复/导出
+与本地模型走完全相同的下游。
 """
 
 from __future__ import annotations
@@ -79,6 +83,59 @@ def batch_draft(model, vocab: T.Vocab, jobs: list[tuple[G.Block, G.PartPlan]],
             out.append(T.detokenize(tail, vocab))
         print(f"  生成 {min(i + batch_size, len(jobs))}/{len(jobs)}", flush=True)
     return out
+
+
+def batch_draft_llm(jobs: list[tuple[G.Block, G.PartPlan]],
+                    grids: dict[int, list[Fraction]], *, max_workers: int = 8,
+                    max_tokens: int = 900, temperature: float | None = None,
+                    model: str = ""
+                    ) -> tuple[list[str], dict]:
+    """用 LLM 密钥池并发起草。返回 (谱面文本列表, 账)。
+
+    并发靠 KeyPool 自己的在途计数挑最闲的 key；每把 key 独立 Slot，
+    所以 max_workers 可以大于 key 数而不冲突。失败全部显式记账并回退 pedal。
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from scoreir import llm as LL
+    from scoreir import llm_drafter as LD
+
+    cfg = LL.load_config()
+    if not cfg.ready or not cfg.entries:
+        raise RuntimeError("没有可用的 LLM 密钥（~/.scoreir/keys.json 或 SCOREIR_LLM_KEYS）")
+    if model:
+        cfg.model = model
+    client = LL.Client(cfg)
+    print(f"LLM：{len(cfg.entries)} 把密钥 / {cfg.model} / 并发 {max_workers}", flush=True)
+
+    results: list[str | None] = [None] * len(jobs)
+    # 共享账 + 锁：并发下 Ledger 的计数必须无丢失。
+    import threading
+    led = LD.Ledger()
+    led_lock = threading.Lock()
+    d = LD.make_llm_drafter(client, max_tokens=max_tokens,
+                            temperature=temperature, ledger=led)
+
+    def one(i: int) -> tuple[int, str]:
+        b, p = jobs[i]
+        return i, d(b, p, grids[b.index])
+
+    done = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        futs = [ex.submit(one, i) for i in range(len(jobs))]
+        for f in as_completed(futs):
+            try:
+                i, text = f.result()
+            except Exception as exc:
+                # make_llm_drafter 内部已回退，这里只在它自己也崩时兜底。
+                with led_lock:
+                    led.errors.append(f"worker: {type(exc).__name__}: {exc}"[:120])
+                raise
+            results[i] = text
+            done += 1
+            if done % 200 == 0 or done == len(jobs):
+                print(f"  起草 {done}/{len(jobs)}（回退 {led.fallbacks}）", flush=True)
+
+    return [r for r in results], led.as_dict()
 
 
 def slice_bars(text: str, lo: int, hi: int) -> str:
@@ -152,9 +209,16 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default="artifacts/work")
-    ap.add_argument("--drafter", default="pedal", choices=["model", "pedal", "rest"])
+    ap.add_argument("--drafter", default="pedal", choices=["model", "pedal", "rest", "llm"])
     ap.add_argument("--ckpt", default="")
+    ap.add_argument("--llm-workers", type=int, default=8, help="LLM 并发数（默认 8）")
+    ap.add_argument("--llm-max-tokens", type=int, default=2400,
+                    help="LLM 输出预算；推理模型（gpt-5.5 等）会把大量 token 花在思考上，"
+                         "低于 1000 常导致正文为空而回退")
+    ap.add_argument("--llm-model", default="", help="覆盖 LLM 模型名（默认用密钥池配置）")
     ap.add_argument("--movements", default="", help="只做指定乐章，如 1,4（调试用）")
+    ap.add_argument("--max-jobs", type=int, default=0,
+                    help="只起草前 N 个块-part 组合（预演用；0 表示全部）")
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--max-new", type=int, default=900)
     ap.add_argument("--temperature", type=float, default=0.9)
@@ -197,11 +261,23 @@ def main(argv: list[str]) -> int:
         for p in plan.parts:
             if p.id in b.active:
                 jobs.append((b, p))
+    if a.max_jobs and len(jobs) > a.max_jobs:
+        # 预演：只起草前 N 个组合。必须同步裁掉未被覆盖的块，否则那些块
+        # 在 render_score 里补成整小节休止，曲式蓝图按 1600 小节判就会报一堆
+        # 假缺陷 —— 那是调试模式自己制造的，不是真问题。
+        jobs = jobs[:a.max_jobs]
+        keep = {b.index for b, _ in jobs}
+        plan.blocks = [b for b in plan.blocks if b.index in keep]
+        plan.form_sections = []
+        plan.form_spec = ""
+        print(f"预演：截取前 {a.max_jobs} 个组合 / {len(plan.blocks)} 块"
+              f"（不写 form 头，按普通总谱判）")
     print(f"计划：{len(plan.parts)} 分谱 / {len(plan.blocks)} 块 / {plan.bars} 小节，"
           f"{len(jobs)} 个块-part 组合")
 
     # —— 2. 生成 ——
     raw: list[str]
+    llm_ledger: dict = {}
     if a.drafter == "model":
         import torch
         from scoreir import model_orch as M
@@ -219,6 +295,13 @@ def main(argv: list[str]) -> int:
         raw = batch_draft(model, vocab, jobs, max_new=a.max_new,
                           batch_size=a.batch_size, temperature=a.temperature,
                           top_k=a.top_k, device=device)
+    elif a.drafter == "llm":
+        raw, llm_ledger = batch_draft_llm(
+            jobs, grids, max_workers=a.llm_workers,
+            max_tokens=a.llm_max_tokens, temperature=a.temperature,
+            model=a.llm_model)
+        print(f"LLM 起草：{llm_ledger['ok']}/{llm_ledger['calls']} 成功，"
+              f"{llm_ledger['fallbacks']} 次回退 pedal")
     else:
         d = G.rest_drafter if a.drafter == "rest" else G.pedal_drafter
         raw = [d(b, p, grids[b.index]) for b, p in jobs]
@@ -262,6 +345,7 @@ def main(argv: list[str]) -> int:
         "plan": W.summary(plan),
         "drafter": a.drafter,
         "ckpt": a.ckpt,
+        "llmLedger": llm_ledger,
         "jobs": len(jobs),
         "defectsBefore": n0,
         "defectsAfter": len(final["defects"]),

@@ -1,0 +1,219 @@
+"""LLM 起草器：把 LLM 当作「会写声部的写手」，不是裁判。
+
+为什么能直接接进管线
+--------------------
+`gen_orch.conform()` 只从起草器输出里取**音高**，时值由代码按网格重建。
+所以 LLM 写错时值不会破坏跨 part 对齐 —— 它会写出来的只是「这一格放哪个音」。
+审计是唯一裁判：越音域、移调、对位关系一律由 `audit_orch` 判，LLM 的每一条
+输出都要过审计与修复，和不训练时用的 pedal 起草器走完全相同的下游。
+
+这跟 `propose.py` 的分工不同
+----------------------------
+`propose.py` 让 LLM 改**刻谱排版常数**（拱高、行距），是版面优化循环；
+这里让 LLM 写**音符**，是声部起草。两者都只「写」不「判」，都把结论交给
+可测的判据。
+
+失败纪律（和 KeyPool 的熔断一致）
+---------------------------------
+* LLM 调用失败 / 空回复 / 解析后一格音都没有 → 记账，回退到 `pedal_drafter`。
+  回退是显式记录的（Ledger.fallbacks），不静默伪装成 LLM 成功。
+* 不把「模型写得好不好」当结论：好不好由审计缺陷数与美学实测说话。
+* 密钥只从 `scoreir.llm.load_config()` 读（仓库外），本模块不碰明文。
+
+用法
+----
+    from scoreir import llm, llm_drafter
+    cfg = llm.load_config()
+    client = llm.Client(cfg)
+    d = llm_drafter.make_llm_drafter(client)
+    text = d(block, part, grid)        # 与 pedal_drafter 同签名
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+from dataclasses import dataclass, field
+
+from . import instruments as I
+from . import llm
+
+# 和弦名 → 可读中文，提示里给 LLM 看的是它能理解的描述，不是内部编码。
+_CHORD_QUALITY = {
+    "maj": "大三和弦", "min": "小三和弦", "dim": "减三和弦", "aug": "增三和弦",
+    "maj7": "大七和弦", "min7": "小七和弦", "dom7": "属七和弦", "7": "属七和弦",
+    "sus2": "挂二和弦", "sus4": "挂四和弦", "m7b5": "半减七和弦",
+}
+
+_ROLE_HINT = {
+    "melody": "主题旋律：以级进为主、有清晰的乐句起伏，避免长时间重复同一个音",
+    "harmony": "和声内声部：以和弦音为骨架，可作平稳的琶音或保持音，避免跳进堆砌",
+    "bass": "低音声部：多用根音与五音，强拍落根音，走向平稳",
+    "pad": "铺底声部：长音与和弦音为主，稀疏而稳定，为上方声部让路",
+    "color": "色彩声部：点缀性写法，可用高音区泛音式短音或特殊音区，不要太密",
+    "tutti": "全奏声部：与整体织体一致，既有和弦骨架也有适度流动",
+}
+
+# 解析 LLM 回复：只要「音高（可 + 和弦）」与休止。时值 token 与小节线都被忽略，
+# 小节线由 parse_reply 按事件行数重建 —— LLM 写不写、写对写错 | 都不影响对齐。
+# 严格匹配 _NOTE 等价的音名，防止把解释文字当音高。
+_EVENT = re.compile(r"^([A-G][#b]{0,2}\d(?:\+[A-G][#b]{0,2}\d)*|\bR\b)")
+
+
+@dataclass
+class Ledger:
+    """起草账：calls / fallbacks / empty / errors。数量要与 jobs 对得上。
+
+    并发共享一份时必须线程安全：batch 用一个 Ledger 让 8 个 worker 同时加，
+    不加锁会丢计数（而「账要记全」是这个仓库的硬线）。
+    """
+
+    calls: int = 0
+    ok: int = 0
+    fallbacks: int = 0
+    parse_empty: int = 0
+    errors: list[str] = field(default_factory=list)
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def hit(self, key: str) -> None:
+        with self._lock:
+            setattr(self, key, getattr(self, key) + 1)
+
+    def error(self, text: str) -> None:
+        with self._lock:
+            self.errors.append(text)
+
+    def as_dict(self) -> dict:
+        with self._lock:
+            return {"calls": self.calls, "ok": self.ok, "fallbacks": self.fallbacks,
+                    "parseEmpty": self.parse_empty, "errors": self.errors[:20]}
+
+
+def _chord_zh(chord: str) -> str:
+    """D-maj → D 大三和弦；B-min → B 小三和弦；R → 休止。"""
+    if not chord or chord in ("R", "?"):
+        return "休止"
+    m = re.match(r"^([A-G][#b]?)-(.*)$", chord)
+    if not m:
+        return chord
+    root, quality = m.group(1), m.group(2)
+    return f"{root} {_CHORD_QUALITY.get(quality, quality)}"
+
+
+def build_prompt(block, part, grid, *, bars_hint: str = "") -> str:
+    """给 LLM 的写谱提示。字段与 make_model_drafter 同源，但额外给了
+    乐器音域 / 声部角色 / 织体 / 可读和弦 —— 这些都是模型提示里没有的，
+    因为本地小模型上下文装不下，LLM 装得下。
+    """
+    inst = I.BY_KEY.get(part.instrument)
+    lo = I.midi_name(inst.low) if inst else "C4"
+    hi = I.midi_name(inst.high) if inst else "C6"
+    written = "" if inst and not inst.transposing else (
+        f"\n# written-pitch: 记谱音即实音（总谱用实音，不要自行移调）")
+    # 每小节的和弦串成可读列表（超过 8 小节只给前 8 个 + 省略号）
+    chords = block.chords[:8]
+    chord_line = "、".join(_chord_zh(c) for c in chords)
+    if len(block.chords) > 8:
+        chord_line += f" ……（共 {len(block.chords)} 小节）"
+    slots = len(grid)
+    role = _ROLE_HINT.get(part.role, part.role)
+    head = (
+        f"你是一位经验丰富的管弦乐配器师。请为一个声部写 {block.bars} 小节的音符。\n"
+        f"# key: {block.key}\n# time: {block.time}\n"
+        f"# chords: {chord_line}\n"
+        f"# part: {part.id}（{inst.name if inst else part.instrument}）\n"
+        f"# part-role: {role}\n"
+        f"# texture: {block.texture or 'normal'}\n"
+        f"# real-range: {lo}–{hi}（实音；写出的每个音必须落在此区间内）{written}\n"
+        f"# slots: 每小节 {slots} 个事件位\n"
+        f"{bars_hint}"
+    )
+    body = (
+        "\n输出要求（严格遵守，否则谱面无法使用）：\n"
+        f"1. 恰好写 {block.bars} 小节；每小节恰好 {slots} 行，每行一个事件。\n"
+        "2. 每行的格式是「音名 时值」，例如 C4 1/8、Eb5 1/4。不要写别的文字。\n"
+        "3. 休止写 R 1/8。同格多个音用 + 连接，如 C4+E4 1/4。\n"
+        "4. 小节之间单独写一行 |。\n"
+        "5. 音名用 A–G 加 # 或 b 加八度数字，如 F#3、Bb4。不要写中文音名。"
+        "不要写解释、不要 Markdown 代码块、不要小节号。\n"
+        f"6. 每个音的实音必须落在 {lo}–{hi} 内。\n"
+    )
+    # 给一个两小节的样例，把格式钉死（样例的调性与音域未必一致，只示范格式）
+    demo = ("\n格式示例（4 个事件位 / 小节，仅示范格式）：\n"
+            "C4 1/4\nE4 1/8\nG4 1/8\nR 1/4\n|\n"
+            "A4 1/4\nF4 1/8\nD4 1/8\nC4 1/4\n|\n")
+    return head + body + demo
+
+
+def parse_reply(text: str, grid, bars: int) -> str:
+    """把 LLM 回复压成 conform 能吃的谱面文本。
+
+    * 丢弃所有不是事件行的行（解释、代码块围栏、小节号、| …）。
+    * 小节线由本函数按 `len(grid)` 个事件一行重建 —— 不采信 LLM 写的 |，
+      它写不写、写多写少都不影响对齐。
+    * 时值一律写 1/2 占位；conform 会按网格重建真实时值。
+    * 若解析后一个音高都没有（只有 R 或空），返回空串 —— 调用方记账并回退。
+    """
+    events: list[str] = []
+    any_pitch = False
+    for raw in text.splitlines():
+        line = raw.strip()
+        m = _EVENT.match(line)
+        if not m:
+            continue
+        head = m.group(1)
+        if head != "R" and not any(p == "R" for p in head.split("+")):
+            any_pitch = True
+        events.append(head)
+    if not any_pitch or not events:
+        return ""
+    slots = max(1, len(grid))
+    out: list[str] = []
+    for i, head in enumerate(events[:bars * slots]):
+        out.append(f"{head} d=1/2")
+        if (i + 1) % slots == 0:
+            out.append("|")
+    # 不足 bars 小节的补整小节休止（conform 也会补，这里补齐让账更清楚）
+    while out.count("|") < bars:
+        out.extend([f"R d=1/2"] * slots)
+        out.append("|")
+    return "\n".join(out) + "\n"
+
+
+def make_llm_drafter(client, *, max_tokens: int = 900,
+                     temperature: float | None = None,
+                     ledger: Ledger | None = None,
+                     fallback=None):
+    """返回一个标准 Drafter，签名与 pedal_drafter 完全一致。
+
+    fallback 缺省为 `gen_orch.pedal_drafter`：LLM 失败时回退到合法的持续音，
+    保证修复循环仍有收敛起点。每一次回退都记进 ledger，不静默。
+    """
+    from . import gen_orch as G
+
+    fb = fallback or G.pedal_drafter
+    led = ledger if ledger is not None else Ledger()
+
+    def draft(block, part, grid) -> str:
+        led.hit("calls")
+        prompt = build_prompt(block, part, grid)
+        try:
+            reply = client.chat(
+                [{"role": "user", "content": prompt}],
+                max_tokens=max_tokens, temperature=temperature)
+            text = reply.content or ""
+        except Exception as exc:                     # 网关故障 / 全部 key 冷却
+            led.error(f"{type(exc).__name__}: {exc}"[:120])
+            led.hit("fallbacks")
+            return fb(block, part, grid)
+        parsed = parse_reply(text, grid, block.bars)
+        if not parsed:
+            led.hit("parse_empty")
+            led.hit("fallbacks")
+            return fb(block, part, grid)
+        led.hit("ok")
+        return parsed
+
+    draft.ledger = led                                # type: ignore[attr-defined]
+    return draft
