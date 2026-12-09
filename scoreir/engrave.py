@@ -255,6 +255,7 @@ def _step_of_pitch(pitch: str) -> int:
 
 
 def _rest_glyph(dur: float) -> str:
+    """保留字符映射（导出/测试仍可能要看），渲染请用 `draw_rest` 画矢量。"""
     if dur >= 4.0:
         return "\U0001D13B"
     if dur >= 2.0:
@@ -264,6 +265,41 @@ def _rest_glyph(dur: float) -> str:
     if dur >= 0.5:
         return "\U0001D13E"
     return "\U0001D13F"
+
+
+def draw_rest(pen, cx: float, bot: float, dur: float, lg: float = 12.0) -> None:
+    """把休止符画成**矢量**，不用字体字符。
+
+    为什么必须矢量：`\\U0001D13B` 这些是 SMuFL 私用区的音乐符号，机器上没装
+    Bravura/Noto Music 时，浏览器与 SVG 光栅化器都只能吐豆腐块或乱码 ——
+    一张总谱里几百个休止符全变成「饾鈾」小字，整页看起来像坏掉的空谱。
+    符头一直是矢量椭圆的，休止符没道理依赖字体。
+    """
+    if dur >= 4.0:                                  # 全休止：挂在第四线上
+        y = bot - 3.0 * lg
+        pen.rect(cx - 7.0, y, 14.0, lg * 0.92, fill=pen.ink)
+        return
+    if dur >= 2.0:                                  # 二分休止：坐在第三线上
+        h = lg * 0.92
+        pen.rect(cx - 7.0, bot - 2.0 * lg - h, 14.0, h, fill=pen.ink)
+        return
+    if dur >= 1.0:                                  # 四分休止：一道折线
+        d = (f"M {cx - 1.2:.1f} {bot - 3.5 * lg:.1f} "
+             f"C {cx + 5.2:.1f} {bot - 2.9 * lg:.1f}, "
+             f"{cx - 5.6:.1f} {bot - 2.0 * lg:.1f}, "
+             f"{cx + 1.4:.1f} {bot - 1.3 * lg:.1f} "
+             f"C {cx + 5.6:.1f} {bot - 0.9 * lg:.1f}, "
+             f"{cx - 2.6:.1f} {bot - 0.6 * lg:.1f}, "
+             f"{cx + 2.2:.1f} {bot - 0.25 * lg:.1f}")
+        pen.path(d, 2.6, pen.ink)
+        return
+    # 八分及更短：符干 + 勾（勾数按 1/2/3）
+    x0 = cx - 1.0
+    pen.line(x0, bot - 3.4 * lg, x0 + 2.6, bot - 0.7 * lg, 2.2, pen.ink)
+    hooks = 1 if dur >= 0.5 else (2 if dur >= 0.25 else 3)
+    for i in range(hooks):
+        pen.ellipse(x0 + 3.2, bot - 3.4 * lg + 2.0 + i * 7.0, 3.4, 2.2,
+                    filled=True, rot=0.0)
 
 
 def _is_dotted(dur: float) -> bool:

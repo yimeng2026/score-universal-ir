@@ -315,6 +315,34 @@ def svg_to_pdf(svg_path: str | Path, pdf_path: str | Path) -> bool:
     return p.exists() and p.stat().st_size > 0
 
 
+def svgs_to_pdfs(svg_paths: Iterable[str | Path], chunk: int = 40) -> dict[str, bool]:
+    """批量导出矢量 PDF：一次启动处理多张，导出到各 SVG 同名的 .pdf。"""
+    import shutil
+    import subprocess
+
+    paths = [Path(p) for p in svg_paths]
+    ok: dict[str, bool] = {str(p): False for p in paths}
+    if not paths or not shutil.which("inkscape"):
+        return ok
+    for i in range(0, len(paths), chunk):
+        group = paths[i:i + chunk]
+        try:
+            subprocess.run(["inkscape", "--export-type=pdf",
+                            *[str(p) for p in group]],
+                           check=True, capture_output=True, timeout=600)
+        except Exception:
+            continue
+        for p in group:
+            pdf = p.with_suffix(".pdf")
+            if pdf.exists() and pdf.stat().st_size > 0:
+                ok[str(p)] = True
+    for p in paths:                       # 零头逐张补
+        if ok[str(p)]:
+            continue
+        ok[str(p)] = svg_to_pdf(p, p.with_suffix(".pdf"))
+    return ok
+
+
 def merge_svgs(svg_paths: Iterable[str | Path], out_path: str | Path,
                work_dir: str | Path | None = None,
                media_box: tuple[float, float, float, float] | None = None) -> dict:
@@ -322,10 +350,11 @@ def merge_svgs(svg_paths: Iterable[str | Path], out_path: str | Path,
     svgs = [Path(p) for p in svg_paths]
     work = Path(work_dir or Path(out_path).parent)
     work.mkdir(parents=True, exist_ok=True)
+    done = svgs_to_pdfs(svgs)
     singles: list[Path] = []
     for i, svg in enumerate(svgs, start=1):
-        one = work / f"_page{i}.pdf"
-        if not svg_to_pdf(svg, one):
+        one = svg.with_suffix(".pdf")
+        if not done.get(str(svg)) or not one.exists():
             return {"ok": False, "reason": "inkscape 无法导出 PDF", "page": i}
         singles.append(one)
     try:

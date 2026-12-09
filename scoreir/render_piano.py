@@ -60,7 +60,7 @@ from .engrave import (
     _key_signature,
     _parse_time,
     _pedal_close,
-    _rest_glyph,
+    draw_rest,
     _step_of_pitch,
     _wavy_path,
     _y_of,
@@ -534,7 +534,7 @@ def render_grand_svg(bundle: Any, style: UnifiedScoreStyle, *,
                     bot = treble_bot if target == "treble" else bass_bot
                     bottom_step = BOTTOM_STEP[target]
                     if ev.rest:
-                        pen.glyph(cx + 8, bot - 2 * lg + 8, _rest_glyph(ev.dur), size=27)
+                        draw_rest(pen, cx + 8, bot, ev.dur, lg)
                         continue
                     if not ev.notes:
                         continue

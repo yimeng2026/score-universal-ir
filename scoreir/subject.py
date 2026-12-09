@@ -172,11 +172,14 @@ def subject_drafter(block: G.Block, part: G.PartPlan, grid) -> str:
             scale_pcs.append(m % 12)
     scale_pcs = sorted(set(scale_pcs)) or [0, 2, 4, 7, 9]
 
-    ladder = _ladder(inst, scale_pcs)
-    if len(ladder) < 5:                        # 音域太窄（极个别色彩乐器）
+    band = F._band(inst)                       # 只在这条可读带里铺阶梯
+    ladder = [m for m in _ladder(inst, scale_pcs) if band[0] <= m <= band[1]]
+    if len(ladder) < 5:                        # 带内音太少：退回整段音域
+        ladder = _ladder(inst, scale_pcs)
+    if len(ladder) < 5:
         ladder = [m for m in range(inst.low, inst.high + 1)]
     bias = F._BIAS.get(part.role, 0.55)
-    base = _center_index(ladder, inst.low + (inst.high - inst.low) * bias)
+    base = _center_index(ladder, band[0] + (band[1] - band[0]) * bias)
 
     cell_name = _CELL_BY_SECTION.get(block.section, "alpha")
     cell = W._MOTIF_CELLS.get(cell_name, (0, 3, 4, 3))

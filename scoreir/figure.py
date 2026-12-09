@@ -96,11 +96,43 @@ def _ascii_name(midi: int) -> str:
     return name.replace("♯", "#").replace("♭", "b").replace("♮", "")
 
 
+# 记谱可读带。不是「音域中间半段」——那样短笛、钟琴这种高音乐器还是会被写到
+# 谱表上方五根加线以外（一个全音符孤零零飘在系统外，看起来像渲染坏了）。
+# 正确做法是先在**写谱音**上取谱表中间，再换算成实音，最后与乐器音域求交。
+#
+# `_SOUNDS_ABOVE_WRITTEN`：实音比写谱高多少半音（八度移调乐器）。表里没列到的
+# 乐器按 0 处理，也就是写谱=实音。
+_SOUNDS_ABOVE_WRITTEN: dict[str, int] = {
+    "piccolo": 12,          # 实音比记谱高八度
+    "glockenspiel": 24,     # 高两个八度
+    "xylophone": 12,
+    "celesta": 12,
+    "contrabass": -12,      # 实音比记谱低八度
+    "contrabassoon": -12,
+}
+
+_CLEF_MIDI = {"treble": 71, "bass": 50, "alto": 60, "tenor": 55,
+              "treble-8vb": 59, "treble-8va": 83, "bass-8vb": 38, "bass-8va": 62}
+
+
+def _band(inst: I.Instrument) -> tuple[int, int]:
+    """该乐器**写谱可读**的实音区间（谱表中间 ±1 个八度，再与音域求交）。"""
+    mid_written = _CLEF_MIDI.get(getattr(inst, "clef", "treble"), 71)
+    off = _SOUNDS_ABOVE_WRITTEN.get(getattr(inst, "key", ""), 0)
+    target = mid_written + off
+    lo = max(inst.low, target - 12)
+    hi = min(inst.high, target + 12)
+    if hi - lo < 12:                       # 音域太窄：退回音域本身
+        lo, hi = inst.low, inst.high
+    return lo, hi
+
+
 def _place(pc: int, inst: I.Instrument, target: float) -> int | None:
-    """把音级 pc 放进音域内最接近 target 的那个八度。放不进返回 None。"""
+    """把音级 pc 放进可读带内最接近 target 的那个八度。放不进返回 None。"""
+    lo, hi = _band(inst)
     best: int | None = None
     best_d = 1e9
-    for midi in range(inst.low, inst.high + 1):
+    for midi in range(lo, hi + 1):
         if midi % 12 != pc:
             continue
         d = abs(midi - target)
@@ -130,7 +162,8 @@ def chord_tones(chord: str, part: G.PartPlan, *, center_bias: float = 0.5,
     root = chord_root_pc(chord)
     if root is None:
         return []
-    target = inst.low + (inst.high - inst.low) * max(0.0, min(1.0, center_bias))
+    lo, hi = _band(inst)
+    target = lo + (hi - lo) * max(0.0, min(1.0, center_bias))
     steps = chord_pcs(chord)[:count]
     if scale_pcs:
         # 严格只留调内音：和弦是照「根音 + 大/小」补的三音，五声里常常整条都在调外
@@ -173,7 +206,8 @@ def bass_pair(chord: str, part: G.PartPlan,
     root = chord_root_pc(chord)
     if inst is None or root is None:
         return "", ""
-    target = inst.low + (inst.high - inst.low) * _BASS_BIAS
+    lo, hi = _band(inst)
+    target = lo + (hi - lo) * _BASS_BIAS
     r = _place(root, inst, target)
     if r is None:
         return "", ""

@@ -290,6 +290,12 @@ def slice_bars(text: str, lo: int, hi: int) -> str:
     for line in text.splitlines():
         if line.startswith("#"):
             out.append(line)
+            # 谱面是**一个 part 一块**顺序写的，每个 part 各有一份小节序号。
+            # 用一个小节计数器跨 55 个 part 累计，跑到第二个 part 时 bar 已经是
+            # 2000，永远不再落进 [lo, hi) —— 切出来的"总谱"只剩第一个 part，
+            # 却能正常出 PDF：页面上每行一条谱表，看起来像"缩编谱"。
+            if line.startswith("# part:"):
+                bar = 0
             continue
         if line == "|":
             bar += 1
@@ -298,6 +304,26 @@ def slice_bars(text: str, lo: int, hi: int) -> str:
             continue
         if lo <= bar < hi:
             out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def _retime_header(text: str, time_sig: str) -> str:
+    """把乐章切片里的全局 `# time:` 改成该乐章真实拍号。
+
+    谱面只有一处全局拍号头；切片沿用它，三、四乐章（3/4、2/4）的页眉就会
+    写着 4/4 —— 演奏者第一眼看到的信息是错的。每行的拍号由小节内容反推
+    （`OScore.meter_of`），但页眉读的是头，所以头也得跟着乐章改。
+    """
+    if not time_sig:
+        return text
+    out = []
+    done = False
+    for line in text.splitlines():
+        if not done and line.strip().lower().startswith("# time:"):
+            out.append(f"# time: {time_sig}")
+            done = True
+            continue
+        out.append(line)
     return "\n".join(out) + "\n"
 
 
@@ -328,7 +354,9 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
             if mv not in spans:
                 continue
             lo, hi = spans[mv]
-            sub = slice_bars(score_text, lo, hi)
+            sub = _retime_header(slice_bars(score_text, lo, hi),
+                                 next((b.time for b in plan.blocks
+                                       if b.movement == mv), ""))
             bundle = engine.compile_score(sub, "orchestra", R)
             d = out / f"score-mv{mv}"
             res = RO.render_orchestra_png_pages(bundle, style, d, score_spec,

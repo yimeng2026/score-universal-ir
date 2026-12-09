@@ -50,7 +50,7 @@ from .engrave import (
     _is_dotted,
     _key_signature,
     _parse_time,
-    _rest_glyph,
+    draw_rest,
     _y_of,
     parse_key,
 )
@@ -109,6 +109,20 @@ class OScore:
     pitch: str = "concert"          # concert | transposed（仅影响总谱显示）
     parts: List[OPart] = field(default_factory=list)
     n_measures: int = 0
+    # 每个小节实际被填了多少拍（由内容算出，不看全局 `# time:` 头）。
+    # 全曲只用 4/4、3/4、2/4，拍数 4/3/2 与小节一一对应、不会歧义 —— 所以
+    # 这里能反推出真实拍号，而不必依赖谱面声明（谱面只有一处全局头，
+    # 三、四乐章若照它印 4/4 就是错的）。
+    measure_beats: List[float] = field(default_factory=list)
+
+    def meter_of(self, mi: int) -> str:
+        """第 mi 小节的拍号文本。算不出来时退回全局声明。"""
+        if not (0 <= mi < len(self.measure_beats)):
+            return self.time_sig
+        b = self.measure_beats[mi]
+        if abs(b - round(b)) < 1e-6 and int(round(b)) in (2, 3, 4, 6, 12):
+            return f"{int(round(b))}/4"
+        return self.time_sig
 
     @property
     def transposed(self) -> bool:
@@ -237,13 +251,21 @@ def build_oscore(bundle: Any) -> OScore:
         while len(p.measures) < n_measures:
             p.measures.append({})
 
+    mbeats: List[float] = []
+    for mi in range(n_measures):
+        total = 0.0
+        for p in ordered:
+            s_fill = sum(e.dur for st in p.measures[mi].values() for e in st)
+            total = max(total, s_fill)
+        mbeats.append(round(total, 4))
+
     return OScore(
         title=str(meta.get("title") or ""),
         composer=str(meta.get("composer") or ""),
         fifths=fifths, minor=(_mode or "").lower().startswith("min"),
         time_sig=str(meta.get("time") or "4/4"), beats=beats,
         pitch=str(meta.get("pitch") or "concert"),
-        parts=ordered, n_measures=n_measures,
+        parts=ordered, n_measures=n_measures, measure_beats=mbeats,
     )
 
 
@@ -392,7 +414,21 @@ def _system_plan(score: OScore, parts: Sequence[OPart]) -> List[List[int]]:
         return []
     avg = sum(weights) / len(weights)
     budget = 4.0 * avg * 1.15
-    return spacing.plan_systems(weights, budget, min_measures=2, max_measures=6)
+    systems = spacing.plan_systems(weights, budget, min_measures=2, max_measures=6)
+    # 拍号变化处强制断行：新拍号总在行首印，读者一眼就看到换了拍子；
+    # 否则要么印在行中间（要额外算 x 偏移），要么干脆不印（拍数对不上）。
+    meters = [score.meter_of(i) for i in range(len(weights))]
+    out: List[List[int]] = []
+    for sysm in systems:
+        cur: List[int] = []
+        for mi in sysm:
+            if cur and meters[mi] != meters[cur[-1]]:
+                out.append(cur)
+                cur = []
+            cur.append(mi)
+        if cur:
+            out.append(cur)
+    return out
 
 
 def _measure_positions(parts: Sequence[OPart], mi: int, avail: float) -> Dict[float, float]:
@@ -420,7 +456,7 @@ def _draw_row_notes(pen: _Pen, events: List[PEvent], part: OPart, clef: str,
     for i, ev in enumerate(events):
         cx = x_of(ev.onset)
         if ev.rest:
-            pen.glyph(cx + 8, bot - 2 * LG + 8, _rest_glyph(ev.dur), size=27)
+            draw_rest(pen, cx + 8, bot, ev.dur, LG)
             continue
         notes = _display_notes(ev.notes, part.inst, transposed,
                                 part.transpose, part.transpose_set)
@@ -660,6 +696,15 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
         sy = body_y + sys_idx * sys_step
         row_bots = [sy + y for y in ys]
 
+        # 本行的小节实际是几拍 → 印对应拍号。只在本行拍号与上一小节不同时印，
+        # 因为 _system_plan 已在拍号变化处断行，所以"不同"就等于"换拍了"。
+        sys_meter = score.meter_of(chunk[0])
+        prev_meter = score.meter_of(chunk[0] - 1) if chunk[0] > 0 else ""
+        show_time = (chunk[0] == 0) or (sys_meter != prev_meter)
+        _mm = re.match(r"^(\d+)\s*/\s*(\d+)$", sys_meter)
+        t_num, t_den = ((int(_mm.group(1)), int(_mm.group(2))) if _mm
+                        else (time_num, time_den))
+
         # 系统左端竖线 + 家族方括号（系统级，不归任何一个 part）
         pen.part = ""
         pen.line(staff_x0 - 2, row_bots[0] - STAFF_H, staff_x0 - 2, row_bots[-1],
@@ -688,8 +733,8 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                 # 不是音高，画上调号等于宣称它有调性。
                 kx = header_x + 30
             end = kx
-            if sys_idx == 0 and first_system:
-                _draw_time_sig(pen, kx + 4, time_num, time_den, bot, LG)
+            if show_time:
+                _draw_time_sig(pen, kx + 4, t_num, t_den, bot, LG)
                 end = kx + 4 + 34
             head_end = max(head_end, end)
             if row_i == 0 and not part_mode:
@@ -914,20 +959,21 @@ def render_part_pages(bundle: Any, part_id: str, style: UnifiedScoreStyle,
 def _png_pages(svgs: List[str], out_dir: str | Path, page: Any, stem: str,
                pdf: bool) -> dict:
     from . import pdfmerge
-    from .renderer import rasterize_svg
+    from .renderer import rasterize_many
 
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    pngs: List[str] = []
     svg_files: List[str] = []
     for i, svg in enumerate(svgs, start=1):
         svg_path = out / f"{stem}_p{i}.svg"
         svg_path.write_text(svg, encoding="utf-8")
         svg_files.append(str(svg_path))
-        png_path = out / f"{stem}_p{i}.png"
-        pngs.append(str(png_path) if rasterize_svg(svg_path, png_path,
-                                                   width=int(page.width))
-                    else str(svg_path))
+    # 先全部写盘再批量光栅化：Inkscape 的启动开销远大于渲染本身。
+    done = rasterize_many(svg_files, width=int(page.width))
+    pngs: List[str] = []
+    for s_path in svg_files:
+        png_path = str(Path(s_path).with_suffix(".png"))
+        pngs.append(png_path if done.get(s_path) else s_path)
     pdf_path, check = "", {}
     if pdf:
         box = (0.0, 0.0, page.width / page.dpi * 72.0, page.height / page.dpi * 72.0)

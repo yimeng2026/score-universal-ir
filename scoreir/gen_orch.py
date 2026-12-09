@@ -45,6 +45,7 @@ from pathlib import Path
 from typing import Callable, Iterable, Sequence
 
 from . import audit_orch
+from . import durations
 from . import instruments as I
 from . import tokenizer_orch as T
 
@@ -246,6 +247,17 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
                 built.append(["R", d, suffix])
                 continue
             built.append([head, d, suffix])
+        # 相邻休止合成一个。整小节静音若写成 8 个八分休止，谱面是一排小方块，
+        # 既难读，也让版面权重虚高（每格都算一个"事件"）。单声部 part 的整小节
+        # 休止本来就该是一个全休止符。
+        merged: list[list] = []
+        for item in built:
+            if item[0] == "R" and merged and merged[-1][0] == "R":
+                merged[-1][1] = merged[-1][1] + item[1]
+                merged[-1][2] = str(merged[-1][2]) + item[2]
+                continue
+            merged.append(item)
+        built = merged
         for head, dur, suffix in built:
             lines.append(f"{head} d={_fmt(dur)}{suffix}")
         if len(got) > n_slots:
@@ -255,7 +267,13 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
 
 
 def _fmt(d: Fraction) -> str:
-    return f"{d.numerator}" if d.denominator == 1 else f"{d.numerator}/{d.denominator}"
+    """网格时值（**拍**）→ 谱面 `d=` 的取值（**音符时值**）。
+
+    网格按拍算（四分音符 = 1），谱面按音符时值写（全音符 = 1）。两套口径
+    相差 4 倍，这里是唯一换算点 —— 少了这一步，2000 小节会被解析器当成
+    7103 个"小节"，版面一塌糊涂而所有判据照旧通过。见 `scoreir/durations.py`。
+    """
+    return durations.fmt(durations.to_note_value(d))
 
 
 _NOTE = re.compile(r"^[A-G][#b]{0,2}\d$")
@@ -298,13 +316,13 @@ Drafter = Callable[[Block, PartPlan, list[Fraction]], str]
 
 
 def rest_drafter(block: Block, part: PartPlan, grid: list[Fraction]) -> str:
-    """全休止。用于「这一块这个 part 不响」与测试基线。"""
-    out = []
-    for _ in range(block.bars):
-        for d in grid:
-            out.append(f"R d={_fmt(d)}")
-        out.append("|")
-    return "\n".join(out) + "\n"
+    """全休止。用于「这一块这个 part 不响」与测试基线。
+
+    走 `conform("")` 而不是自己按格写：一拍一个 `R d=1/8` 的写法在谱面上是
+    一排八分休止符，读者要数格子才知道是"整小节不响"；合并成一个全休止符
+    才是常规写法。时值换算也就只有 conform 一处，不会两套口径分叉。
+    """
+    return conform("", grid, block.bars, part.id)
 
 
 def pedal_drafter(block: Block, part: PartPlan, grid: list[Fraction]) -> str:
@@ -318,7 +336,9 @@ def pedal_drafter(block: Block, part: PartPlan, grid: list[Fraction]) -> str:
         ch = block.chords[b] if b < len(block.chords) else ""
         pitch = _chord_root(ch, part)
         for i, d in enumerate(grid):
-            head = pitch if (i == 0 and pitch) else "R"
+            # 持续音 = 第一格起音、其余格延音（`~`），conform 会合并成一个长音。
+            # 写成「音 + 一串休止」的话，谱面上是响一下就没声了。
+            head = pitch if (i == 0 and pitch) else HOLD
             out.append(f"{head} d={_fmt(d)}")
         out.append("|")
     return "\n".join(out) + "\n"

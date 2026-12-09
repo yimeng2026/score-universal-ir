@@ -17,6 +17,16 @@ from scoreir import gen_orch as G
 from scoreir import instruments as I
 
 
+def whole(time_sig: str) -> Fraction:
+    """一小节应有的时值总和，**音符时值口径**（全音符 = 1，4/4 一小节 = 1）。
+
+    谱面文本里的 `d=` 写的是音符时值，不是拍 —— 两套口径差 4 倍，混用会让
+    解析器把每小节切碎（见 `scoreir/durations.py` 的说明）。测试要与谱面
+    同口径，才能真正守住"每小节守恒"这条承诺。
+    """
+    return G.beats_of(time_sig) * Fraction(1, 4)
+
+
 class TestGrid(unittest.TestCase):
     def test_grid_sums_to_time_signature(self):
         for ts in ("4/4", "3/4", "2/4", "6/8", "5/4", "7/8", "12/8", "3/2"):
@@ -58,22 +68,27 @@ class TestConform(unittest.TestCase):
         grid = G.grid_for("4/4", "normal")
         out = G.conform(bad, grid, 2)
         for s in self._bar_sums(out):
-            self.assertEqual(s, Fraction(4))
+            self.assertEqual(s, whole("4/4"))
 
     def test_too_many_events_are_dropped(self):
         """模型多写的事件被丢掉，账里记一笔。"""
         many = " ".join(f"C5 d=1/16" for _ in range(20)) + "\n|"
         grid = G.grid_for("4/4", "normal")
         out = G.conform(many, grid, 1)
-        self.assertEqual(self._bar_sums(out), [Fraction(4)])
-        n_ev = len([l for l in out.splitlines() if l.strip() and l != "|"])
-        self.assertEqual(n_ev, len(grid))
+        self.assertEqual(self._bar_sums(out), [whole("4/4")])
+        lines = [l for l in out.splitlines() if l.strip() and l != "|"]
+        # 20 个音挤在同一行 → 被当成一个和弦塞进第 1 格，其余格补休止。
+        # 休止会被合并成**一个**整小节休止（单声部 part 的常规写法），
+        # 所以事件数不再是网格格数，而是「1 个音 + 1 个合并休止」。
+        self.assertEqual(len(lines), 2)
+        self.assertEqual(sum(1 for l in lines if not l.startswith("R")), 1)
+        self.assertTrue(any(l.startswith("R") for l in lines))
 
     def test_too_few_events_are_padded_with_rests(self):
         few = "C5 d=1\n|"
         grid = G.grid_for("4/4", "normal")
         out = G.conform(few, grid, 1)
-        self.assertEqual(self._bar_sums(out), [Fraction(4)])
+        self.assertEqual(self._bar_sums(out), [whole("4/4")])
         self.assertIn("R", out)
 
     def test_empty_input_yields_full_rests(self):
@@ -82,7 +97,7 @@ class TestConform(unittest.TestCase):
         sums = self._bar_sums(out)
         self.assertEqual(len(sums), 3)
         for s in sums:
-            self.assertEqual(s, G.beats_of("3/4"))
+            self.assertEqual(s, whole("3/4"))
 
     def test_missing_bars_are_filled(self):
         """模型只写了 1 小节而任务要 4 小节 —— 必须补齐，不能少段。"""
@@ -157,7 +172,28 @@ class TestBuild(unittest.TestCase):
             for bar in range(4):
                 evs = [e for e in p.events if e.measure == bar]
                 self.assertEqual(sum((e.dur for e in evs), Fraction(0)),
-                                 Fraction(4), f"{p.id} 第 {bar + 1} 小节不守恒")
+                                 whole("4/4"), f"{p.id} 第 {bar + 1} 小节不守恒")
+
+    def test_meter_change_does_not_fragment_measures(self):
+        """变拍号混排时，解析出的小节数必须等于块里的小节数。
+
+        曾经因为「网格按拍、谱面按音符时值」两套口径在 conform 里直接对接
+        （差 4 倍），2000 小节被解析成 7103 个假小节：版面每行只剩一两小节、
+        分谱渲染报错，而所有守恒判据都"通过"—— 因为错得均匀。
+        """
+        plan = self._plan()
+        plan.blocks.append(G.Block(
+            index=2, movement=1, section="A", start_bar=4, end_bar=7,
+            key="C major", time="3/4", chords=["C"] * 3,
+            texture="normal", active=["fl", "vc"]))
+        text, _ = G.build(plan, G.pedal_drafter)
+        doc = audit_orch.parse(text)
+        self.assertEqual(doc.bars, 7)
+        for p in doc.parts:
+            for bar in range(4, 7):
+                self.assertEqual(sum((e.dur for e in p.events if e.measure == bar),
+                                     Fraction(0)), whole("3/4"),
+                                 f"{p.id} 第 {bar + 1} 小节（3/4）不守恒")
 
     def test_part_headers_come_from_instrument_table(self):
         """谱头由乐器表生成，不由模型生成 —— 移调/谱号是审计的判定对象。"""
