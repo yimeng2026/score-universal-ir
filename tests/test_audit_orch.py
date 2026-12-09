@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import unittest
+import unittest.mock
 
 from scoreir import audit_orch as A
 from scoreir import instruments as I
@@ -357,6 +358,130 @@ class UnisonStatsTest(unittest.TestCase):
         self.assertEqual(r["stats"]["unison"]["pitchedNotes"], 0)
 
 
+class TranspositionTest(unittest.TestCase):
+    """移调正确性是**端到端**判据：它不自己再实现一遍移调，而是拿渲染器
+    实际画的写谱音做逆运算。所以这里的测试必须能**注入错误** —— 全语料
+    零命中时，「判据对」与「判据根本没跑」是分不开的。"""
+
+    def _clarinet(self, **kw) -> str:
+        return score(part("cl", "clarinet", transpose="-2,-1",
+                          notes=bar(*["C5 d=1/4"] * 4)), **kw)
+
+    def test_a_correct_transposition_is_clean(self) -> None:
+        r = rep(self._clarinet())
+        self.assertNotIn("transpose_roundtrip", codes(r))
+        self.assertNotIn("transpose_spelling", codes(r))
+
+    def test_a_wrong_transposition_is_caught(self) -> None:
+        """写谱音差一个半音 → 演奏者吹出来的不是总谱写的那个音。"""
+        from scoreir import render_orchestra as R
+
+        real = R._display_notes
+
+        def broken(notes, inst, transposed, override=(0, 0), override_set=False):
+            # 只改 midi，并把升降号同步跟上去 —— 否则拼写判据会连带报警，
+            # 测的就不是「往返」这一条了。
+            out = []
+            for d in real(notes, inst, transposed, override, override_set):
+                acc = I.accidental_for(d.step, d.midi + 1)
+                out.append(R.DNote(d.letter, d.octave, d.midi + 1, d.step, acc))
+            return out
+
+        with unittest.mock.patch.object(R, "_display_notes", broken):
+            r = rep(self._clarinet())
+        self.assertIn("transpose_roundtrip", codes(r))
+        self.assertNotIn("transpose_spelling", codes(r))
+
+    def test_a_wrong_spelling_is_caught(self) -> None:
+        """midi 对、step 对，但升降号画错 —— 读谱的人会读成另一个音。"""
+        from scoreir import render_orchestra as R
+
+        real = R._display_notes
+
+        def broken(notes, inst, transposed, override=(0, 0), override_set=False):
+            # 拿真实写谱音，只把升降号改成不自洽的那个
+            return [R.DNote(d.letter, d.octave, d.midi, d.step, d.acc + 1)
+                    for d in real(notes, inst, transposed, override, override_set)]
+
+        with unittest.mock.patch.object(R, "_display_notes", broken):
+            r = rep(self._clarinet())
+        self.assertIn("transpose_spelling", codes(r))
+        self.assertNotIn("transpose_roundtrip", codes(r),
+                         "midi 没变，不该连带报往返失败")
+
+    def test_it_uses_the_parts_own_transposition_not_the_table(self) -> None:
+        """降 B 调圆号（-2,-1）与乐器表的 F 调（-7,-4）是两回事。
+
+        拿乐器表的默认值去反算，这个 part 的每一个音都会被判成「回不到实音」。
+        """
+        r = rep(score(part("hn", "horn", transpose="-2,-1",
+                           notes=bar(*["C4 d=1/4"] * 4))))
+        self.assertNotIn("transpose_roundtrip", codes(r))
+
+    def test_non_transposing_parts_are_skipped(self) -> None:
+        r = rep(score(part("fl", "flute", notes=bar("C5 d=1"))))
+        self.assertNotIn("transpose_roundtrip", codes(r))
+        self.assertNotIn("transpose_spelling", codes(r))
+
+
+class KeySignatureTest(unittest.TestCase):
+    def test_written_key_folds_to_an_enharmonic_not_the_boundary(self) -> None:
+        """升 F 大调经降 B 调单簧管上移大二度得 G♯ 大调（五度 8）。
+
+        真实总谱写降 A 大调（-4）。夹到边界 7 会变成 C♯ 大调 —— 差一个增四度，
+        而音符本身是对的，所以这个错在谱面上完全看不出来。
+        """
+        self.assertEqual(I.fifths_of("G", 1, False, clamp=False), 8)
+        self.assertEqual(I.written_fifths(6, False, semitones=-2, steps=-1), -4)
+        self.assertEqual(I.tonic_of(-4, False), ("A", -1))
+
+    def test_clamped_fifths_is_still_the_default(self) -> None:
+        self.assertEqual(I.fifths_of("G", 1, False), 7)
+
+    def test_parse_key_full_reports_the_mode(self) -> None:
+        """大小调共用同一个五度 —— 丢了调式，A 小调会被当成 C 大调。"""
+        from scoreir import engrave
+
+        self.assertEqual(engrave.parse_key_full("A minor"), (0, "A", True))
+        self.assertEqual(engrave.parse_key_full("C Major"), (0, "C", False))
+        self.assertEqual(engrave.parse_key_full("c小调"), (-3, "C", True),
+                         "C 小调 = 3 个降号")
+        self.assertEqual(engrave.parse_key("A minor"), (0, "A"),
+                         "二元投影必须保持原样")
+
+    def test_a_correct_written_key_is_clean(self) -> None:
+        r = rep(score(part("cl", "clarinet", transpose="-2,-1",
+                           notes=bar("C5 d=1")),
+                      headers="# key: F# major\n"))
+        self.assertNotIn("key_signature_roundtrip", codes(r))
+
+    def test_a_wrong_written_key_is_caught(self) -> None:
+        with unittest.mock.patch.object(I, "written_fifths", lambda *a, **k: 5):
+            r = rep(score(part("cl", "clarinet", transpose="-2,-1",
+                               notes=bar("C5 d=1")),
+                          headers="# key: F# major\n"))
+        self.assertIn("key_signature_roundtrip", codes(r))
+
+    def test_minor_keys_are_judged_as_minor(self) -> None:
+        """A 小调移调后仍是小调 —— 判成大调会推荐一个差小三度的调号。"""
+        r = rep(score(part("cl", "clarinet", transpose="-2,-1",
+                           notes=bar("C5 d=1")),
+                      headers="# key: A minor\n"))
+        self.assertNotIn("key_signature_roundtrip", codes(r))
+
+    def test_an_unrecognised_key_header_is_serious(self) -> None:
+        """`parse_key` 对认不出的 key 静默返回 C 大调 —— 调号错了没人知道。"""
+        r = rep(score(part("fl", "flute", notes=bar("C5 d=1")),
+                      headers="# key: H major\n"))
+        self.assertIn("key_header_invalid", codes(r))
+
+    def test_a_tonic_outside_the_fifths_table_is_serious(self) -> None:
+        """B♯ 小调不在 `engrave.MINOR_FIFTHS` 里 → `parse_key` 静默返回 0。"""
+        r = rep(score(part("fl", "flute", notes=bar("C5 d=1")),
+                      headers="# key: B# minor\n"))
+        self.assertIn("key_header_invalid", codes(r))
+
+
 class CoverageTest(unittest.TestCase):
     def test_every_code_has_a_triggering_sample(self) -> None:
         """判据表里每一条都必须被某个样本触发过。
@@ -364,6 +489,8 @@ class CoverageTest(unittest.TestCase):
         长期零命中的判据不代表「这类问题不存在」，只代表「还没被造出来过」——
         而一张永远报零的判据看起来就像「没问题」。
         """
+        from scoreir import render_orchestra as R
+
         triggered: set[str] = set()
         samples = [
             score(part("xx", "kazoo", notes=bar("C5 d=1"))),
@@ -378,9 +505,37 @@ class CoverageTest(unittest.TestCase):
                   part("fl", "flute", notes=bar("C5 d=1"))),
             score(part("vn", "violin", notes=bar("E5 d=1")),
                   part("va", "viola", notes=bar("E#5 d=1"))),
+            score(part("fl", "flute", notes=bar("C5 d=1")),
+                  headers="# key: H major\n"),
         ]
         for text in samples:
             triggered |= codes(rep(text))
+
+        cl = score(part("cl", "clarinet", transpose="-2,-1",
+                        notes=bar("C5 d=1")), headers="# key: F# major\n")
+        real = R._display_notes
+
+        def wrong_midi(notes, inst, transposed, override=(0, 0),
+                       override_set=False):
+            return [R.DNote(d.letter, d.octave, d.midi + 1, d.step,
+                            I.accidental_for(d.step, d.midi + 1))
+                    for d in real(notes, inst, transposed, override,
+                                  override_set)]
+
+        def wrong_acc(notes, inst, transposed, override=(0, 0),
+                      override_set=False):
+            return [R.DNote(d.letter, d.octave, d.midi, d.step, d.acc + 1)
+                    for d in real(notes, inst, transposed, override,
+                                  override_set)]
+
+        with unittest.mock.patch.object(R, "_display_notes", wrong_midi):
+            triggered |= codes(rep(cl))
+        with unittest.mock.patch.object(R, "_display_notes", wrong_acc):
+            triggered |= codes(rep(cl))
+        with unittest.mock.patch.object(I, "written_fifths",
+                                        lambda *a, **k: 5):
+            triggered |= codes(rep(cl))
+
         missing = set(A.CODES) - triggered
         self.assertEqual(missing, set(), f"这些判据没有样本触发：{sorted(missing)}")
 

@@ -199,27 +199,32 @@ def _dur_beats(value: Any) -> float:
             "whole": 4.0, "half": 2.0, "quarter": 1.0, "eighth": 0.5}.get(s, 1.0)
 
 
-def parse_key(key: str) -> Tuple[int, str]:
-    """返回 (五度数, 主音名)，支持 "A minor" / "C Major" / "Eb"/"c小调"。"""
+def parse_key_full(key: str) -> Tuple[int, str, bool]:
+    """返回 (五度数, 主音名, 是否小调)，支持 "A minor" / "C Major" / "Eb"/"c小调"。
+
+    `parse_key` 是它的二元投影 —— 调式**必须**能拿到：大小调共用同一个五度
+    （关系大小调同号），丢了调式，A 小调就会被当成 C 大调来算移调后的调号。
+    """
     raw = str(key or "C").strip()
-    low = raw.lower()
     m = re.match(r"^([a-gA-G])([#b]?)\s*(major|minor|大调|小调|maj|min|m)?", raw)
     if not m:
-        return 0, "C"
+        return 0, "C", False
     letter = m.group(1).upper()
     acc = m.group(2) or ""
     mode = (m.group(3) or "major").lower()
-    if mode.startswith("小") or mode in ("minor", "min", "m"):
-        key = f"{letter}{acc}"
-        for k, v in MINOR_FIFTHS.items():
-            if k.upper() == key.upper():
-                return v, f"{letter}{acc}"
-        return 0, key
-    key = f"{letter}{acc}"
-    for k, v in MAJOR_FIFTHS.items():
-        if k.upper() == key.upper():
-            return v, key
-    return 0, key
+    minor = mode.startswith("小") or mode in ("minor", "min", "m")
+    name = f"{letter}{acc}"
+    table = MINOR_FIFTHS if minor else MAJOR_FIFTHS
+    for k, v in table.items():
+        if k.upper() == name.upper():
+            return v, name, minor
+    return 0, name, minor
+
+
+def parse_key(key: str) -> Tuple[int, str]:
+    """返回 (五度数, 主音名)，支持 "A minor" / "C Major" / "Eb"/"c小调"。"""
+    fifths, name, _minor = parse_key_full(key)
+    return fifths, name
 
 
 def _parse_time(sig: str) -> Tuple[float, int, int]:

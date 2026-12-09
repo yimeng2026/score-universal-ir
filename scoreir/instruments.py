@@ -268,17 +268,20 @@ def tonic_of(fifths: int, minor: bool) -> tuple[str, int]:
     return m_letter, accidental_for(step_of(m_letter, m_octave), m_midi)
 
 
-def fifths_of(letter: str, acc: int, minor: bool) -> int:
+def fifths_of(letter: str, acc: int, minor: bool, *, clamp: bool = True) -> int:
     """主音字母 + 升降号 → 调号五度。
 
     主音加一个升号 = 沿五度圈**上七格**，加一个降号 = 下七格。
     写成 `base + acc` 只对自然音主音成立：降 G 大调会被算成 1-1 = 0（C 大调），
     升 F 大调被算成 -1+1 = 0。移调乐器分谱的调号正是从这条公式来的，
     所以只要音乐会调号移调后带升降号，画出来的调号就是错的。
+
+    `clamp=False` 返回**未折叠**的值（G♯ 大调 = 8）。移调后的调号要先拿到真值
+    再等音折叠；直接夹到 7 会把 G♯ 变成 C♯，差一个增四度。
     """
     base = _MAJOR_FIFTHS[letter.strip()]
     f = base + 7 * int(acc) - (3 if minor else 0)
-    return max(-7, min(7, f))
+    return max(-7, min(7, f)) if clamp else f
 
 
 def written_fifths(concert_fifths: int, minor: bool,
@@ -287,7 +290,11 @@ def written_fifths(concert_fifths: int, minor: bool,
     """音乐会调号 → 该乐器的写谱调号。
 
     例：降 B 单簧管，音乐会降 E 大调（-3）→ 写谱 F 大调（-1）。
-    超出 ±7 的结果按刻谱惯例夹到 ±7（真实总谱会改用等音调号，这里只保证不出界）。
+
+    超出 ±7 的结果**按等音折叠**，不是夹到边界：升 F 大调（6）经降 B 调单簧管
+    上移大二度得 G♯ 大调（五度 8），真实总谱写降 A 大调（-4）。
+    第一版写成 `max(-7, min(7, f))` —— 8 被夹成 7（G♯ 变成 C♯，差一个增四度），
+    降 B 调单簧管在升 F 大调里的分谱调号整个画错，而音符本身是对的。
 
     `semitones` / `steps` 用来覆盖乐器表里的固定移调：同一件乐器在真实总谱里
     有 A 调 / 降 B 调 / C 调多种变体，导入器从文件的 `<transpose>` 读到的是
@@ -303,8 +310,12 @@ def written_fifths(concert_fifths: int, minor: bool,
     octave = 4
     midi = (octave + 1) * 12 + LETTER_SEMITONE[letter] + acc
     wl, wo, wm = transpose(letter, octave, midi, -semitones, -steps)
-    f = fifths_of(wl, accidental_for(step_of(wl, wo), wm), minor)
-    return max(-7, min(7, f))
+    f = fifths_of(wl, accidental_for(step_of(wl, wo), wm), minor, clamp=False)
+    if f > 7:
+        f -= 12
+    elif f < -7:
+        f += 12
+    return f
 
 
 def parse_transpose(value: str) -> tuple[int, int]:

@@ -33,7 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 from pathlib import Path
 
@@ -57,6 +57,10 @@ CODES: dict[str, str] = {
     "clef_mismatch": WARN,              # 谱号与实际音域不配，大片音符挂一堆加线
     "order_mismatch": WARN,             # 编制次序不符合总谱惯例
     "cross_part_relation": WARN,        # 两 part 对同一音级给了两个答案（E♮ 与 E♯ 同时响）
+    "transpose_roundtrip": SERIOUS,     # 分谱写谱音按乐器移调后回不到总谱实音
+    "transpose_spelling": SERIOUS,      # 写谱音的字母与升降号不自洽
+    "key_signature_roundtrip": SERIOUS, # 分谱调号的主音不是音乐会主音移调后的结果
+    "key_header_invalid": SERIOUS,      # # key: 认不出，或两份调号事实源不一致
 }
 
 _NOTE = re.compile(r"^[A-G](?:##|bb|x|#|b)?-?\d$")
@@ -570,6 +574,179 @@ def _unison_stats(doc: OScoreDoc) -> dict:
         "maxPartsOnOnePitch": worst,
     }
 
+
+# ---------------------------------------------------------------------------
+# 移调正确性：端到端往返
+# ---------------------------------------------------------------------------
+#
+# 审计层**不实现移调**。移调的事实源是 `instruments.to_sounding` / `to_written`，
+# 渲染的事实源是 `render_orchestra._display_notes` —— 审计层要判的是这两条路径
+# 合起来对不对：
+#
+#   总谱实音 n  →  渲染器画在分谱上的写谱音 d  →  演奏者按乐器移调吹出的 s
+#                 （_display_notes）              （to_sounding）
+#
+# 要求 s 回到 n。`to_sounding` 是 `midi + semitones, step + steps`，
+# `_display_notes` 走的是 `transpose(letter, octave, midi, -semi, -steps)` +
+# `accidental_for` —— 两条不同的代码路径，所以方向写反、拼写丢失都会被这条
+# 往返抓到，而审计层自己不需要存第二份移调表。
+
+class _ProbeNote:
+    """喂给 `_display_notes` 的最小音符（它只读这五个字段）。"""
+
+    __slots__ = ("letter", "octave", "midi", "step", "acc")
+
+    def __init__(self, name: str):
+        m = _ACC_RE.match(name)
+        if not m:
+            raise ValueError(name)
+        self.letter = m.group(1)
+        self.acc = m.group(2) or ""
+        self.octave = int(name[-1])
+        self.step = I.step_of(self.letter, self.octave)
+        self.midi = I.name_to_midi(name)
+        if self.midi is None:
+            raise ValueError(name)
+
+
+def _acc_text(acc: int) -> str:
+    return {0: "", 1: "#", -1: "b", 2: "##", -2: "bb"}.get(acc, str(acc))
+
+
+def _written_notes(part: OPartScore) -> list[tuple[_ProbeNote, object]]:
+    """这个 part 在**分谱**上实际画的写谱音。
+
+    走渲染器自己的 `_display_notes`，不另写一套 —— 审计要验的正是它。
+    """
+    from . import render_orchestra as R
+
+    semi, steps = _transpose_of(part)
+    inst = part.inst
+    pairs: list[tuple[_ProbeNote, object]] = []
+    for ev in part.notes():
+        for name in ev.pitches:
+            try:
+                probe = _ProbeNote(name)
+            except ValueError:
+                continue
+            shown = R._display_notes([probe], inst, transposed=True,
+                                     override=(semi, steps), override_set=True)
+            if shown:
+                pairs.append((probe, shown[0]))
+    return pairs
+
+
+def _transposition(doc: OScoreDoc) -> list[dict]:
+    out: list[dict] = []
+    for p in doc.parts:
+        inst = p.inst
+        if inst is None or p.unpitched:
+            continue
+        semi, steps = _transpose_of(p)
+        if semi == 0 and steps == 0:
+            continue
+        # 逆运算必须用**这个 part 自己的**移调：圆号有 F 调 / 降 B 调 / 降 E 调
+        # 多种变体，拿乐器表的 -7,-4 去反算写谱音，会把降 B 调圆号的每一个音
+        # 都判成「回不到实音」。
+        probe_inst = replace(inst, semitones=semi, steps=steps)
+        bad_round: list[str] = []
+        bad_spell: list[str] = []
+        for probe, shown in _written_notes(p):
+            # 1. 往返：演奏者按乐器移调吹出来的必须就是总谱写的那个音
+            back_midi, back_step = probe_inst.to_sounding(shown.midi, shown.step)
+            if (back_midi, back_step) != (probe.midi, probe.step):
+                bad_round.append(
+                    f"实音 {probe.letter}{probe.acc}{probe.octave} → 写谱 "
+                    f"{shown.letter}{_acc_text(shown.acc)}{shown.octave}"
+                    f" → 吹出来 {I.midi_name(back_midi)}")
+                continue
+            # 2. 拼写：写谱音的字母与升降号必须自洽
+            want_acc = I.accidental_for(shown.step, shown.midi)
+            if want_acc != shown.acc:
+                bad_spell.append(
+                    f"实音 {probe.letter}{probe.acc}{probe.octave} → 写谱 "
+                    f"{shown.letter}{_acc_text(shown.acc)}{shown.octave}"
+                    f"（应为 {shown.letter}{_acc_text(want_acc)}{shown.octave}）")
+        if bad_round:
+            out.append(_defect(
+                "transpose_roundtrip", SERIOUS, p.id,
+                f"{inst.name}分谱上的写谱音按乐器移调后回不到总谱实音"
+                f"（移调 {semi:+d} 半音 / {steps:+d} 音级）；"
+                f"共 {len(bad_round)} 处，例如 {bad_round[0]}"))
+        if bad_spell:
+            out.append(_defect(
+                "transpose_spelling", SERIOUS, p.id,
+                f"{inst.name}分谱上写谱音的字母与升降号不自洽"
+                f"（{semi:+d} 半音 / {steps:+d} 音级）；"
+                f"共 {len(bad_spell)} 处，例如 {bad_spell[0]}"))
+    return out
+
+
+def _key_signatures(doc: OScoreDoc) -> list[dict]:
+    """分谱调号往返：写谱调号的主音必须是音乐会主音按同一音程移调的结果。
+
+    分谱上画错调号，演奏者会按错误的调号理解音符 —— 而音符本身是对的，
+    所以这条错在谱面上完全看不出来。`fifths_of` 第一版写成 `base + acc`，
+    只对自然音主音成立：降 G 大调算成 C 大调，升 F 大调也算成 C 大调。
+
+    调号有**两份事实源**：`engrave.MAJOR/MINOR_FIFTHS` 表与
+    `instruments.fifths_of` 公式。这里两个都算一遍并互相比对 —— 表里查不到
+    主音时 `parse_key` 会静默返回 0（C 大调），单看它的返回值发现不了。
+    """
+    from . import engrave
+
+    fifths_raw = (doc.headers.get("key") or "").strip()
+    if not fifths_raw:
+        return []
+    if not re.match(r"^[a-gA-G][#b]?", fifths_raw):
+        return [_defect(
+            "key_header_invalid", SERIOUS, "score",
+            f"# key: {fifths_raw!r} 不是主音名 + 调式（会被当成 C 大调）")]
+    concert_fifths, tonic, minor = engrave.parse_key_full(fifths_raw)
+    acc = {"#": 1, "b": -1}.get(tonic[1:], 0)
+    indep = I.fifths_of(tonic[0], acc, minor)
+    if indep != concert_fifths:
+        return [_defect(
+            "key_header_invalid", SERIOUS, "score",
+            f"# key: {fifths_raw!r} 解析成 {tonic}{'小调' if minor else '大调'}"
+            f"（五度 {concert_fifths}），但按 instruments.fifths_of 独立算"
+            f"是 {indep} —— 两份事实源不一致，或这个主音不在表里")]
+    c_letter, c_acc = I.tonic_of(concert_fifths, minor)
+    # `transpose()` 用 midi 推算八度进位，所以传进去的 midi 必须与 octave 自洽：
+    # 第一版写成 `transpose(c_letter, 4, 0, ...)`（C4 的 midi 却是 0），
+    # 判据激活后第一件事就是报出「主音应是 C-72」。
+    c_midi = (4 + 1) * 12 + I.LETTER_SEMITONE[c_letter] + c_acc
+    out: list[dict] = []
+    for p in doc.parts:
+        inst = p.inst
+        if inst is None or p.unpitched:
+            continue
+        semi, steps = _transpose_of(p)
+        if semi == 0 and steps == 0:
+            continue
+        w_letter, w_acc = I.tonic_of(
+            I.written_fifths(concert_fifths, minor, semitones=semi, steps=steps),
+            minor)
+        want_letter, want_oct, want_midi = I.transpose(
+            c_letter, 4, c_midi, -semi, -steps)
+        # `accidental_for(step, midi)` 拿 midi 减该音级的自然音高来求升降号 ——
+        # 传 0 会算出 -72 这种不可能的升降号。
+        want_acc = I.accidental_for(I.step_of(want_letter, want_oct), want_midi)
+        # 比**音高**而不是字母：移调结果可能超出五度圈（升 F 大调经降 B 调单簧管
+        # 得 G♯ 大调），刻谱惯例是改写等音调号（降 A 大调）。按字母比会把正确的
+        # 等音写法判成错。
+        want_pc = (I.LETTER_SEMITONE[want_letter] + want_acc) % 12
+        got_pc = (I.LETTER_SEMITONE[w_letter] + w_acc) % 12
+        if want_pc != got_pc:
+            out.append(_defect(
+                "key_signature_roundtrip", SERIOUS, p.id,
+                f"{inst.name}分谱调号的主音是 {w_letter}{_acc_text(w_acc)}，"
+                f"但音乐会主音 {c_letter}{_acc_text(c_acc)} 按 {semi:+d} 半音 / "
+                f"{steps:+d} 音级移调后应是 {want_letter}{_acc_text(want_acc)}"
+                f"（或其等音）"))
+    return out
+
+
 def audit(text_or_doc: str | OScoreDoc, *, check_order: bool = True) -> dict:
     """`check_order=False` 用于审计**导入语料**：那里的排列是源谱事实，
     改它等于篡改；判「我们生成的谱有没有按惯例排」才需要它。"""
@@ -583,6 +760,8 @@ def audit(text_or_doc: str | OScoreDoc, *, check_order: bool = True) -> dict:
     defects += _ranges(doc, skip={d["where"] for d in missing})
     defects += _clefs(doc)
     defects += _cross_part_relation(doc)
+    defects += _transposition(doc)
+    defects += _key_signatures(doc)
     if check_order:
         defects += _order(doc)
 
