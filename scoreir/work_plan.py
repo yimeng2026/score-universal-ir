@@ -174,10 +174,20 @@ _PC_NAME = {0: "C", 1: "C#", 2: "D", 3: "Eb", 4: "E", 5: "F",
 
 
 def scale_of(tonic: str, mode: str, hepta: bool = False) -> list[str]:
-    """调式 → 音名列表（不含八度）。
+    """调式 → 音名列表（不含八度），**按宫-商-角-徵-羽的音级顺序**返回。
 
     五声/七声的差别是**可判定的**：`hepta=False` 时结果恰好 5 个音，
     `hepta=True` 时恰好 7 个。测试断言这一点，而不是断言「听起来像中国」。
+
+    这里有两个曾经都错、现在必须钉住的地方：
+
+    1. **偏移要减不要加**。`tonic` 是这个调式的**主音**（比如「A 商」的主音是 A，
+       也就是商音落在 A 上）。宫音在商音**下方**大二度，所以 宫 = 主音 − 偏移。
+       第一版写成 `root + off`，于是「A 商」被算成以 B 为宫的五声（B C# D# F# G#），
+       「G 羽」被算成以 E 为宫 —— 三四乐章的和弦整套不是本调，只是自洽地错着。
+    2. **返回要按音级顺序，不能按音级编号排序**。`_PROGRESSIONS` 里的级数是
+       「0=宫 1=商 2=角 3=徵 4=羽」，`chord_for` 直接拿 `pcs[deg]` 取根音；
+       若返回按 pc 排序的集合，降号调（如 B♭ 宫 = C D F G B♭）的级数就全错位。
     """
     base = I.name_to_midi(f"{tonic}4")
     if base is None:
@@ -185,8 +195,8 @@ def scale_of(tonic: str, mode: str, hepta: bool = False) -> list[str]:
     root = base % 12
     steps = _HEPTA if hepta else _PENTA
     off = _MODE_ROOT.get(mode, 0)
-    pcs = sorted({(root + off + s) % 12 for s in steps})
-    return [_PC_NAME[p] for p in pcs]
+    gong = (root - off) % 12                      # 宫音 = 主音 − 调式偏移
+    return [_PC_NAME[(gong + s) % 12] for s in steps]
 
 
 # ---------------------------------------------------------------------------

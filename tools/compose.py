@@ -195,12 +195,19 @@ def batch_draft_llm(jobs: list[tuple[G.Block, G.PartPlan]],
         if p.family == "percussion":
             # 打击乐不走 LLM：锣鼓经由代码模板生成（唯一事实源），
             # 省 API 调用，且节奏型真正落地而不是裸音高。
-            if p.instrument == "timpani":
-                tonic = b.key.replace("-", " ").split()[0]     # 定音鼓用当前调性主音
-                pit = f"{tonic}2"
+            inst = I.BY_KEY.get(p.instrument) or I.resolve(p.id)
+            unpitched = inst is None or (inst.low <= 0 and inst.high >= 127)
+            if unpitched:
+                results[i] = GG.gonggu_drafter(b, p, grids[b.index], pitch="C4")
             else:
-                pit = "C4"                                      # 无音高：渲染器画 X 符头
-            results[i] = GG.gonggu_drafter(b, p, grids[b.index], pitch=pit)
+                # 有音高的打击乐（定音鼓/钟琴/木琴/管钟/颤音琴/马林巴）敲当前和弦音：
+                # 统一塞 C4 会让钟琴在大调和弦上敲出调外音，跨声部判据当场报冲突。
+                pitches = []
+                for k in range(b.bars):
+                    ch = b.chords[k] if k < len(b.chords) else ""
+                    ts = FIG.chord_tones(ch, p, center_bias=0.6)
+                    pitches.append(ts[0] if ts else "")
+                results[i] = GG.gonggu_drafter(b, p, grids[b.index], pitches=pitches)
             det_perc += 1
         elif ORCH.is_lead(b.section, b.movement, b.start_bar, p):
             if lead == "llm":

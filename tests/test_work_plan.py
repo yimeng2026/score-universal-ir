@@ -82,6 +82,23 @@ class TestScale(unittest.TestCase):
         for mode in ("gong", "shang", "jue", "zhi", "yu"):
             self.assertEqual(len(W.scale_of("D", mode)), 5, mode)
 
+    def test_mode_offset_is_subtracted_not_added(self):
+        """主音是调式主音，宫音在它**下方**：A 商 → 宫=G → G A B D E。
+
+        加法版本会把「A 商」算成以 B 为宫（B C# D# F# G#），
+        听不出来但整套和弦不是本调 —— 只能靠测试钉住。
+        """
+        self.assertEqual(W.scale_of("A", "shang"), ["G", "A", "B", "D", "E"])
+        self.assertEqual(W.scale_of("G", "yu"), ["Bb", "C", "D", "F", "G"])
+        self.assertEqual(W.scale_of("D", "zhi"), ["G", "A", "B", "D", "E"])
+
+    def test_degree_order_starts_at_gong(self):
+        """返回要按音级顺序，因为 `_PROGRESSIONS` 的级数是 0=宫 1=商…"""
+        for tonic, mode in (("D", "gong"), ("G", "yu"), ("A", "shang")):
+            s = W.scale_of(tonic, mode)
+            self.assertEqual(s[0], W.chord_for(tonic, mode, "theme", 0).split("-")[0],
+                             f"{tonic} {mode} 的 0 级不是宫音")
+
 
 class TestMovements(unittest.TestCase):
     def test_four_movements(self):

@@ -69,10 +69,14 @@ def hits_for(section: str, slots: int) -> list[bool]:
     return [bool(pat[i % n]) for i in range(slots)]
 
 
-def gonggu_drafter(block, part, grid: list[Fraction], *, pitch: str = "C4") -> str:
+def gonggu_drafter(block, part, grid: list[Fraction], *, pitch: str = "C4",
+                   pitches: list[str] | None = None) -> str:
     """返回一段打击乐的谱面文本（每小节 = 网格上的击/休 + 小节线）。
 
-    `pitch` 是无音高乐器的击打位标记；对定音鼓调用方应传实际调性音（主/属音）。
+    `pitch` 是无音高乐器的击打位标记；对**有音高**的打击乐（定音鼓、钟琴、木琴、
+    管钟、颤音琴、马林巴）调用方应传 `pitches`（每小节一个音，来自当前和弦）——
+    第一版统一塞 C4，于是钟琴在 A 大调和弦上敲出 C♮，跨声部判据当场报「同一个 C
+    给了两个升降」。有音高的乐器敲什么音是它自己的事，不能由「无音高乐器」的默认值决定。
     时值一律来自 `grid`，不引入任何新时值 —— 与 conform 的对齐前提一致。
     """
     from .gen_orch import _fmt
@@ -83,8 +87,11 @@ def gonggu_drafter(block, part, grid: list[Fraction], *, pitch: str = "C4") -> s
         # 每小节用第 b 个模板相位错位，避免整段机械重复（锣鼓的"加花"）
         pat = PATTERNS[pattern_for(block.section)]
         phase = b % len(pat)
+        head = pitch
+        if pitches:
+            head = pitches[b] if b < len(pitches) and pitches[b] else pitch
         for i, d in enumerate(grid):
             hit = bool(pat[(phase + i) % len(pat)])
-            out.append(f"{pitch if hit else 'R'} d={_fmt(d)}")
+            out.append(f"{head if hit else 'R'} d={_fmt(d)}")
         out.append("|")
     return "\n".join(out) + "\n"
