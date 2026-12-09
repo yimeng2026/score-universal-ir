@@ -85,5 +85,9 @@ def test_build_real_docx(tmp_path):
     footer_xml = doc.sections[2].footer.paragraphs[0]._p.xml
     assert "PAGE" in footer_xml  # 页脚是真页码域
     assert len(doc.inline_shapes) == 2
-    assert "测试乐章" in doc.paragraphs[0].text + "".join(
-        p.text for p in doc.paragraphs[:8])  # 封面标题来自调用方
+    # 封面是表格装帧：标题在首张表的色带里。
+    all_text = "".join(p.text for t in doc.tables for row in t.rows
+                       for cell in row.cells for p in cell.paragraphs)
+    assert "测试乐章" in all_text
+    assert doc.tables  # 背景色块确实生成了
+    assert "w:shd" in doc.tables[0].rows[0].cells[0]._tc.xml  # 底纹背景
