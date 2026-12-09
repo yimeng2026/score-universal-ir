@@ -105,6 +105,31 @@ class TestAesthetics(unittest.TestCase):
         self.assertEqual(corpus_model["source"], "corpus")
         self.assertNotAlmostEqual(self_model["mean"], corpus_model["mean"], places=3)
 
+    def test_tension_density_is_ensemble_invariant(self):
+        """同一段音乐从 2 个声部加倍到 6 个声部，张力不该跟着涨。
+
+        旧写法按「事件数 / 16」算密度，同音加倍三倍就让密度项吃满，张力凭空
+        上升 —— 而音乐本身一个音都没变。密度是「织体有多满」，不是「谱上有
+        多少行」。
+        """
+        bars = ["C5 d=1;D5 d=1;E5 d=1;D5 d=1"] * 16
+        body = "\n".join("\n".join(b.split(";")) + "\n|" for b in bars)
+
+        def unison(n: int) -> audit_orch.OScoreDoc:
+            """n 个声部同音齐奏这 16 小节。"""
+            ids = [f"p{i}" for i in range(n)]
+            head = ("# title: t\n# key: C major\n# time: 4/4\n"
+                    f"# parts: {','.join(ids)}\n")
+            return audit_orch.parse(
+                head + "".join(f"# part: {p}\n# instrument: violin1\n# clef: treble\n"
+                               + body for p in ids))
+
+        two, six = unison(2), unison(6)
+        a = A.tension_arc(two, window=1)["max"]
+        b = A.tension_arc(six, window=1)["max"]
+        self.assertAlmostEqual(a, b, places=2,
+                               msg=f"加倍声部后张力从 {a:.3f} 漂到 {b:.3f} —— 密度项在按行数判而不是按织体判")
+
     def test_analyze_is_json_serialisable(self):
         import json
         r = A.analyze(score(["C5 d=1;D5 d=1;E5 d=1;D5 d=1"] * 8))

@@ -8,6 +8,27 @@
 
 ---
 
+## 2026-12-09 20:40 · v3.9.1：张力密度项改为与编制规模无关，语料基线重标定
+4 文件 · 854 项测试通过
+
+- aesthetics.tension_arc：旧密度 min(1,事件数/16) 在 55 声部上 96.4% 的小节饱和，张力退化成只看平均音区；改为 fill(发声声部/全曲声部) 与 work(log 每声部音数, 8 音封顶) 各半
+- 测试：新增编制无关性判据——同一段音乐从 2 声部加倍到 6 声部，张力不得漂移（旧口径会漂 0.087）
+- 基线重标：同 seed/sample 重跑 measure_aesthetics → aesthetics-baseline-v2.json；peakPosition 中位 0.581→0.581、p90 0.875→0.947、dynamicRange 中位 0.168→0.136
+- 实测结论：本曲 peakPosition 0.997（超 p90）、dynamicRange 0.333（超 p90）；五项由 5/5 变 3/5，超出项已定性为「展开部过满、峰值贴尾」而非度量噪声
+- HANDOVER：改写已知问题 1/2 条，补「渲染无断点续渲，续渲用 --parts 差集」
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+
 ## 2026-12-09 20:09 · v3.9.0：拆掉段落内的 8 小节循环，配器在段落内呼吸，总谱改 A2 开本
 13 文件 · 853 项测试通过
 

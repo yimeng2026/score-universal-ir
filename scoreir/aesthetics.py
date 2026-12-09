@@ -166,8 +166,20 @@ def tension_arc(doc: OScoreDoc, window: int = 16) -> dict:
         midis = [m for _, ms in evs for m in ms]
         # 音区：全曲 0–127 归一化会压得太低，改用 36–96 的常见管弦乐范围
         register = min(1.0, max(0.0, (statistics.mean(midis) - 36) / 60))
-        # 密度：16 个发声事件封顶（55 声部下超过 16 已经算很密）
-        density = min(1.0, len(evs) / 16)
+        # 密度必须做成**与编制规模无关**的量。旧写法 min(1, 事件数/16) 在 55
+        # 声部乐队上恒等于 1 —— 实测 96.4% 的小节饱和，密度项彻底失去分辨力，
+        # 张力退化成「只看平均音区」，峰值落在哪就是音区偶然最高那一处。
+        # 病根是常数 16 的口径：钢琴谱一小节 16 个音确实算密，管弦乐全奏一小节
+        # 109 个音是常态，同一个常数不可能同时是两者的「密」。
+        # 拆成两个各自有界的量：
+        #   fill = 本小节发声声部数 / 全曲声部数 —— 编制的铺开程度
+        #   work = 每个发声声部的音数（log 压缩，8 音/声部/小节到顶）
+        sounding = len({pid for pid, _ in evs})
+        total_parts = len(doc.parts) or 1
+        fill = min(1.0, sounding / total_parts)
+        per_part = len(midis) / max(1, sounding)
+        work = min(1.0, math.log1p(per_part) / math.log1p(8))
+        density = 0.5 * fill + 0.5 * work
         # 不协和：只看十二半音内的音对，跳过同音与八度
         uniq = sorted(set(midis))
         dis = 0
