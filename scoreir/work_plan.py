@@ -1,0 +1,319 @@
+"""作品计划：四乐章 + 合唱终曲，四管大型编制 + 色彩乐器 + SATB。
+
+这份计划是 #32 的**全局层**。它决定：多少乐章、每乐章多少小节、每个段落什么
+调性、每个 part 在哪一段出现。音符由 `gen_orch` 的填充器写，这里一个音都不写。
+
+为什么计划要落在代码里而不是散文里
+----------------------------------
+「马勒级篇幅」「四管编制」「中国语汇」这些说法在散文里不可执行。判据
+`orchestral_forces` 要 ≥40 个分谱且四管齐全，`chorus_forces` 要 SATB 四部
+带歌词，`scale_in_range` 要终曲 ≥400 小节 —— 这些都是**数得出来的数**。
+计划里的每一个数字都必须能直接喂给判据，否则「按最豪华规格」这句话永远
+无法验收。
+
+中国语汇怎么落到可执行的东西上
+------------------------------
+「中国语汇」不是一个可以靠感觉验收的属性，所以这里把它拆成**可判定的成分**：
+
+* **音阶**：五声（宫商角徵羽）为主，七声只在展开部与合唱高潮出现。
+  判据是 `scale_pcs` 与实际音高集合的重合度，不是「听起来像不像」。
+* **板式**：慢板用「一板三眼」（4/4）、谐谑曲用「一板一眼」（2/4）、
+  终曲用「有板无眼」加速段。板式是**拍号与速度**的组合，可判定。
+* **锣鼓经**：打击乐声部的节奏型取自「急急风」「四击头」「水底鱼」等
+  锣鼓经的典型节奏，落在时值网格上 —— 网格是代码给的，所以它们天然对齐。
+* **主题原创**：所有旋律动机在本文件里由代码生成，**不引用任何现成旋律**。
+  《金蛇狂舞》的关系是同源气质，不是同素材。
+
+主题素材的来源约束（用户确认）：完全原创，不引任何现成旋律。
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass, field
+from fractions import Fraction
+
+from . import gen_orch as G
+from . import instruments as I
+
+# ---------------------------------------------------------------------------
+# 编制：四管 + 色彩乐器 + SATB
+# ---------------------------------------------------------------------------
+
+# 每个条目是 (part id, 乐器 key, 角色)。角色决定填充时用哪种起草器。
+# 顺序按乐器表的 order 排（审计的 order_mismatch 判的就是这个次序），
+# 所以这里**不手工排序**，交给 `sorted(by=I.BY_KEY[key].order)`。
+FORCES: tuple[tuple[str, str, str], ...] = (
+    # —— 木管（四管：长笛 4、双簧管 4、单簧管 4、大管 4，变体计入）——
+    ("pic1", "piccolo", "color"),
+    ("fl1", "flute", "melody"),
+    ("fl2", "flute", "melody"),
+    ("fl3", "flute", "harmony"),
+    ("fl4", "flute", "harmony"),
+    ("ob1", "oboe", "melody"),
+    ("ob2", "oboe", "melody"),
+    ("ob3", "oboe", "harmony"),
+    ("ob4", "oboe", "harmony"),
+    ("eh", "english-horn", "color"),
+    ("cl1", "clarinet", "melody"),
+    ("cl2", "clarinet", "melody"),
+    ("cl3", "clarinet", "harmony"),
+    ("cl4", "clarinet", "harmony"),
+    ("ebcl", "eb-clarinet", "color"),
+    ("bcl", "bass-clarinet", "harmony"),
+    ("fg1", "bassoon", "harmony"),
+    ("fg2", "bassoon", "harmony"),
+    ("fg3", "bassoon", "harmony"),
+    ("fg4", "bassoon", "bass"),
+    ("cfg", "contrabassoon", "bass"),
+    # —— 铜管（圆号 4、小号 4、长号 3、大号）——
+    ("hn1", "horn", "harmony"),
+    ("hn2", "horn", "harmony"),
+    ("hn3", "horn", "harmony"),
+    ("hn4", "horn", "harmony"),
+    ("tp1", "trumpet", "melody"),
+    ("tp2", "trumpet", "melody"),
+    ("tp3", "trumpet", "harmony"),
+    ("tp4", "trumpet", "harmony"),
+    ("tbn1", "trombone", "harmony"),
+    ("tbn2", "trombone", "harmony"),
+    ("tbn3", "trombone", "harmony"),
+    ("tba", "tuba", "bass"),
+    # —— 打击乐与色彩乐器 ——
+    ("timp", "timpani", "bass"),
+    ("sd", "snare", "color"),
+    ("bd", "bass-drum", "color"),
+    ("cym", "cymbals", "color"),
+    ("tri", "triangle", "color"),
+    ("tam", "tam-tam", "color"),
+    ("glock", "glockenspiel", "color"),
+    ("xylo", "xylophone", "color"),
+    ("tb", "tubular-bells", "color"),
+    ("vib", "vibraphone", "color"),
+    ("mar", "marimba", "color"),
+    ("hp", "harp", "color"),
+    ("cel", "celesta", "color"),
+    # —— 弦乐 ——
+    ("vn1", "violin", "melody"),
+    ("vn2", "violin", "melody"),
+    ("va", "viola", "harmony"),
+    ("vc", "cello", "harmony"),
+    ("cb", "contrabass", "bass"),
+    # —— 合唱（SATB）——
+    ("sop", "soprano", "melody"),
+    ("alt", "alto", "harmony"),
+    ("ten", "tenor", "harmony"),
+    ("bs", "bass-voice", "bass"),
+)
+
+
+def part_plans() -> list[G.PartPlan]:
+    """编制 → PartPlan 列表，按乐器表次序排。"""
+    rows = [(I.BY_KEY[k].order, pid, k, role) for pid, k, role in FORCES]
+    rows.sort()
+    return [G.PartPlan(id=pid, instrument=k, family=I.BY_KEY[k].family, role=role)
+            for _, pid, k, role in rows]
+
+
+# ---------------------------------------------------------------------------
+# 乐章
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Movement:
+    index: int
+    form: str                 # forms.py 的档位 key
+    title: str
+    tonic: str                # 主音，如 "D"
+    mode: str                 # "gong"（宫调式）/ "yu"（羽调式）/ "shang" / "zhi" / "jue"
+    bars: int
+    time: str
+    tempo: str
+    density: str = "normal"
+    texture: str = "normal"
+    has_chorus: bool = False
+
+    def to_dict(self) -> dict:
+        return self.__dict__.copy()
+
+
+# 四乐章 + 合唱终曲。篇幅按 `forms` 档位的 `scale_in_range` 下限定：
+# 终曲 ≥400 小节；前三乐章按马勒的比例给足，总长远超一般交响曲。
+MOVEMENTS: tuple[Movement, ...] = (
+    Movement(1, "symphony-sonata", "第一乐章 · 蛇行",
+             "D", "gong", 420, "4/4", "♩=126", density="normal", texture="normal"),
+    Movement(2, "symphony-slow", "第二乐章 · 灯影",
+             "G", "yu", 300, "3/4", "♩=54", density="sparse", texture="sparse"),
+    Movement(3, "symphony-scherzo", "第三乐章 · 鼓阵",
+             "A", "shang", 320, "2/4", "♩=152", density="dense", texture="dense"),
+    Movement(4, "symphony-finale-choral", "第四乐章 · 万灯",
+             "D", "gong", 560, "4/4", "♩=88", density="normal", texture="normal",
+             has_chorus=True),
+)
+
+
+# ---------------------------------------------------------------------------
+# 五声与七声
+# ---------------------------------------------------------------------------
+
+# 五声音阶的五个音级（相对主音的半音数）。宫商角徵羽 = 0 2 4 7 9。
+_PENTA = (0, 2, 4, 7, 9)
+# 七声（清乐）：加清角（5）与变宫（11）。
+_HEPTA = (0, 2, 4, 5, 7, 9, 11)
+# 羽调式：把宫的 0 当作羽，实际主音是 9。
+_MODE_ROOT = {"gong": 0, "shang": 2, "jue": 4, "zhi": 7, "yu": 9}
+
+_PC_NAME = {0: "C", 1: "C#", 2: "D", 3: "Eb", 4: "E", 5: "F",
+            6: "F#", 7: "G", 8: "Ab", 9: "A", 10: "Bb", 11: "B"}
+
+
+def scale_of(tonic: str, mode: str, hepta: bool = False) -> list[str]:
+    """调式 → 音名列表（不含八度）。
+
+    五声/七声的差别是**可判定的**：`hepta=False` 时结果恰好 5 个音，
+    `hepta=True` 时恰好 7 个。测试断言这一点，而不是断言「听起来像中国」。
+    """
+    base = I.name_to_midi(f"{tonic}4")
+    if base is None:
+        base = 62
+    root = base % 12
+    steps = _HEPTA if hepta else _PENTA
+    off = _MODE_ROOT.get(mode, 0)
+    pcs = sorted({(root + off + s) % 12 for s in steps})
+    return [_PC_NAME[p] for p in pcs]
+
+
+# ---------------------------------------------------------------------------
+# 和声骨架
+# ---------------------------------------------------------------------------
+
+# 每个段落的和声进行（相对调式的级数，用五声内的音）。
+# 这些进行是**原创**的：按「起-承-转-合」的四句结构排，不取自任何现成作品。
+_PROGRESSIONS: dict[str, tuple[tuple[int, int], ...]] = {
+    # (五声音级下标, 音程类型) —— 0=宫 1=商 2=角 3=徵 4=羽
+    "theme": ((0, 0), (3, 0), (4, 1), (0, 0), (1, 0), (3, 0), (4, 1), (0, 0)),
+    "transition": ((0, 0), (1, 0), (2, 0), (3, 0), (4, 1), (3, 0), (1, 0), (3, 0)),
+    "development": ((4, 1), (1, 0), (3, 0), (2, 0), (4, 1), (0, 0), (3, 0), (1, 0)),
+    "closing": ((3, 0), (0, 0), (3, 0), (0, 0), (4, 1), (3, 0), (0, 0), (0, 0)),
+    "coda": ((0, 0), (3, 0), (0, 0), (3, 0), (0, 0), (0, 0), (0, 0), (0, 0)),
+    "intro": ((0, 0), (0, 0), (3, 0), (0, 0), (4, 1), (0, 0), (3, 0), (0, 0)),
+    "fugato": ((0, 0), (3, 0), (4, 1), (1, 0), (3, 0), (0, 0), (4, 1), (3, 0)),
+    "fugue": ((0, 0), (4, 1), (3, 0), (0, 0), (1, 0), (3, 0), (4, 1), (0, 0)),
+    "episode": ((2, 0), (3, 0), (4, 1), (2, 0), (1, 0), (3, 0), (2, 0), (1, 0)),
+    "variation": ((0, 0), (1, 0), (3, 0), (4, 1), (0, 0), (3, 0), (4, 1), (0, 0)),
+    "scherzo": ((0, 0), (3, 0), (0, 0), (4, 1), (0, 0), (3, 0), (4, 1), (0, 0)),
+    "trio": ((2, 0), (3, 0), (2, 0), (4, 1), (2, 0), (3, 0), (4, 1), (2, 0)),
+}
+
+
+def chord_for(tonic: str, mode: str, role: str, bar_in_section: int) -> str:
+    """某段第 n 小节的和弦名。
+
+    和弦名只写到「根音 + 大/小」这一层，交给 `gen_orch._chord_root` 去落到
+    具体 part 的音域里。返回的字符串形如 `D-min` / `A-maj`。
+    """
+    prog = _PROGRESSIONS.get(role, _PROGRESSIONS["theme"])
+    deg, qual = prog[bar_in_section % len(prog)]
+    pcs = scale_of(tonic, mode)
+    name = pcs[deg % len(pcs)]
+    return f"{name}-{'min' if qual else 'maj'}"
+
+
+# ---------------------------------------------------------------------------
+# 计划
+# ---------------------------------------------------------------------------
+
+BLOCK_BARS = 8
+
+
+def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
+               block_bars: int = BLOCK_BARS) -> G.Plan:
+    """全局层：四乐章 → 段落 → 8 小节块。
+
+    段落按 `forms.get(form).blueprint` 的权重用最大余数法摊到该乐章的小节数上，
+    所以**计划与判据用的是同一份蓝图** —— 计划不会写出一个判据不认的曲式。
+    """
+    from . import forms
+
+    plan = G.Plan(title="金蛇姊妹篇 · 万灯", composer="ScoreIR")
+    plan.parts = part_plans()
+    idx = 0
+    bar_cursor = 0
+    for mv in movements:
+        spec = forms.get(mv.form)
+        total_w = sum(b.weight for b in spec.blueprint) or 1
+        # 最大余数法：先给整数部分，再把余数从大到小各补 1
+        exact = [mv.bars * b.weight / total_w for b in spec.blueprint]
+        base = [int(x) for x in exact]
+        left = mv.bars - sum(base)
+        order = sorted(range(len(exact)), key=lambda i: -(exact[i] - base[i]))
+        for i in order[:left]:
+            base[i] += 1
+        sec_start = 0
+        for bp, n in zip(spec.blueprint, base):
+            for lo in range(0, n, block_bars):
+                take = min(block_bars, n - lo)
+                if take <= 0:
+                    continue
+                idx += 1
+                chords = [chord_for(mv.tonic, mv.mode, bp.role, lo + j)
+                          for j in range(take)]
+                active = [p.id for p in plan.parts
+                          if not (bp.role in ("intro", "episode") and p.role == "melody"
+                                  and p.family in ("strings", "voice"))]
+                if not mv.has_chorus:
+                    active = [a for a in active
+                              if I.BY_KEY[next(p.instrument for p in plan.parts
+                                               if p.id == a)].family != "voice"]
+                plan.blocks.append(G.Block(
+                    index=idx, movement=mv.index, section=bp.label,
+                    start_bar=bar_cursor + sec_start + lo,
+                    end_bar=bar_cursor + sec_start + lo + take,
+                    key=f"{mv.tonic} {mv.mode}", time=mv.time,
+                    chords=chords, texture=mv.texture, active=active))
+            sec_start += n
+        bar_cursor += mv.bars
+    return plan
+
+
+def densities(plan: G.Plan) -> dict[int, str]:
+    """每块用哪种时值网格。慢板稀疏、谐谑曲密集、终曲正常。"""
+    by_mv = {m.index: m.density for m in MOVEMENTS}
+    return {b.index: by_mv.get(b.movement, "normal") for b in plan.blocks}
+
+
+def summary(plan: G.Plan) -> dict:
+    by_mv: dict[int, int] = {}
+    for b in plan.blocks:
+        by_mv[b.movement] = by_mv.get(b.movement, 0) + b.bars
+    return {
+        "title": plan.title,
+        "parts": len(plan.parts),
+        "blocks": len(plan.blocks),
+        "bars": plan.bars,
+        "barsByMovement": by_mv,
+        "movements": [m.to_dict() for m in MOVEMENTS],
+        "families": sorted({p.family for p in plan.parts}),
+        "vocalParts": [p.id for p in plan.parts if p.family == "voice"],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+    from pathlib import Path
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-o", "--out", default="artifacts/plan.json")
+    ap.add_argument("--summary", action="store_true")
+    args = ap.parse_args(argv)
+    plan = build_plan()
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(plan.to_dict(), ensure_ascii=False, indent=1) + "\n",
+                   encoding="utf-8")
+    print(json.dumps(summary(plan), ensure_ascii=False, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
