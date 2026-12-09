@@ -115,8 +115,20 @@ def batch_draft_llm(jobs: list[tuple[G.Block, G.PartPlan]],
     d = LD.make_llm_drafter(client, max_tokens=max_tokens,
                             temperature=temperature, ledger=led)
 
+    from scoreir import gonggu as GG
+
     def one(i: int) -> tuple[int, str]:
         b, p = jobs[i]
+        # 打击乐不走 LLM：锣鼓经由代码模板生成（唯一事实源），
+        # 省 API 调用，且节奏型真正落地而不是裸音高。
+        if p.family == "percussion":
+            if p.instrument == "timpani":
+                # 定音鼓有音高：用当前调性主音（key 的第一段）作为击打音
+                tonic = b.key.replace("-", " ").split()[0]
+                pit = f"{tonic}2"
+            else:
+                pit = "C4"  # 无音高乐器：固定打击位标记（渲染器画 X 符头）
+            return i, GG.gonggu_drafter(b, p, grids[b.index], pitch=pit)
         return i, d(b, p, grids[b.index])
 
     done = 0
@@ -319,7 +331,9 @@ def main(argv: list[str]) -> int:
     ledger: list[dict] = []
     lyric_ledger: list[dict] = []
     for (b, p), text in zip(jobs, raw):
-        fixed = G.conform(text, grids[b.index], b.bars, p.id)
+        # 力度轮廓由代码按曲式算（唯一事实源），conform 附加到每小节首音。
+        dyn = [W.dynamics_for(b, k) for k in range(b.bars)]
+        fixed = G.conform(text, grids[b.index], b.bars, p.id, dynamics=dyn)
         # 合唱声部配歌词：`chorus_forces` 是硬判据，SATB 没有歌词直接报 hard。
         if p.instrument in LY._VOICE_KEYS and b.movement in chorus_movements:
             fixed, lp = LY.assign(p.instrument, fixed)

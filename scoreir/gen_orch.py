@@ -159,7 +159,7 @@ def grid_for(time_sig: str, density: str = "normal") -> list[Fraction]:
 
 
 def conform(part_text: str, grid: list[Fraction], bars: int,
-            part_id: str = "") -> str:
+            part_id: str = "", dynamics: list[str] | None = None) -> str:
     """把模型填出来的 part 文本**强行拉回网格**。
 
     这是本模块最重要的一条保证：不管模型写了什么，出来的谱面每小节时值总和
@@ -169,6 +169,11 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
     为什么不「信任」模型写的时值：模型写的时值之和可能不等于拍号，
     也可能这一小节写了 5 个事件而别的 part 写了 4 个 —— 两种情况都会让总谱
     无法演奏，而谱面上看不出来。
+
+    `dynamics`（可选，长度 = bars）是代码按曲式算出的力度轮廓（见
+    work_plan.dynamics_for）。它附加到每小节第 0 个事件上，长度不足时该小节
+    不写力度。力度不由模型写、也不从模型文本里读 —— 它是唯一事实源算出来的，
+    这样 conform 的"只取音高"保证不被破坏，同时把表现层接回管线。
     """
     lines: list[str] = []
     events = _parse_events(part_text)
@@ -176,6 +181,7 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
     dropped = 0
     for b in range(bars):
         got = events[b] if b < len(events) else []
+        dyn = (dynamics[b] if dynamics is not None and b < len(dynamics) else "") or ""
         for i, d in enumerate(grid):
             if i < len(got):
                 pitches = got[i]
@@ -184,7 +190,8 @@ def conform(part_text: str, grid: list[Fraction], bars: int,
                 head = "R"
                 if i == 0 and not got:
                     pass
-            lines.append(f"{head} d={_fmt(d)}")
+            mark = f" dyn={dyn}" if (i == 0 and dyn) else ""
+            lines.append(f"{head} d={_fmt(d)}{mark}")
         if len(got) > n_slots:
             dropped += len(got) - n_slots
         lines.append("|")

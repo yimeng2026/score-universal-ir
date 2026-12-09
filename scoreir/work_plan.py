@@ -332,6 +332,49 @@ def densities(plan: G.Plan) -> dict[int, str]:
     return {b.index: by_mv.get(b.movement, "normal") for b in plan.blocks}
 
 
+# 力度轮廓：段落 → 基础力度（唯一事实源，生成与导出共用）。
+# 值取 MusicXML 标准力度记号，渲染器与导出器都认这一套。
+_DYNAMIC_BY_SECTION: dict[str, str] = {
+    "Intro": "mp",
+    "Expo.P": "f", "Expo.TR": "ff", "Expo.S": "f", "Expo.C": "ff",
+    "Dev": "ff", "Fugato": "ff", "Fugue": "sfz",
+    "Recap.P": "f", "Recap.S": "ff",
+    "B": "mp", "A": "mf", "A'": "f", "A''": "ff",
+    "Solo": "p",
+    "Chorale": "mf", "Chorale'": "f",
+    "Coda": "ff",
+}
+
+# 乐章层面的力度底色：慢板乐章整体偏弱，终曲整体强。
+_MOVEMENT_DYNAMIC_FLOOR: dict[int, str] = {1: "f", 2: "p", 3: "f", 4: "f"}
+_DYNAMIC_ORDER = ("ppp", "pp", "p", "mp", "mf", "f", "ff", "fff")
+
+
+def _dyn_rank(d: str) -> int:
+    base = d.lstrip("sfz") or d
+    return _DYNAMIC_ORDER.index(base) if base in _DYNAMIC_ORDER else 4
+
+
+def dynamics_for(block, bar_in_block: int = 0) -> str:
+    """这一块（及块内位置）的力度记号。
+
+    激越不是全程一个 f —— 交响乐的力度必须有落差：呈示 f、展开 ff、高潮 sfz、
+    慢板 p/mp、收束 ff。段落决定基础力度，乐章定底色（慢板不超过 mf），
+    块内首小节标出、其余留空（力度记号写在变化点，不每小节重复）。
+
+    这是代码算的唯一事实源：起草、conform、导出都从这里取，不让 LLM 自由发挥。
+    """
+    base = _DYNAMIC_BY_SECTION.get(block.section, "f")
+    floor = _MOVEMENT_DYNAMIC_FLOOR.get(block.movement, "f")
+    # 慢板乐章（底色 p）压低：把 f/ff 降到 mf，保持 p/mp 原样
+    if _dyn_rank(floor) <= _dyn_rank("p") and _dyn_rank(base) > _dyn_rank("mf"):
+        base = "mf"
+    # 展开部与赋格的块首给一次强击（sfz），块内其余回到基础力度
+    if bar_in_block == 0 and block.section in ("Fugue", "Dev", "Expo.C"):
+        return "sfz"
+    return base if bar_in_block == 0 else ""
+
+
 def summary(plan: G.Plan) -> dict:
     by_mv: dict[int, int] = {}
     for b in plan.blocks:

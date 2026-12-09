@@ -214,6 +214,26 @@ def _ornament_xml(ev: OEvent, out: list[str]) -> None:
     out.append("</ornaments></notations>")
 
 
+def _dynamics_xml(ev: OEvent, out: list[str]) -> None:
+    """力度记号。谱面 `dyn=f` 这类值直接映射到 MusicXML 的 <dynamics>。
+
+    只认标准力度记号，拼错/未知的一律忽略（不静默塞进谱面误导演奏者）。
+    渲染器读的是同一套 dyn 值，两者一致。
+    """
+    dyn = (ev.keys.get("dyn") or "").strip()
+    tag = {
+        "ppp": "ppp", "pp": "pp", "p": "p", "mp": "mp", "mf": "mf",
+        "f": "f", "ff": "ff", "fff": "fff",
+        "sfz": "sfz", "sf": "sf", "rfz": "rfz", "sffz": "sffz",
+        "fp": "fp",
+    }.get(dyn)
+    if tag is None:
+        return
+    out.append("<direction placement=\"below\"><direction-type>")
+    out.append(f"<dynamics><{tag}/></dynamics>")
+    out.append("</direction-type></direction>")
+
+
 def _time_xml(time_sig: str, out: list[str], errors: list[str], where: str) -> None:
     m = re.match(r"^(\d+)/(\d+)$", (time_sig or "").strip())
     if not m:
@@ -323,6 +343,7 @@ def _note_xml(ev: OEvent, part: OPartScore, *, transposed: bool, divisions: int,
         if i == 0:
             _lyric_xml(ev, out)
             _ornament_xml(ev, out)
+            _dynamics_xml(ev, out)
         out.append("</note>")
 
 
