@@ -94,6 +94,20 @@ class OEvent:
                 out.append(m)
         return out
 
+    def flag(self, *names: str) -> bool:
+        """`phrase=true` / `ped=down` 这类标记。
+
+        直接复用 `audit_sem._truthy`，不复制语义 —— 结构层的判据
+        （`text_phrase` / `pedal_phrase` / `ornament_style`）靠它读标记，
+        两套真值表会让同一个 `phrase=0` 在两层判出不同结果。
+        """
+        from . import audit_sem
+        return audit_sem._truthy(self.keys, *names)
+
+    @property
+    def dyn(self) -> str:
+        return str(self.keys.get("dyn") or "").strip()
+
     def steps(self) -> list[int]:
         out = []
         for p in self.pitches:

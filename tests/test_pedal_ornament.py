@@ -228,7 +228,13 @@ class StructureTest(unittest.TestCase):
         for key in ("romantic-miniature", "baroque-miniature"):
             spec = forms.get(key)
             self.assertTrue(spec.enabled())
-        self.assertEqual(len(forms.ALL), 14)
+        # 档位数不写死（新增档位是正常演进），但 key 必须唯一且与 _BY_KEY 一致
+        keys = [s.key for s in forms.ALL]
+        self.assertEqual(len(keys), len(set(keys)), "档位 key 重复")
+        self.assertEqual(set(keys), set(forms._BY_KEY))
+        for key in ("symphony", "symphony-sonata", "symphony-slow",
+                    "symphony-scherzo", "symphony-finale-choral"):
+            self.assertIn(key, keys)
 
     def test_short_fragment_is_not_inferred_as_a_genre(self) -> None:
         r = forms.resolve(headers={}, bars=2, voices=("rh", "lh"))

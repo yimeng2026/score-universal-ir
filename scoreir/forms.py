@@ -48,7 +48,8 @@ SCALE_RANGES: dict[str, tuple[int, int]] = {
 
 GENRES: frozenset[str] = frozenset({
     "character-piece", "invention", "fugue", "variation", "etude",
-    "blues", "chorale", "plainchant", "qupai", "suite", "generic",
+    "blues", "chorale", "plainchant", "qupai", "suite", "symphony",
+    "generic",
 })
 STYLES: frozenset[str] = frozenset({
     "common-practice", "baroque", "romantic", "jazz-blues",
@@ -56,7 +57,8 @@ STYLES: frozenset[str] = frozenset({
 })
 MEDIA: frozenset[str] = frozenset({
     "grand-staff", "single-staff", "polyphonic", "figured-bass",
-    "tab", "jianpu", "gongche", "gonggu", "neume", "graphic", "generic",
+    "tab", "jianpu", "gongche", "gonggu", "neume", "graphic",
+    "orchestral", "choral-orchestral", "generic",
 })
 
 # 结构判据全集。**默认全关**，档位只写自己要开的那几条。
@@ -80,6 +82,11 @@ CHECK_CODES: tuple[str, ...] = (
     "cadence",             # 段落末尾落主和弦
     "pedal_phrase",        # 踏板按乐句换、不跨段落边界（只在写了踏板时判）
     "ornament_style",      # 装饰音种类符合体裁；用了就得对，没用不扣分
+    # ---- 管弦乐 / 交响曲（判定在 structure_orch.py）----
+    "orchestral_forces",   # 编制下限：分谱数与各家族件数
+    "movement_tonal_arc",  # 乐章级调性弧：四个乐章不能同调，末乐章回主调
+    "movement_balance",    # 乐章篇幅比例
+    "chorus_forces",       # 合唱终曲必须有合唱声部与歌词
 )
 
 
@@ -183,7 +190,13 @@ class FormSpec:
         out = [max(1, n) for n in base]
         # 先把「至少一小节」的补足扣回来，再按小数部分从大到小派发余数
         while sum(out) > total_bars:
-            i = max(range(len(out)), key=lambda j: out[j] - raw[j])
+            # **只能从还有余量的段里扣**。第一版直接 `argmax(out[j] - raw[j])`：
+            # 超出最多的是权重最小的段（out=1 而 raw=0.27，差 0.73），一扣就归零 ——
+            # 9 段蓝图配 9 小节，于是有一段的 bars 是 0。
+            cands = [j for j in range(len(out)) if out[j] > 1]
+            if not cands:
+                break               # 段数比小节数还多：无解，交给 blueprint 判据报
+            i = max(cands, key=lambda j: out[j] - raw[j])
             out[i] -= 1
         rest = total_bars - sum(out)
         order = sorted(range(len(raw)), key=lambda i: (-(raw[i] - int(raw[i])), -raw[i]))
@@ -503,6 +516,156 @@ BAROQUE_MINIATURE = FormSpec(
          "「不同风格不同尺子」必须能跑成断言，不能只是文档里的一句话。",
 )
 
+# ---------------------------------------------------------------- 交响曲
+#
+# 五个档位：四个乐章各一个，加一个只管乐章布局的顶层。
+# 乐章内部的结构判据交给各乐章自己的档位，**顶层不拿自己的尺子量乐章** ——
+# 与 SUITE 同一原则（「判据算错对象」在宏观层面的防线）。
+#
+# `voices=()`：管弦乐的分谱数由编制决定，不是固定的两个声部。
+# `density` 的阈值是**在语料上实测出来的**：Klangwelt 474 份通过全部检查的
+# 管弦乐谱，每小节事件数 min 11.8 / p10 24.4 / 中位 45.1 / p90 79.8。
+# 快板取 28（p25 下方），慢板取 18。钢琴档位的 1.5 对 40 个分谱形同虚设 ——
+# 语料里最稀的一份也有 11.8。实测函数：structure_orch.calibrate_density()。
+
+SYMPHONY_SONATA = FormSpec(
+    key="symphony-sonata", name="交响曲第一乐章（奏鸣曲式）",
+    scale="cyclic", genre="symphony", style="romantic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Intro", 6, "intro", "tonic"),
+        ("Expo.P", 22, "theme", "tonic"),
+        ("Expo.TR", 10, "transition", "dominant"),
+        ("Expo.S", 20, "theme", "dominant"),
+        ("Expo.C", 8, "closing", "dominant"),
+        ("Dev", 60, "development", "chromatic"),
+        ("Recap.P", 20, "theme", "tonic"),
+        ("Recap.S", 22, "theme", "tonic"),
+        ("Coda", 32, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 28.0},
+        register_range="hard", cross_relation="warn",
+        tonal_arc="warn",
+    ),
+    description="四管编制、奏鸣曲式：呈示部主副题对比、展开部充分展开、再现部副题回主调。",
+    note="**不开 single_climax / motif_coverage**：交响曲第一乐章不承诺单一顶点，"
+         "主题在展开部会被拆碎重组，按动机覆盖率量会得出一个漂亮的假数。"
+         "tonal_arc 只 warn —— 展开部本来就允许半音游走。",
+)
+
+SYMPHONY_SLOW = FormSpec(
+    key="symphony-slow", name="交响曲第二乐章（慢板）",
+    scale="cyclic", genre="symphony", style="romantic", medium="orchestral",
+    time="3/4",
+    blueprint=_bp(
+        ("A", 30, "theme", "tonic"),
+        ("A'", 26, "variation", "tonic"),
+        ("B", 44, "episode", "relative"),
+        ("A''", 30, "variation", "tonic"),
+        ("Coda", 20, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 18.0},
+        register_range="hard", cross_relation="warn",
+        cadence="warn",
+    ),
+    description="慢乐章：主题呈示、两次变奏、中段转关系调、尾声回主调。",
+    note="**不开 theme_entries**：慢乐章的「主题进入」不是赋格式的答题，"
+         "按属调答题去量会把变奏段全判成缺陷。",
+)
+
+SYMPHONY_SCHERZO = FormSpec(
+    key="symphony-scherzo", name="交响曲第三乐章（谐谑曲）",
+    scale="cyclic", genre="symphony", style="romantic", medium="orchestral",
+    time="3/4",
+    blueprint=_bp(
+        ("A", 40, "scherzo", "tonic"),
+        ("B", 24, "trio", "relative"),
+        ("A'", 40, "scherzo", "tonic"),
+        ("Coda", 16, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 28.0},
+        register_range="hard", cross_relation="warn",
+        figure_persistence="warn",
+    ),
+    description="复三部谐谑曲：两端谐谑段夹一个三声中部。",
+    note="figure_persistence 只 warn：谐谑段的节奏型贯穿是风格特征，"
+         "但三声中部换织体是常规写法，不该硬判。",
+)
+
+SYMPHONY_FINALE_CHORAL = FormSpec(
+    key="symphony-finale-choral", name="交响曲第四乐章（合唱终曲）",
+    scale="cyclic", genre="symphony", style="romantic",
+    medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Intro", 30, "intro", "tonic"),
+        ("Chorale", 44, "theme", "tonic"),
+        ("Fugato", 70, "fugato", "dominant"),
+        ("Solo", 40, "episode", "relative"),
+        ("Chorale'", 60, "theme", "tonic"),
+        ("Fugue", 90, "fugue", "tonic"),
+        ("Coda", 66, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+        density={"level": "hard", "min": 28.0},
+        register_range="hard", cross_relation="warn",
+        text_phrase="warn",
+    ),
+    description="马勒式终曲：合唱与乐队交替，赋格段推到全曲高点。",
+    note="chorus_forces 要求 SATB 四声部齐全且带歌词 —— 「合唱终曲」不是把乐队谱"
+         "加个声部名就算的。text_phrase 只 warn：换气点落在句读是期望，"
+         "但声乐作品的句读本身有弹性。",
+)
+
+SYMPHONY = FormSpec(
+    key="symphony", name="四乐章交响曲（顶层布局）",
+    scale="cyclic", genre="symphony", style="romantic",
+    medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Sonata", 200, "movement", "tonic"),
+        ("II.Slow", 150, "movement", "subdominant"),
+        ("III.Scherzo", 120, "movement", "relative"),
+        ("IV.Finale", 400, "movement", "tonic"),
+    ),
+    movements=("symphony-sonata", "symphony-slow", "symphony-scherzo",
+               "symphony-finale-choral"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+    ),
+    description="顶层只管乐章布局：篇幅、调性弧、编制、合唱。",
+    note="与 SUITE 同一原则：乐章内部交给各乐章的档位。**末乐章最长**是马勒式"
+         "终曲的形态要求；`max_same_key` 限制四个乐章里最多两个同调 —— "
+         "四个乐章同调不是交响曲，是把一个乐章拉长四遍。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -517,7 +680,10 @@ GENERIC = FormSpec(
 ALL: tuple[FormSpec, ...] = (
     NOCTURNE_LONG, NOCTURNE_MEDIUM, INVENTION, FUGUE, VARIATION,
     ETUDE_FIGURE, BLUES_12, CHORALE, PLAINCHANT, QUPAI, SUITE,
-    ROMANTIC_MINIATURE, BAROQUE_MINIATURE, GENERIC,
+    ROMANTIC_MINIATURE, BAROQUE_MINIATURE,
+    SYMPHONY_SONATA, SYMPHONY_SLOW, SYMPHONY_SCHERZO,
+    SYMPHONY_FINALE_CHORAL, SYMPHONY,
+    GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
 

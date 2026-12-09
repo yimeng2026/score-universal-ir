@@ -23,7 +23,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Sequence
+from typing import Callable, Mapping, Sequence
 
 from . import audit_sem, forms, motifs, pedal_ornament as po
 
@@ -155,6 +155,11 @@ def _cross_relation(ctx: Context) -> list[dict]:
 
 def _scale_in_range(ctx: Context) -> list[dict]:
     lo, hi = ctx.spec.bar_range
+    # 档位可以在篇幅档之上再收窄。交响曲单乐章要求 ≥400 小节、整部 ≥1600 ——
+    # 它们仍归在 cyclic 档里（篇幅档位必须互斥，不能另开一档与 cyclic 重叠），
+    # 「比一般交响曲多」这条要求写在这里。
+    lo = max(lo, ctx.spec.param("scale_in_range", "min_bars", lo))
+    hi = min(hi, ctx.spec.param("scale_in_range", "max_bars", hi))
     if lo <= ctx.bars <= hi:
         return []
     return [_defect("scale_in_range", HARD, "全曲",
@@ -578,6 +583,37 @@ def build_context(text: str, res: forms.Resolution | None = None) -> Context:
     return Context(text, sc, res, plan, sections, by_bar)
 
 
+def run_checks(ctx: Context, res: forms.Resolution,
+               checks: Mapping[str, Callable[[Context], list[dict]]],
+               defects: list[dict], advisories: list[dict]) -> None:
+    """按档位启用情况跑一遍判据，把结果分到 defects / advisories。
+
+    **两个入口共用这一份分发规则**（钢琴的 `audit` 与管弦乐的
+    `structure_orch.audit`）：复制一份就意味着「推断档位只给 info」
+    这类规则改了一处另一处不会跟着改。
+    """
+    s = res.spec
+    for code in forms.CHECK_CODES:
+        level = s.level(code)
+        if level == "off":
+            continue
+        fn = checks.get(code)
+        if fn is None:
+            continue
+        # 未声明档位 → 不核对配方。推断出来的结果只是建议，不能拿它审判谱面。
+        if code == "blueprint" and not res.strict:
+            continue
+        for d in fn(ctx):
+            # hard 判据可以被档位整体降成 warn，反之不行
+            d["level"] = WARN if level == WARN else d["level"]
+            if not res.explicit and code not in INFERRED_ALWAYS:
+                d["level"] = "info"
+                d["detail"] += "（推断档位，仅供参考；显式声明 # form-spec 才会判缺陷）"
+                advisories.append(d)
+            else:
+                defects.append(d)
+
+
 def audit(text_or_path: str | Path, *,
           spec: str | None = None) -> dict:
     """跑一份谱面的结构审计。`spec` 可强制覆盖谱面声明（调试/对照用）。"""
@@ -602,22 +638,7 @@ def audit(text_or_path: str | Path, *,
 
     defects: list[dict] = []
     advisories: list[dict] = []
-    for code in forms.CHECK_CODES:
-        level = s.level(code)
-        if level == "off":
-            continue
-        # 未声明档位 → 不核对配方。推断出来的结果只是建议，不能拿它审判谱面。
-        if code == "blueprint" and not res.strict:
-            continue
-        for d in CHECKS[code](ctx):
-            # hard 判据可以被档位整体降成 warn，反之不行
-            d["level"] = WARN if level == WARN else d["level"]
-            if not res.explicit and code not in INFERRED_ALWAYS:
-                d["level"] = "info"
-                d["detail"] += "（推断档位，仅供参考；显式声明 # form-spec 才会判缺陷）"
-                advisories.append(d)
-            else:
-                defects.append(d)
+    run_checks(ctx, res, CHECKS, defects, advisories)
 
     hard = sum(1 for d in defects if d["level"] == HARD)
     warn = len(defects) - hard
