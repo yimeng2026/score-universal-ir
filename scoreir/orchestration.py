@@ -154,6 +154,24 @@ _TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {
     (4, "guijian.b"): ("brass_light", "rhythm", "timp"),
     (4, "guijian.c"): ("str_light", "ww_main", "timp"),
     (4, "guijian.d"): ("ww_solo", "str_solo", "mallet"),
+    # —— 承：五节五范式各配专属层级（组织面差异的编制基础；v3 实测
+    # 归简之外四节全落 fallback 同构，organizational face 0.021 的根因）——
+    (1, "yuan.a"): ("str_all", "ww_main", "brass_light", "timp"),
+    (1, "yuan.b"): ("str_all", "ww_main", "brass_light", "timp"),
+    (1, "yuan.c"): ("str_all", "ww_main", "brass_light", "rhythm", "timp"),
+    (1, "yuan.d"): ("str_all", "ww_main", "brass_light", "timp"),
+    (2, "liubo.a"): ("ww_all", "str_all", "mallet", "timp"),
+    (2, "liubo.b"): ("ww_all", "str_all", "brass_light", "mallet", "timp"),
+    (2, "liubo.c"): ("ww_all", "str_all", "brass_light", "rhythm", "timp"),
+    (2, "liubo.d"): ("ww_all", "str_all", "mallet", "timp"),
+    (3, "ning.a"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+    (3, "ning.b"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+    (3, "ning.c"): ("ww_solo", "brass_light", "mallet", "timp"),
+    (3, "ning.d"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+    (5, "duihua.a"): ("str_all", "ww_all", "brass_all", "timp"),
+    (5, "duihua.b"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
+    (5, "duihua.c"): ("str_all", "ww_all", "brass_all", "timp"),
+    (5, "duihua.d"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
 }
 
 # 段落 → 领奏组（主题由谁承担）。"tutti" 表示所有旋律声部齐奏主题。
