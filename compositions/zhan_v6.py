@@ -62,13 +62,17 @@ def _import_router():
 
 ZHAN_V6_MOVEMENTS: tuple[W.Movement, ...] = (
     W.Movement(1, "symphony-sonata", "第一乐章 · 出征",
-               "D", "gong", 368, "4/4", "♩=132", density="normal", texture="normal"),
+               "D", "gong", 368, "4/4", "Allegro marziale ♩=132",
+               density="normal", texture="normal"),
     W.Movement(2, "symphony-slow", "第二乐章 · 山河誓",
-               "G", "gong", 276, "3/4", "♩=72", density="sparse", texture="sparse"),
+               "G", "gong", 276, "3/4", "Andante cantabile ♩=72",
+               density="sparse", texture="sparse"),
     W.Movement(3, "symphony-scherzo", "第三乐章 · 鏖武",
-               "A", "zhi", 221, "2/4", "♩=152", density="dense", texture="dense"),
+               "A", "zhi", 221, "2/4", "Presto feroce ♩=152",
+               density="dense", texture="dense"),
     W.Movement(4, "symphony-finale-choral", "第四乐章 · 战无不胜 · 凯旋颂",
-               "D", "gong", 735, "4/4", "♩=96", density="normal", texture="normal",
+               "D", "gong", 735, "4/4", "Maestoso ♩=96 – Allegro con brio ♩=120",
+               density="normal", texture="normal",
                has_chorus=True),
 )
 

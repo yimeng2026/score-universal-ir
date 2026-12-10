@@ -8,10 +8,10 @@
     "第四乐章 · 战无不胜 · 凯旋颂"
   ],
   "tonal": [
-    "D gong ♩=132",
-    "G gong ♩=72",
-    "A zhi ♩=152",
-    "D gong ♩=96"
+    "D gong Allegro marziale ♩=132",
+    "G gong Andante cantabile ♩=72",
+    "A zhi Presto feroce ♩=152",
+    "D gong Maestoso ♩=96 – Allegro con brio ♩=120"
   ],
   "bars_per_movement": [
     464,
@@ -19,7 +19,7 @@
     240,
     560
   ],
-  "build_seconds": 25.8,
+  "build_seconds": 21.8,
   "defects_pre_repair": 0,
   "defects_final": 0,
   "defect_codes": [],
