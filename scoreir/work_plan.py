@@ -467,6 +467,9 @@ _DYNAMIC_BY_SECTION: dict[str, str] = {
     "Solo": "p",
     "Chorale": "mf", "Chorale'": "f",
     "Coda": "ff",
+    # —— 编钟·华夏 ——
+    "Cluster": "f", "Echo": "mf", "Bell": "mp",
+    "Stream": "mf", "Pipa": "p",
 }
 
 # 乐章层面的力度底色：慢板乐章整体偏弱，终曲整体强。

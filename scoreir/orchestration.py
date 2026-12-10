@@ -92,6 +92,12 @@ _TIERS: dict[str, tuple[str, ...]] = {
     "Solo":     ("str_light", "mallet"),
     "Chorale":  ("voice", "str_all", "ww_main", "brass_light"),
     "Chorale'": ("voice", "str_all", "ww_all", "brass_light"),
+    # —— 编钟·华夏（双乐章，文献轮 v2 新增段名）——
+    "Cluster":  ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+    "Echo":     ("ww_all", "str_light", "mallet", "timp"),
+    "Bell":     ("str_light", "mallet", "timp"),
+    "Stream":   ("str_all", "ww_all", "brass_light", "timp"),
+    "Pipa":     ("str_light", "ww_main", "mallet"),
 }
 
 # ---------------------------------------------------------------------------
@@ -131,6 +137,12 @@ _LEAD: dict[str, str] = {
     "Solo":     "strings",
     "Chorale":  "voice",
     "Chorale'": "voice",
+    # 编钟：铸钟由铜管承担簇块（庄严），回响交木管，鸣钟流水交木管
+    "Cluster":  "brass",
+    "Echo":     "woodwind",
+    "Bell":     "strings",
+    "Stream":   "woodwind",
+    "Pipa":     "strings",
 }
 
 
@@ -159,6 +171,12 @@ _RAMP: dict[str, tuple[tuple[float, str], ...]] = {
     "B":        ((0.45, "brass_light"),),
     "Chorale":  ((0.55, "brass_light"),),
     "Chorale'": ((0.30, "brass_all"), (0.65, "rhythm"), (0.85, "timp")),
+    # —— 编钟·华夏：簇块后段进 timp，回响/琵琶段不加层（呼吸）——
+    "Cluster":  ((0.55, "timp"),),
+    "Echo":     (),
+    "Bell":     (),
+    "Stream":   ((0.50, "brass_light"),),
+    "Pipa":     (),
 }
 
 # 需要**留白**的段落：(起, 止, 撤掉的组)。尾声与再现主部若一路全奏到底，

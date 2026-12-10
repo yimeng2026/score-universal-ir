@@ -150,12 +150,14 @@ def _bar_pitches(ctx, fam_filter: str) -> dict[int, set[int]]:
 
 
 def _register_collision(ctx) -> list[dict]:
-    """跨族音区遮蔽（Piston：全奏中铜管盖掉同区木管）。
+    """跨族近距碰撞（Piston：全奏中同音区铜管盖掉木管）。
 
-    对每个「铜管与木管同时发声」的小节，统计木管音高落入铜管 [min,max]
-    范围的比例；被遮小节占比超阈值即告警（一次汇总，不逐小节刷屏）。
+    口径（v2 修订）：木管音符与**正在发声**的铜管音符距离 ≤ 阈值（默认
+    2 半音）才算被遮——只比音域跨度会虚高（铜管写作本身跨度大，低音
+    大号一响整个音域都算"覆盖"）。近距碰撞才是真正的频谱竞争。
     """
     max_ratio = float(ctx.spec.param("register_collision", "max_masked_ratio", 0.50) or 0.50)
+    near = int(ctx.spec.param("register_collision", "near_semitones", 2) or 2)
     ww = _bar_pitches(ctx, "woodwind")
     br = _bar_pitches(ctx, "brass")
     both = sorted(set(ww) & set(br))
@@ -167,11 +169,10 @@ def _register_collision(ctx) -> list[dict]:
         w, r = ww[b], br[b]
         if not w:
             continue
-        lo, hi = min(r), max(r)
-        hit = sum(1 for m in w if lo <= m <= hi)
+        hit = sum(1 for m in w if any(abs(m - x) <= near for x in r))
         total += len(w)
         masked += hit
-        if w and hit / len(w) >= max_ratio:
+        if hit / len(w) >= max_ratio:
             bad_bars.append(b)
     if not total or masked / total < max_ratio:
         return []

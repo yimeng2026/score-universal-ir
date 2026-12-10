@@ -774,6 +774,87 @@ SYMPHONY_GUOFENG_V7 = FormSpec(
 # 显式声明豁免 quality.silence_streak 告警（制度化：留白须声明，见 quality.py）。
 SYMPHONY_GUOFENG_V7.checks["quality.silence_streak"] = {"level": "warn", "allowed": 32}
 
+# ---------------------------------------------------------------- 编钟·华夏（E）
+#
+# 文献轮 v2 提案的新候选曲：双乐章制式。I 铸钟（庄严五声簇块状和声——横向音列
+# 纵向投影，曾侯乙编钟音响致敬）；II 鸣钟（音列流转化对位 + 琵琶和弦叠置）。
+# **progressive tonality**（Mahler 式方向性调性）：I=D 宫 → II=A 徵，不回主调
+# ——钟声余韵向上五度开放，属方向收束。顶层 require_return 显式为 False。
+ZHONGMING_BELLS = FormSpec(
+    key="symphony-zhongming-bells", name="编钟第一乐章（铸钟，五声簇块状）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Intro", 30, "intro", "tonic"),
+        ("Cluster", 120, "theme", "tonic"),        # 五声簇主块：块状投影
+        ("Echo", 90, "variation", "dominant"),     # 钟声回响：簇的移位变奏
+        ("Coda", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 260},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 16.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="编钟 I：横向音列纵向投影成簇，钟磬音响原型。",
+    note="簇是音块语汇：不按三度功能叠置，判据只管音域/密度/编制，"
+         "不用功能和声的尺子。密度下限低于常规乐章——钟声需要呼吸。",
+)
+
+ZHONGMING_FLOW = FormSpec(
+    key="symphony-zhongming-flow", name="编钟第二乐章（鸣钟，流转化）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Bell", 60, "intro", "tonic"),
+        ("Stream", 120, "theme", "tonic"),         # 音列流水：五声化对位
+        ("Pipa", 80, "episode", "relative"),       # 琵琶和弦段落
+        ("Stream'", 100, "variation", "tonic"),
+        ("Coda", 40, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 360},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 22.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="编钟 II：音列流转化对位，琵琶和弦点染。",
+    note="流段是线形语汇；Pipa 段为色彩叠置段落。判据与 I 同族。",
+)
+
+ZHONGMING_BELLS.checks["quality.timbre_stagnation"] = {"level": "warn",
+                                                       "max_run": 120}
+ZHONGMING_FLOW.checks["quality.timbre_stagnation"] = {"level": "warn",
+                                                      "max_run": 120}
+
+SYMPHONY_ZHONGMING = FormSpec(
+    key="symphony-zhongming", name="编钟·华夏（双乐章顶层布局）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Bells", 300, "movement", "tonic"),
+        ("II.Ming", 400, "movement", "dominant"),  # 终章最长 + 上五度开放
+    ),
+    movements=("symphony-zhongming-bells", "symphony-zhongming-flow"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 700},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        # progressive tonality：终章不回主调（Mahler 式方向性调性）——显式关闭
+        movement_tonal_arc={"level": "hard", "require_return": False,
+                            "max_same_key": 1},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+    ),
+    description="编钟双乐章：D 宫 → A 徵方向性调性，终章最长。",
+    note="progressive tonality 的制度化首秀：require_return=False 是**显式**"
+         "作曲决策，不是漏配。无合唱，无 chorus_forces。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -792,6 +873,7 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_SONATA, SYMPHONY_SLOW, SYMPHONY_SCHERZO,
     SYMPHONY_FINALE_CHORAL, SYMPHONY, SYMPHONY_GUOFENG,
     SYMPHONY_FINALE_CHORAL_V7, SYMPHONY_GUOFENG_V7,
+    ZHONGMING_BELLS, ZHONGMING_FLOW, SYMPHONY_ZHONGMING,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
