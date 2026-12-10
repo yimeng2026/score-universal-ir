@@ -893,6 +893,150 @@ SYMPHONY_SHANHE = FormSpec(
 SYMPHONY_SHANHE.checks["quality.timbre_stagnation"] = {"level": "warn",
                                                        "max_run": 180}
 
+# ---------------------------------------------------------------- 丝路行（B）
+#
+# 提案 v1 §B：5 乐章混合拍号（4/4 庄重 / 6/8 龟兹乐舞 / 7/8 大漠驼铃 /
+# 3/2 敦煌壁画 / 12/8 帕米尔风暴），异域色彩走同均三宫（五声五种调式
+# 变宫位），密度阈值按拍号放宽（7/8 每小节先天少一拍）。无合唱。
+_SILK_CHECKS = dict(
+    semantic="hard", blueprint="hard",
+    orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    register_range="hard", cross_relation="warn",
+)
+
+SILK_OVERTURE = FormSpec(
+    key="silk-overture", name="丝路第一乐章（启程，4/4）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Intro", 40, "intro", "tonic"),
+        ("March", 100, "theme", "tonic"),
+        ("Pass", 70, "transition", "dominant"),
+        ("Vista", 60, "episode", "dominant"),
+        ("Coda", 30, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(semantic="hard", blueprint="hard",
+                   scale_in_range={"level": "hard", "min_bars": 260},
+                   orchestral_forces={"level": "hard", "min_parts": 40,
+                                      "quadruple": True},
+                   density={"level": "hard", "min": 22.0},
+                   register_range="hard", cross_relation="warn"),
+    description="丝路 I：驼队启程的庄重进行曲。",
+)
+
+SILK_KUCHA = FormSpec(
+    key="silk-kucha", name="丝路第二乐章（龟兹乐舞，6/8）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="6/8",
+    blueprint=_bp(
+        ("Drum", 50, "intro", "tonic"),
+        ("Dance", 110, "theme", "tonic"),          # 琵琶和弦点染的乐舞
+        ("Whirl", 70, "episode", "dominant"),      # 旋转段落
+        ("Dance'", 40, "variation", "tonic"),
+        ("Coda", 20, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(semantic="hard", blueprint="hard",
+                   scale_in_range={"level": "hard", "min_bars": 260},
+                   orchestral_forces={"level": "hard", "min_parts": 40,
+                                      "quadruple": True},
+                   density={"level": "hard", "min": 20.0},
+                   register_range="hard", cross_relation="warn"),
+    description="丝路 II：龟兹乐舞，6/8 复拍舞曲，琵琶和弦点染。",
+    note="6/8 每小节 6 个八分音符，密度阈值放宽到 20。",
+)
+
+SILK_DESERT = FormSpec(
+    key="silk-desert", name="丝路第三乐章（大漠驼铃，7/8）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="7/8",
+    blueprint=_bp(
+        ("Dunes", 60, "intro", "tonic"),
+        ("Caravan", 100, "theme", "tonic"),
+        ("Mirage", 60, "episode", "relative"),
+        ("Star", 50, "variation", "tonic"),
+        ("Coda", 20, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(semantic="hard", blueprint="hard",
+                   scale_in_range={"level": "hard", "min_bars": 260},
+                   orchestral_forces={"level": "hard", "min_parts": 40,
+                                      "quadruple": True},
+                   density={"level": "hard", "min": 18.0},
+                   register_range="hard", cross_relation="warn"),
+    description="丝路 III：7/8 不对称拍——驼铃与海市蜃楼。",
+    note="7/8 每小节 7 个八分音符，密度阈值放宽到 18（拍号先天少一拍）。",
+)
+
+SILK_DUNHUANG = FormSpec(
+    key="silk-dunhuang", name="丝路第四乐章（敦煌壁画，3/2）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="3/2",
+    blueprint=_bp(
+        ("Cave", 50, "intro", "tonic"),
+        ("Mural", 110, "theme", "tonic"),          # 五声簇块状：壁画的矿物色块
+        ("Fly", 70, "episode", "dominant"),        # 飞天：流转化对位
+        ("Mural'", 50, "variation", "tonic"),
+        ("Coda", 20, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(semantic="hard", blueprint="hard",
+                   scale_in_range={"level": "hard", "min_bars": 260},
+                   orchestral_forces={"level": "hard", "min_parts": 40,
+                                      "quadruple": True},
+                   density={"level": "hard", "min": 20.0},
+                   register_range="hard", cross_relation="warn"),
+    description="丝路 IV：3/2 慢拍，五声簇块状和声（矿物色块）。",
+)
+
+SILK_PAMIR = FormSpec(
+    key="silk-pamir", name="丝路第五乐章（帕米尔风暴，12/8）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="12/8",
+    blueprint=_bp(
+        ("Gale", 60, "intro", "tonic"),
+        ("Passes", 110, "theme", "tonic"),
+        ("Summit", 90, "development", "dominant"),
+        ("Descent", 50, "variation", "tonic"),
+        ("Coda", 30, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(semantic="hard", blueprint="hard",
+                   scale_in_range={"level": "hard", "min_bars": 300},
+                   orchestral_forces={"level": "hard", "min_parts": 40,
+                                      "quadruple": True},
+                   density={"level": "hard", "min": 24.0},
+                   register_range="hard", cross_relation="warn"),
+    description="丝路 V：12/8 大风暴，翻越达坂，终回主调。",
+)
+
+SYMPHONY_SILKROAD = FormSpec(
+    key="symphony-silkroad", name="丝路行（五乐章顶层布局）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Overture", 300, "movement", "tonic"),
+        ("II.Kucha", 290, "movement", "dominant"),
+        ("III.Desert", 290, "movement", "relative"),
+        ("IV.Dunhuang", 290, "movement", "subdominant"),
+        ("V.Pamir", 330, "movement", "tonic"),
+    ),
+    movements=("silk-overture", "silk-kucha", "silk-desert",
+               "silk-dunhuang", "silk-pamir"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+    ),
+    description="丝路行：D 宫 → A 羽 → F# 徵 → E 角 → D 宫，五乐章混合拍号。",
+    note="「一路换马不换缰」：五乐章五种调式宫位、五种拍号，终回主调。无合唱。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -913,6 +1057,8 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_FINALE_CHORAL_V7, SYMPHONY_GUOFENG_V7,
     ZHONGMING_BELLS, ZHONGMING_FLOW, SYMPHONY_ZHONGMING,
     SYMPHONY_SHANHE,
+    SILK_OVERTURE, SILK_KUCHA, SILK_DESERT, SILK_DUNHUANG, SILK_PAMIR,
+    SYMPHONY_SILKROAD,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
