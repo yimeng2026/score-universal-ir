@@ -58,8 +58,8 @@ class MovementFeatures:
 
 
 _FAMS = ("woodwind", "brass", "strings")
-_DUR_BINS = (Fraction(1, 8), Fraction(1, 4), Fraction(1, 2),
-             Fraction(1), Fraction(2), Fraction(4))
+_DUR_BINS = (Fraction(4), Fraction(2), Fraction(1),
+             Fraction(1, 2), Fraction(1, 4), Fraction(1, 8))
 
 
 def _movement_ranges(doc: OScoreDoc) -> list[tuple[str, int, int, str, str, str]]:
@@ -159,8 +159,10 @@ def _movement_features(doc: OScoreDoc, label: str, a: int, b: int,
     tot_fam = sum(fam_count.values()) or 1
     fam_vec = tuple(fam_count[f] / tot_fam for f in _FAMS)
     rp_tot = sum(dur_hist) or 1
-    max_log = math.log1p(max(1, max(dur_hist)))
-    rhythm = tuple(math.log1p(c) / max_log for c in dur_hist)
+    # 按小节数归一（不能用节内 max 自归一化——那会把不同节的长短音
+    # 剖面抹成同一形状，节奏差异全部丢失；v2.1 实测教训）
+    scale_log = math.log1p(bars)
+    rhythm = tuple(math.log1p(c) / scale_log for c in dur_hist)
     return MovementFeatures(
         label=label, bars=bars, meter=meter,
         pcs=_pcs_of(tonic, mode),
@@ -197,48 +199,81 @@ def _feat_out(f: MovementFeatures) -> dict:
             "fam_vec": list(f.fam_vec), "rhythm": list(f.rhythm)}
 
 
+# v3：多元指数——不同的取，不同的舍（单一总分是伪多元）。
+# 每个指数声明自己**取**哪些特征、**舍**哪些维度，观察面互不替代：
+#   phenotype 表型：你在总谱表面"看到/听到"的多样性（声明调式/拍号/音区/力度/节奏）
+#   content   内容：实际演奏出来的音高与时值内容（不看编制、不看组织）
+#   organization 组织：力如何被组织（编制铺开/音色参与/织体密度——不看音高）
+INDICES: dict[str, tuple[str, ...]] = {
+    "phenotype": ("meter", "pcs", "register", "dyn", "rhythm"),
+    "content": ("real_pcs", "rhythm", "disso", "register"),
+    "organization": ("parts_ratio", "fam_vec", "work", "disso"),
+}
+
+
+def _feat_dist(name: str, a: MovementFeatures, b: MovementFeatures) -> float:
+    if name == "meter":
+        return 1.0 if a.meter != b.meter else 0.0
+    if name == "pcs":
+        union = a.pcs | b.pcs
+        return (1 - len(a.pcs & b.pcs) / len(union)) if union else 0.0
+    if name == "real_pcs":
+        union = a.real_pcs | b.real_pcs
+        return (1 - len(a.real_pcs & b.real_pcs) / len(union)) if union else 0.0
+    if name == "register":
+        return abs(a.register - b.register)
+    if name == "parts_ratio":
+        return abs(a.parts_ratio - b.parts_ratio)
+    if name == "dyn":
+        return abs(a.dyn - b.dyn)
+    if name == "work":
+        return abs(a.work - b.work)
+    if name == "fam_vec":
+        va, vb = a.fam_vec, b.fam_vec
+        dot = sum(x * y for x, y in zip(va, vb))
+        na = math.sqrt(sum(x * x for x in va)) or 1.0
+        nb = math.sqrt(sum(y * y for y in vb)) or 1.0
+        return 1 - dot / (na * nb)
+    if name == "disso":
+        return abs(a.disso - b.disso)
+    if name == "rhythm":
+        return sum(abs(x - y) for x, y in zip(a.rhythm, b.rhythm)) \
+            / max(1, len(_DUR_BINS))
+    raise KeyError(f"未知特征：{name}")
+
+
 def growth_index(doc: OScoreDoc) -> dict:
-    """生长指数 + 分节特征表。指数 ∈ [0,1]，越高 = 表型越多样。"""
+    """多元生长指数：每个观察面一个数，不做合成总分。
+
+    返回 {"indices": {名: 指数}, "pairs": {名: {节对: 距离}}, "features": [...]}。
+    指数 ∈ [0,1]，越高 = 该观察面上的节间表型差越大。
+    """
     ranges = _movement_ranges(doc)
     feats: list[MovementFeatures] = []
     for label, a, b, tonic, mode, meter in ranges:
         feats.append(_movement_features(doc, label, a, b, tonic, mode, meter))
+    out_feats = [_feat_out(f) for f in feats]
     if len(feats) < 2:
         return {"growth_index": 0.0, "movements": len(feats),
-                "features": [_feat_out(f) for f in feats],
+                "indices": {k: 0.0 for k in INDICES},
+                "pairs": {k: {} for k in INDICES},
+                "features": out_feats,
                 "note": "少于两个乐章，无生长可言"}
-    total = 0.0
-    pairs = 0
-    matrix: dict[str, float] = {}
+    totals = {k: 0.0 for k in INDICES}
+    pairs = {k: {} for k in INDICES}
+    npairs = 0
     for i in range(len(feats)):
         for j in range(i + 1, len(feats)):
             a_, b_ = feats[i], feats[j]
-            d = 0.0
-            d += 1.0 if a_.meter != b_.meter else 0.0
-            union = a_.pcs | b_.pcs
-            d += (1 - len(a_.pcs & b_.pcs) / len(union)) if union else 0.0
-            runion = a_.real_pcs | b_.real_pcs
-            d += (1 - len(a_.real_pcs & b_.real_pcs) / len(runion)
-                  ) if runion else 0.0
-            d += abs(a_.register - b_.register)
-            d += abs(a_.parts_ratio - b_.parts_ratio)
-            d += abs(a_.dyn - b_.dyn)
-            d += abs(a_.work - b_.work)
-            # 家族参与向量：余弦距离
-            va, vb = a_.fam_vec, b_.fam_vec
-            dot = sum(x * y for x, y in zip(va, vb))
-            na = math.sqrt(sum(x * x for x in va)) or 1.0
-            nb = math.sqrt(sum(y * y for y in vb)) or 1.0
-            d += 1 - dot / (na * nb)
-            d += abs(a_.disso - b_.disso)
-            d += sum(abs(x - y) for x, y in zip(a_.rhythm, b_.rhythm)) \
-                / max(1, len(_DUR_BINS))
-            pair_d = d / 10.0
-            matrix[f"{a_.label}~{b_.label}"] = round(pair_d, 4)
-            total += pair_d
-            pairs += 1
-    return {"growth_index": round(total / pairs, 4), "movements": len(feats),
-            "features": [_feat_out(f) for f in feats], "pairs": matrix}
+            npairs += 1
+            for k, feat_names in INDICES.items():
+                d = sum(_feat_dist(n, a_, b_) for n in feat_names) / len(feat_names)
+                pairs[k][f"{a_.label}~{b_.label}"] = round(d, 4)
+                totals[k] += d
+    indices = {k: round(v / npairs, 4) for k, v in totals.items()}
+    return {"growth_index": round(sum(indices.values()) / len(indices), 4),
+            "movements": len(feats), "indices": indices,
+            "pairs": pairs, "features": out_feats}
 
 
 def measure(path: str) -> dict:
@@ -257,7 +292,8 @@ def main(argv=None) -> int:
     A = ap.parse_args(argv)
     for s in A.scores:
         r = measure(s)
-        print(f"{s}: growth={r['growth_index']:.4f} over {r['movements']} movements")
+        idx = " ".join(f"{k}={v:.4f}" for k, v in r["indices"].items())
+        print(f"{s}: {idx} (avg={r['growth_index']:.4f}, {r['movements']} mvts)")
     return 0
 
 
