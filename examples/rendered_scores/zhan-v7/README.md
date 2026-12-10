@@ -26,3 +26,9 @@
 python compositions/zhan_v7.py
 ```
 使用共识引擎 + 步骤级路由 + 多视图选优 + shape_tension_v7 作曲层手术。
+
+
+## 音频验证（首次）
+- **zhan-v7.mid**（5.37MB）：导入任何 DAW（GarageBand/FL Studio/Ableton）即可试听全曲。
+- **zhan-v7.wav**（276MB）：MuseScore4 + FluidSynth 渲染的完整音频，位于本地 rtifacts/zhan_v7/。
+- 深谷→顶点段（bar 1483–1530）是张力弧的核心，建议重点试听。
