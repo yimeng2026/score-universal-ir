@@ -25,7 +25,7 @@ BODY = """## 八部全原创管弦乐作品（母带 FLAC + MIDI + report）
 | 编号 | 作品 | 规模 | 生长指数(v3 三面: 表型/内容/组织) |
 |---|---|---|---|
 | V0 | 战无不胜 v7.2 | 1600 小节 4 乐章 | 0.349 / 0.359 / 0.136 |
-| A | 山河四季 | 1640 小节 4 乐章 | 0.428 / 0.292 / 0.087 |
+| A | 山河四季 | 1640 小节 4 乐章 | 0.427 / 0.292 / 0.167 |
 | B | 丝路行 | 1500 小节 5 乐章 | 0.447 / 0.368 / 0.136 |
 | C | 节气八阕 | 1440 小节 8 阕 | 0.342 / 0.137 / 0.105 |
 | D | 岳（协奏曲） | 620 小节 单乐章 | — / — / — |
@@ -80,6 +80,11 @@ if not rel.get("id"):
         "name": "自然生长的正统 · 八部作品 v1.0",
         "body": BODY, "draft": False, "prerelease": False})
     print("created:", rel["html_url"])
+else:
+    # 已存在的 release：正文与最新读数同步（PATCH 只动 name/body）
+    api(f"https://api.github.com/repos/{REPO}/releases/{rel['id']}", "PATCH",
+        {"name": "自然生长的正统 · 八部作品 v1.0", "body": BODY})
+    print("existing release body updated:", rel["html_url"])
 
 # 刷新语义：旧资产存在则删除（GitHub 不支持原位覆盖），然后始终重传
 old = next((a for a in rel.get("assets", [])
