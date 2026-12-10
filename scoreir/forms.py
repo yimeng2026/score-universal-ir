@@ -855,6 +855,44 @@ SYMPHONY_ZHONGMING = FormSpec(
          "作曲决策，不是漏配。无合唱，无 chorus_forces。",
 )
 
+# ---------------------------------------------------------------- 山河四季（A）
+#
+# 提案 v1 §A：四季 = 一个调性弧（D→A→G→D），织体即季节——每乐章主导音色
+# 不同（春木管群/夏铜管+敲击/秋弦乐+竖琴/冬合唱色彩），色偏由作品级后处理
+# 做（zhongming 同款），判据沿用四乐章档位（guofeng-v7 权重档案）。
+# 各乐章档位 min_bars=400 是已发布契约 → 实际规模 1640（410/400/400/430）。
+SYMPHONY_SHANHE = FormSpec(
+    key="symphony-shanhe", name="山河四季（四乐章顶层布局）",
+    scale="cyclic", genre="symphony", style="pentatonic",
+    medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Spring", 410, "movement", "tonic"),
+        ("II.Summer", 400, "movement", "dominant"),
+        ("III.Autumn", 400, "movement", "subdominant"),
+        ("IV.Winter", 430, "movement", "tonic"),
+    ),
+    movements=("symphony-sonata", "symphony-scherzo", "symphony-slow",
+               "symphony-finale-choral-v7"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+    ),
+    description="山河四季：五声式转调 D→A→G→D，终章合唱最长。",
+    note="色偏（织体即季节）由作品级后处理实现；引擎层只管乐章布局与编制。",
+)
+
+# 季节色偏 = 整乐章单色主导（秋=弦乐+竖琴等）是有意设计，显式声明容忍
+# 家族主导停滞到 180 小节（制度化：有意决策须声明，编钟 max_run=120 同款）。
+SYMPHONY_SHANHE.checks["quality.timbre_stagnation"] = {"level": "warn",
+                                                       "max_run": 180}
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -874,6 +912,7 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_FINALE_CHORAL, SYMPHONY, SYMPHONY_GUOFENG,
     SYMPHONY_FINALE_CHORAL_V7, SYMPHONY_GUOFENG_V7,
     ZHONGMING_BELLS, ZHONGMING_FLOW, SYMPHONY_ZHONGMING,
+    SYMPHONY_SHANHE,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

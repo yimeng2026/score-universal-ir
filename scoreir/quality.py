@@ -60,7 +60,7 @@ def _rest_streaks(bars_events: dict[int, bool], total: int) -> list[tuple[int, i
 
 def _silence_streak(ctx) -> list[dict]:
     """连续全休止小节超过档位声明即告警（教训：13 秒近静音不可判读）。"""
-    allowed = int(ctx.spec.param("silence_streak", "allowed", 10) or 10)
+    allowed = int(ctx.spec.param("quality.silence_streak", "allowed", 10) or 10)
     # 逐小节：该小节是否存在任何非休止事件
     by_bar: dict[int, bool] = defaultdict(bool)
     for evs in ctx.score.voices.values():
@@ -81,7 +81,7 @@ def _silence_streak(ctx) -> list[dict]:
 
 def _dynamics_variety(ctx) -> list[dict]:
     """全曲力度记号种类过少 → 机械感（评审：机械动力学）。"""
-    need = int(ctx.spec.param("dynamics_variety", "min_kinds", 4) or 4)
+    need = int(ctx.spec.param("quality.dynamics_variety", "min_kinds", 4) or 4)
     kinds = set()
     for evs in ctx.score.voices.values():
         for e in evs:
@@ -98,7 +98,7 @@ def _dynamics_variety(ctx) -> list[dict]:
 
 def _register_utilization(ctx) -> list[dict]:
     """非打击声部音域利用过低 → 块状同度（verifier 块级 0.17 的全曲版）。"""
-    floor = float(ctx.spec.param("register_utilization", "min", 0.18) or 0.18)
+    floor = float(ctx.spec.param("quality.register_utilization", "min", 0.18) or 0.18)
     span = 48.0  # 常见管弦乐可用跨度（≈4 个八度）
     warned: set[str] = set()
     out: list[dict] = []
@@ -156,8 +156,8 @@ def _register_collision(ctx) -> list[dict]:
     2 半音）才算被遮——只比音域跨度会虚高（铜管写作本身跨度大，低音
     大号一响整个音域都算"覆盖"）。近距碰撞才是真正的频谱竞争。
     """
-    max_ratio = float(ctx.spec.param("register_collision", "max_masked_ratio", 0.50) or 0.50)
-    near = int(ctx.spec.param("register_collision", "near_semitones", 2) or 2)
+    max_ratio = float(ctx.spec.param("quality.register_collision", "max_masked_ratio", 0.50) or 0.50)
+    near = int(ctx.spec.param("quality.register_collision", "near_semitones", 2) or 2)
     ww = _bar_pitches(ctx, "woodwind")
     br = _bar_pitches(ctx, "brass")
     both = sorted(set(ww) & set(br))
@@ -189,11 +189,18 @@ def _register_collision(ctx) -> list[dict]:
 def _timbre_stagnation(ctx) -> list[dict]:
     """主导音色族停滞（Rimsky：音色的持续轮换）。
 
-    逐小节按发声事件数选出主导家族（打击/键盘除外），同一家族连续主导
-    超过 max_run 小节即告警——织体僵化，缺音色更新。
+    逐小节选出主导家族（打击/键盘除外），同一家族连续主导超过 max_run
+    小节即告警——织体僵化，缺音色更新。口径（v2 修订）：家族得分按
+    **编制规模归一化**（家族发声事件数 / 该家族声部数）——否则 21 支木管
+    凭数量优势永远"主导"，四乐章色偏无法被度量（山河四季实测教训）。
     """
-    max_run = int(ctx.spec.param("timbre_stagnation", "max_run", 48) or 48)
+    max_run = int(ctx.spec.param("quality.timbre_stagnation", "max_run", 48) or 48)
     skip = {"percussion", "keyboard", "voice"}
+    fam_size: Counter = Counter()
+    for pid in ctx.score.voices:
+        f = _fam_of(pid)
+        if f and f not in skip and not _is_percussionish(pid):
+            fam_size[f] += 1
     by_bar: dict[int, Counter] = defaultdict(Counter)
     for pid, evs in ctx.score.voices.items():
         fam = _fam_of(pid)
@@ -205,16 +212,19 @@ def _timbre_stagnation(ctx) -> list[dict]:
     out: list[dict] = []
     run_fam, run_start = "", 0
     for b in range(ctx.score.bars):
-        fam = by_bar[b].most_common(1)[0][0] if by_bar[b] else ""
+        c = by_bar[b]
+        fam = ""
+        if c:
+            fam = max(c, key=lambda f: c[f] / max(1, fam_size.get(f, 1)))
         if fam and fam == run_fam:
             continue
         if run_fam and b - run_start > max_run:
             out.append(structure._defect(
                 "quality.timbre_stagnation", structure.WARN,
                 f"bar {run_start + 1}-{b}",
-                f"{run_fam} 连续主导 {b - run_start} 小节（>{max_run}）；"
-                f"Rimsky 第一原则要求音色持续轮换——请在该段引入对照音色组、"
-                f"独奏点染或织体重配。"))
+                f"{run_fam} 连续主导 {b - run_start} 小节（>{max_run}，按家族"
+                f"规模归一）；Rimsky 第一原则要求音色持续轮换——请在该段引入"
+                f"对照音色组、独奏点染或织体重配。"))
         run_fam, run_start = fam, b
     if run_fam and ctx.score.bars - run_start > max_run:
         out.append(structure._defect(
@@ -232,8 +242,8 @@ def _parallel_fifths_octaves(ctx) -> list[dict]:
     音程保持纯五（mod 12 == 7）或纯八/同度（mod 12 == 0）即记一次。
     只对双方发声小节都 ≥ min_bars 的声部对检查，控制 55 声部规模。
     """
-    max_report = int(ctx.spec.param("parallel_fifths_octaves", "max_report", 6) or 6)
-    min_bars = int(ctx.spec.param("parallel_fifths_octaves", "min_bars", 30) or 30)
+    max_report = int(ctx.spec.param("quality.parallel_fifths_octaves", "max_report", 6) or 6)
+    min_bars = int(ctx.spec.param("quality.parallel_fifths_octaves", "min_bars", 30) or 30)
     seqs: dict[str, dict[int, int]] = {}
     for pid, evs in ctx.score.voices.items():
         if _is_percussionish(pid) or _fam_of(pid) in ("percussion", "keyboard"):

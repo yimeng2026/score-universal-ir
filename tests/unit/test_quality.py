@@ -70,11 +70,14 @@ def test_healthy_score_passes_quality():
 
 def test_allowed_param_exempts_silence(tmp_only=True):
     # 档位显式声明 allowed → 不告警（制度化豁免路径）
-    from scoreir import forms, structure_orch
-    # 直接用 param 通道验证：构造 ctx 级别较重，此处验证 forms.param 读取即可
+    # 注：v3.9.10 修复了 param 键位 bug——判据读参数此前用短码，
+    # 与注册键 quality.* 不一致，导致所有 param 豁免从未真正生效。
+    from scoreir import forms
     spec = forms.get("symphony-guofeng-v7")
-    v = spec.param("silence_streak", "allowed", 10)
-    assert isinstance(v, int) and v >= 0
+    v = spec.param("quality.silence_streak", "allowed", 10)
+    assert v == 32, v
+    s2 = forms.get("symphony-shanhe")
+    assert s2.param("quality.timbre_stagnation", "max_run", 48) == 180
 
 
 # ---- v2 文献轮新增三条（Piston 遮蔽 / Rimsky 轮换 / 对位第一戒）----
