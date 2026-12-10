@@ -150,18 +150,20 @@ def _all_midi_in_bar(seg: str) -> list:
 
 _VALLEY_BARS = 24          # 暴风雨前的持续低音寂静（小节数）
 _PEAK_BOOST_BARS = 8       # 顶点高区+不协和的持续（小节数）
-_LOW_FAMILY = {"bass", "tuba", "bassoon", "timpani", "cello", "double_bass"}
-_HIGH_BOOST_FAMILIES = {"flute", "oboe", "clarinet", "trumpet", "horn", "violin"}
+# v7.2 根因修正：family 是族类（woodwind/brass/strings/percussion/voice/keyboard），
+# 旧集合写的是乐器名 → 零匹配 → 深谷 55 声部全休止（13 秒死寂）、顶点提升从未生效。
+# 低音 drone 改按 **role=="bass"**（cfg/tba/timp/cb 等），高区提升按族类。
+_HIGH_FAMILIES = {"woodwind", "brass"}
 
 
 def shape_tension_v7(plan, fills, coda_start: int):
-    """v7 张力重构：24 小节深谷 + 顶点高区不协和 + 分层进入。
-    
-    返回 (valley_start, entered)。深谷拉低 min（仅贝斯/定音鼓持续低音），
-    顶点抬高 max（木管/铜管推高一个八度 + 短暂变宫半音），
-    二者配合把 dynamicRange 从 ~0.23 拉向 0.30+。
+    """v7.2 张力重构：24 小节深谷（低音 drone，非死寂）+ 顶点高区 + 分层进入。
+
+    返回 (valley_start, entered)。深谷 = role=="bass" 的声部 F2/C3 pp 持续，
+    其余休止 —— 低能量但有内容（评审：13 秒死寂不可判读）。顶点抬高 max。
     """
     fam = {p.id: (p.family or "") for p in plan.parts}
+    role = {p.id: (getattr(p, "role", "") or "") for p in plan.parts}
 
     def locate(bar: int):
         for b in plan.blocks:
@@ -182,8 +184,8 @@ def shape_tension_v7(plan, fills, coda_start: int):
             segs = _bar_segments(fills[pid][blk.index])
             if off >= len(segs):
                 continue
-            if f in _LOW_FAMILY:
-                # 低音族：替换为持续低音 (F2 或 C3, 全小节 1 个音)
+            if role.get(pid) == "bass":
+                # 低音职能声部：替换为持续低音 (F2 或 C3, 全小节 1 个音)
                 drone = "F2 d=1 dyn=pp" if vi % 2 == 0 else "C3 d=1 dyn=pp"
                 segs[off] = drone
             else:
@@ -207,8 +209,8 @@ def shape_tension_v7(plan, fills, coda_start: int):
             d = segs[off].strip()
             if d.startswith("R"):
                 continue  # 保留已有意图的分层休止
-            # 对高音乐器做八度提升 + 在偶数小节插入变宫(C#)半音
-            if f in _HIGH_BOOST_FAMILIES:
+            # 对高音族（木管/铜管）做八度提升 + 在第3小节给木管插入变宫(C#)半音
+            if f in _HIGH_FAMILIES:
                 tokens = []
                 for tok in d.split():
                     m = _re.match(r"^([A-G][#b]?)(\d)(.*)$", tok)
@@ -219,7 +221,7 @@ def shape_tension_v7(plan, fills, coda_start: int):
                     else:
                         tokens.append(tok)
                 segs[off] = " ".join(tokens)
-            elif pi == 2 and f in {"flute", "oboe"}:
+            elif pi == 2 and f == "woodwind":
                 # 仅第3小节给木管一个变宫音C#（制造短暂半音摩擦）
                 segs[off] = d + "+C#5" if "d=" in d else "C#5 d=1 dyn=fff"
             fills[pid][blk.index] = _join_bars(segs)
