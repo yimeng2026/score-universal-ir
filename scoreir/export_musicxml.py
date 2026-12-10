@@ -276,13 +276,15 @@ def _clef_xml(clef: str, out: list[str], errors: list[str], where: str) -> None:
 
 
 def _attributes_xml(part: OPartScore, doc: OScoreDoc, *, transposed: bool,
-                    divisions: int, out: list[str], errors: list[str]) -> None:
+                    divisions: int, out: list[str], errors: list[str],
+                    key_txt: str | None = None, time_txt: str | None = None) -> None:
     where = f"part {part.id}"
     out.append("<attributes>")
     out.append(f"<divisions>{divisions}</divisions>")
 
     # —— 调号：总谱用音乐会调号；分谱用写谱调号（同一个移调事实源）——
-    key_txt = (doc.headers.get("key") or "").strip()
+    # 首乐章若给了 key_txt（来自 # movements:）就用它，否则退回全局 headers["key"]。
+    key_txt = (key_txt or doc.headers.get("key") or "").strip()
     fifths, tonic, minor = 0, "C", False
     if key_txt:
         try:
@@ -301,7 +303,7 @@ def _attributes_xml(part: OPartScore, doc: OScoreDoc, *, transposed: bool,
     out.append(f"<mode>{'minor' if minor else 'major'}</mode>")
     out.append("</key>")
 
-    _time_xml(doc.headers.get("time", ""), out, errors, where)
+    _time_xml(time_txt or doc.headers.get("time", ""), out, errors, where)
 
     inst = part.inst
     staves = inst.staves if inst else 1
@@ -442,6 +444,57 @@ def _part_list_xml(parts: list[OPartScore], out: list[str]) -> None:
     out.append("</part-list>")
 
 
+def _parse_movements(headers: dict) -> dict[int, dict]:
+    """解析 `# movements:` → {start_bar: {key,time,tempo}}。缺省空。"""
+    raw = (headers.get("movements") or "").strip()
+    out: dict[int, dict] = {}
+    for row in raw.split(";"):
+        cols = row.split("|")
+        if len(cols) >= 6:
+            mi, label, key, time, tempo, start = cols[:6]
+            try:
+                out[int(start)] = {"key": key.strip(), "time": time.strip(),
+                                   "tempo": tempo.strip(), "label": label.strip()}
+            except ValueError:
+                continue
+    return out
+
+
+def _emit_key(key_txt: str, part: OPartScore, transposed: bool,
+              out: list[str], errors: list[str], where: str) -> None:
+    """在乐谱中途写一次 `<key>`（换调号）。与首小节 _attributes_xml 同一事实源。"""
+    from . import engrave
+    fifths, _tonic, minor = 0, "C", False
+    if key_txt:
+        try:
+            fifths, _tonic, minor = engrave.parse_key_full(key_txt)
+        except Exception as exc:                      # noqa: BLE001
+            errors.append(f"{where}: 换调认不出 {key_txt!r}（{exc}）")
+            return
+    semi, steps = audit_orch._transpose_of(part)
+    if transposed and (semi or steps):
+        try:
+            fifths = I.written_fifths(fifths, minor, semitones=semi, steps=steps)
+        except Exception as exc:                      # noqa: BLE001
+            errors.append(f"{where}: 换调写谱调号算不出（{exc}）")
+    out.append("<key>")
+    out.append(f"<fifths>{fifths}</fifths>")
+    out.append(f"<mode>{'minor' if minor else 'major'}</mode>")
+    out.append("</key>")
+
+
+def _tempo_direction_xml(tempo: str, out: list[str]) -> None:
+    """速度术语 + 节拍器：`<direction>` 带 `<words>` 与 `<sound tempo>`。"""
+    if not tempo:
+        return
+    num = re.search(r"(\d+)", tempo)
+    out.append("<direction>")
+    out.append(f"<direction-type><words>{escape(tempo)}</words></direction-type>")
+    if num:
+        out.append(f"<sound tempo=\"{num.group(1)}\"/>")
+    out.append("</direction>")
+
+
 def export(doc: OScoreDoc, *, transposed: bool = False,
            part_ids: list[str] | None = None,
            title: str = "", composer: str = "") -> ExportResult:
@@ -482,6 +535,18 @@ def export(doc: OScoreDoc, *, transposed: bool = False,
     _part_list_xml(parts, out)
 
     bars = doc.bars
+    mv_by_start = _parse_movements(doc.headers)
+    mv_starts = sorted(mv_by_start)
+
+    def _cur_mv(bar: int) -> dict:
+        best: dict = {}
+        for s in mv_starts:
+            if s <= bar:
+                best = mv_by_start[s]
+            else:
+                break
+        return best
+
     for p in parts:
         out.append(f'<part id={quoteattr(p.id)}>')
         by_bar: dict[int, list[OEvent]] = {}
@@ -491,12 +556,23 @@ def export(doc: OScoreDoc, *, transposed: bool = False,
         # 跳过一个空小节会让后面所有小节号错位，而小节号是排练的坐标。
         for b in range(max(bars, p.bars)):
             out.append(f'<measure number="{b + 1}">')
+            mv = mv_by_start.get(b)
             if b == 0:
+                first = mv_by_start.get(0) or {}
                 _attributes_xml(p, doc, transposed=transposed, divisions=divisions,
-                                 out=out, errors=errors)
+                                 out=out, errors=errors,
+                                 key_txt=first.get("key"), time_txt=first.get("time"))
+                _tempo_direction_xml(first.get("tempo") or doc.headers.get("tempo", ""), out)
+            elif mv is not None:
+                # 乐章交界：换调号 + 换拍号 + 标新速度（治"全谱一个调号、无速度、拍号也不换"）。
+                out.append("<attributes>")
+                _emit_key(mv["key"], p, transposed, out, errors, f"part {p.id} 小节{b+1}")
+                _time_xml(mv["time"], out, errors, f"part {p.id} 小节{b+1}")
+                out.append("</attributes>")
+                _tempo_direction_xml(mv.get("tempo", ""), out)
             evs = by_bar.get(b, [])
             if not evs:
-                beat = _beats_of(doc.headers.get("time", "4/4"))
+                beat = _beats_of(_cur_mv(b).get("time") or doc.headers.get("time", "4/4"))
                 out.append("<note><rest measure=\"yes\"/>")
                 out.append(f"<duration>{int(beat * divisions)}</duration>")
                 out.append("</note>")

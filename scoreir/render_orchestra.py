@@ -117,6 +117,25 @@ class OScore:
     # 这里能反推出真实拍号，而不必依赖谱面声明（谱面只有一处全局头，
     # 三、四乐章若照它印 4/4 就是错的）。
     measure_beats: List[float] = field(default_factory=list)
+    # 逐乐章调号/速度（来自 `# movements:` 头）。缺省空 = 用全局 fifths（旧行为不变）。
+    measure_fifths: List[int] = field(default_factory=list)
+    tempo_marks: dict = field(default_factory=dict)   # {start_measure: "♩=132 ..."}
+    movement_starts: set = field(default_factory=set)
+
+    def fifths_of(self, mi: int) -> int:
+        if 0 <= mi < len(self.measure_fifths):
+            return self.measure_fifths[mi]
+        return self.fifths
+
+    def tempo_of_start(self, mi: int) -> str:
+        return self.tempo_marks.get(mi, "")
+
+    def movement_in_range(self, lo: int, hi: int) -> int | None:
+        """[lo,hi] 内是否有乐章起点（含 lo）——用来在该系统首画速度术语。"""
+        for s in sorted(self.movement_starts):
+            if lo <= s <= hi:
+                return s
+        return None
 
     def meter_of(self, mi: int) -> str:
         """第 mi 小节的拍号文本。算不出来时退回全局声明。"""
@@ -262,6 +281,32 @@ def build_oscore(bundle: Any) -> OScore:
             total = max(total, s_fill)
         mbeats.append(round(total, 4))
 
+    # 逐乐章调号/速度（`# movements:` 头）。无此头 → 空表，fifths_of 回退全局，旧行为不变。
+    mstarts: List[tuple] = []
+    for row in str(meta.get("movements") or "").split(";"):
+        cols = row.split("|")
+        if len(cols) >= 6:
+            try:
+                _key, _time, _tempo, _start = cols[2], cols[3], cols[4], int(cols[5])
+            except ValueError:
+                continue
+            f5, _t = parse_key(_key.strip() or "C")
+            mstarts.append((_start, f5, _time.strip(), _tempo.strip()))
+    mstarts.sort()
+    m_fifths: List[int] = []
+    tempo_marks: dict = {}
+    mv_starts: set = set()
+    for mi in range(n_measures):
+        cur = fifths
+        for s, f5, _tm, _tp in mstarts:
+            if s <= mi:
+                cur = f5
+        m_fifths.append(cur)
+    for s, f5, tm, tp in mstarts:
+        if tp:
+            tempo_marks[s] = tp
+        mv_starts.add(s)
+
     return OScore(
         title=str(meta.get("title") or ""),
         composer=str(meta.get("composer") or ""),
@@ -269,6 +314,7 @@ def build_oscore(bundle: Any) -> OScore:
         time_sig=str(meta.get("time") or "4/4"), beats=beats,
         pitch=str(meta.get("pitch") or "concert"),
         parts=ordered, n_measures=n_measures, measure_beats=mbeats,
+        measure_fifths=m_fifths, tempo_marks=tempo_marks, movement_starts=mv_starts,
     )
 
 
@@ -719,10 +765,15 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
         # 因为 _system_plan 已在拍号变化处断行，所以"不同"就等于"换拍了"。
         sys_meter = score.meter_of(chunk[0])
         prev_meter = score.meter_of(chunk[0] - 1) if chunk[0] > 0 else ""
+        sys_fifths = score.fifths_of(chunk[0])
         show_time = (chunk[0] == 0) or (sys_meter != prev_meter)
         _mm = re.match(r"^(\d+)\s*/\s*(\d+)$", sys_meter)
         t_num, t_den = ((int(_mm.group(1)), int(_mm.group(2))) if _mm
                         else (time_num, time_den))
+        # 本系统是否为某乐章首系统 → 画该乐章速度术语（治"全谱无速度记号"）。
+        mv_start_here = None
+        if score.tempo_of_start(chunk[0]):
+            mv_start_here = chunk[0]
 
         # 系统左端竖线 + 家族方括号（系统级，不归任何一个 part）
         pen.part = ""
@@ -742,10 +793,10 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
             pen.part = part.id
             _draw_staff(pen, staff_x0, staff_x1, bot)
             _draw_clef(pen, header_x, clef, bot, LG)
-            fifths = score.fifths
+            fifths = sys_fifths
             if transposed:
                 fifths = inst_mod.written_fifths(
-                    score.fifths, score.minor, **_transpose_of(part))
+                    sys_fifths, score.minor, **_transpose_of(part))
             kx = _key_signature(pen, header_x + 30, clef, fifths, bot, LG)
             if part.unpitched:
                 # 无音高打击乐不画调号：打击乐谱表上的「音名」是**位置**，
@@ -765,6 +816,14 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                 # 名字右边界再往右就会与它相交。
                 pen.text(staff_x0 - 16, bot - 2 * LG + 5, label, cls="inst",
                          anchor="end")
+
+        # 乐章首系统：在最高谱表上方画该乐章速度术语（治"全谱无速度记号"）。
+        if mv_start_here is not None:
+            _tm = score.tempo_of_start(mv_start_here)
+            if _tm:
+                pen.part = ""
+                pen.text(head_end + 14, row_bots[0] - STAFF_H - 4, _tm,
+                         cls="tempo", anchor="start")
 
         # 小节
         n_m = len(chunk)
@@ -813,10 +872,11 @@ def _render_page(score: OScore, parts: Sequence[OPart], st: UnifiedScoreStyle,
                     _whole_rest(pen, (x0 + x1) / 2, bot)
                     continue
                 bottom_step = inst_mod.CLEF_BOTTOM_STEP.get(clef, 30)
-                fifths = score.fifths
+                _mf = score.fifths_of(mi)
+                fifths = _mf
                 if transposed:
                     fifths = inst_mod.written_fifths(
-                        score.fifths, score.minor, **_transpose_of(part))
+                        _mf, score.minor, **_transpose_of(part))
                 _draw_row_notes(pen, evs, part, clef, bottom_step, bot, _x_of,
                                 fifths, transposed, bot + 24,
                                 expr_items=sys_expr.setdefault((part.id, row_i), []))

@@ -122,6 +122,9 @@ class Plan:
     # 「声明了 form-spec 却没有写 form」—— 计划层明明有曲式，谱面却没写出来。
     form_sections: list[tuple[str, int]] = field(default_factory=list)
     form_spec: str = ""
+    # 逐乐章布局：[(index, label, start_bar, key, time, tempo)]。供导出层写逐乐章
+    # 调号/速度（治"全谱一个调号、无速度记号"）。缺省空 = 旧行为（只有全局 key/time）。
+    movement_meta: list[tuple] = field(default_factory=list)
 
     @property
     def bars(self) -> int:
@@ -436,6 +439,12 @@ def render_score(plan: Plan, fills: dict[str, dict[int, str]]) -> str:
     if plan.blocks:
         lines.append(f"# key: {plan.blocks[0].key}")
         lines.append(f"# time: {plan.blocks[0].time}")
+    if plan.movement_meta:
+        # 逐乐章调号/拍号/速度：导出层据此换调号、写速度术语（治"全谱一个调号、无速度"）。
+        rows = ";".join(
+            f"{mi}|{label}|{key}|{time}|{tempo}|{start}"
+            for mi, label, start, key, time, tempo in plan.movement_meta)
+        lines.append(f"# movements: {rows}")
     for p in plan.parts:
         inst = I.BY_KEY.get(p.instrument)
         lines.append(f"# part: {p.id}")

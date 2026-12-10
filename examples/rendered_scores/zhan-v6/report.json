@@ -1,0 +1,29 @@
+{
+  "title": "战无不胜 (v6 国风)",
+  "form_spec": "symphony-guofeng",
+  "movements": [
+    "第一乐章 · 出征",
+    "第二乐章 · 山河誓",
+    "第三乐章 · 鏖武",
+    "第四乐章 · 战无不胜 · 凯旋颂"
+  ],
+  "tonal": [
+    "D gong ♩=132",
+    "G gong ♩=72",
+    "A zhi ♩=152",
+    "D gong ♩=96"
+  ],
+  "bars_per_movement": [
+    464,
+    336,
+    240,
+    560
+  ],
+  "build_seconds": 25.8,
+  "defects_pre_repair": 0,
+  "defects_final": 0,
+  "defect_codes": [],
+  "escalated_blocks": 21,
+  "lyric_chars": 2728,
+  "musicxml_ok": true
+}

@@ -360,8 +360,12 @@ BLOCK_BARS = 8
 TOTAL_BARS = 2000
 
 
-def _movement_bars(total_bars: int) -> list[int]:
-    """按顶层 `symphony` 档位的蓝图权重把总小节数摊到四个乐章。
+def _movement_bars(total_bars: int, spec_key: str = "symphony") -> list[int]:
+    """按顶层档位（默认 `symphony`）的蓝图权重把总小节数摊到四个乐章。
+
+    `spec_key` 可指向别的顶层布局档位（如 v6 的 `symphony-guofeng`，终曲重平衡到
+    35%）——只要该档 `# form:` 与判据同源，`_blueprint` 就会用**同一份蓝图**核对，
+    不会误报。默认 `"symphony"` 时与旧版逐字一致，v5 行为不变。
 
     为什么不写死每乐章多少小节：`structure_orch._blueprint` 是硬判据，它拿
     谱面声明的 `# form:` 段落小节数与**档位蓝图按比例算出的**小节数逐段比对。
@@ -373,7 +377,7 @@ def _movement_bars(total_bars: int) -> list[int]:
     460/345/276/919，终曲近 920 小节，篇幅远超一般交响曲。
     """
     from . import forms
-    bp = forms.get("symphony").blueprint
+    bp = forms.get(spec_key).blueprint
     total_w = sum(b.weight for b in bp) or 1
     exact = [total_bars * b.weight / total_w for b in bp]
     base = [int(x) for x in exact]
@@ -386,10 +390,12 @@ def _movement_bars(total_bars: int) -> list[int]:
 
 def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
                block_bars: int = BLOCK_BARS,
-               total_bars: int = TOTAL_BARS) -> G.Plan:
+               total_bars: int = TOTAL_BARS,
+               form_spec: str = "symphony") -> G.Plan:
     """全局层：四乐章 → 段落 → 8 小节块。
 
-    乐章小节数由顶层蓝图权重决定（见 `_movement_bars`），乐章内的段落按各自
+    `form_spec` 选**顶层布局档位**（默认 `symphony`；v6 用 `symphony-guofeng` 改比例）。
+    乐章小节数由该档蓝图权重决定（见 `_movement_bars`），乐章内的段落按各自
     档位的蓝图摊到该乐章的小节数上 —— 两级都读 `forms`，所以计划不会写出一个
     判据不认的曲式。
     """
@@ -397,13 +403,15 @@ def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
 
     plan = G.Plan(title="战无不胜", composer="ScoreIR")
     plan.parts = part_plans()
-    plan.form_spec = "symphony"
+    plan.form_spec = form_spec
     idx = 0
     bar_cursor = 0
-    bars_by_mv = _movement_bars(total_bars)
+    bars_by_mv = _movement_bars(total_bars, form_spec)
     plan.form_sections = list(zip(
-        [b.label for b in forms.get("symphony").blueprint], bars_by_mv))
-    for mv, mv_bars in zip(movements, bars_by_mv):
+        [b.label for b in forms.get(form_spec).blueprint], bars_by_mv))
+    for (label, _bars), mv, mv_bars in zip(plan.form_sections, movements, bars_by_mv):
+        plan.movement_meta.append(
+            (mv.index, label, bar_cursor, f"{mv.tonic} {mv.mode}", mv.time, mv.tempo))
         spec = forms.get(mv.form)
         total_w = sum(b.weight for b in spec.blueprint) or 1
         # 最大余数法：先给整数部分，再把余数从大到小各补 1

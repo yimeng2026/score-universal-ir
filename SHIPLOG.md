@@ -8,6 +8,32 @@
 
 ---
 
+## 2026-12-10 10:32 · v3.9.5 路线C引擎重构+国风《战无不胜》v6
+19 文件 · 863 项测试通过
+
+- 新增 verifier/adapters/router/consensus：独立判定器+风格适配器+步骤级难度路由+多视图共识(生成侧搜索)
+- 可证伪A/B：纯多视图投票+0.3%(印证同源视图相关性)，verifier适应度驱动生成侧搜索+14.9%、0回退
+- 导出层逐乐章换调号/拍号/速度：MusicXML 实测 fifths 2/1/3/2、beats 4/3/2、220处sound tempo
+- v6 明亮国风D宫-G宫-A徴-D宫、终曲46%降到35%、武德颂词(首尾叠句)、全局审计0缺陷、55/55分谱渲染通过
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-fl1.pdf` — 42 页，2501 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-sop.pdf` — 34 页，1090 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-timp.pdf` — 49 页，2447 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-fl1.pdf` — 32 页，2166 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-sop.pdf` — 25 页，849 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-timp.pdf` — 29 页，1066 KB，对象图自检通过
+
 ## 2026-12-09 22:37 · v3.9.4 交付入仓：战无不胜 v5 代表产物（总谱两页样张 + 女高音/长笛/定音鼓 A4 分谱 PDF，53/55 分谱已渲染完成）
 6 文件 · 863 项测试通过
 

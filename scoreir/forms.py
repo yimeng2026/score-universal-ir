@@ -666,6 +666,39 @@ SYMPHONY = FormSpec(
          "四个乐章同调不是交响曲，是把一个乐章拉长四遍。",
 )
 
+# ---------------------------------------------------------------- 国风交响（v6 顶层布局）
+#
+# 与 SYMPHONY 同一套硬判据，只改**乐章篇幅比例**：把终曲从 46% 压到 35%，
+# 解决外部评审"按小节数拼装、末乐章占一半"的结构性失衡。判据不动、旧档位不动 ——
+# 这是一条**新增的档位**，不是给旧作品改考纲。调性弧/编制/合唱要求与 symphony 一致。
+SYMPHONY_GUOFENG = FormSpec(
+    key="symphony-guofeng", name="国风四乐章交响曲（终曲重平衡）",
+    scale="cyclic", genre="symphony", style="pentatonic",
+    medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Sonata", 290, "movement", "tonic"),
+        ("II.Slow", 210, "movement", "subdominant"),
+        ("III.Scherzo", 150, "movement", "relative"),
+        ("IV.Finale", 350, "movement", "tonic"),
+    ),
+    movements=("symphony-sonata", "symphony-slow", "symphony-scherzo",
+               "symphony-finale-choral"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+    ),
+    description="国风《战无不胜》顶层布局：明亮调性、终曲重平衡到 35%。",
+    note="与 SUITE 同原则：乐章内部交给各乐章档位。**篇幅比例是作曲决策，不是判据**；"
+         "换比例=换档位，不改 symphony 的旧尺子。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -682,7 +715,7 @@ ALL: tuple[FormSpec, ...] = (
     ETUDE_FIGURE, BLUES_12, CHORALE, PLAINCHANT, QUPAI, SUITE,
     ROMANTIC_MINIATURE, BAROQUE_MINIATURE,
     SYMPHONY_SONATA, SYMPHONY_SLOW, SYMPHONY_SCHERZO,
-    SYMPHONY_FINALE_CHORAL, SYMPHONY,
+    SYMPHONY_FINALE_CHORAL, SYMPHONY, SYMPHONY_GUOFENG,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

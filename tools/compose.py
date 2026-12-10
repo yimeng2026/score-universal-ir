@@ -327,6 +327,28 @@ def _retime_header(text: str, time_sig: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def _rekey_header(text: str, key: str) -> str:
+    """把乐章切片的全局 `# key:` 改成本乐章调，并去掉 `# movements:`。
+
+    切片后小节重新从 0 编号，若留着 `# movements:`（绝对小节号）会全部落到第
+    0 段（=第一乐章的调）→ 错。所以切片自带一个正确的 `# key:`，让 build_oscore
+    回退到全局 fifths；逐乐章换调号就对了。整卷分谱不切片，保留 `# movements:`
+    走 measure_fifths 的行内换调。
+    """
+    out = []
+    done = not key
+    for line in text.splitlines():
+        low = line.strip().lower()
+        if low.startswith("# movements:"):
+            continue                      # 切片内移除，避免越界误映射
+        if not done and low.startswith("# key:"):
+            out.append(f"# key: {key}")
+            done = True
+            continue
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
 def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
                 parts: list[str], score_pdf: bool, part_pdf: bool,
                 score_page=None) -> dict:
@@ -354,9 +376,12 @@ def render_pdfs(score_text: str, plan, out: Path, *, movements: list[int],
             if mv not in spans:
                 continue
             lo, hi = spans[mv]
-            sub = _retime_header(slice_bars(score_text, lo, hi),
-                                 next((b.time for b in plan.blocks
-                                       if b.movement == mv), ""))
+            mv_key = next((b.key for b in plan.blocks if b.movement == mv), "")
+            sub = _rekey_header(
+                _retime_header(slice_bars(score_text, lo, hi),
+                               next((b.time for b in plan.blocks
+                                     if b.movement == mv), "")),
+                mv_key)
             bundle = engine.compile_score(sub, "orchestra", R)
             d = out / f"score-mv{mv}"
             res = RO.render_orchestra_png_pages(bundle, style, d, score_spec,
