@@ -1154,6 +1154,56 @@ SYMPHONY_JIEQI = FormSpec(
     note="一均八阕：宫商角徵羽轮转 + D 宫首尾回环；乐章内部交给各阕档位。",
 )
 
+# ---------------------------------------------------------------- 协奏曲岳（D）
+#
+# 提案 v1 §D：独奏小提琴 × 乐队的单乐章对话体。对话体契约：
+#   * Dialogue 段独奏与乐队按 4 小节轮替（对话不是齐奏）；
+#   * Cadenza 段独奏独白（乐队休止）——density 豁免段（新钩子：
+#     density.exempt_sections，独奏华彩本来就该稀疏）；
+#   * Return 段乐队重新进入，Climax 达成"对话一致"。
+CONCERTO_YUE = FormSpec(
+    key="concerto-yue", name="岳（单乐章对话体协奏曲）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("TuttiIntro", 60, "intro", "tonic"),
+        ("SoloEntry", 90, "theme", "tonic"),
+        ("Dialogue", 140, "episode", "tonic"),     # 对话体核心
+        ("Cadenza", 50, "cadenza", "tonic"),       # 独奏独白（density 豁免）
+        ("Return", 120, "variation", "dominant"),
+        ("Climax", 100, "development", "tonic"),
+        ("Coda", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 22.0,
+                 "exempt_sections": ("Cadenza",)},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="岳：独奏与乐队的对话体——轮替、独白、一致。",
+    note="cadenza 钩子：density.exempt_sections 让华彩段免于全曲密度阈值"
+         "——独奏一人说话不是缺陷，是体裁。",
+)
+
+# 单乐章顶层包装（build_plan 两级结构，同 symphony-river）
+SYMPHONY_YUE = FormSpec(
+    key="symphony-yue", name="岳（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Yue", 620, "movement", "tonic")),
+    movements=("concerto-yue",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="岳顶层：一个乐章。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -1179,6 +1229,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_GENESIS,
     SYMPHONY_RIVER,
     *JIEQI_SPECS, SYMPHONY_JIEQI,
+    CONCERTO_YUE, SYMPHONY_YUE,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

@@ -199,6 +199,25 @@ def _density(ctx: Context) -> list[dict]:
     lo = ctx.spec.param("density", "min", 1.5)
     if ctx.bars <= 0:
         return [_defect("density", HARD, "全曲", "没有小节")]
+    # 豁免段（协奏曲华彩等）：华彩本来就该稀疏——独奏一人说话，把
+    # 「密度 ≥ 全曲阈值」硬套上去是在惩罚体裁本身。豁免段的声部与其
+    # 事件不计入密度分母/分子。
+    exempt = tuple(ctx.spec.param("density", "exempt_sections", ()) or ())
+    if exempt and ctx.sections:
+        excl_bars: set[int] = set()
+        for n, a, b in ctx.sections:
+            if n in exempt:
+                excl_bars.update(range(a, b + 1))
+        if excl_bars:
+            kept = 0
+            for pid, evs in ctx.score.voices.items():
+                kept += sum(1 for e in evs if not e.is_rest
+                            and e.measure not in excl_bars)
+            d = kept / max(1, ctx.bars - len(excl_bars))
+            if d >= lo:
+                return []
+            return [_defect("density", HARD, "全曲",
+                            f"密度 {d:.2f} 事件/小节（豁免段除外），低于 {lo}")]
     d = ctx.events / ctx.bars
     if d >= lo:
         return []
