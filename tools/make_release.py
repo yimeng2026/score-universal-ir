@@ -81,27 +81,35 @@ if not rel.get("id"):
         "body": BODY, "draft": False, "prerelease": False})
     print("created:", rel["html_url"])
 
-names = [a["name"] for a in rel.get("assets", [])]
-if "seven-works-v1.0.zip" not in names:
-    data = open(ASSET, "rb").read()
-    print(f"uploading {len(data)/1e6:.0f} MB ...")
-    import time
-    for attempt in range(4):
-        try:
-            req = urllib.request.Request(
-                f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets"
-                f"?name=seven-works-v1.0.zip", method="POST", data=data,
-                headers={"Authorization": f"Bearer {token}",
-                         "Content-Type": "application/zip",
-                         "Content-Length": str(len(data))})
-            with urllib.request.urlopen(req, timeout=3600) as r:
-                a = json.loads(r.read())
-            print("asset:", a["name"], a["size"], "state:", a["state"])
-            break
-        except Exception as e:
-            print(f"  upload retry {attempt + 1}: {e}")
-            time.sleep(10 * (attempt + 1))
-else:
-    print("asset already uploaded")
+# 刷新语义：旧资产存在则删除（GitHub 不支持原位覆盖），然后始终重传
+old = next((a for a in rel.get("assets", [])
+            if a["name"] == "seven-works-v1.0.zip"), None)
+if old is not None:
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{REPO}/releases/assets/{old['id']}",
+        method="DELETE",
+        headers={"Authorization": f"Bearer {token}",
+                 "Accept": "application/vnd.github+json"})
+    urllib.request.urlopen(req, timeout=120)
+    print("old asset deleted")
+
+data = open(ASSET, "rb").read()
+print(f"uploading {len(data)/1e6:.0f} MB ...")
+import time
+for attempt in range(4):
+    try:
+        req = urllib.request.Request(
+            f"https://uploads.github.com/repos/{REPO}/releases/{rel['id']}/assets"
+            f"?name=seven-works-v1.0.zip", method="POST", data=data,
+            headers={"Authorization": f"Bearer {token}",
+                     "Content-Type": "application/zip",
+                     "Content-Length": str(len(data))})
+        with urllib.request.urlopen(req, timeout=3600) as r:
+            a = json.loads(r.read())
+        print("asset:", a["name"], a["size"], "state:", a["state"])
+        break
+    except Exception as e:
+        print(f"  upload retry {attempt + 1}: {e}")
+        time.sleep(10 * (attempt + 1))
 
 print("DONE", rel["html_url"])
