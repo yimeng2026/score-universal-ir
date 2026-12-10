@@ -153,6 +153,32 @@ def _movements(ctx: OrchContext) -> list[tuple[str, int]]:
 
 # ---------------------------------------------------------------- 新判据
 
+def _movement_forces(ctx: structure.Context) -> list[dict]:
+    """每乐章实际发声声部数下限（小编制套曲的档口）。
+
+    orchestral_forces 只看全曲声明了多少分谱——55 个 part 声部表全写上，
+    单乐章只用 13 个也照样"合规"。套曲（节气八阕）每阕编制不同，须按
+    **乐章**数实际发声的声部。缺声部的是事实，报 hard。
+    """
+    min_parts = int(ctx.spec.param("movement_forces", "min", 0) or 0)
+    if min_parts <= 0 or not ctx.sections:
+        return []
+    out: list[dict] = []
+    for n, a, b in ctx.sections:
+        sounding: set[str] = set()
+        for pid, evs in ctx.score.voices.items():
+            for e in evs:
+                if not e.is_rest and a <= e.measure <= b:
+                    sounding.add(pid)
+                    break
+        if len(sounding) < min_parts:
+            out.append(structure._defect(
+                "movement_forces", structure.HARD, n,
+                f"乐章 {n} 实际发声声部仅 {len(sounding)}（要 ≥{min_parts}）；"
+                f"小编制套曲的每阕编制是契约，不是建议"))
+    return out
+
+
 def _orchestral_forces(ctx: OrchContext) -> list[dict]:
     """编制下限：分谱总数 + 四管 + 必备声部。
 
@@ -287,6 +313,7 @@ CHECKS: dict[str, Callable[[structure.Context], list[dict]]] = {
     "semantic": _semantic,
     "cross_relation": _cross_relation,
     "orchestral_forces": _orchestral_forces,
+    "movement_forces": _movement_forces,
     "movement_tonal_arc": _movement_tonal_arc,
     "movement_balance": _movement_balance,
     "chorus_forces": _chorus_forces,

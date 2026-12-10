@@ -84,6 +84,7 @@ CHECK_CODES: tuple[str, ...] = (
     "ornament_style",      # 装饰音种类符合体裁；用了就得对，没用不扣分
     # ---- 管弦乐 / 交响曲（判定在 structure_orch.py）----
     "orchestral_forces",   # 编制下限：分谱数与各家族件数
+    "movement_forces",     # 每乐章实际发声声部下限（小编制套曲档口）
     "movement_tonal_arc",  # 乐章级调性弧：四个乐章不能同调，末乐章回主调
     "movement_balance",    # 乐章篇幅比例
     "chorus_forces",       # 合唱终曲必须有合唱声部与歌词
@@ -1090,6 +1091,69 @@ SYMPHONY_RIVER = FormSpec(
     description="大河顶层：一个乐章，无乐章间判据。",
 )
 
+# ---------------------------------------------------------------- 节气八阕（C）
+#
+# 提案 v1 §C：从二十四节气选八阕，每阕一个"动机"+ **小编制**（12–20 声部，
+# 每阕不同——orchestration._TIERS_MV 注册小声部组），规模实验：8 阕 × 180 小节
+# = 1440。一均八阕：D 均五调式轮转（D宫→E商→F#角→A徵→B羽→…→冬至回 D 宫）。
+# 编制契约用 movement_forces（每乐章实际发声声部 ≥12）——orchestral_forces
+# 只看全曲声明，对"整阕静音一半编制"毫无约束力，这是 C 需要的新钩子。
+_JIEQI_ROWS: tuple[tuple, ...] = (
+    # (tag, 名, 调式主音, mode, 拍号, 声部组, 力度底色)
+    ("li",     "立春", "D",  "gong",  "4/4",  ("ww_main", "str_solo", "mallet"),        "mp"),
+    ("jing",   "惊蛰", "E",  "shang", "6/8",  ("ww_solo", "brass_light", "rhythm", "timp"), "f"),
+    ("mang",   "芒种", "F#", "jue",   "2/4",  ("str_light", "ww_main", "timp"),            "mf"),
+    ("shu",    "大暑", "A",  "zhi",   "3/4",  ("brass_all", "rhythm", "timp"),             "ff"),
+    ("lu",     "白露", "B",  "yu",    "12/8", ("ww_solo", "str_light", "mallet"),          "p"),
+    ("shuang", "霜降", "A",  "zhi",   "3/4",  ("ww_main", "str_solo", "timp"),             "mp"),
+    ("xue",    "大雪", "B",  "yu",    "4/4",  ("str_solo", "ww_solo", "mallet", "timp"),   "pp"),
+    ("gui",    "冬至", "D",  "gong",  "6/8",  ("ww_all", "str_light", "brass_light", "timp"), "mf"),
+)
+_JIEQI_TEMPOS = ("♩=66", "♩=132", "♩=138", "♩=152", "♩=48", "♩=60", "♩=54", "♩=76")
+
+JIEQI_SPECS: list[FormSpec] = []
+for _i, (_tag, _name, _tonic, _mode, _time, _choirs, _dyn) in enumerate(_JIEQI_ROWS):
+    JIEQI_SPECS.append(FormSpec(
+        key=f"jieqi-{_tag}", name=f"节气{_i + 1}·{_name}（{_time}）",
+        scale="cyclic", genre="suite", style="pentatonic", medium="orchestral",
+        time=_time,
+        blueprint=_bp(
+            (f"{_tag}.a", 40, "theme", "tonic"),
+            (f"{_tag}.b", 60, "variation", "tonic"),
+            (f"{_tag}.c", 40, "episode", "dominant"),
+            (f"{_tag}.d", 40, "coda", "tonic"),
+        ),
+        voices=(),
+        checks=_checks(
+            semantic="hard", blueprint="hard",
+            scale_in_range={"level": "hard", "min_bars": 170},
+            movement_forces={"level": "hard", "min": 12},
+            density={"level": "hard", "min": 14.0},
+            register_range="hard", cross_relation="warn",
+        ),
+        description=f"节气{_i + 1}·{_name}：每阕一动机一小编制。",
+        note=f"编制 = {'/'.join(_choirs)}（节气套曲的阕级契约）。",
+    ))
+
+SYMPHONY_JIEQI = FormSpec(
+    key="symphony-jieqi", name="节气八阕（八乐章顶层布局）",
+    scale="cyclic", genre="suite", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(*[(f"{name}", 180, "movement", "tonic")
+                    for i, (_tag, name, _t, _m, _tm, _c, _d)
+                    in enumerate(_JIEQI_ROWS)]),
+    movements=tuple(s.key for s in JIEQI_SPECS),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1400},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 3},
+    ),
+    description="节气八阕：一均八阕（D 均五调式轮转），每阕一小编制。",
+    note="一均八阕：宫商角徵羽轮转 + D 宫首尾回环；乐章内部交给各阕档位。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -1114,6 +1178,7 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_SILKROAD,
     POEM_GENESIS,
     SYMPHONY_RIVER,
+    *JIEQI_SPECS, SYMPHONY_JIEQI,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
