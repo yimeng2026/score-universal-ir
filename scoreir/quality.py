@@ -10,12 +10,22 @@
   3) register_utilization—— verifier 块级实测 vn1 音域利用仅 0.17（块状同度）。
                             全曲级：任何非打击声部利用率过低即告警。
 
+v2 文献轮新增三条（配器五经典 + 对位第一戒，全 WARN 级）：
+  4) register_collision  —— Piston《Orchestration》听觉遮蔽：全奏中铜管会把
+                            同音区木管完全盖掉。逐小节统计木管音高落入铜管
+                            音域范围的比例，超阈值小节占比过高即告警。
+  5) timbre_stagnation   —— Rimsky-Korsakov 第一原则「音色的持续轮换」：
+                            主导音色族连续不变超过 N 小节即织体僵化。
+  6) parallel_fifths_octaves —— 对位第一戒（也是 ECM-HPO 的 voice-leading
+                            罚项）：相邻小节两声部同向进行且音程保持纯五/
+                            纯八（或同度）即告警。
+
 全部 WARN 级（不影响 hard==0 的既有门禁），阈值经 spec.param 可配且默认宽松，
 保证对已发布 v5/v6/v7 不产生意外回归；留白需档位显式声明方豁免。
 """
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 from . import structure
 from . import instruments as I
@@ -115,6 +125,168 @@ def _register_utilization(ctx) -> list[dict]:
     return out
 
 
+def _fam_of(pid: str) -> str:
+    """声部 → 乐器家族（woodwind/brass/strings/percussion/…）；认不出 = ""。"""
+    inst = I.resolve(pid)
+    return inst.family if inst is not None else ""
+
+
+def _bar_pitches(ctx, fam_filter: str) -> dict[int, set[int]]:
+    """逐小节收集某家族声部的实音 MIDI 集合（只登记有声事件）。"""
+    out: dict[int, set[int]] = defaultdict(set)
+    for pid, evs in ctx.score.voices.items():
+        if _is_percussionish(pid) or _fam_of(pid) != fam_filter:
+            continue
+        for e in evs:
+            if e.is_rest:
+                continue
+            for p in e.pitches:
+                m = I.name_to_midi(p) if hasattr(I, "name_to_midi") else None
+                if m is None:
+                    m = _midi_fallback(p)
+                if m is not None:
+                    out[e.measure].add(m)
+    return out
+
+
+def _register_collision(ctx) -> list[dict]:
+    """跨族音区遮蔽（Piston：全奏中铜管盖掉同区木管）。
+
+    对每个「铜管与木管同时发声」的小节，统计木管音高落入铜管 [min,max]
+    范围的比例；被遮小节占比超阈值即告警（一次汇总，不逐小节刷屏）。
+    """
+    max_ratio = float(ctx.spec.param("register_collision", "max_masked_ratio", 0.50) or 0.50)
+    ww = _bar_pitches(ctx, "woodwind")
+    br = _bar_pitches(ctx, "brass")
+    both = sorted(set(ww) & set(br))
+    if not both:
+        return []
+    total = masked = 0
+    bad_bars: list[int] = []
+    for b in both:
+        w, r = ww[b], br[b]
+        if not w:
+            continue
+        lo, hi = min(r), max(r)
+        hit = sum(1 for m in w if lo <= m <= hi)
+        total += len(w)
+        masked += hit
+        if w and hit / len(w) >= max_ratio:
+            bad_bars.append(b)
+    if not total or masked / total < max_ratio:
+        return []
+    sample = ", ".join(f"{b + 1}" for b in bad_bars[:8])
+    more = f" 等 {len(bad_bars)} 小节" if len(bad_bars) > 8 else ""
+    return [structure._defect(
+        "quality.register_collision", structure.WARN, "score",
+        f"铜木管同响的 {len(both)} 小节里，木管音符 {masked}/{total}"
+        f"（{masked / total:.0%}）被铜管音域覆盖（如 bar {sample}{more}）；"
+        f"按 Piston 听觉遮蔽原则，全奏中铜管会使同音区木管不可闻。"
+        f"请错开音区（铜管下沉、木管上扬）或削减同区叠置。")]
+
+
+def _timbre_stagnation(ctx) -> list[dict]:
+    """主导音色族停滞（Rimsky：音色的持续轮换）。
+
+    逐小节按发声事件数选出主导家族（打击/键盘除外），同一家族连续主导
+    超过 max_run 小节即告警——织体僵化，缺音色更新。
+    """
+    max_run = int(ctx.spec.param("timbre_stagnation", "max_run", 48) or 48)
+    skip = {"percussion", "keyboard", "voice"}
+    by_bar: dict[int, Counter] = defaultdict(Counter)
+    for pid, evs in ctx.score.voices.items():
+        fam = _fam_of(pid)
+        if not fam or fam in skip or _is_percussionish(pid):
+            continue
+        for e in evs:
+            if not e.is_rest:
+                by_bar[e.measure][fam] += 1
+    out: list[dict] = []
+    run_fam, run_start = "", 0
+    for b in range(ctx.score.bars):
+        fam = by_bar[b].most_common(1)[0][0] if by_bar[b] else ""
+        if fam and fam == run_fam:
+            continue
+        if run_fam and b - run_start > max_run:
+            out.append(structure._defect(
+                "quality.timbre_stagnation", structure.WARN,
+                f"bar {run_start + 1}-{b}",
+                f"{run_fam} 连续主导 {b - run_start} 小节（>{max_run}）；"
+                f"Rimsky 第一原则要求音色持续轮换——请在该段引入对照音色组、"
+                f"独奏点染或织体重配。"))
+        run_fam, run_start = fam, b
+    if run_fam and ctx.score.bars - run_start > max_run:
+        out.append(structure._defect(
+            "quality.timbre_stagnation", structure.WARN,
+            f"bar {run_start + 1}-{ctx.score.bars}",
+            f"{run_fam} 连续主导 {ctx.score.bars - run_start} 小节（>{max_run}）；"
+            f"音色停滞直达曲尾——请重配结尾织体。"))
+    return out
+
+
+def _parallel_fifths_octaves(ctx) -> list[dict]:
+    """平行五八度/同度（对位第一戒；ECM-HPO 的 voice-leading 罚项同源）。
+
+    近似：取每声部每小节首个发声音，比较相邻小节——两声部同向移动且
+    音程保持纯五（mod 12 == 7）或纯八/同度（mod 12 == 0）即记一次。
+    只对双方发声小节都 ≥ min_bars 的声部对检查，控制 55 声部规模。
+    """
+    max_report = int(ctx.spec.param("parallel_fifths_octaves", "max_report", 6) or 6)
+    min_bars = int(ctx.spec.param("parallel_fifths_octaves", "min_bars", 30) or 30)
+    seqs: dict[str, dict[int, int]] = {}
+    for pid, evs in ctx.score.voices.items():
+        if _is_percussionish(pid) or _fam_of(pid) in ("percussion", "keyboard"):
+            continue
+        d: dict[int, int] = {}
+        for e in sorted(evs, key=lambda x: (x.measure, x.tick if hasattr(x, "tick") else 0)):
+            if e.is_rest:
+                continue
+            if e.measure in d:
+                continue
+            for p in e.pitches:
+                m = I.name_to_midi(p) if hasattr(I, "name_to_midi") else None
+                if m is None:
+                    m = _midi_fallback(p)
+                if m is not None:
+                    d[e.measure] = m
+                    break
+        if len(d) >= min_bars:
+            seqs[pid] = d
+    pids = sorted(seqs)
+    out: list[dict] = []
+    seen: set[str] = set()
+    for i in range(len(pids)):
+        a = seqs[pids[i]]
+        for j in range(i + 1, len(pids)):
+            b = seqs[pids[j]]
+            common = sorted(set(a) & set(b))
+            for k in range(len(common) - 1):
+                b0, b1 = common[k], common[k + 1]
+                if b1 != b0 + 1:
+                    continue
+                da, db = a[b1] - a[b0], b[b1] - b[b0]
+                if da == 0 or db == 0 or (da > 0) != (db > 0):
+                    continue
+                iv = abs(a[b0] - b[b0]) % 12
+                if iv in (0, 7) and abs(a[b1] - b[b1]) % 12 == iv:
+                    kind = "纯五度" if iv == 7 else "八度/同度"
+                    key = (pids[i], pids[j], b0)
+                    tag = f"{pids[i]}×{pids[j]}@bar{b0 + 1}"
+                    if tag in seen:
+                        continue
+                    seen.add(tag)
+                    out.append(structure._defect(
+                        "quality.parallel_fifths_octaves", structure.WARN,
+                        f"{pids[i]} / {pids[j]}",
+                        f"bar {b0 + 1}→{b1 + 1} 出现平行{kind}"
+                        f"（{pids[i]} 与 {pids[j]} 同向保持同一音程）；"
+                        f"对位第一戒。若为有意的平行和声块（如民乐五度叠置），"
+                        f"请在档位 param 中豁免或改用反向进行。"))
+                    if len(out) >= max_report:
+                        return out
+    return out
+
+
 def _midi_fallback(name: str) -> int | None:
     import re
     m = re.fullmatch(r"([A-G])([#b]?)(\d)", name.strip())
@@ -129,4 +301,7 @@ CHECKS: dict = {
     "quality.silence_streak": _silence_streak,
     "quality.dynamics_variety": _dynamics_variety,
     "quality.register_utilization": _register_utilization,
+    "quality.register_collision": _register_collision,
+    "quality.timbre_stagnation": _timbre_stagnation,
+    "quality.parallel_fifths_octaves": _parallel_fifths_octaves,
 }

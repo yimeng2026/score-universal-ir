@@ -40,7 +40,9 @@ def test_render_master_end_to_end():
         src = os.path.join(d, "in.wav")
         wav = os.path.join(d, "out.wav")
         fl = os.path.join(d, "out.flac")
-        x = _sine(3.0, amp=1.5)  # clipped input (float >1)
+        # 恒定音的 LRA 数学上就是 ~0；母带链要有真实动态才能谈 LRA
+        env = np.linspace(0.1, 1.5, int(3.0*SR))**2
+        x = (_sine(3.0, amp=1.0) * env[:, None]).astype(np.float32)  # clipped peaks
         sf.write(src, x, SR, subtype="FLOAT")
         r = M.render_master(src, wav, fl, comp_format="FLAC", bitdepth="24")
         assert r["checks"]["peak_ok"]

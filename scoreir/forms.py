@@ -91,6 +91,9 @@ CHECK_CODES: tuple[str, ...] = (
     "quality.silence_streak",       # 连续全休止超限（留白须显式声明）
     "quality.dynamics_variety",     # 力度记号种类过少（机械动力学）
     "quality.register_utilization", # 声部音域利用过低（块状同度）
+    "quality.register_collision",   # 跨族音区遮蔽（Piston 听觉遮蔽）
+    "quality.timbre_stagnation",    # 主导音色停滞（Rimsky 音色轮换）
+    "quality.parallel_fifths_octaves", # 平行五八度（对位第一戒）
 )
 
 
