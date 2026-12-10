@@ -123,6 +123,30 @@ class CapsuleTest(unittest.TestCase):
             r2 = C.verify(self.capsule, root=ROOT, check_anchors=False)
         self.assertTrue(r2["ok"])
 
+    def test_replay_uses_absolute_paths(self) -> None:
+        """回归：相对 repo/out 会被 subprocess 的 cwd 再拼一次，得到鬼路径。"""
+        (self.art / "score.txt").write_text("# title: t\n", encoding="utf-8")
+        C.pack(self.art, self.capsule, root=ROOT,
+               argv=["tools/compose.py", "--drafter", "pedal"])
+        seen: dict[str, object] = {}
+
+        def fake_run(cmd, **kw):
+            seen["cmd"] = cmd
+            seen["cwd"] = kw.get("cwd")
+            class R:
+                returncode = 0
+                stderr = ""
+            return R()
+
+        with mock.patch.object(C.subprocess, "run", side_effect=fake_run):
+            C.replay(self.capsule, self.base / "work", root=ROOT,
+                     mode="full", verify_pdf=False)
+        cmd = seen["cmd"]
+        self.assertTrue(Path(cmd[1]).is_absolute(), cmd)
+        out_idx = list(cmd).index("--out") + 1
+        self.assertTrue(Path(cmd[out_idx]).is_absolute(), cmd)
+        self.assertTrue(Path(str(seen["cwd"])).is_absolute(), seen["cwd"])
+
     def test_manifest_is_json_and_versioned(self) -> None:
         C.pack(self.art, self.capsule, root=ROOT)
         with zipfile.ZipFile(self.capsule) as z:

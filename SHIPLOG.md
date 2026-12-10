@@ -8,6 +8,36 @@
 
 ---
 
+## 2026-12-10 13:44 · v3.9.8：Capsule AI 产物复现胶囊（可验证/可重放/配方缺口如实报）
+5 文件 · 873 项测试通过
+
+- scoreir/capsule.py + tools/capsule.py：把生成命令+事实源+判据锚点(commit/rules/code 摘要)+产物哈希封成一个 zip；verify 逐文件 SHA-256 + 可选判据漂移；replay 换机器重跑生成器并比对 score.txt
+- 诚实边界：配方不完整(LLM 无 drafts/无 argv/基线无副本)就明确返回不可重放，不拿近似生成冒充；工作区脏、Git Bash 路径被 MSYS 改写都显式告警
+- 实测：v5 胶囊 30MB/5 文件(自动生成 480MB/4274 文件的错误已修：按扩展名而非目录名跳中间图片)；小产物的确定性重放 score.txt SHA-256 完全一致
+- 回归 10 项：篡改/缺失/推断配方/LLM 缺草稿/基线内嵌/判据漂移/子进程绝对路径(踩到 cwd 与相对脚本路径双拼的鬼路径)
+- docs/CAPSULE.md：定位、用法、诚实边界与实测记录；全量 873 项 + 335 子测试通过
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-fl1.pdf` — 42 页，2501 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-sop.pdf` — 34 页，1090 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-timp.pdf` — 49 页，2447 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-fl1.pdf` — 32 页，2174 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-sop.pdf` — 25 页，857 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-timp.pdf` — 29 页，1074 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-fl1.pdf` — 32 页，2186 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-sop.pdf` — 25 页，847 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-vn1.pdf` — 32 页，2238 KB，对象图自检通过
+
 ## 2026-12-10 13:34 · v3.9.7 tension fix: dynamicRange 0.234->0.535 (+129%)
 15 文件 · 872 项测试通过
 

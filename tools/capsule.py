@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -31,6 +32,14 @@ from scoreir import capsule as C  # noqa: E402
 
 def cmd_pack(a: argparse.Namespace) -> int:
     argv = shlex.split(a.argv) if a.argv else None
+    # Git Bash 会把 --argv 里的 Windows 路径 D:/x 转写成 D;C:/...（MSYS 路径
+    # 转换），静默接受就等于封了一份永远找不到基线文件的假配方。宁可报错。
+    broken = [x for x in (argv or []) if re.match(r"^[A-Za-z];[A-Za-z]:[\\/]", x)]
+    if broken:
+        print("** --argv 里的路径被 Git Bash 改写了：" + broken[0], file=sys.stderr)
+        print("   改用 MSYS_NO_PATHCONV=1 python tools/capsule.py pack ...，"
+              "或把路径写成相对路径。", file=sys.stderr)
+        return 2
     out = C.pack(Path(a.dir), Path(a.out), root=ROOT, subject=a.subject, argv=argv,
                  with_source=not a.no_source, with_artifacts=a.with_artifacts)
     info = C.info(out)

@@ -181,12 +181,10 @@ def pack(artifact_dir: Path, out: Path, *, root: Path, subject: str = "",
         rel = p.relative_to(artifact_dir)
         rel_s = rel.as_posix()
         role = _role_of(rel.name)
-        # 成品默认不封；其余（含分目录里的草稿/账本）都进 payload。
-        if role == "artifact" and not with_artifacts:
+        # 成品与可再生的中间图片默认不封。按扩展名判，不按目录名——
+        # 目录名会随版本变（score-mv*/parts-pdf/...），扩展名不会。
+        if not with_artifacts and (role == "artifact" or p.suffix.lower() in (".png", ".svg")):
             continue
-        if rel_s.startswith("score-mv") or rel_s.startswith("parts/"):
-            if not with_artifacts:
-                continue
         base = "artifacts" if role == "artifact" else "payload"
         entries.append({"path": f"{base}/{rel_s}", "origin": rel_s,
                         "role": role, "sha256": sha256_file(p), "bytes": p.stat().st_size})
@@ -349,9 +347,11 @@ def replay(capsule: Path, work_dir: Path, *, root: Path | None = None,
         if "source.zip" in zipfile.ZipFile(capsule).namelist():
             with zipfile.ZipFile(work_dir / "source.zip") as sz:
                 sz.extractall(work_dir / "src")
-            repo = work_dir / "src"
+            repo = (work_dir / "src").resolve()
         else:
-            repo = Path(root).resolve() if root else Path.cwd()
+            repo = Path(root).resolve() if root else Path.cwd().resolve()
+        # 必须绝对：subprocess 的 cwd 会把相对脚本路径再拼一次，
+        # 实测得到 .../src/artifacts/.../src/tools/compose.py 这种鬼路径。
         argv = list(m["recipe"]["argv"])
         # argv[0] 是生成时的脚本路径，换机器后无效，只保留其参数。
         if argv and "compose.py" in argv[0]:
@@ -359,8 +359,9 @@ def replay(capsule: Path, work_dir: Path, *, root: Path | None = None,
         if m["recipe"].get("baselineArg"):
             local = payload / "baseline.json"
             if local.is_file() and "--aest-baseline" in argv:
-                argv[argv.index("--aest-baseline") + 1] = str(local)
-        out_dir = work_dir / "replay-out"
+                argv[argv.index("--aest-baseline") + 1] = str(local.resolve())
+        # 交给子进程的所有路径都必须绝对（理由同上）。
+        out_dir = (work_dir / "replay-out").resolve()
         cmd = [sys.executable, str(repo / "tools/compose.py"),
                *argv, "--out", str(out_dir)]
         r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=900)
