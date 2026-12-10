@@ -59,3 +59,28 @@ def test_fallback_to_form_header():
     doc = GR.parse("\n".join(lines))
     rs = GR._movement_ranges(doc)
     assert len(rs) == 4 and all(r[3] == "D" and r[4] == "gong" for r in rs)
+
+
+def test_v2_realized_content_beats_declared_only():
+    """v2 核心：编钟案例——声明调式/拍号相同，但实际演奏的音高内容、
+    音色参与和节奏剖面不同 → v1 会给 ~0（声明盲），v2 必须显著大于 0。"""
+    hdr = HDR + ("# movements: 1|簇块|D gong|4/4|♩=54|0;"
+                 "2|流水|D gong|4/4|♩=54|16\n")
+    lines = [hdr]
+    # 节1（簇块）：全奏长音和弦（长时值、三族齐响、窄 pc）
+    lines += ["# part: vn1", "# instrument: violin", "# clef: treble"]
+    lines += sum((["D4+A4+D5+A5 d=4 dyn=ff", "|"] for _ in range(16)), [])
+    lines += ["# part: fl1", "# instrument: flute", "# clef: treble"]
+    lines += sum((["A5+D6 d=4 dyn=ff", "|"] for _ in range(16)), [])
+    lines += ["# part: hn1", "# instrument: horn", "# clef: treble",
+              "# transpose: -7,4"]
+    lines += sum((["D4+G4 d=4 dyn=ff", "|"] for _ in range(16)), [])
+    # 节2（流水）：独奏十六分音符流（短时值、单族、宽 pc）
+    lines += ["# part: vn1", "# instrument: violin", "# clef: treble"]
+    run = ["B4", "D5", "E5", "F#5", "A5", "B5", "A5", "F#5"]
+    lines += sum(([f"{run[i % 8]} d=1/4 dyn=p", "|"] for i in range(64)), [])
+    doc = GR.parse("\n".join(lines))
+    r = GR.growth_index(doc)
+    assert r["growth_index"] > 0.10, r["growth_index"]
+    # 逐对矩阵可用（诊断面）
+    assert r["pairs"] and list(r["pairs"].values())[0] > 0.10

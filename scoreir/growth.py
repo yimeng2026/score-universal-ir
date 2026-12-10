@@ -27,9 +27,11 @@ from __future__ import annotations
 
 import math
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
+from fractions import Fraction
 
+from . import instruments as I
 from .audit_orch import OScoreDoc, parse
 
 _PENTA = (0, 2, 4, 7, 9)
@@ -44,11 +46,20 @@ class MovementFeatures:
     label: str
     bars: int
     meter: str
-    pcs: frozenset          # 调式 pc 集合（movement-keys 或内容推断）
+    pcs: frozenset          # 声明调式（movement-keys）
+    real_pcs: frozenset     # v2：实际演奏的 pc 集合（内容，不是声明）
     register: float         # 0-1
     parts_ratio: float      # 发声声部 / 总声部
     dyn: float              # 0-1
     work: float             # 事件/声部/小节（log 压缩 0-1）
+    fam_vec: tuple          # v2：家族参与向量（voice/keyboard/perc 除外）
+    disso: float            # v2：近距不协和率（0-1）
+    rhythm: tuple           # v2：时值剖面（log 计数，归一化）
+
+
+_FAMS = ("woodwind", "brass", "strings")
+_DUR_BINS = (Fraction(1, 8), Fraction(1, 4), Fraction(1, 2),
+             Fraction(1), Fraction(2), Fraction(4))
 
 
 def _movement_ranges(doc: OScoreDoc) -> list[tuple[str, int, int, str, str, str]]:
@@ -100,11 +111,17 @@ def _pcs_of(tonic: str, mode: str) -> frozenset:
 
 def _movement_features(doc: OScoreDoc, label: str, a: int, b: int,
                        tonic: str, mode: str, meter: str) -> MovementFeatures:
+    from fractions import Fraction
     midis: list[int] = []
     parts: set[str] = set()
     dyns: list[float] = []
     events = 0
+    fam_count: Counter = Counter()
+    real_pcs: Counter = Counter()
+    dis_pairs = 0
+    dur_hist = [0] * len(_DUR_BINS)
     for p in doc.parts:
+        fam = (I.resolve(p.id).family if I.resolve(p.id) is not None else "")
         for e in p.events:
             if e.is_rest or not (a <= e.measure <= b):
                 continue
@@ -112,20 +129,49 @@ def _movement_features(doc: OScoreDoc, label: str, a: int, b: int,
             ms = e.midis()
             events += len(ms)
             midis.extend(ms)
+            for m in ms:
+                real_pcs[m % 12] += 1
+            if fam in _FAMS:
+                fam_count[fam] += 1
             d = (getattr(e, "dyn", "") or "").lower()
             if d in _DYN_ORDER:
                 dyns.append(_DYN_ORDER.index(d) / (len(_DYN_ORDER) - 1))
+            dur = e.dur or Fraction(0)
+            for k, bin_ in enumerate(_DUR_BINS):
+                if dur >= bin_:
+                    dur_hist[k] += 1
+                    break
+    # 近距不协和：十二半音内音对（1/6/11/13 半音），与 aesthetics 同口径
+    uniq = sorted(set(midis))
+    for i, x in enumerate(uniq):
+        for y in uniq[i + 1:]:
+            d = y - x
+            if d > 12:
+                break
+            if d in (1, 6, 11, 13):
+                dis_pairs += 1
     bars = max(1, b - a + 1)
     register = min(1.0, max(0.0,
                    (sum(midis) / len(midis) - 36) / 60)) if midis else 0.5
     per_part = events / max(1, len(parts))
+    # 家族参与向量：各家族事件占比（v1 时代这个维度是盲的——编钟簇块
+    # 与流水两节在 v1 里几乎同分，因为声明的调式/拍号相同）
+    tot_fam = sum(fam_count.values()) or 1
+    fam_vec = tuple(fam_count[f] / tot_fam for f in _FAMS)
+    rp_tot = sum(dur_hist) or 1
+    max_log = math.log1p(max(1, max(dur_hist)))
+    rhythm = tuple(math.log1p(c) / max_log for c in dur_hist)
     return MovementFeatures(
         label=label, bars=bars, meter=meter,
         pcs=_pcs_of(tonic, mode),
+        real_pcs=frozenset(pc for pc, c in real_pcs.items() if c > 0),
         register=register,
         parts_ratio=len(parts) / max(1, len(doc.parts)),
         dyn=sum(dyns) / len(dyns) if dyns else 0.5,
         work=min(1.0, math.log1p(per_part) / math.log1p(8)),
+        fam_vec=fam_vec,
+        disso=min(1.0, dis_pairs / 8),
+        rhythm=rhythm,
     )
 
 
@@ -146,6 +192,11 @@ def movement_keys(doc: OScoreDoc) -> dict[int, tuple[str, str, str]]:
     return keys
 
 
+def _feat_out(f: MovementFeatures) -> dict:
+    return {**vars(f), "pcs": sorted(f.pcs), "real_pcs": sorted(f.real_pcs),
+            "fam_vec": list(f.fam_vec), "rhythm": list(f.rhythm)}
+
+
 def growth_index(doc: OScoreDoc) -> dict:
     """生长指数 + 分节特征表。指数 ∈ [0,1]，越高 = 表型越多样。"""
     ranges = _movement_ranges(doc)
@@ -154,10 +205,11 @@ def growth_index(doc: OScoreDoc) -> dict:
         feats.append(_movement_features(doc, label, a, b, tonic, mode, meter))
     if len(feats) < 2:
         return {"growth_index": 0.0, "movements": len(feats),
-                "features": [vars(f) | {"pcs": sorted(f.pcs)} for f in feats],
+                "features": [_feat_out(f) for f in feats],
                 "note": "少于两个乐章，无生长可言"}
     total = 0.0
     pairs = 0
+    matrix: dict[str, float] = {}
     for i in range(len(feats)):
         for j in range(i + 1, len(feats)):
             a_, b_ = feats[i], feats[j]
@@ -165,14 +217,28 @@ def growth_index(doc: OScoreDoc) -> dict:
             d += 1.0 if a_.meter != b_.meter else 0.0
             union = a_.pcs | b_.pcs
             d += (1 - len(a_.pcs & b_.pcs) / len(union)) if union else 0.0
+            runion = a_.real_pcs | b_.real_pcs
+            d += (1 - len(a_.real_pcs & b_.real_pcs) / len(runion)
+                  ) if runion else 0.0
             d += abs(a_.register - b_.register)
             d += abs(a_.parts_ratio - b_.parts_ratio)
             d += abs(a_.dyn - b_.dyn)
             d += abs(a_.work - b_.work)
-            total += d / 6.0
+            # 家族参与向量：余弦距离
+            va, vb = a_.fam_vec, b_.fam_vec
+            dot = sum(x * y for x, y in zip(va, vb))
+            na = math.sqrt(sum(x * x for x in va)) or 1.0
+            nb = math.sqrt(sum(y * y for y in vb)) or 1.0
+            d += 1 - dot / (na * nb)
+            d += abs(a_.disso - b_.disso)
+            d += sum(abs(x - y) for x, y in zip(a_.rhythm, b_.rhythm)) \
+                / max(1, len(_DUR_BINS))
+            pair_d = d / 10.0
+            matrix[f"{a_.label}~{b_.label}"] = round(pair_d, 4)
+            total += pair_d
             pairs += 1
     return {"growth_index": round(total / pairs, 4), "movements": len(feats),
-            "features": [{**vars(f), "pcs": sorted(f.pcs)} for f in feats]}
+            "features": [_feat_out(f) for f in feats], "pairs": matrix}
 
 
 def measure(path: str) -> dict:
