@@ -1204,6 +1204,70 @@ SYMPHONY_YUE = FormSpec(
     description="岳顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 承（第七部）
+#
+# PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
+# 范式阶段——一部作品内的音乐史。调性螺旋：D宫→G徵→E角→B羽→D宫
+# （与开头同名而音色世界全然不同：螺旋闭合）。可证伪验证点：五节的
+# 判据告警分布应各不相同，否则"范式可判定"失败。
+_CHENG_ROWS: tuple[tuple, ...] = (
+    # (tag, 名, tonic, mode, bars, time, tempo, density, 最小节数)
+    ("yuan",  "缘起", "D",  "gong", 400, "4/4",  "♩=72",  "normal",  390),  # 共性写作：回环范式
+    ("liubo", "流播", "G",  "zhi",  400, "4/4",  "♩=88",  "normal",  390),  # 民族乐派：宫位轮换+色偏
+    ("ning",  "凝晶", "E",  "jue",  340, "3/2",  "♩=46",  "sparse",  330),  # 音色音响：五声簇+方向悬置
+    ("guijian", "归简", "B", "yu",  360, "6/8",  "♩=58",  "sparse",  350),  # 套曲节制：五段小编制
+    ("duihua", "对话", "D",  "gong", 300, "4/4",  "♩=80",  "normal",  290),  # 对话体：轮替达成一致
+)
+
+CHENG_SPECS: list[FormSpec] = []
+for _tag, _name, _tonic, _mode, _bars, _time, _tempo, _dens, _min in _CHENG_ROWS:
+    CHENG_SPECS.append(FormSpec(
+        key=f"cheng-{_tag}", name=f"承·{_name}（{_time}）",
+        scale="cyclic", genre="symphony", style="pentatonic",
+        medium="orchestral", time=_time,
+        blueprint=_bp(
+            (f"{_tag}.a", _bars // 4, "theme", "tonic"),
+            (f"{_tag}.b", _bars // 3, "variation", "tonic"),
+            (f"{_tag}.c", _bars // 5, "development", "dominant"),
+            (f"{_tag}.d", _bars - _bars // 4 - _bars // 3 - _bars // 5,
+             "coda", "tonic"),
+        ),
+        voices=(),
+        checks=_checks(
+            semantic="hard", blueprint="hard",
+            scale_in_range={"level": "hard", "min_bars": _min},
+            orchestral_forces={"level": "hard", "min_parts": 40,
+                               "quadruple": True},
+            movement_forces={"level": "hard", "min": 12},
+            density={"level": "hard", "min": 16.0},
+            register_range="hard", cross_relation="warn",
+            single_climax="warn",
+        ),
+        description=f"承·{_name}：范式阶段内节。",
+        note="五节各为一范式阶段；判据分布差异是本部的可证伪验证点。",
+    ))
+
+SYMPHONY_CHENG = FormSpec(
+    key="symphony-cheng", name="承（五节顶层布局）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(*[(f"{name}", bars, "movement", "tonic")
+                    for _tag, name, _t, _m, bars, _tm, _tp, _dn, _mn
+                    in _CHENG_ROWS]),
+    movements=tuple(s.key for s in CHENG_SPECS),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1800},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True,
+                            "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": False},
+    ),
+    description="承：五节=五个范式阶段，一部作品内的音乐史。",
+    note="调性螺旋：D宫→G徵→E角→B羽→D宫——同名而音色世界全然不同。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -1230,6 +1294,7 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_RIVER,
     *JIEQI_SPECS, SYMPHONY_JIEQI,
     CONCERTO_YUE, SYMPHONY_YUE,
+    *CHENG_SPECS, SYMPHONY_CHENG,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

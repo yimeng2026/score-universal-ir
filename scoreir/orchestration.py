@@ -149,6 +149,11 @@ _TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {
     (8, "gui.b"): ("ww_all", "str_light", "brass_light", "timp"),
     (8, "gui.c"): ("ww_all", "str_light", "brass_light", "timp"),
     (8, "gui.d"): ("ww_all", "str_light", "brass_light", "timp"),
+    # —— 承·归简（第四节：套曲节制，五段轮转压缩为四段小编制）——
+    (4, "guijian.a"): ("ww_solo", "str_solo", "mallet"),
+    (4, "guijian.b"): ("brass_light", "rhythm", "timp"),
+    (4, "guijian.c"): ("str_light", "ww_main", "timp"),
+    (4, "guijian.d"): ("ww_solo", "str_solo", "mallet"),
 }
 
 # 段落 → 领奏组（主题由谁承担）。"tutti" 表示所有旋律声部齐奏主题。
