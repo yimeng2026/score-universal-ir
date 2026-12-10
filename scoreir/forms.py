@@ -1037,6 +1037,59 @@ SYMPHONY_SILKROAD = FormSpec(
     note="「一路换马不换缰」：五乐章五种调式宫位、五种拍号，终回主调。无合唱。",
 )
 
+# ---------------------------------------------------------------- 大河（F）
+#
+# 提案 v2 §F：单乐章 genesis 交响诗（Hepokoski teleological genesis——
+# Strauss《死与净化》/Sibelius 增长式结构）：涓滴动机在全曲中不断聚合变形，
+# 到 Estuary（入海口）才以完整形态爆发。**单乐章方向性调性**：A 商 → D 宫
+# （同源五声，只差 G↔F# 一个 pc，tonal_arc 天然平滑）——Mahler 式 progressive
+# tonality 在单乐章内的落地。
+POEM_GENESIS = FormSpec(
+    key="poem-genesis", name="大河（单乐章 genesis 交响诗）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Source", 50, "intro", "tonic"),          # 源头：涓滴动机碎片
+        ("Rill", 90, "theme", "tonic"),            # 溪流：动机初次成形（不全貌）
+        ("Tributary", 80, "episode", "tonic"),     # 支流汇入：动机加厚
+        ("Stream", 80, "variation", "tonic"),      # 河身：织体轮转
+        ("Rapids", 90, "development", "dominant"), # 急滩：展开部
+        ("Gorge", 70, "transition", "dominant"),   # 峡谷：收窄蓄力
+        ("Estuary", 100, "theme", "tonic"),        # 入海口：完整形态爆发（genesis）
+        ("Delta", 60, "coda", "tonic"),            # 三角洲：余韵入海
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 20.0},
+        register_range="hard", cross_relation="warn",
+        # genesis：全曲一个顶点（Estuary 爆发）——先 warn 观察落点再决定是否转 hard
+        single_climax="warn",
+    ),
+    description="大河：涓滴→入海口的 genesis 结构，A 商→D 宫方向性调性。",
+    note="genesis 的语义契约：主题在 Estuary 前只以碎片/加厚形态出现，"
+         "全貌一次给足——single_climax 是这个结构的形态要求，不是审查偏好。",
+)
+
+# 单乐章作品的顶层包装：build_plan 是两级结构（顶层蓝图=乐章布局），
+# 单乐章交响诗在这里声明为「一个乐章=全曲」，乐章内部交给 poem-genesis。
+SYMPHONY_RIVER = FormSpec(
+    key="symphony-river", name="大河（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("River", 620, "movement", "tonic")),
+    movements=("poem-genesis",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="大河顶层：一个乐章，无乐章间判据。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -1059,6 +1112,8 @@ ALL: tuple[FormSpec, ...] = (
     SYMPHONY_SHANHE,
     SILK_OVERTURE, SILK_KUCHA, SILK_DESERT, SILK_DUNHUANG, SILK_PAMIR,
     SYMPHONY_SILKROAD,
+    POEM_GENESIS,
+    SYMPHONY_RIVER,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

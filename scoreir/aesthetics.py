@@ -147,16 +147,39 @@ def surprisal_band(doc: OScoreDoc, model: NgramModel | None = None,
 # 2. 张力弧
 # --------------------------------------------------------------------------
 
+def _dyn_curve(doc: OScoreDoc) -> list[float]:
+    """逐小节平均力度（0-1，ppp=0 … fff=1；无记号 = 0.5 中性）。
+
+    v3 口径：张力代理加入力度分量——genesis/留白结构的戏剧性主要写在
+    力度弧里（大河 pp→fff），纯音区+密度口径把这类结构压成平线（实测
+    dynRange 0.047，与听感相悖）。
+    """
+    order = ("ppp", "pp", "p", "mp", "mf", "f", "ff", "fff")
+    rank = {d: i / (len(order) - 1) for i, d in enumerate(order)}
+    by: dict[int, list[float]] = defaultdict(list)
+    for p in doc.parts:
+        for e in p.events:
+            if e.is_rest:
+                continue
+            d = (getattr(e, "dyn", "") or "").lower()
+            by[e.measure].append(rank.get(d, 0.5))
+    n = max(by) + 1 if by else 0
+    return [sum(by[b]) / len(by[b]) if by.get(b) else 0.5 for b in range(n)]
+
+
 def tension_arc(doc: OScoreDoc, window: int = 16) -> dict:
     """逐小节张力曲线与峰值位置。
 
-    张力代理 = 音区高度 40% + 事件密度 35% + 局部不协和 25%。
-    三个分量各自归一化到 [0,1]，因此结果也在 [0,1]。
+    张力代理 v3 = 音区高度 30% + 事件密度 30% + 局部不协和 20% + 力度 20%。
+    四个分量各自归一化到 [0,1]，因此结果也在 [0,1]。
 
     这不是「张力本身」—— 张力没有物理定义。它是**可复现的代理量**：
     同一段谱永远得到同一组数，改动确实会改变它，阈值来自语料实测。
+    v3 加入力度分量的原因：genesis/留白结构的戏剧性写在力度弧里
+    （大河 pp→fff），纯音区+密度口径把这类结构压成平线（实测教训）。
     """
     by = sounding_by_bar(doc)
+    dyn = _dyn_curve(doc)
     raw: list[float] = []
     for b in range(doc.bars):
         evs = by.get(b, [])
@@ -191,7 +214,8 @@ def tension_arc(doc: OScoreDoc, window: int = 16) -> dict:
                 if d in (1, 6, 11, 13):
                     dis += 1
         disso = min(1.0, dis / 8)
-        raw.append(0.40 * register + 0.35 * density + 0.25 * disso)
+        dv = dyn[b] if b < len(dyn) else 0.5
+        raw.append(0.30 * register + 0.30 * density + 0.20 * disso + 0.20 * dv)
     curve = _smooth(raw, window)
     peak = max(range(len(curve)), key=lambda i: curve[i]) if curve else 0
     lo = min(curve) if curve else 0.0
