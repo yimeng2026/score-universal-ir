@@ -8,6 +8,34 @@
 
 ---
 
+## 2026-12-10 13:34 · v3.9.7 tension fix: dynamicRange 0.234->0.535 (+129%)
+15 文件 · 872 项测试通过
+
+- shape_tension_v7: 24-bar deep valley (low drone only) + 8-bar peak boost (octave displacement + C# chromatic) + staggered entrance
+- audit still 0 defects, crowding max 10 (from 80), all 863 tests green
+- 59/59 PDF verified, samples show valley(p110)/peak(p118) contrast
+
+- 成品 `examples/rendered_scores/baroque-ornaments/baroque-ornaments.pdf` — 1 页，52 KB，对象图自检通过
+- 成品 `examples/rendered_scores/blues-12/blues-12.pdf` — 1 页，59 KB，对象图自检通过
+- 成品 `examples/rendered_scores/cross-staff/cross-staff.pdf` — 1 页，60 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4-engraved/december-rain-v4-engraved.pdf` — 3 页，219 KB，对象图自检通过
+- 成品 `examples/rendered_scores/december-rain-v4/december-rain-v4.pdf` — 3 页，218 KB，对象图自检通过
+- 成品 `examples/rendered_scores/etude-ostinato/etude-ostinato.pdf` — 1 页，58 KB，对象图自检通过
+- 成品 `examples/rendered_scores/evening-star/evening-star.pdf` — 8 页，586 KB，对象图自检通过
+- 成品 `examples/rendered_scores/glazed-night/glazed-night.pdf` — 2 页，156 KB，对象图自检通过
+- 成品 `examples/rendered_scores/invention-c/invention-c.pdf` — 1 页，66 KB，对象图自检通过
+- 成品 `examples/rendered_scores/night-voyage/night-voyage.pdf` — 3 页，242 KB，对象图自检通过
+- 成品 `examples/rendered_scores/pedal-nocturne/pedal-nocturne.pdf` — 1 页，63 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-fl1.pdf` — 42 页，2501 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-sop.pdf` — 34 页，1090 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v5/part-timp.pdf` — 49 页，2447 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-fl1.pdf` — 32 页，2174 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-sop.pdf` — 25 页，857 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v6/part-timp.pdf` — 29 页，1074 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-fl1.pdf` — 32 页，2186 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-sop.pdf` — 25 页，847 KB，对象图自检通过
+- 成品 `examples/rendered_scores/zhan-v7/part-vn1.pdf` — 32 页，2238 KB，对象图自检通过
+
 ## 2026-12-10 11:13 · v6.1 速度意大利术语 + v5↔v6终曲材料逐段diff审计
 7 文件 · 863 项测试通过
 

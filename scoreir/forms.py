@@ -666,11 +666,6 @@ SYMPHONY = FormSpec(
          "四个乐章同调不是交响曲，是把一个乐章拉长四遍。",
 )
 
-# ---------------------------------------------------------------- 国风交响（v6 顶层布局）
-#
-# 与 SYMPHONY 同一套硬判据，只改**乐章篇幅比例**：把终曲从 46% 压到 35%，
-# 解决外部评审"按小节数拼装、末乐章占一半"的结构性失衡。判据不动、旧档位不动 ——
-# 这是一条**新增的档位**，不是给旧作品改考纲。调性弧/编制/合唱要求与 symphony 一致。
 SYMPHONY_GUOFENG = FormSpec(
     key="symphony-guofeng", name="国风四乐章交响曲（终曲重平衡）",
     scale="cyclic", genre="symphony", style="pentatonic",
@@ -699,6 +694,63 @@ SYMPHONY_GUOFENG = FormSpec(
          "换比例=换档位，不改 symphony 的旧尺子。",
 )
 
+# ---------------------------------------------------------------- v7：终曲功能非均匀
+#
+# 审查指出 v6 终曲是"等比 ×0.61 钝刀"：重复性段落和对位段一起缩。v7 改**按功能加权**——
+# 加重 Fugato/Fugue 的相对占比（发展/对位是交响成熟度的核心），削减 Intro/Solo/Chorale′
+# 这些偏重复或铺垫的段落。判据集与 v6 终曲完全相同，只动权重。
+SYMPHONY_FINALE_CHORAL_V7 = FormSpec(
+    key="symphony-finale-choral-v7", name="终曲（合唱，v7 功能非均匀）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Intro", 24, "intro", "tonic"),
+        ("Chorale", 40, "theme", "tonic"),
+        ("Fugato", 82, "fugato", "dominant"),       # 对位发展：加重
+        ("Solo", 32, "episode", "relative"),
+        ("Chorale'", 44, "theme", "tonic"),          # 再现：削减
+        ("Fugue", 100, "fugue", "tonic"),            # 赋格高潮：加重
+        ("Coda", 64, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 400},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+        density={"level": "hard", "min": 28.0},
+        register_range="hard", cross_relation="warn",
+        text_phrase="warn",
+    ),
+    description="v7 终曲：重复段多砍、对位段多留。",
+    note="与 symphony-finale-choral 同判据，仅重排内部权重。",
+)
+
+SYMPHONY_GUOFENG_V7 = FormSpec(
+    key="symphony-guofeng-v7", name="国风四乐章交响曲（v7）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="choral-orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("I.Sonata", 290, "movement", "tonic"),
+        ("II.Slow", 210, "movement", "subdominant"),
+        ("III.Scherzo", 150, "movement", "relative"),
+        ("IV.Finale", 350, "movement", "tonic"),
+    ),
+    movements=("symphony-sonata", "symphony-slow", "symphony-scherzo",
+               "symphony-finale-choral-v7"),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 1600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        movement_tonal_arc={"level": "hard", "require_return": True, "max_same_key": 2},
+        movement_balance={"level": "hard", "finale_is_longest": True},
+        chorus_forces={"level": "hard", "min_sections": 4, "require_text": True},
+    ),
+    description="v7 顶层：明亮国风 + 终曲功能非均匀。",
+    note="乐章内部交给各档；终曲用 v7 非均匀权重。",
+)
+
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
     scale="short", genre="generic", style="generic", medium="generic",
@@ -716,6 +768,7 @@ ALL: tuple[FormSpec, ...] = (
     ROMANTIC_MINIATURE, BAROQUE_MINIATURE,
     SYMPHONY_SONATA, SYMPHONY_SLOW, SYMPHONY_SCHERZO,
     SYMPHONY_FINALE_CHORAL, SYMPHONY, SYMPHONY_GUOFENG,
+    SYMPHONY_FINALE_CHORAL_V7, SYMPHONY_GUOFENG_V7,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
