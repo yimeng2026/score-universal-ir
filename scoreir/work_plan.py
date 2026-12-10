@@ -391,15 +391,19 @@ def _movement_bars(total_bars: int, spec_key: str = "symphony") -> list[int]:
 def build_plan(*, movements: tuple[Movement, ...] = MOVEMENTS,
                block_bars: int = BLOCK_BARS,
                total_bars: int = TOTAL_BARS,
-               form_spec: str = "symphony") -> G.Plan:
+               form_spec: str = "symphony",
+               orch_profile: str = "default") -> G.Plan:
     """全局层：四乐章 → 段落 → 8 小节块。
 
     `form_spec` 选**顶层布局档位**（默认 `symphony`；v6 用 `symphony-guofeng` 改比例）。
     乐章小节数由该档蓝图权重决定（见 `_movement_bars`），乐章内的段落按各自
     档位的蓝图摊到该乐章的小节数上 —— 两级都读 `forms`，所以计划不会写出一个
-    判据不认的曲式。
+    判据不认的曲式。`orch_profile` 切换编排作用域（ orchestration.set_mv_profile），
+    让同键位 (movement, section) 的作品互不覆盖。
     """
     from . import forms
+    from . import orchestration as ORCH
+    ORCH.set_mv_profile(orch_profile)
 
     plan = G.Plan(title="战无不胜", composer="ScoreIR")
     plan.parts = part_plans()

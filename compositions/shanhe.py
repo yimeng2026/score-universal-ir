@@ -116,7 +116,8 @@ def compose_shanhe(out_dir="artifacts/shanhe", *, k=3) -> dict:
                    "D", "gong", 430, "4/4", "♩=92",
                    density="normal", texture="normal", has_chorus=True),
     )
-    plan = W.build_plan(movements=movements, form_spec=FORM, total_bars=1640)
+    plan = W.build_plan(movements=movements, form_spec=FORM, total_bars=1640,
+                        orch_profile="shanhe")
     plan.title = "山河四季"
     dens = {b.index: movements[b.movement - 1].density for b in plan.blocks}
     grids = {b.index: G.grid_for(b.time, dens.get(b.index, b.texture or "normal"))

@@ -110,69 +110,114 @@ _TIERS: dict[str, tuple[str, ...]] = {
 # 慢板（第二乐章 · 誓师）在戏剧上是**战前的静**：几件乐器贴着说话，音区低、
 # 声部少、留白多。所以这里给它一套专属层级，键是 (乐章号, 段落名)，优先于
 # `_TIERS`。这不是"减配"，是把张弛对比做出来 —— 没有低谷，高潮就不算高潮。
-_TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {
-    (2, "A"):   ("str_solo", "ww_solo", "mallet"),
-    (2, "A'"):  ("str_light", "ww_solo", "mallet"),
-    (2, "B"):   ("ww_solo", "str_solo"),
-    (2, "A''"): ("str_all", "ww_main", "brass_light", "timp"),
-    (2, "Coda"): ("str_all", "ww_all", "brass_light", "timp"),
-    # —— 节气八阕：每阕一小编制（阕级契约，见 forms.JIEQI_SPECS）——
-    (1, "li.a"): ("ww_main", "str_solo", "mallet"),
-    (1, "li.b"): ("ww_main", "str_solo", "mallet"),
-    (1, "li.c"): ("ww_main", "str_solo", "mallet", "timp"),
-    (1, "li.d"): ("ww_main", "str_solo", "mallet"),
-    (2, "jing.a"): ("ww_solo", "brass_light", "rhythm", "timp"),
-    (2, "jing.b"): ("ww_solo", "brass_light", "rhythm", "timp"),
-    (2, "jing.c"): ("ww_solo", "brass_light", "rhythm", "timp"),
-    (2, "jing.d"): ("ww_solo", "brass_light", "timp"),
-    (3, "mang.a"): ("str_light", "ww_main", "timp"),
-    (3, "mang.b"): ("str_light", "ww_main", "timp"),
-    (3, "mang.c"): ("str_light", "ww_main", "timp"),
-    (3, "mang.d"): ("str_light", "ww_main", "timp"),
-    (4, "shu.a"): ("brass_all", "rhythm", "timp"),
-    (4, "shu.b"): ("brass_all", "rhythm", "timp"),
-    (4, "shu.c"): ("brass_all", "rhythm", "timp"),
-    (4, "shu.d"): ("brass_light", "rhythm", "timp"),
-    (5, "lu.a"): ("ww_solo", "str_light", "mallet"),
-    (5, "lu.b"): ("ww_solo", "str_light", "mallet"),
-    (5, "lu.c"): ("ww_solo", "str_light", "mallet"),
-    (5, "lu.d"): ("ww_solo", "str_light", "mallet"),
-    (6, "shuang.a"): ("ww_main", "str_solo", "timp"),
-    (6, "shuang.b"): ("ww_main", "str_solo", "timp"),
-    (6, "shuang.c"): ("ww_main", "str_solo", "timp"),
-    (6, "shuang.d"): ("ww_main", "str_solo", "timp"),
-    (7, "xue.a"): ("str_solo", "ww_solo", "mallet", "timp"),
-    (7, "xue.b"): ("str_solo", "ww_solo", "mallet"),
-    (7, "xue.c"): ("str_solo", "ww_solo", "mallet", "timp"),
-    (7, "xue.d"): ("str_solo", "ww_solo", "mallet"),
-    (8, "gui.a"): ("ww_all", "str_light", "brass_light", "timp"),
-    (8, "gui.b"): ("ww_all", "str_light", "brass_light", "timp"),
-    (8, "gui.c"): ("ww_all", "str_light", "brass_light", "timp"),
-    (8, "gui.d"): ("ww_all", "str_light", "brass_light", "timp"),
-    # —— 承·归简（第四节：套曲节制，五段轮转压缩为四段小编制）——
-    (4, "guijian.a"): ("ww_solo", "str_solo", "mallet"),
-    (4, "guijian.b"): ("brass_light", "rhythm", "timp"),
-    (4, "guijian.c"): ("str_light", "ww_main", "timp"),
-    (4, "guijian.d"): ("ww_solo", "str_solo", "mallet"),
-    # —— 承：五节五范式各配专属层级（组织面差异的编制基础；v3 实测
-    # 归简之外四节全落 fallback 同构，organizational face 0.021 的根因）——
-    (1, "yuan.a"): ("str_all", "ww_main", "brass_light", "timp"),
-    (1, "yuan.b"): ("str_all", "ww_main", "brass_light", "timp"),
-    (1, "yuan.c"): ("str_all", "ww_main", "brass_light", "rhythm", "timp"),
-    (1, "yuan.d"): ("str_all", "ww_main", "brass_light", "timp"),
-    (2, "liubo.a"): ("ww_all", "str_all", "mallet", "timp"),
-    (2, "liubo.b"): ("ww_all", "str_all", "brass_light", "mallet", "timp"),
-    (2, "liubo.c"): ("ww_all", "str_all", "brass_light", "rhythm", "timp"),
-    (2, "liubo.d"): ("ww_all", "str_all", "mallet", "timp"),
-    (3, "ning.a"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
-    (3, "ning.b"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
-    (3, "ning.c"): ("ww_solo", "brass_light", "mallet", "timp"),
-    (3, "ning.d"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
-    (5, "duihua.a"): ("str_all", "ww_all", "brass_all", "timp"),
-    (5, "duihua.b"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
-    (5, "duihua.c"): ("str_all", "ww_all", "brass_all", "timp"),
-    (5, "duihua.d"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
+_TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {}
+
+# 乐章专属层级的多 profile 作用域（v3 组织面读数的引擎修正）：
+# zhan 的慢乐章低谷键 (2,"A") 曾与山河四季的第二乐章（夏·谐谑）冲突——
+# 两部作品共用 (movement, section) 键位，后注册者覆盖先注册者。
+# 解法：profile 按作品作用域，work_plan.build_plan(orch_profile=...) 切换。
+_MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
+    "default": {
+        (2, "A"):   ("str_solo", "ww_solo", "mallet"),     # zhan·誓师低谷
+        (2, "A'"):  ("str_light", "ww_solo", "mallet"),
+        (2, "B"):   ("ww_solo", "str_solo"),
+        (2, "A''"): ("str_all", "ww_main", "brass_light", "timp"),
+        (2, "Coda"): ("str_all", "ww_all", "brass_light", "timp"),
+        # 节气八阕：每阕一小编制（阕级契约，见 forms.JIEQI_SPECS）
+        (1, "li.a"): ("ww_main", "str_solo", "mallet"),
+        (1, "li.b"): ("ww_main", "str_solo", "mallet"),
+        (1, "li.c"): ("ww_main", "str_solo", "mallet", "timp"),
+        (1, "li.d"): ("ww_main", "str_solo", "mallet"),
+        (2, "jing.a"): ("ww_solo", "brass_light", "rhythm", "timp"),
+        (2, "jing.b"): ("ww_solo", "brass_light", "rhythm", "timp"),
+        (2, "jing.c"): ("ww_solo", "brass_light", "rhythm", "timp"),
+        (2, "jing.d"): ("ww_solo", "brass_light", "timp"),
+        (3, "mang.a"): ("str_light", "ww_main", "timp"),
+        (3, "mang.b"): ("str_light", "ww_main", "timp"),
+        (3, "mang.c"): ("str_light", "ww_main", "timp"),
+        (3, "mang.d"): ("str_light", "ww_main", "timp"),
+        (4, "shu.a"): ("brass_all", "rhythm", "timp"),
+        (4, "shu.b"): ("brass_all", "rhythm", "timp"),
+        (4, "shu.c"): ("brass_all", "rhythm", "timp"),
+        (4, "shu.d"): ("brass_light", "rhythm", "timp"),
+        (5, "lu.a"): ("ww_solo", "str_light", "mallet"),
+        (5, "lu.b"): ("ww_solo", "str_light", "mallet"),
+        (5, "lu.c"): ("ww_solo", "str_light", "mallet"),
+        (5, "lu.d"): ("ww_solo", "str_light", "mallet"),
+        (6, "shuang.a"): ("ww_main", "str_solo", "timp"),
+        (6, "shuang.b"): ("ww_main", "str_solo", "timp"),
+        (6, "shuang.c"): ("ww_main", "str_solo", "timp"),
+        (6, "shuang.d"): ("ww_main", "str_solo", "timp"),
+        (7, "xue.a"): ("str_solo", "ww_solo", "mallet", "timp"),
+        (7, "xue.b"): ("str_solo", "ww_solo", "mallet"),
+        (7, "xue.c"): ("str_solo", "ww_solo", "mallet", "timp"),
+        (7, "xue.d"): ("str_solo", "ww_solo", "mallet"),
+        (8, "gui.a"): ("ww_all", "str_light", "brass_light", "timp"),
+        (8, "gui.b"): ("ww_all", "str_light", "brass_light", "timp"),
+        (8, "gui.c"): ("ww_all", "str_light", "brass_light", "timp"),
+        (8, "gui.d"): ("ww_all", "str_light", "brass_light", "timp"),
+        # 承·归简（第四节：套曲节制）
+        (4, "guijian.a"): ("ww_solo", "str_solo", "mallet"),
+        (4, "guijian.b"): ("brass_light", "rhythm", "timp"),
+        (4, "guijian.c"): ("str_light", "ww_main", "timp"),
+        (4, "guijian.d"): ("ww_solo", "str_solo", "mallet"),
+        # 承：五节范式专属层级（v3 组织面修正）
+        (1, "yuan.a"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "yuan.b"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "yuan.c"): ("str_all", "ww_main", "brass_light", "rhythm", "timp"),
+        (1, "yuan.d"): ("str_all", "ww_main", "brass_light", "timp"),
+        (2, "liubo.a"): ("ww_all", "str_all", "mallet", "timp"),
+        (2, "liubo.b"): ("ww_all", "str_all", "brass_light", "mallet", "timp"),
+        (2, "liubo.c"): ("ww_all", "str_all", "brass_light", "rhythm", "timp"),
+        (2, "liubo.d"): ("ww_all", "str_all", "mallet", "timp"),
+        (3, "ning.a"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+        (3, "ning.b"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+        (3, "ning.c"): ("ww_solo", "brass_light", "mallet", "timp"),
+        (3, "ning.d"): ("str_light", "ww_main", "brass_light", "mallet", "timp"),
+        (5, "duihua.a"): ("str_all", "ww_all", "brass_all", "timp"),
+        (5, "duihua.b"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
+        (5, "duihua.c"): ("str_all", "ww_all", "brass_all", "timp"),
+        (5, "duihua.d"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
+    },
+    # 山河四季：四季层级（织体即季节，与 zhan 慢乐章键解耦）
+    "shanhe": {
+        (1, "Intro"): ("ww_main", "str_solo", "mallet", "timp"),
+        (1, "Expo.P"): ("ww_all", "str_solo", "mallet"),
+        (1, "Expo.TR"): ("ww_all", "str_light", "timp"),
+        (1, "Expo.S"): ("ww_main", "str_solo", "mallet", "timp"),
+        (1, "Dev"): ("ww_main", "str_solo", "brass_light", "timp"),
+        (1, "Recap.S"): ("ww_all", "str_light", "mallet"),
+        (1, "Expo.C"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (1, "Recap.P"): ("str_all", "ww_all", "brass_light", "timp"),
+        (1, "Coda"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (2, "A"): ("brass_all", "rhythm", "timp"),
+        (2, "B"): ("brass_light", "ww_solo", "timp"),
+        (2, "A'"): ("brass_all", "rhythm", "timp"),
+        (2, "Coda"): ("brass_all", "rhythm", "timp"),
+        (3, "A"): ("str_light", "ww_solo", "mallet"),
+        (3, "A'"): ("str_all", "ww_main", "mallet"),
+        (3, "B"): ("str_solo", "mallet"),
+        (3, "A''"): ("str_all", "ww_main", "brass_light", "timp"),
+        (3, "Coda"): ("str_all", "ww_main", "mallet", "timp"),
+        (4, "Intro"): ("mallet", "str_light", "ww_solo", "timp"),
+        (4, "Chorale"): ("mallet", "str_light", "ww_solo", "timp"),
+        (4, "Fugato"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
+        (4, "Solo"): ("mallet", "ww_solo", "timp"),
+        (4, "Chorale'"): ("str_light", "ww_all", "mallet", "timp"),
+        (4, "Fugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (4, "Coda"): ("str_all", "ww_all", "brass_light", "rhythm", "timp"),
+    },
 }
+ACTIVE_MV_PROFILE = "default"
+
+
+def set_mv_profile(name: str) -> None:
+    """切换乐章层级 profile（build_plan 按作品调用）。"""
+    global ACTIVE_MV_PROFILE, _TIERS_MV
+    if name not in _MV_PROFILES:
+        raise KeyError(f"没有这个编排 profile：{name}（可选：{'、'.join(_MV_PROFILES)}）")
+    ACTIVE_MV_PROFILE = name
+    _TIERS_MV = _MV_PROFILES[name]
 
 # 段落 → 领奏组（主题由谁承担）。"tutti" 表示所有旋律声部齐奏主题。
 _LEAD: dict[str, str] = {
