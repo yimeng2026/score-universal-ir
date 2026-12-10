@@ -246,7 +246,8 @@ def consensus_select(block, part, grid, views: list[View], *,
 # ---------------------------------------------------------------- 替身 drafter
 
 def consensus_drafter(block, part, grid, *, policy: RT.RoutePolicy | None = None,
-                      ledger: list | None = None, k: int = 3) -> str:
+                      ledger: list | None = None, k: int = 3,
+                      use_broaden: bool = True) -> str:
     """签名与 `subject_drafter` 一致的**可插拔 drafter**：产出共识选优后的候选文本。
 
     `ledger` 若给（一个 list），会 append 一条 `(section, difficulty, 角色, 各视图分数,
@@ -266,7 +267,7 @@ def consensus_drafter(block, part, grid, *, policy: RT.RoutePolicy | None = None
         f = V.block_features(scored, block.key, band)
         views.append(View(nm, raw, f, V.quality(f, lead=lead), lead))
         # 生成侧变体：张开音域 / 五声叠置（主奏才有意义；bass/pad 保持稳）
-        if lead:
+        if lead and use_broaden:
             for knob, (w, v_) in (("widen", (True, False)),
                                   ("widen+voice", (True, True))):
                 br = broaden(raw, band, block.key, widen=w, voice=v_)
@@ -283,8 +284,10 @@ def consensus_drafter(block, part, grid, *, policy: RT.RoutePolicy | None = None
 
 
 def make_drafter(*, policy: RT.RoutePolicy | None = None,
-                 ledger: list | None = None, k: int = 3):
+                 ledger: list | None = None, k: int = 3, broaden: bool = True):
     """把 `consensus_drafter` 封成管线要的 `draft(block, part, grid)->str`。"""
     def draft(block, part, grid):
-        return consensus_drafter(block, part, grid, policy=policy, ledger=ledger, k=k)
+        return consensus_drafter(block, part, grid, policy=policy, ledger=ledger,
+                                 k=k, use_broaden=broaden)
     return draft
+
