@@ -228,7 +228,11 @@ class OrchestrationTest(unittest.TestCase):
     def test_generic_only_uses_fact_checks(self) -> None:
         rep = structure.audit("# title: 无头片段\n# voice: rh\nC5 d=1/4\n|\n")
         self.assertEqual(rep["spec"], "generic")
-        self.assertEqual(set(rep["enabled"]), {"semantic", "density"})
+        self.assertEqual(
+        set(rep["enabled"]),
+        {"semantic", "density",
+         "quality.silence_streak", "quality.dynamics_variety",
+         "quality.register_utilization"})
         self.assertFalse(rep["strict"])
 
     def test_integer_duration_is_not_zero(self) -> None:

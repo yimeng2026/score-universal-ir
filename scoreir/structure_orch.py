@@ -36,6 +36,7 @@ from typing import Callable
 from . import audit_orch, audit_sem, forms
 from . import instruments as I
 from . import structure
+from . import quality as _quality
 
 HARD = structure.HARD
 WARN = structure.WARN
@@ -282,13 +283,15 @@ def _chorus_forces(ctx: OrchContext) -> list[dict]:
 
 CHECKS: dict[str, Callable[[structure.Context], list[dict]]] = {
     **structure.CHECKS,
-    # 语义与交叉关系换管弦乐版（见 _semantic 的 docstring）
+    # 语义与交叉关系、编制职责板（见 _semantic 的 docstring）
     "semantic": _semantic,
     "cross_relation": _cross_relation,
     "orchestral_forces": _orchestral_forces,
     "movement_tonal_arc": _movement_tonal_arc,
     "movement_balance": _movement_balance,
     "chorus_forces": _chorus_forces,
+    # 作品级质量判据（v5→v7 创作评审教训的制度化，见 quality.py；全 WARN 级）
+    **_quality.CHECKS,
 }
 
 

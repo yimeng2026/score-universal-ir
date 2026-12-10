@@ -51,7 +51,13 @@ class DefaultOffTest(unittest.TestCase):
                     self.assertIn(cfg["level"], ("hard", "warn", "off"))
 
     def test_generic_only_enables_the_two_fact_checks(self) -> None:
-        self.assertEqual(set(forms.GENERIC.enabled()), {"semantic", "density"})
+        # v3.9.9 制度化：quality.* 创作评审教训判据在所有档位默认 warn（可显式 off），
+        # 事实判据的默认 off 行为不变。
+        self.assertEqual(
+            set(forms.GENERIC.enabled()),
+            {"semantic", "density",
+             "quality.silence_streak", "quality.dynamics_variety",
+             "quality.register_utilization"})
 
     def test_night_judges_are_not_inherited_by_other_genres(self) -> None:
         night = {"single_climax", "motif_coverage", "tonal_arc"}

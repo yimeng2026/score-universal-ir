@@ -87,12 +87,21 @@ CHECK_CODES: tuple[str, ...] = (
     "movement_tonal_arc",  # 乐章级调性弧：四个乐章不能同调，末乐章回主调
     "movement_balance",    # 乐章篇幅比例
     "chorus_forces",       # 合唱终曲必须有合唱声部与歌词
+    # ---- 作品级质量判据（quality.py；v5→v7 创作评审教训的制度化）----
+    "quality.silence_streak",       # 连续全休止超限（留白须显式声明）
+    "quality.dynamics_variety",     # 力度记号种类过少（机械动力学）
+    "quality.register_utilization", # 声部音域利用过低（块状同度）
 )
 
 
 def _checks(**kw) -> dict[str, dict]:
     """把「只写要开的那几条」展开成完整判据表，其余一律 off。"""
-    out: dict[str, dict] = {c: {"level": "off"} for c in CHECK_CODES}
+    # quality.* 判据默认 warn（v5→v7 创作评审教训制度化）；档位可显式覆盖。
+    # 其余判据维持旧行为：默认 off，由档位显式启用。
+    out: dict[str, dict] = {
+        c: {"level": ("warn" if c.startswith("quality.") else "off")}
+        for c in CHECK_CODES}
+
     for code, cfg in kw.items():
         if code not in out:
             raise KeyError(f"未知结构判据：{code}")
@@ -171,7 +180,14 @@ class FormSpec:
         return [c for c in CHECK_CODES if self.checks[c]["level"] != "off"]
 
     def level(self, code: str) -> str:
-        return self.checks.get(code, {"level": "off"})["level"]
+        if code in self.checks:
+            return self.checks[code]["level"]
+        # 作品级质量判据（quality.*）默认开启为 warn：这是 v5→v7 创作评审
+        # 教训的制度化——任何档位不显式关闭即受审计；需要豁免时在档位
+        # checks 里显式写 {"level": "off"}（例如已声明留白的档位）。
+        if code.startswith("quality."):
+            return "warn"
+        return "off"
 
     def param(self, code: str, key: str, default=None):
         return self.checks.get(code, {}).get(key, default)
@@ -750,6 +766,10 @@ SYMPHONY_GUOFENG_V7 = FormSpec(
     description="v7 顶层：明亮国风 + 终曲功能非均匀。",
     note="乐章内部交给各档；终曲用 v7 非均匀权重。",
 )
+
+# v7 深谷（24 小节低音 drone）+ 分层进入（8 小节）为**有意留白**，
+# 显式声明豁免 quality.silence_streak 告警（制度化：留白须声明，见 quality.py）。
+SYMPHONY_GUOFENG_V7.checks["quality.silence_streak"] = {"level": "warn", "allowed": 32}
 
 GENERIC = FormSpec(
     key="generic", name="未声明 / 通用",
