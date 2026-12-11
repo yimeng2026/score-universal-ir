@@ -1204,6 +1204,59 @@ SYMPHONY_YUE = FormSpec(
     description="岳顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 衍（VIII）
+#
+# 帕萨卡利亚/恰空式变奏交响诗——范式采样的缺型（变奏周期），且引擎的
+# variation_bass 判据（各变奏段低音骨架与主题一致）从未被真作品执行过。
+# 结构：8 小节五声低音主题 × 八次变奏，轮转式配器加厚（Hepokoski
+# rotational form 的落地，Rimsky 音色轮换同时受 timbre_stagnation 审计）。
+POEM_CHACONNE = FormSpec(
+    key="poem-chaconne", name="衍（单乐章恰空交响诗）",
+    scale="cyclic", genre="variation", style="pentatonic", medium="orchestral",
+    time="3/4",
+    blueprint=_bp(
+        ("Theme", 80, "theme", "tonic"),
+        ("Var1", 80, "variation", "tonic"),
+        ("Var2", 80, "variation", "tonic"),
+        ("Var3", 80, "variation", "tonic"),
+        ("Var4", 80, "variation", "tonic"),
+        ("Var5", 80, "variation", "tonic"),
+        ("Var6", 80, "variation", "dominant"),
+        ("Var7", 80, "variation", "tonic"),
+        ("Var8", 100, "development", "tonic"),
+        ("Finale", 100, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 800},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        variation_bass="hard",        # 本部的可证伪核心：低音骨架必须逐变奏保持
+        density={"level": "hard", "min": 18.0},
+        register_range="hard", cross_relation="warn",
+        figure_persistence="warn",
+    ),
+    description="衍：八小节低音 × 八变奏，轮转加厚，恰空范式采样。",
+    note="variation_bass 首次实战：恰空的契约就是低音不变——判据与体裁"
+         "在这里互证。3/4 拍帕萨卡利亚步速。",
+)
+
+# 单乐章顶层包装（build_plan 两级结构）
+SYMPHONY_YAN = FormSpec(
+    key="symphony-yan", name="衍（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="3/4",
+    blueprint=_bp(("Yan", 820, "movement", "tonic")),
+    movements=("poem-chaconne",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 800},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="衍顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1295,6 +1348,7 @@ ALL: tuple[FormSpec, ...] = (
     *JIEQI_SPECS, SYMPHONY_JIEQI,
     CONCERTO_YUE, SYMPHONY_YUE,
     *CHENG_SPECS, SYMPHONY_CHENG,
+    POEM_CHACONNE, SYMPHONY_YAN,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

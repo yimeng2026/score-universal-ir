@@ -206,6 +206,18 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (4, "Chorale'"): ("str_light", "ww_all", "mallet", "timp"),
         (4, "Fugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
         (4, "Coda"): ("str_all", "ww_all", "brass_light", "rhythm", "timp"),
+        # —— 衍：恰空的轮转式加厚（R4 rotational form——每次变奏加一层，
+        # Rimsky 音色轮换与 timbre_stagnation 审计的正面素材）——
+        (1, "Theme"): ("str_solo", "timp"),
+        (1, "Var1"): ("str_solo", "ww_solo"),
+        (1, "Var2"): ("str_light", "ww_solo", "mallet"),
+        (1, "Var3"): ("str_light", "ww_main", "mallet"),
+        (1, "Var4"): ("str_all", "ww_main", "brass_light", "mallet"),
+        (1, "Var5"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (1, "Var6"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
+        (1, "Var7"): ("str_light", "ww_solo", "mallet", "timp"),
+        (1, "Var8"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        (1, "Finale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
     },
 }
 ACTIVE_MV_PROFILE = "default"
