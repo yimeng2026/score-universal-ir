@@ -1446,6 +1446,53 @@ SYMPHONY_LIU = FormSpec(
     description="流顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 辩（XIII）
+#
+# 双协奏曲（sinfonia concertante / double concerto）——两个独奏主体
+# （vn1 与 vc）对乐队：竞（各说各话）、对（一问一答）、和（齐奏合题）。
+# 与《岳》单独奏对话体的区别：戏剧冲突在两个独奏者之间，乐队是裁判。
+CONCERTO_DUE = FormSpec(
+    key="concerto-due", name="辩（单乐章双协奏曲）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Rit0", 50, "intro", "tonic"),            # 乐队呈示（ritornello）
+        ("SoloA", 80, "theme", "tonic"),           # 甲说（vn1 主导）
+        ("SoloB", 80, "theme", "dominant"),        # 乙说（vc 主导）
+        ("Duel", 120, "development", "tonic"),     # 竞：逐 4 小节接龙
+        ("Rit1", 50, "episode", "dominant"),       # 乐队插句
+        ("Debate", 120, "variation", "tonic"),     # 对：一问一答加密
+        ("Union", 90, "theme", "tonic"),           # 和：双独奏齐奏合题
+        ("CodaDue", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 20.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="辩：vn1×vc 双独奏——竞、对、和三段式主体戏剧。",
+    note="双协奏的契约是两个独奏者都必须是'主角'：SoloA/SoloB 段"
+         "各自近场特写，Duel 段逐 4 小节接龙。",
+)
+
+SYMPHONY_BIAN = FormSpec(
+    key="symphony-bian", name="辩（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Bian", 650, "movement", "tonic")),
+    movements=("concerto-due",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 600},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="辩顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1542,6 +1589,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_KLANG, SYMPHONY_DIAN,
     POEM_ARCH, SYMPHONY_HENG,
     POEM_PHASE, SYMPHONY_LIU,
+    CONCERTO_DUE, SYMPHONY_BIAN,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

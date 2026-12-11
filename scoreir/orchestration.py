@@ -221,6 +221,15 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (1, "LiuD"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
         (1, "LiuE"): ("ww_solo", "str_solo", "mallet", "timp"),
         (1, "LiuF"): ("str_solo", "mallet", "timp"),
+        # —— 辩：双协奏（独奏近场/竞奏留地基/合题全奏）——
+        (1, "Rit0"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "SoloA"): ("str_solo", "ww_solo", "mallet"),
+        (1, "SoloB"): ("str_solo", "ww_solo", "mallet"),
+        (1, "Duel"): ("str_solo", "brass_light", "timp"),
+        (1, "Rit1"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "Debate"): ("str_light", "ww_solo", "timp"),
+        (1, "Union"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
+        (1, "CodaDue"): ("str_all", "ww_main", "brass_light", "timp"),
     },
     # 山河四季：四季层级（织体即季节，与 zhan 慢乐章键解耦）
     "shanhe": {
