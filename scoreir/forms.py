@@ -1257,6 +1257,103 @@ SYMPHONY_YAN = FormSpec(
     description="衍顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 回（IX）
+#
+# 赋格中心型交响诗——范式采样的另一缺型。theme_entries hard 判据首次
+# 实战：主题/答题段计数 + 每个答题段 vn1 首音 = 主题首音 +7/-5（属答）。
+# 声部累积配器：独奏 → 二部 → 四部 → 全奏（赋格的声部进入史）。
+POEM_FUGUE = FormSpec(
+    key="poem-fugue", name="回（单乐章赋格交响诗）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Subject", 60, "theme", "tonic"),         # 主题呈示（独奏）
+        ("Answer", 60, "answer", "dominant"),      # 属答（二部）
+        ("CounterExp", 80, "theme", "tonic"),      # 对呈示（四部）
+        ("Episode1", 60, "episode", "tonic"),      # 插部
+        ("MidEntries", 100, "theme", "dominant"),  # 中间进入
+        ("Stretto1", 70, "answer", "dominant"),    # 紧接 1
+        ("Episode2", 60, "episode", "tonic"),
+        ("DoubleFugue", 120, "theme", "tonic"),    # 双重赋格
+        ("StrettoFinale", 90, "answer", "dominant"),  # 终部紧接
+        ("Coda", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 700},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        theme_entries={"level": "hard", "min": 4, "answer_interval": 7},
+        density={"level": "hard", "min": 18.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="回：赋格的声部进入史——独奏到全奏，答题在属。",
+    note="theme_entries 首次实战：答题段首音 +7 半音（属答）由作品层"
+         "强制保证，判据做独立核验。",
+)
+
+SYMPHONY_HUI = FormSpec(
+    key="symphony-hui", name="回（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Hui", 750, "movement", "tonic")),
+    movements=("poem-fugue",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 700},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="回顶层：一个乐章。",
+)
+
+# ---------------------------------------------------------------- 点（X）
+#
+# 音色旋律/点描（Klangfarbenmelodie）——范式采样的最后一块：勋伯格
+# 1911 预言的"音色即结构"。一条旋律线在乐器间接力（音高不动、音色
+# 承担旋律职能），点描稀疏段与偶发簇块对比。
+# 判据面：这是 masking/collision/organization 三个判据的"负空间"测试——
+# 点描作品的组织面应极高、碰撞应趋零。
+POEM_KLANG = FormSpec(
+    key="poem-klang", name="点（单乐章音色旋律交响诗）",
+    scale="cyclic", genre="character-piece", style="pentatonic",
+    medium="orchestral", time="4/4",
+    blueprint=_bp(
+        ("Relay1", 90, "theme", "tonic"),          # 接力 I：旋律线乐器轮转
+        ("Cluster1", 50, "episode", "tonic"),      # 偶发簇块对撞
+        ("Relay2", 90, "variation", "tonic"),      # 接力 II：音区翻转
+        ("Line", 70, "theme", "tonic"),            # 线：齐奏一条线（点归于线）
+        ("Relay3", 80, "variation", "dominant"),
+        ("Cluster2", 50, "development", "tonic"),
+        ("Coda", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 450},
+        # 点描作品：编制本身是表现参数（1-40 声部波动），forces 判据不适用
+        density={"level": "hard", "min": 3.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="点：一条旋律在乐器间接力——音色旋律的范式采样。",
+    note="接力段的稀疏是体裁本体（density 阈值降到 3）；组织面预期极高、"
+         "遮蔽碰撞预期趋零——这是三面度量的负空间验证作品。",
+)
+
+SYMPHONY_DIAN = FormSpec(
+    key="symphony-dian", name="点（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Dian", 490, "movement", "tonic")),
+    movements=("poem-klang",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 450},
+    ),
+    description="点顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1349,6 +1446,8 @@ ALL: tuple[FormSpec, ...] = (
     CONCERTO_YUE, SYMPHONY_YUE,
     *CHENG_SPECS, SYMPHONY_CHENG,
     POEM_CHACONNE, SYMPHONY_YAN,
+    POEM_FUGUE, SYMPHONY_HUI,
+    POEM_KLANG, SYMPHONY_DIAN,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

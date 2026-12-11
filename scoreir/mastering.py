@@ -96,10 +96,16 @@ def lra(x: np.ndarray, sr: int, block_s: float = 0.400, overlap: float = 0.75) -
         for i in range(0, max(1, x.shape[0] - win), hop):
             seg = x[i:i + win]
             v = m.integrated_loudness(seg)
-            if not math.isnan(v):
+            # 点描作品的静音/近静音块会产生 -inf：必须一并滤掉
+            # （否则 percentile 蔓延出 nan，LRA 门禁失效——《点》实测教训）
+            if not math.isnan(v) and not math.isinf(v):
                 vals.append(v)
         if len(vals) >= 5:
-            return float(np.percentile(vals, 95) - np.percentile(vals, 5))
+            lo = float(np.percentile(vals, 5))
+            hi = float(np.percentile(vals, 95))
+            if math.isfinite(lo) and math.isfinite(hi):
+                return hi - lo
+            return 0.0
     except Exception:
         pass
     return 0.0

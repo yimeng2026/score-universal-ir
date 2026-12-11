@@ -218,6 +218,18 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (1, "Var7"): ("str_light", "ww_solo", "mallet", "timp"),
         (1, "Var8"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
         (1, "Finale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        # —— 回：赋格的声部进入史（独奏→二部→四部→全奏——Rimsky 独奏线
+        # 到背景的教科书路径，每个声部进入都是一次"主题接力"）——
+        (1, "Subject"): ("str_solo",),
+        (1, "Answer"): ("str_solo",),
+        (1, "CounterExp"): ("str_light", "ww_solo"),
+        (1, "Episode1"): ("ww_solo", "mallet"),
+        (1, "MidEntries"): ("str_all", "ww_main", "timp"),
+        (1, "Stretto1"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "Episode2"): ("ww_solo", "mallet", "timp"),
+        (1, "DoubleFugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (1, "StrettoFinale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        (1, "Coda"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
     },
 }
 ACTIVE_MV_PROFILE = "default"
