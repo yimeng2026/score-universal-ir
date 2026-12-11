@@ -30,8 +30,8 @@ import zhan_v7 as Z7                                   # noqa: E402  谱面文�
 
 FORM = "symphony-heng"
 MV_TONIC, MV_MODE = "F", "shang"
-MIRROR = {"A'": ("A", "mf"), "B'": ("B", "f")}   # 镜像目标段 + 对称力度
-DYN = {"A": "mf", "B": "f", "C": "pp", "B'": "f", "A'": "mf"}
+MIRROR = {"HengA2": ("HengA", "mf"), "HengB2": ("HengB", "f")}   # 镜像目标段 + 对称力度
+DYN = {"HengA": "mf", "HengB": "f", "HengC": "pp", "HengB2": "f", "HengA2": "mf"}
 
 
 def _set_dyn(seg: str, new_dyn: str) -> str:
@@ -81,7 +81,7 @@ def center_dyn(plan, fills) -> int:
     """中心段 C：反拱最弱（pp），与两侧对称。"""
     n = 0
     for b in plan.blocks:
-        if b.section != "C":
+        if b.section != "HengC":
             continue
         for p in plan.parts:
             if p.family == "percussion" or p.id not in fills \
@@ -90,7 +90,7 @@ def center_dyn(plan, fills) -> int:
             segs = Z7._bar_segments(fills[p.id][b.index])
             for bi, seg in enumerate(segs):
                 if seg.strip() and not seg.strip().startswith("R"):
-                    segs[bi] = _set_dyn(segs[bi], DYN["C"])
+                    segs[bi] = _set_dyn(segs[bi], DYN["HengC"])
                     n += 1
             fills[p.id][b.index] = Z7._join_bars(segs)
     return n

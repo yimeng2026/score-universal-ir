@@ -53,6 +53,8 @@ WORKS = {
         ("poem-arch", "衡（单乐章拱形）", "F", "shang", 580, "4/4", "♩=72", "normal")]),
     "dian": ("dian", "symphony-dian", 490, "default", [
         ("poem-klang", "点（单乐章音色旋律）", "D", "gong", 490, "4/4", "♩=60", "sparse")]),
+    "liu": ("liu", "symphony-liu", 600, "default", [
+        ("poem-phase", "流（单乐章相位）", "D", "gong", 600, "12/8", "♩=104", "dense")]),
 }
 
 

@@ -118,12 +118,13 @@ _TIERS_MV: dict[tuple[int, str], tuple[str, ...]] = {}
 # 解法：profile 按作品作用域，work_plan.build_plan(orch_profile=...) 切换。
 _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
     "default": {
-        (2, "A"):   ("str_solo", "ww_solo", "mallet"),     # zhan·誓师低谷
+        # 战无不胜：慢乐章低谷
+        (2, "A"):   ("str_solo", "ww_solo", "mallet"),
         (2, "A'"):  ("str_light", "ww_solo", "mallet"),
         (2, "B"):   ("ww_solo", "str_solo"),
         (2, "A''"): ("str_all", "ww_main", "brass_light", "timp"),
         (2, "Coda"): ("str_all", "ww_all", "brass_light", "timp"),
-        # 节气八阕：每阕一小编制（阕级契约，见 forms.JIEQI_SPECS）
+        # 节气八阕：每阕一小编制
         (1, "li.a"): ("ww_main", "str_solo", "mallet"),
         (1, "li.b"): ("ww_main", "str_solo", "mallet"),
         (1, "li.c"): ("ww_main", "str_solo", "mallet", "timp"),
@@ -156,12 +157,11 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (8, "gui.b"): ("ww_all", "str_light", "brass_light", "timp"),
         (8, "gui.c"): ("ww_all", "str_light", "brass_light", "timp"),
         (8, "gui.d"): ("ww_all", "str_light", "brass_light", "timp"),
-        # 承·归简（第四节：套曲节制）
+        # 承：五节范式专属层级
         (4, "guijian.a"): ("ww_solo", "str_solo", "mallet"),
         (4, "guijian.b"): ("brass_light", "rhythm", "timp"),
         (4, "guijian.c"): ("str_light", "ww_main", "timp"),
         (4, "guijian.d"): ("ww_solo", "str_solo", "mallet"),
-        # 承：五节范式专属层级（v3 组织面修正）
         (1, "yuan.a"): ("str_all", "ww_main", "brass_light", "timp"),
         (1, "yuan.b"): ("str_all", "ww_main", "brass_light", "timp"),
         (1, "yuan.c"): ("str_all", "ww_main", "brass_light", "rhythm", "timp"),
@@ -178,6 +178,49 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (5, "duihua.b"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
         (5, "duihua.c"): ("str_all", "ww_all", "brass_all", "timp"),
         (5, "duihua.d"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
+        # 衍：恰空轮转式加厚（R4）
+        (1, "Theme"): ("str_solo", "timp"),
+        (1, "Var1"): ("str_solo", "ww_solo"),
+        (1, "Var2"): ("str_light", "ww_solo", "mallet"),
+        (1, "Var3"): ("str_light", "ww_main", "mallet"),
+        (1, "Var4"): ("str_all", "ww_main", "brass_light", "mallet"),
+        (1, "Var5"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (1, "Var6"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
+        (1, "Var7"): ("str_light", "ww_solo", "mallet", "timp"),
+        (1, "Var8"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        (1, "Finale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        # 回：赋格声部进入史
+        (1, "Subject"): ("str_solo",),
+        (1, "Answer"): ("str_solo",),
+        (1, "CounterExp"): ("str_light", "ww_solo"),
+        (1, "Episode1"): ("ww_solo", "mallet"),
+        (1, "MidEntries"): ("str_all", "ww_main", "timp"),
+        (1, "Stretto1"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "Episode2"): ("ww_solo", "mallet", "timp"),
+        (1, "DoubleFugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
+        (1, "StrettoFinale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        (1, "HuiCoda"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        # 衡：反拱（外厚内空）
+        (1, "HengA"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
+        (1, "HengB"): ("ww_all", "str_light", "mallet", "timp"),
+        (1, "HengC"): ("str_solo", "ww_solo"),
+        (1, "HengB2"): ("ww_all", "str_light", "mallet", "timp"),
+        (1, "HengA2"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
+        # 点：音色旋律接力
+        (1, "Relay1"): ("ww_solo", "str_solo", "mallet"),
+        (1, "Cluster1"): ("str_all", "ww_main", "brass_light", "timp"),
+        (1, "Relay2"): ("ww_solo", "str_solo", "mallet"),
+        (1, "Line"): ("str_all", "ww_all", "brass_all", "timp"),
+        (1, "Relay3"): ("ww_solo", "str_solo", "mallet"),
+        (1, "Cluster2"): ("str_all", "ww_all", "brass_light", "rhythm", "timp"),
+        (1, "DianCoda"): ("str_solo", "mallet"),
+        # 流：相位过程（mallet 族是相位声部本体）
+        (1, "LiuA"): ("str_solo", "ww_solo", "mallet", "timp"),
+        (1, "LiuB"): ("str_solo", "ww_solo", "mallet", "timp"),
+        (1, "LiuC"): ("str_light", "ww_solo", "mallet", "timp"),
+        (1, "LiuD"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
+        (1, "LiuE"): ("ww_solo", "str_solo", "mallet", "timp"),
+        (1, "LiuF"): ("str_solo", "mallet", "timp"),
     },
     # 山河四季：四季层级（织体即季节，与 zhan 慢乐章键解耦）
     "shanhe": {
@@ -206,36 +249,6 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (4, "Chorale'"): ("str_light", "ww_all", "mallet", "timp"),
         (4, "Fugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
         (4, "Coda"): ("str_all", "ww_all", "brass_light", "rhythm", "timp"),
-        # —— 衍：恰空的轮转式加厚（R4 rotational form——每次变奏加一层，
-        # Rimsky 音色轮换与 timbre_stagnation 审计的正面素材）——
-        (1, "Theme"): ("str_solo", "timp"),
-        (1, "Var1"): ("str_solo", "ww_solo"),
-        (1, "Var2"): ("str_light", "ww_solo", "mallet"),
-        (1, "Var3"): ("str_light", "ww_main", "mallet"),
-        (1, "Var4"): ("str_all", "ww_main", "brass_light", "mallet"),
-        (1, "Var5"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
-        (1, "Var6"): ("str_all", "ww_all", "brass_all", "rhythm", "timp"),
-        (1, "Var7"): ("str_light", "ww_solo", "mallet", "timp"),
-        (1, "Var8"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
-        (1, "Finale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
-        # —— 回：赋格的声部进入史（独奏→二部→四部→全奏——Rimsky 独奏线
-        # 到背景的教科书路径，每个声部进入都是一次"主题接力"）——
-        (1, "Subject"): ("str_solo",),
-        (1, "Answer"): ("str_solo",),
-        (1, "CounterExp"): ("str_light", "ww_solo"),
-        (1, "Episode1"): ("ww_solo", "mallet"),
-        (1, "MidEntries"): ("str_all", "ww_main", "timp"),
-        (1, "Stretto1"): ("str_all", "ww_main", "brass_light", "timp"),
-        (1, "Episode2"): ("ww_solo", "mallet", "timp"),
-        (1, "DoubleFugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
-        (1, "StrettoFinale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
-        (1, "Coda"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
-        # —— 衡：反拱层级（外厚内空——拱的支点是空的，Bartók 式对称）——
-        (1, "A"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
-        (1, "B"): ("ww_all", "str_light", "mallet", "timp"),
-        (1, "C"): ("str_solo", "ww_solo"),
-        (1, "B'"): ("ww_all", "str_light", "mallet", "timp"),
-        (1, "A'"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
     },
 }
 ACTIVE_MV_PROFILE = "default"

@@ -1276,7 +1276,7 @@ POEM_FUGUE = FormSpec(
         ("Episode2", 60, "episode", "tonic"),
         ("DoubleFugue", 120, "theme", "tonic"),    # 双重赋格
         ("StrettoFinale", 90, "answer", "dominant"),  # 终部紧接
-        ("Coda", 60, "coda", "tonic"),
+        ("HuiCoda", 60, "coda", "tonic"),
     ),
     voices=(),
     checks=_checks(
@@ -1325,7 +1325,7 @@ POEM_KLANG = FormSpec(
         ("Line", 70, "theme", "tonic"),            # 线：齐奏一条线（点归于线）
         ("Relay3", 80, "variation", "dominant"),
         ("Cluster2", 50, "development", "tonic"),
-        ("Coda", 60, "coda", "tonic"),
+        ("DianCoda", 60, "coda", "tonic"),
     ),
     voices=(),
     checks=_checks(
@@ -1365,11 +1365,11 @@ POEM_ARCH = FormSpec(
     scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
     time="4/4",
     blueprint=_bp(
-        ("A", 120, "theme", "tonic"),
-        ("B", 100, "episode", "dominant"),
-        ("C", 140, "development", "tonic"),        # 中心：反拱最小编制
-        ("B'", 100, "episode", "dominant"),
-        ("A'", 120, "theme", "tonic"),
+        ("HengA", 120, "theme", "tonic"),
+        ("HengB", 100, "episode", "dominant"),
+        ("HengC", 140, "development", "tonic"),      # 中心：反拱最小编制
+        ("HengB2", 100, "episode", "dominant"),
+        ("HengA2", 120, "theme", "tonic"),
     ),
     voices=(),
     checks=_checks(
@@ -1397,6 +1397,53 @@ SYMPHONY_HENG = FormSpec(
         orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
     ),
     description="衡顶层：一个乐章。",
+)
+
+# ---------------------------------------------------------------- 流（XII）
+#
+# 相位极简/过程音乐（Reich phasing）——范式采样的最后一块过程型拼图。
+# 一个 12 八分音符的五声细胞在声部间逐轮错一拍（12 轮=18 小节完成一次
+# 相位回归）；E 段转 5/8 让相位在不对称拍号中自然加速。
+# figure_persistence hard 首次实战：节奏型贯穿就是体裁本体。
+POEM_PHASE = FormSpec(
+    key="poem-phase", name="流（单乐章相位极简交响诗）",
+    scale="cyclic", genre="etude", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("LiuA", 60, "intro", "tonic"),              # 细胞呈示（齐拍）
+        ("LiuB", 120, "figure", "tonic"),            # 相位 I：vn1×vn2
+        ("LiuC", 120, "figure", "tonic"),            # 相位 II：+marimba 三重错位
+        ("LiuD", 80, "theme", "tonic"),              # 齐拍回归（相位重合）
+        ("LiuE", 120, "figure", "dominant"),         # 相位加速
+        ("LiuF", 100, "coda", "tonic"),              # 细胞拆解收束
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        figure_persistence="hard",     # 过程音乐本体：节奏型必须贯穿
+        density={"level": "hard", "min": 16.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="流：十二八分细胞逐轮错一拍——相位过程即结构。",
+    note="figure_persistence 首次 hard：过程音乐的契约是节奏型贯穿，"
+         "判据与体裁互证（恰空之于 variation_bass 同款关系）。",
+)
+
+SYMPHONY_LIU = FormSpec(
+    key="symphony-liu", name="流（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Liu", 600, "movement", "tonic")),
+    movements=("poem-phase",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="流顶层：一个乐章。",
 )
 
 # ---------------------------------------------------------------- 承（第七部）
@@ -1494,6 +1541,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_FUGUE, SYMPHONY_HUI,
     POEM_KLANG, SYMPHONY_DIAN,
     POEM_ARCH, SYMPHONY_HENG,
+    POEM_PHASE, SYMPHONY_LIU,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
