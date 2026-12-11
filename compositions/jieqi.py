@@ -22,6 +22,7 @@ orchestral_forces 只看全曲声明（55 个分谱全写上照样"合规"），
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -52,6 +53,37 @@ def _set_dyn(seg: str, new_dyn: str) -> str:
         toks = [t for t in s.split() if not t.startswith("dyn=")]
         lines.append(" ".join(toks) + f" dyn={new_dyn}")
     return "\n".join(lines)
+
+
+def anchor_reprise(plan, fills) -> int:
+    """主题锚点（外部评审 P2）：第八阕·冬至的 d 段重现第一阕·立春的
+    独奏动机——立春与冬至同为 D 宫，原样回归 + ff 力度 = 宏大变奏闭环。"""
+    # 取立春 vn1 前 8 小节的旋律段
+    first = None
+    for b in plan.blocks:
+        if b.movement == 1 and b.section.startswith("li.a"):
+            first = b
+            break
+    if first is None or "vn1" not in fills or first.index not in fills["vn1"]:
+        return 0
+    src = Z7._bar_segments(fills["vn1"][first.index])[:8]
+    n = 0
+    for b in plan.blocks:
+        if b.movement != 8 or not b.section.startswith("gui.d"):
+            continue
+        if "vn1" not in fills or b.index not in fills["vn1"]:
+            continue
+        segs = Z7._bar_segments(fills["vn1"][b.index])
+        for bi in range(min(8, len(segs))):
+            line = src[bi].strip()
+            if not line or line.startswith("R"):
+                continue
+            toks = [t for t in line.split() if t.startswith(("d=", "expr="))
+                    or re.match(r"^[A-G][#b]?\d(\+\d+)?$", t)]
+            segs[bi] = " ".join(toks) + " dyn=ff" if toks else f"{line} dyn=ff"
+            n += 1
+        fills["vn1"][b.index] = Z7._join_bars(segs)
+    return n
 
 
 def season_dyn(plan, fills) -> int:
@@ -116,6 +148,7 @@ def compose_jieqi(out_dir="artifacts/jieqi", *, k=3) -> dict:
             fills.setdefault(p.id, {})[b.index] = fixed
 
     dyn_bars = season_dyn(plan, fills)
+    reprise = anchor_reprise(plan, fills)
     score = G.render_score(plan, fills)
     rep = G.judge(score, spec=FORM)
     fixed_text, fix = G.repair(plan, score, rep, max_rounds=4, spec=FORM)
@@ -133,7 +166,7 @@ def compose_jieqi(out_dir="artifacts/jieqi", *, k=3) -> dict:
         "tonality": "一均八阕: D宫→E商→F#角→A徵→B羽→A徵→B羽→D宫",
         "meters": [r[4] for r in ROWS],
         "bars_per_movement": [c for _, c in plan.form_sections],
-        "dyn_bars": dyn_bars,
+        "dyn_bars": dyn_bars, "anchor_reprise_bars": reprise,
         "build_seconds": round(time.time() - t0, 1),
         "defects_final": len(final["defects"]),
         "defect_codes": [d.get("code") for d in final["defects"]],

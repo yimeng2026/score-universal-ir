@@ -146,6 +146,32 @@ def dunhuang_cluster(plan, fills) -> dict:
     return stat
 
 
+def mirage_solo(plan, fills) -> int:
+    """独奏特写段（外部评审 P2：丝路 8-14 分钟区间加近场独奏）——
+    III 大漠的 Mirage（蜃景）段：单簧管独奏近场特写，只留 cb/hp 陪衬。
+    蜃景的叙事本就是'荒漠中只有一个声音'。"""
+    keep = {"cl1", "cb", "hp"}
+    n = 0
+    for b in plan.blocks:
+        if b.movement != 3 or b.section != "Mirage":
+            continue
+        for p in plan.parts:
+            if p.id not in fills or b.index not in fills[p.id]:
+                continue
+            if p.id in keep:
+                continue
+            segs = Z7._bar_segments(fills[p.id][b.index])
+            ch = False
+            for bi, seg in enumerate(segs):
+                if seg.strip() and not seg.strip().startswith("R"):
+                    segs[bi] = "R d=1"
+                    ch = True
+                    n += 1
+            if ch:
+                fills[p.id][b.index] = Z7._join_bars(segs)
+    return n
+
+
 def compose_silkroad(out_dir="artifacts/silkroad", *, k=3) -> dict:
     out = REPO / out_dir
     out.mkdir(parents=True, exist_ok=True)
@@ -175,6 +201,7 @@ def compose_silkroad(out_dir="artifacts/silkroad", *, k=3) -> dict:
 
     pipa = kucha_pipa(plan, fills)
     mural = dunhuang_cluster(plan, fills)
+    mirage = mirage_solo(plan, fills)
 
     score = G.render_score(plan, fills)
     rep = G.judge(score, spec=FORM)
@@ -193,7 +220,7 @@ def compose_silkroad(out_dir="artifacts/silkroad", *, k=3) -> dict:
         "tonality": "I: D gong -> II: A yu -> III: F# zhi -> IV: E jue -> V: D gong",
         "meters": ["4/4", "6/8", "7/8", "3/2", "12/8"],
         "bars_per_movement": [c for _, c in plan.form_sections],
-        "techniques": {"pipa_bars": pipa, **mural},
+        "techniques": {"pipa_bars": pipa, "mirage_muted_bars": mirage, **mural},
         "build_seconds": round(time.time() - t0, 1),
         "defects_final": len(final["defects"]),
         "defect_codes": [d.get("code") for d in final["defects"]],

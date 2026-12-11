@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -37,6 +38,33 @@ SOLO_PAD = ("cb", "cfg", "vc", "hp")
 
 # 节内力度弧：生长的张力（凝晶内敛、对话最强）
 DYN_BY_MV = {1: "mf", 2: "f", 3: "mp", 4: "p", 5: "ff"}
+# 外部评审 P1：IV 归简（13:00-20:00 低谷）需内部推进——四段 pp→mf 阶梯；
+# V 对话（20:00-25:00 过渡）需导向高潮——mf→f→fff→ff 蓄势阶梯
+CHENG_DYN_BY_SECTION = {
+    4: {"guijian.a": "pp", "guijian.b": "p", "guijian.c": "mp",
+        "guijian.d": "mf"},
+    5: {"duihua.a": "mf", "duihua.b": "f", "duihua.c": "fff",
+        "duihua.d": "ff"},
+}
+
+
+def _octave_up(seg: str) -> str:
+    """旋律小节整体抬八度（保留记号）。"""
+    lines = []
+    for ln in seg.splitlines():
+        s = ln.strip()
+        if not s or s.startswith("R"):
+            lines.append(ln)
+            continue
+        toks = []
+        for t in s.split():
+            m = re.match(r"^([A-G][#b]?)(\d)((?:\+\d+)?(?:\+.*)?)$", t)
+            if m:
+                toks.append(f"{m.group(1)}{min(7, int(m.group(2)) + 1)}{m.group(3)}")
+            else:
+                toks.append(t)
+        lines.append(" ".join(toks))
+    return "\n".join(lines)
 # III 凝晶：簇座位（编钟同款）
 _CLUSTER_SEAT = {
     "cb": 0, "tba": 0, "cfg": 0, "fg4": 0,
@@ -77,7 +105,7 @@ def grow(plan, fills) -> dict:
     for b in plan.blocks:
         tonic, mode = meta[b.movement]
         row = CL.penta_row(tonic, mode)
-        want_dyn = DYN_BY_MV.get(b.movement)
+        want_dyn = None  # v2: 力度改由 CHENG_DYN_BY_SECTION/DYN_BY_MV 逐段给出
         for p in plan.parts:
             if p.id not in fills or b.index not in fills[p.id]:
                 continue
@@ -87,12 +115,20 @@ def grow(plan, fills) -> dict:
                 if not seg.strip():
                     continue
                 gbar = b.start_bar + bi
-                # 力度弧（MuseScore 忽略 dyn，但谱面/指标层仍要诚实）
-                if want_dyn and p.family != "percussion" \
+                # 力度弧（v2：归简节内阶梯 + 对话节蓄势阶梯）
+                want = (CHENG_DYN_BY_SECTION.get(b.movement, {}).get(b.section)
+                        or DYN_BY_MV.get(b.movement))
+                if want and p.family != "percussion" \
                         and not seg.strip().startswith("R"):
-                    segs[bi] = _set_dyn(segs[bi], want_dyn)
+                    segs[bi] = _set_dyn(segs[bi], want)
                     changed = True
                     stat["dyn_bars"] += 1
+                # 归简节内部推进：c/d 段旋律音区爬升（叠加阶梯力度）
+                if b.movement == 4 and p.id == SOLO \
+                        and b.section in ("guijian.c", "guijian.d") \
+                        and not seg.strip().startswith("R"):
+                    segs[bi] = _octave_up(segs[bi])
+                    changed = True
                 # III 凝晶：五声簇块状
                 if b.movement == 3 and p.id in _CLUSTER_SEAT \
                         and not seg.strip().startswith("R"):
