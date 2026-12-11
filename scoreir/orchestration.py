@@ -230,6 +230,12 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (1, "DoubleFugue"): ("str_all", "ww_all", "brass_light", "mallet", "timp"),
         (1, "StrettoFinale"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
         (1, "Coda"): ("str_all", "ww_all", "brass_all", "rhythm", "mallet", "timp"),
+        # —— 衡：反拱层级（外厚内空——拱的支点是空的，Bartók 式对称）——
+        (1, "A"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
+        (1, "B"): ("ww_all", "str_light", "mallet", "timp"),
+        (1, "C"): ("str_solo", "ww_solo"),
+        (1, "B'"): ("ww_all", "str_light", "mallet", "timp"),
+        (1, "A'"): ("str_all", "ww_main", "brass_light", "mallet", "timp"),
     },
 }
 ACTIVE_MV_PROFILE = "default"

@@ -1354,6 +1354,51 @@ SYMPHONY_DIAN = FormSpec(
     description="点顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 衡（XI）
+#
+# 拱形对称结构（arch form，Bartók 签名范式）——范式采样缺型。
+# 五段回文 A-B-C-B'-A'：B'/A' 的内容是 B/A 的**真实镜像复用**（条反转 +
+# 力度对称），中心段反拱（最小编制在核心——拱的支点是空的）。
+# 度量诚实性测试：内容面低是声明对称的必然结果，不是缺陷。
+POEM_ARCH = FormSpec(
+    key="poem-arch", name="衡（单乐章拱形对称交响诗）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("A", 120, "theme", "tonic"),
+        ("B", 100, "episode", "dominant"),
+        ("C", 140, "development", "tonic"),        # 中心：反拱最小编制
+        ("B'", 100, "episode", "dominant"),
+        ("A'", 120, "theme", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 16.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="衡：五段回文拱形——对称即结构，支点悬空。",
+    note="B'/A' 内容镜像由作品层保证；内容面低是回文的必然，度量"
+         "读数应诚实反映而非惩罚对称。",
+)
+
+SYMPHONY_HENG = FormSpec(
+    key="symphony-heng", name="衡（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Heng", 580, "movement", "tonic")),
+    movements=("poem-arch",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="衡顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1448,6 +1493,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_CHACONNE, SYMPHONY_YAN,
     POEM_FUGUE, SYMPHONY_HUI,
     POEM_KLANG, SYMPHONY_DIAN,
+    POEM_ARCH, SYMPHONY_HENG,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
