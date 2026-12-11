@@ -35,7 +35,9 @@ BODY = """## 八部全原创管弦乐作品（母带 FLAC + MIDI + report）
 
 全部由 score-universal-ir 生成管线作曲（五声语法 + 判据驱动），无任何现有旋律输入。
 范式转换论证见 PARADIGM-OF-NATURAL-GROWTH.md。
-母带门禁：peak <= -1 dBTP，无死寂，LRA 门限通过。
+母带 v2（外部评审 P1 采纳）：全辑统一响度基准 -16 LUFS（实测 -16.0~-17.7，
+旧版散布 -15~-22.8 / 落差 7.8 LU 的 limiter 线性归一 bug 已修复），TP ≤ -1.5 dBTP，
+无总线压缩，LRA 全部保持。含八部全总谱 PDF。
 诚实边界：MuseScore 音源渲染（非真乐团），力度弧经母带层补偿。
 """
 

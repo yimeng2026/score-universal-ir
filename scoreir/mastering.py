@@ -233,7 +233,7 @@ def soft_limiter(x: np.ndarray, ceiling_dbtp: float = -1.0, *, oversample: int =
 # ----------------------------------------------------------------------
 @dataclass
 class MasterSpec:
-    target_lufs: float = -16.0        # 流媒体常见 -14；交响留动态用 -16
+    target_lufs: float = -16.0        # 外部评审建议全辑基准 -16~-18
     ceiling_dbtp: float = -1.0        # 发行规范 ≤ -1
     high_shelf_db: float = 2.5        # 补高频（评审：高频仅 1.2%）
     high_f: float = 6000.0
@@ -249,13 +249,21 @@ def render_master(path_in: str, path_out_wav: str, path_out_comp: str,
     x, sr = sf.read(path_in, always_2d=True, dtype="float64")
     before = measure(x, sr)
 
-    # 先按原始动态归一到目标 LUFS（float，无整数 clip 前提下）
-    y = gain_to_lufs(x, sr, spec.target_lufs)
-    # 频谱均衡
-    y = eq_tilt(y, sr, high_shelf_db=spec.high_shelf_db, high_f=spec.high_f,
+    # 收敛式母带（v2：修复全辑响度落差 7.8 LU 的根因）。
+    # 旧链路：gain_to_lufs → limiter 的线性峰值归一会把整曲再压下
+    # (TP超额) dB——交响材料峰值超额 8~12 dB，响度归一几乎被全部吃掉，
+    # 实测各曲输出散布 -15~-22.8 LUFS（外部评审实测大河-15.0/岳-22.8）。
+    # 新链路：EQ → (gain→limiter) 迭代逼近目标 LUFS，峰值与响度同时达标，
+    # 只用线性增益 + 峰值限制，不引入总线压缩（LRA 保持）。
+    y = eq_tilt(x, sr, high_shelf_db=spec.high_shelf_db, high_f=spec.high_f,
                 mid_cut_db=spec.mid_cut_db, mid_f=spec.mid_f)
-    # 软限制器保证真峰值 ≤ ceiling
     y = soft_limiter(y, spec.ceiling_dbtp)
+    for _ in range(8):
+        cur = lufs(y, sr)
+        if math.isnan(cur) or abs(cur - spec.target_lufs) < 0.3:
+            break
+        y = gain_to_lufs(y, sr, spec.target_lufs)
+        y = soft_limiter(y, spec.ceiling_dbtp)
 
     after = measure(y, sr)
     # 导出 24-bit 无损母版

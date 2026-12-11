@@ -50,6 +50,23 @@ def test_render_master_end_to_end():
         assert os.path.exists(wav) and os.path.exists(fl)
         assert r["after"]["lra_lu"] > 0
 
+def test_render_master_hits_target_lufs():
+    """v2 回归：收敛式母带必须真的到达目标响度（旧链路被峰值线性归一
+    吃掉响度增益，外部评审实测全辑散布 -15~-22.8 LUFS）。"""
+    with tempfile.TemporaryDirectory() as d:
+        src = os.path.join(d, "in.wav")
+        wav = os.path.join(d, "out.wav")
+        # 动态输入 + 高峰值超额（模拟 MuseScore 渲染的削波源）
+        env = np.linspace(0.1, 3.0, int(3.0*SR))**2
+        x = (_sine(3.0, amp=1.0) * env[:, None]).astype(np.float32)
+        sf.write(src, x, SR, subtype="FLOAT")
+        r = M.render_master(src, wav, os.path.join(d, "out.flac"),
+                            spec=M.MasterSpec(target_lufs=-16.0))
+        assert abs(r["after"]["lufs_integrated"] - (-16.0)) < 1.0, \
+            r["after"]["lufs_integrated"]
+        assert r["checks"]["peak_ok"] and r["checks"]["loudness_in_range"]
+
+
 def test_deterministic():
     x = _sine(2.0, amp=0.7)
     a = M.soft_limiter(x.copy(), -1.0)
