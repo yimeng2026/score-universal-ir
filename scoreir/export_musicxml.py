@@ -438,7 +438,7 @@ def _part_list_xml(parts: list[OPartScore], out: list[str]) -> None:
             out.append(f"<part-abbreviation>{escape(abbrev)}</part-abbreviation>")
         if inst is not None:
             out.append(f'<score-instrument id={quoteattr(p.id + "-I1")}>')
-            out.append(f"<instrument-name>{escape(inst.key)}</instrument-name>")
+            out.append(f"<instrument-name>{escape(inst.xml_name or inst.key)}</instrument-name>")
             out.append("</score-instrument>")
         out.append("</score-part>")
     out.append("</part-list>")

@@ -57,6 +57,8 @@ WORKS = {
         ("poem-phase", "流（单乐章相位）", "D", "gong", 600, "12/8", "♩=104", "dense")]),
     "bian": ("bian", "symphony-bian", 650, "default", [
         ("concerto-due", "辩（单乐章双协奏）", "G", "gong", 650, "4/4", "♩=84", "normal")]),
+    "electro": ("electro", "symphony-electro", 600, "default", [
+        ("poem-electro", "电（单乐章）", "D", "gong", 600, "4/4", "♩=112", "normal")]),
 }
 
 

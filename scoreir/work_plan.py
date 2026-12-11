@@ -98,6 +98,12 @@ FORCES: tuple[tuple[str, str, str], ...] = (
     ("mar", "marimba", "color"),
     ("hp", "harp", "color"),
     ("cel", "celesta", "color"),
+    # —— 电子组（XIV《电》：电子乐器与交响乐的 fusion 协奏）——
+    ("ep", "electric-piano", "harmony"),
+    ("eg", "electric-guitar", "melody"),
+    ("eb", "electric-bass", "bass"),
+    ("ro", "reed-organ", "harmony"),
+    ("tqp", "toy-piano", "color"),
     # —— 弦乐 ——
     ("vn1", "violin", "melody"),
     ("vn2", "violin", "melody"),

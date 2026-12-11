@@ -129,6 +129,8 @@ class Instrument:
     doubling: tuple[str, ...] = () # 该演奏者常兼奏的乐器（生成时可用）
     note: str = ""
 
+    xml_name: str = ""             # MusicXML <instrument-name> 覆盖（MS4 按显示名匹配）
+
     # -- 移调 -------------------------------------------------------------
     @property
     def transposing(self) -> bool:
@@ -370,10 +372,10 @@ INSTRUMENTS: tuple[Instrument, ...] = (
        aliases=("bcl", "bass-clarinet"), note="降 B 调，实音比记谱低大九度"),
     _i("bassoon", "大管", "Bn.", "woodwind", 17, clef="bass",
        low=34, high=75, abs_low=30, abs_high=79,
-       aliases=("fg", "bn", "bassoon")),
+       aliases=("fg", "bn", "bassoon"), xml_name="Bassoon"),
     _i("contrabassoon", "低音大管", "C. Bn.", "woodwind", 18, clef="bass",
        low=22, high=60, abs_low=18, abs_high=64,
-       aliases=("cfg", "cbn", "contrabassoon")),
+       aliases=("cfg", "cbn", "contrabassoon"), xml_name="Contrabassoon"),
     # ---- 铜管 ----
     _i("horn", "圆号", "Hn.", "brass", 20,
        semitones=-7, steps=-4, low=41, high=77, abs_low=38, abs_high=81,
@@ -404,10 +406,10 @@ INSTRUMENTS: tuple[Instrument, ...] = (
        aliases=("timp", "timpani"), note="有音高；换音需留出调音时间"),
     _i("snare", "小军鼓", "S. D.", "percussion", 31, clef="percussion",
        unpitched=True, low=0, high=127, abs_low=0, abs_high=127,
-       aliases=("sn", "snare", "sd")),
+       aliases=("sn", "snare", "sd"), xml_name="Snare Drum"),
     _i("bass-drum", "大鼓", "B. D.", "percussion", 32, clef="percussion",
        unpitched=True, low=0, high=127, abs_low=0, abs_high=127,
-       aliases=("bd", "bass-drum")),
+       aliases=("bd", "bass-drum"), xml_name="Bass Drum"),
     _i("cymbals", "钹", "Cym.", "percussion", 33, clef="percussion",
        unpitched=True, low=0, high=127, abs_low=0, abs_high=127,
        aliases=("cym", "cymbals")),
@@ -431,7 +433,7 @@ INSTRUMENTS: tuple[Instrument, ...] = (
        aliases=("vib", "vibraphone")),
     _i("marimba", "马林巴", "Mar.", "percussion", 40,
        low=45, high=96, abs_low=40, abs_high=100,
-       aliases=("mar", "marimba")),
+       aliases=("mar", "marimba"), xml_name="Marimba"),
     _i("crotales", "响板", "Crot.", "percussion", 41,
        low=72, high=103, abs_low=69, abs_high=106,
        aliases=("crot", "crotales"), note="古钹；有音高"),
@@ -448,10 +450,31 @@ INSTRUMENTS: tuple[Instrument, ...] = (
     # ---- 键盘与竖琴 ----
     _i("harp", "竖琴", "Hp.", "keyboard", 44,
        low=24, high=103, abs_low=21, abs_high=106,
-       aliases=("hp", "harp")),
+       aliases=("hp", "harp"), xml_name="Harp"),
     _i("celesta", "钢片琴", "Cel.", "keyboard", 45,
        semitones=12, steps=7, low=72, high=108, abs_low=69, abs_high=111,
        aliases=("cel", "celesta")),
+    # ---- 电子乐器族（XIV《电》fusion 采样；name 为 MuseScore4 实证命中名）----
+    _i("electric-piano", "Electric Piano", "E.Pno.", "keyboard", 45,
+       low=36, high=96, abs_low=33, abs_high=100, staves=2,
+       xml_name="Electric Piano",
+       aliases=("ep", "electric-piano", "rhodes")),
+    _i("electric-guitar", "Electric Guitar", "E.Git.", "keyboard", 46,
+       low=52, high=96, abs_low=48, abs_high=100,
+       xml_name="Electric Guitar",
+       aliases=("eg", "electric-guitar")),
+    _i("electric-bass", "Electric Bass", "E.Bass", "keyboard", 47,
+       low=28, high=60, abs_low=24, abs_high=64,
+       xml_name="Electric Bass",
+       aliases=("eb", "electric-bass")),
+    _i("reed-organ", "Reed Organ", "R.Org.", "keyboard", 48, staves=2,
+       low=36, high=96, abs_low=33, abs_high=100,
+       xml_name="Reed Organ",
+       aliases=("ro", "reed-organ")),
+    _i("toy-piano", "Toy Piano", "T.Pno.", "keyboard", 49,
+       low=72, high=108, abs_low=69, abs_high=111,
+       xml_name="Toy Piano",
+       aliases=("tqp", "toy-piano")),
     _i("piano", "钢琴", "Pno.", "keyboard", 45, staves=2,
        low=21, high=108, abs_low=21, abs_high=108,
        aliases=("pf", "pno", "piano")),

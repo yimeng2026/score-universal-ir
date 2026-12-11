@@ -29,6 +29,7 @@ from __future__ import annotations
 RHYTHM = ("sd", "bd", "cym", "tri", "tam")          # 无音高节奏打击
 MALLET = ("glock", "xylo", "tb", "vib", "mar")       # 有音高色彩打击
 KEYS = ("hp", "cel")                                # 竖琴、钢片琴
+ELECTRIC = ("ep", "eg", "eb", "ro", "tqp")          # 电子组（XIV《电》）
 WW_MAIN = ("pic1", "fl1", "fl2", "ob1", "ob2",
            "cl1", "cl2", "fg1", "fg2")              # 木管主体（每族一对）
 STR_LIGHT = ("vn1", "va", "vc", "cb")               # 轻弦乐（去第二小提琴）
@@ -65,6 +66,8 @@ def _choir_ids(choir: str, parts) -> list[str]:
         return [x for x in RHYTHM if x in have]
     if choir == "mallet":
         return [x for x in MALLET + KEYS if x in have]
+    if choir == "elec":
+        return [x for x in ELECTRIC if x in have]
     if choir == "timp":
         return ["timp"] if "timp" in have else []
     if choir == "voice":
@@ -230,6 +233,14 @@ _MV_PROFILES: dict[str, dict[tuple[int, str], tuple[str, ...]]] = {
         (1, "Debate"): ("str_light", "ww_solo", "timp"),
         (1, "Union"): ("str_all", "ww_all", "brass_all", "mallet", "timp"),
         (1, "CodaDue"): ("str_all", "ww_main", "brass_light", "timp"),
+        # —— 电：电子组与乐队的对话（fusion 编制）——
+        (1, "PlugIn"): ("str_all", "ww_main", "brass_light", "timp", "elec"),
+        (1, "ThemeE"): ("elec", "str_solo", "timp"),
+        (1, "AnswerE"): ("str_all", "ww_all", "brass_light", "timp"),
+        (1, "Groove"): ("elec", "str_light", "ww_main", "rhythm", "timp"),
+        (1, "Noise"): ("brass_all", "str_all", "elec", "rhythm", "timp"),
+        (1, "Off"): ("elec", "mallet"),
+        (1, "RepriseE"): ("str_all", "ww_all", "brass_all", "elec", "timp"),
     },
     # 山河四季：四季层级（织体即季节，与 zhan 慢乐章键解耦）
     "shanhe": {

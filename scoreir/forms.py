@@ -1493,6 +1493,56 @@ SYMPHONY_BIAN = FormSpec(
     description="辩顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 电（XIV）
+#
+# 电子乐器与交响乐的 fusion（70 年代 Canterbury/爵士摇滚协奏范式）。
+# 诚实前提：MS4 捆绑音源实证无合成器音色（Synth Pad/Lead 均回退
+# grand-piano），故《电》用**真实电声乐器**——Electric Piano / Electric
+# Guitar / Electric Bass / Reed Organ / Toy Piano（全部经 mscz 反查确认
+# 命中）——电子感由律动与织体承担（groove ostinato + 反拍 comping +
+# 风琴垫音），不假装有 synth。
+POEM_ELECTRO = FormSpec(
+    key="poem-electro", name="电（单乐章电子乐器交响诗）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("PlugIn", 60, "intro", "tonic"),          # 通电：乐队呈示 riff
+        ("ThemeE", 120, "theme", "tonic"),         # 电子主题（eg 主唱）
+        ("AnswerE", 100, "theme", "dominant"),     # 管弦应答
+        ("Groove", 120, "variation", "tonic"),     # 齐动：双乐队律动
+        ("Noise", 80, "development", "tonic"),     # 噪音峰：簇块竞奏
+        ("Off", 70, "episode", "tonic"),           # 断电：ep/tqp 独白
+        ("RepriseE", 50, "coda", "tonic"),         # 合题全奏
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 18.0},
+        register_range="hard", cross_relation="warn",
+        figure_persistence="warn",
+    ),
+    description="电：电声组×交响乐队的 fusion 协奏——律动即结构。",
+    note="电子感来自真实电声乐器的 groove 语言（eb 脉冲/ep 反拍/ro 垫音），"
+         "不依赖合成器音色——MS4 音源实证无 synth，立意随证据调整。",
+)
+
+SYMPHONY_ELECTRO = FormSpec(
+    key="symphony-electro", name="电（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Electro", 600, "movement", "tonic")),
+    movements=("poem-electro",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="电顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1590,6 +1640,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_ARCH, SYMPHONY_HENG,
     POEM_PHASE, SYMPHONY_LIU,
     CONCERTO_DUE, SYMPHONY_BIAN,
+    POEM_ELECTRO, SYMPHONY_ELECTRO,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}
