@@ -137,6 +137,32 @@ def test_parallel_fifths_octaves_triggers_and_healthy_passes():
     codes2 = _codes(rep2)
     assert not any(c.startswith("quality.parallel_fifths_octaves") for c in codes2), codes2[:8]
 
+def test_phrase_continuation_triggers_on_restart_stitching():
+    # 合成"接缝"声部：每 6 小节静默后大跳进入 → 重启率高 → WARN
+    lines = [_hdr("fl1")]
+    lines += ["# part: fl1", "# instrument: flute", "# clef: treble"]
+    for k in range(20):
+        base = "C5" if k % 2 else "A6"      # 每次进入都是 >7 半音大跳（C5→A6=9）
+        lines += ["R d=1", "|"] * 5
+        lines += [f"{base} d=1 dyn=mp", "|"]
+    rep = _audit("\n".join(lines))
+    codes = _codes(rep)
+    assert any(c.startswith("quality.phrase_continuation") for c in codes), codes[:8]
+
+
+def test_phrase_continuation_silent_on_seamless_line():
+    # 连续级进线（无静默重启）→ 不告警
+    lines = [_hdr("fl1")]
+    lines += ["# part: fl1", "# instrument: flute", "# clef: treble"]
+    scale = ["D4", "E4", "F#4", "A4", "B4", "A4", "F#4", "E4"]
+    for i in range(120):
+        lines.append(f"{scale[i % 8]} d=1 dyn=mp")
+        lines.append("|")
+    rep = _audit("\n".join(lines))
+    codes = _codes(rep)
+    assert not any(c.startswith("quality.phrase_continuation") for c in codes), codes[:8]
+
+
 def test_new_quality_codes_registered_everywhere():
     # forms.CHECK_CODES 与 quality.CHECKS 必须同名注册（缺一 = 判据永远绿）
     from scoreir import forms, quality

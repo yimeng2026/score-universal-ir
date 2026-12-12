@@ -182,6 +182,37 @@ def _pitch_xml(name: str, out: list[str], errors: list[str], where: str) -> bool
     return True
 
 
+def _hairpin_xml(ev: OEvent, out: list[str]) -> None:
+    """渐强/渐弱线。谱面事件键 `hairpin=cresc|dim`（长度取事件时值）。
+
+    MS4 播放**认 hairpin**（逐音 dynamics 不认，见实证）——段落间的
+    力度桥必须用渐强渐弱线写，这是"气口工程"的播放层落地。
+    """
+    hp = (ev.keys.get("hairpin") or "").strip().lower()
+    if hp not in ("cresc", "crescendo", "dim", "diminuendo", "poco",
+                  "rit", "accel", "stop"):
+        return
+    if hp == "stop":
+        out.append("<direction>")
+        out.append("<direction-type><wedge type=\"stop\" number=\"1\"/></direction-type>")
+        out.append("</direction>")
+        return
+    if hp in ("rit", "accel"):
+        out.append("<direction>")
+        out.append("<sound tempo=\"{}\"/>".format(
+            "84" if hp == "accel" else "54"))
+        out.append("</direction>")
+        return
+    kind = "crescendo" if hp.startswith("cre") else "diminuendo"
+    try:
+        length = float(ev.dur) if ev.dur else 1.0
+    except (TypeError, ValueError):
+        length = 1.0
+    out.append("<direction placement=\"below\">")
+    out.append(f"<direction-type><wedge type=\"{kind}\" number=\"1\"/></direction-type>")
+    out.append("</direction>")
+
+
 def _lyric_xml(ev: OEvent, out: list[str]) -> None:
     """合唱歌词。谱面用 `lyric=词` + 可选 `syll=单|起|连|止`。
 
@@ -367,6 +398,7 @@ def _note_xml(ev: OEvent, part: OPartScore, *, transposed: bool, divisions: int,
             _ornament_xml(ev, out)
             _artic_xml(ev, out)
             _dynamics_xml(ev, out)
+            _hairpin_xml(ev, out)
         out.append("</note>")
 
 

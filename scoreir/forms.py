@@ -95,6 +95,7 @@ CHECK_CODES: tuple[str, ...] = (
     "quality.register_collision",   # 跨族音区遮蔽（Piston 听觉遮蔽）
     "quality.timbre_stagnation",    # 主导音色停滞（Rimsky 音色轮换）
     "quality.parallel_fifths_octaves", # 平行五八度（对位第一戒）
+    "quality.phrase_continuation",     # 乐句接续（重启率：接缝 vs 气口）
 )
 
 
@@ -1588,6 +1589,52 @@ SYMPHONY_WEI = FormSpec(
     description="微顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 息（XVI）
+#
+# 对"断断续续"批评的作品级回答：无缝旋律（melodic continuity）范式。
+# 一条五声长线贯穿 600 小节——乐句跨块生长（phrase_continuation 判据
+# 自证），交接处后进声部以**同音重叠**接过线条（接缝消失），沉默全部
+# 是声明过的气口（句尾渐弱收束 + 长度与句法对齐），hairpin 渐强渐弱
+# 线作为力度呼吸桥（MS4 播放认 hairpin——实证）。
+POEM_BREATH = FormSpec(
+    key="poem-breath", name="息（单乐章无缝旋律交响诗）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(
+        ("Breath1", 160, "theme", "tonic"),        # 长线：8 小节句+气口
+        ("Breath2", 160, "variation", "tonic"),    # 加速交接（4 小节换声部）
+        ("Breath3", 160, "development", "dominant"),  # 气口成为音乐（留白加长）
+        ("Breath4", 120, "theme", "tonic"),        # 全奏齐线（线归一体）
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 12.0},
+        register_range="hard", cross_relation="warn",
+        # 本部自证：重启率必须低（气口工程生效的判据证据）
+    ),
+    description="息：一条线呼吸到底——无缝旋律范式采样。",
+    note="对'断断续续'批评的正面回答：接缝（生成痕迹）与气口（结构功能）"
+         "的区分，由 phrase_continuation 判据量化并在此作品上自证。",
+)
+
+SYMPHONY_XI = FormSpec(
+    key="symphony-xi", name="息（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Xi", 600, "movement", "tonic")),
+    movements=("poem-breath",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 550},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="息顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1687,6 +1734,7 @@ ALL: tuple[FormSpec, ...] = (
     CONCERTO_DUE, SYMPHONY_BIAN,
     POEM_ELECTRO, SYMPHONY_ELECTRO,
     POEM_MICRO, SYMPHONY_WEI,
+    POEM_BREATH, SYMPHONY_XI,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

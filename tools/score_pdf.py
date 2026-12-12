@@ -61,6 +61,8 @@ WORKS = {
         ("poem-electro", "电（单乐章）", "D", "gong", 600, "4/4", "♩=112", "normal")]),
     "wei": ("wei", "symphony-wei", 520, "default", [
         ("poem-micro", "微（单乐章微分音）", "D", "gong", 520, "4/4", "♩=66", "sparse")]),
+    "xi": ("xi", "symphony-xi", 600, "default", [
+        ("poem-breath", "息（单乐章无缝旋律）", "D", "gong", 600, "4/4", "♩=60", "sparse")]),
 }
 
 

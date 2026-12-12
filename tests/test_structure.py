@@ -233,7 +233,8 @@ class OrchestrationTest(unittest.TestCase):
         {"semantic", "density",
          "quality.silence_streak", "quality.dynamics_variety",
          "quality.register_utilization", "quality.register_collision",
-         "quality.timbre_stagnation", "quality.parallel_fifths_octaves"})
+         "quality.timbre_stagnation", "quality.parallel_fifths_octaves",
+         "quality.phrase_continuation"})
         self.assertFalse(rep["strict"])
 
     def test_integer_duration_is_not_zero(self) -> None:

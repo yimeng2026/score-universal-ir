@@ -308,6 +308,59 @@ def _midi_fallback(name: str) -> int | None:
     return base + acc + (int(m.group(3)) + 1) * 12
 
 
+def _phrase_continuation(ctx) -> list[dict]:
+    """乐句接续（气口工程 v1）：区分"有意义的沉默"与"生成接缝"。
+
+    对每个有音高声部统计**重启率**：一次进入若其前面连续静默 ≥ rest_bars
+    小节、且与上一发声音的跳进 > leap 半音，记为"重启"（接缝特征：
+    乐句在块边界处被丢弃重写）。重启率超过 max_restart 即告警——
+    这是"断断续续"批评的可判定化。级进接续、重叠进入、短休止后的
+    同音回落都不算（那是句读/气口）。
+    """
+    rest_bars = int(ctx.spec.param("quality.phrase_continuation", "rest_bars", 4) or 4)
+    leap = int(ctx.spec.param("quality.phrase_continuation", "leap", 7) or 7)
+    max_restart = float(ctx.spec.param("quality.phrase_continuation", "max_restart", 0.45) or 0.45)
+    out: list[dict] = []
+    for pid, evs in ctx.score.voices.items():
+        if _is_percussionish(pid) or len(evs) < 80:
+            continue
+        # 逐小节：首末发声音高
+        first: dict[int, int] = {}
+        last: dict[int, int] = {}
+        for e in evs:
+            if e.is_rest or not e.pitches:
+                continue
+            m = I.name_to_midi(e.pitches[0]) if hasattr(I, "name_to_midi") else None
+            if m is None:
+                m = _midi_fallback(e.pitches[0])
+            if m is None:
+                continue
+            first.setdefault(e.measure, m)
+            last[e.measure] = m
+        if len(first) < 12:
+            continue
+        entries = restarts = 0
+        prev_last: tuple[int, int] | None = None   # (bar, midi)
+        for b in sorted(first):
+            if prev_last is not None:
+                gap = b - prev_last[0] - 1          # 中间静默小节数
+                if gap >= 1:
+                    entries += 1
+                    if gap >= rest_bars and abs(first[b] - prev_last[1]) > leap:
+                        restarts += 1
+            prev_last = (b, last[b])
+        if entries >= 8:
+            ratio = restarts / entries
+            if ratio > max_restart:
+                out.append(structure._defect(
+                    "quality.phrase_continuation", structure.WARN, pid,
+                    f"声部 {pid} 重启率 {ratio:.0%}（{restarts}/{entries} 次进入为"
+                    f"长静默≥{rest_bars}小节后的>{leap}半音大跳）——乐句在块边界"
+                    f"被丢弃重写（接缝而非气口）。建议：跨块级进接续、"
+                    f"句尾用渐弱收束、气口长度与句法对齐。"))
+    return out
+
+
 CHECKS: dict = {
     "quality.silence_streak": _silence_streak,
     "quality.dynamics_variety": _dynamics_variety,
@@ -315,4 +368,5 @@ CHECKS: dict = {
     "quality.register_collision": _register_collision,
     "quality.timbre_stagnation": _timbre_stagnation,
     "quality.parallel_fifths_octaves": _parallel_fifths_octaves,
+    "quality.phrase_continuation": _phrase_continuation,
 }
