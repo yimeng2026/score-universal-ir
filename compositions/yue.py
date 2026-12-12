@@ -52,7 +52,19 @@ def dialogue_shape(plan, fills) -> dict:
                         stat["cadenza_muted"] += 1
                 fills[p.id][b.index] = Z7._join_bars(segs)
         elif b.section == "Dialogue":
-            # 轮替：偶 4 小节组独奏+陪衬、乐队休止；奇组反之
+            # 竞奏（气口工程 v2）：非对称轮替 5/3/4/7/2/6/4/3 小节组 +
+            # 每组末小节**双方重叠**（交接无真空）+ 组首 hairpin=cresc、
+            # 末小节 hairpin=stop——把"乒乓球"改成有呼吸的对话。
+            GROUPS = (5, 3, 4, 7, 2, 6, 4, 3)
+            cyc = sum(GROUPS)                       # 34 小节一循环
+            def side_of(gbar):
+                """返回 (独奏侧?, 组内位置, 是否组末/重叠小节)。"""
+                p = gbar % cyc
+                for gi, glen in enumerate(GROUPS):
+                    if p < glen:
+                        return (gi % 2 == 0), p, p == glen - 1, p == 0
+                    p -= glen
+                return True, 0, False, True
             for p in plan.parts:
                 if p.id not in fills or b.index not in fills[p.id]:
                     continue
@@ -62,14 +74,28 @@ def dialogue_shape(plan, fills) -> dict:
                     if not seg.strip():
                         continue
                     gbar = b.start_bar + bi
-                    solo_group = ((gbar // 4) % 2 == 0)
-                    is_solo_side = (p.id == SOLO or p.id in SOLO_PAD)
+                    solo_side, _pos, is_last, is_first = side_of(gbar)
+                    is_solo_part = (p.id == SOLO or p.id in SOLO_PAD)
                     if seg.strip().startswith("R"):
                         continue
-                    if solo_group != is_solo_side:
+                    # 重叠小节双方都保留；否则非本侧静音
+                    if not is_last and (solo_side != is_solo_part):
                         segs[bi] = "R d=1"
                         ch = True
                         stat["dialogue_swap"] += 1
+                        continue
+                    # hairpin 桥接：组首渐起、组末收束
+                    if is_first or is_last:
+                        hp = "cresc" if is_first else "stop"
+                        lines = segs[bi].splitlines()
+                        for k2, ln in enumerate(lines):
+                            s = ln.strip()
+                            if s and not s.startswith("R"):
+                                if "hairpin=" not in s:
+                                    lines[k2] = s + f" hairpin={hp}"
+                                ch = True
+                                break
+                        segs[bi] = "\n".join(lines)
                 if ch:
                     fills[p.id][b.index] = Z7._join_bars(segs)
         elif b.section == "SoloEntry":
