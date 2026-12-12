@@ -164,25 +164,44 @@ def midi_name(midi: int) -> str:
     return f"{names[midi % 12]}{midi // 12 - 1}"
 
 
-_ACC_SEMITONE = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2, "x": 2}
+_ACC_SEMITONE = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2, "x": 2,
+                 "s": 0.5, "f": -0.5}   # s/f = 四分之一升/降（XV《微》）
 
 
 def name_to_midi(name: str) -> int | None:
-    """音名 → MIDI。**认重升降号**。
+    """音名 → MIDI（**整半音近似**）。
 
-    `engine.name_to_midi` 只匹配 `[#b]?`，遇到移调后产生的重升（写谱 G𝄪）就返回
-    None。移调乐器分谱上重升降号是常规写法，所以乐器模块自带一份认得全的。
+    `engine.name_to_midi` 只匹配 `[#b]?`，四分之一音（`Cs5` = 四分之一升、
+    `Cf5` = 四分之一降）会返回 None；微分音在审计层取最近半音近似，
+    精确音高由 `name_to_alter` 提供给 MusicXML 导出（alter=±0.5）。
     """
-    m = re.match(r"^([A-G])(##|bb|x|#|b)?(-?\d)$", str(name or "").strip())
+    m = re.match(r"^([A-G])(##|bb|x|#|b|s|f)?(-?\d)$", str(name or "").strip())
     if not m:
         return None
     letter, acc, octave = m.groups()
-    # 可选组不匹配时是 **None** 而不是空串，`None not in _ACC_SEMITONE` 为真，
-    # 于是不带升降号的音全部返回 None —— 音域判据会对整个乐队空转。
+    # 可选组不匹配时是 **None** 而不是空串（`None not in _ACC_SEMITONE` 为
+    # 真，曾把带空白记号的全部声部静默转成零半音——这类证据会污染上下游）
     acc = acc or ""
     if acc not in _ACC_SEMITONE:
         return None
-    return (int(octave) + 1) * 12 + LETTER_SEMITONE[letter] + _ACC_SEMITONE[acc]
+    return (int(octave) + 1) * 12 + LETTER_SEMITONE[letter] + int(_ACC_SEMITONE[acc])
+
+
+def name_to_alter(name: str):
+    """音名 → (step 字母, alter 浮点, octave) 或 None。
+
+    微分音精确通道：`Cs5` → ('C', 0.5, 5)。MusicXML `<alter>0.5</alter>`
+    + `<accidental>quarter-sharp</accidental>` 由此生成。
+    """
+    m = re.match(r"^([A-G])(##|bb|x|#|b|s|f|n)?(-?\d)$", str(name or "").strip())
+    if not m:
+        return None
+    letter, acc, octave = m.groups()
+    acc = acc or ""
+    alter = _ACC_SEMITONE.get(acc)
+    if alter is None:
+        return None
+    return letter, float(alter), int(octave)
 
 
 def step_of(letter: str, octave: int) -> int:

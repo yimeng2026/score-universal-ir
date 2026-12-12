@@ -74,9 +74,11 @@ _CLEF_SIGN = {
     "percussion": ("percussion", None, 0),
 }
 
-_ACC_ALTER = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2, "x": 2, "n": 0}
+_ACC_ALTER = {"": 0, "#": 1, "b": -1, "##": 2, "bb": -2, "x": 2, "n": 0,
+              "s": 0.5, "f": -0.5}
+_ACCIDENTAL_NAME = {"s": "quarter-sharp", "f": "quarter-flat"}
 
-_PITCH_RE = re.compile(r"^([A-G])(##|bb|x|#|b|n)?(-?\d)$")
+_PITCH_RE = re.compile(r"^([A-G])(##|bb|x|#|b|n|s|f)?(-?\d)$")
 
 
 @dataclass
@@ -174,6 +176,9 @@ def _pitch_xml(name: str, out: list[str], errors: list[str], where: str) -> bool
         out.append(f"<alter>{alter}</alter>")
     out.append(f"<octave>{octave}</octave>")
     out.append("</pitch>")
+    if acc in _ACCIDENTAL_NAME:
+        # 微分音显示记号（MS4 渲染四分之一升降箭头）
+        out.append("<accidental>" + _ACCIDENTAL_NAME[acc] + "</accidental>")
     return True
 
 

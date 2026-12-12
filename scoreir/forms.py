@@ -1543,6 +1543,51 @@ SYMPHONY_ELECTRO = FormSpec(
     description="电顶层：一个乐章。",
 )
 
+# ---------------------------------------------------------------- 微（XV）
+#
+# 微分音交响诗——范式采样终点：四分之一音空间。
+# 诚实前提（实证）：MS4.7.8 + 捆绑音源不播放 quarter-sharp（基频实测
+# 量化回落到原音），故音频由**自研加法合成**直接生成（微分音体裁本就
+# 是音色性的——纯谐波合成是这类作品的正统音色），谱面记号照常导出。
+POEM_MICRO = FormSpec(
+    key="poem-micro", name="微（单乐章微分音交响诗）",
+    scale="cyclic", genre="character-piece", style="pentatonic",
+    medium="orchestral", time="4/4",
+    blueprint=_bp(
+        ("Field", 110, "intro", "tonic"),          # 微场：分部长音+微差拍
+        ("Melody", 120, "theme", "tonic"),         # 微旋律：四分之一音级进
+        ("Interference", 130, "development", "tonic"),  # 干涉场：50音分对峙
+        ("Return", 110, "variation", "tonic"),     # 回归：微音程消散
+        ("MicroCoda", 60, "coda", "tonic"),
+    ),
+    voices=(),
+    checks=_checks(
+        semantic="hard", blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 500},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+        density={"level": "hard", "min": 10.0},
+        register_range="hard", cross_relation="warn",
+    ),
+    description="微：四分之一音场——五声语法向音程内部的延伸。",
+    note="微分音在谱面记 quarter-sharp/quarter-flat（五声基因的五度间"
+         "四分倾斜），音频为自研加法合成（MS4 不支持微分音播放，实证）。",
+)
+
+SYMPHONY_WEI = FormSpec(
+    key="symphony-wei", name="微（单乐章顶层包装）",
+    scale="cyclic", genre="symphony", style="pentatonic", medium="orchestral",
+    time="4/4",
+    blueprint=_bp(("Wei", 520, "movement", "tonic")),
+    movements=("poem-micro",),
+    voices=(),
+    checks=_checks(
+        blueprint="hard",
+        scale_in_range={"level": "hard", "min_bars": 500},
+        orchestral_forces={"level": "hard", "min_parts": 40, "quadruple": True},
+    ),
+    description="微顶层：一个乐章。",
+)
+
 # ---------------------------------------------------------------- 承（第七部）
 #
 # PARADIGM-OF-NATURAL-GROWTH.md §五的契约：单部作品，五节依次经历五个
@@ -1641,6 +1686,7 @@ ALL: tuple[FormSpec, ...] = (
     POEM_PHASE, SYMPHONY_LIU,
     CONCERTO_DUE, SYMPHONY_BIAN,
     POEM_ELECTRO, SYMPHONY_ELECTRO,
+    POEM_MICRO, SYMPHONY_WEI,
     GENERIC,
 )
 _BY_KEY = {s.key: s for s in ALL}

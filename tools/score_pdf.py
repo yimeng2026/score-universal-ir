@@ -59,6 +59,8 @@ WORKS = {
         ("concerto-due", "辩（单乐章双协奏）", "G", "gong", 650, "4/4", "♩=84", "normal")]),
     "electro": ("electro", "symphony-electro", 600, "default", [
         ("poem-electro", "电（单乐章）", "D", "gong", 600, "4/4", "♩=112", "normal")]),
+    "wei": ("wei", "symphony-wei", 520, "default", [
+        ("poem-micro", "微（单乐章微分音）", "D", "gong", 520, "4/4", "♩=66", "sparse")]),
 }
 
 
