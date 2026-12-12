@@ -1123,3 +1123,5 @@ python tools/ship.py -m "标题" -b "改了什么、为什么" -b "实测数字"
 - 骨架-填充的并行是**线程级**的：适合「每块调一次模型」这种 I/O 密集场景，CPU 密集的本地推理仍需进程池。
 - 版面内核是**贪心**分系统（按权重顺序装填），不保证全局最优行数；真正的 Knuth-Plass 最优断行尚未实现。
 - 外部谱料批量入库前，按 IMSLP / OpenScore(CC0) / KernScores 各自许可过滤，并在 `sources` 中登记来源与 `sha256`。
+
+| [garden-openbim-adapter](https://github.com/yimeng2026/garden-openbim-adapter) | 同构先例应用：建筑语义 IR 一核多后端 |
