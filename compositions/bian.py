@@ -48,8 +48,22 @@ def _set_dyn(seg: str, new_dyn: str) -> str:
 
 
 def duel_shape(plan, fills) -> dict:
-    """双独奏戏剧后处理：近场特写 / 接龙 / 八度合题。"""
+    """双独奏戏剧后处理（气口工程 v2：非对称轮替+重叠交接+hairpin桥接）。"""
     stat = {"soloA": 0, "soloB": 0, "duel": 0, "debate": 0, "union": 0}
+    # 竞：非对称组（对话的长短句）；辩：2/3 交替快辩
+    DUEL_G = (5, 3, 4, 6, 2, 5, 3, 4)
+    DUEL_C = sum(DUEL_G)
+    DEB_G = (3, 2, 2, 3)
+    DEB_C = sum(DEB_G)
+
+    def side(gbar, groups, cyc):
+        p = gbar % cyc
+        for gi, glen in enumerate(groups):
+            if p < glen:
+                return (gi % 2 == 0), p == glen - 1, p == 0
+            p -= glen
+        return True, False, True
+
     for b in plan.blocks:
         sec = b.section
         for p in plan.parts:
@@ -71,22 +85,38 @@ def duel_shape(plan, fills) -> dict:
                     if sounding and p.id not in (S2,) + PAD:
                         segs[bi] = "R d=1"; ch = True; stat["soloB"] += 1
                 elif sec == "Duel":
-                    # 逐 4 小节接龙：甲说时乙停，反之亦然
+                    # 非对称接龙 + 组末重叠（交接无真空）+ hairpin
                     if not sounding:
                         continue
-                    side = (gbar // 4) % 2 == 0      # True=甲
-                    me = (p.id == S1) if side else (p.id == S2)
-                    if p.id in (S1, S2) and not me:
+                    me_side, is_last, is_first = side(gbar, DUEL_G, DUEL_C)
+                    is_solo_side = (p.id == S1) if me_side else (p.id == S2)
+                    is_me = (p.id in (S1, S2)) and is_solo_side
+                    if p.id in (S1, S2):
+                        if not is_me and not is_last:
+                            segs[bi] = "R d=1"; ch = True; stat["duel"] += 1
+                            continue
+                    elif p.id not in PAD:
                         segs[bi] = "R d=1"; ch = True; stat["duel"] += 1
-                    elif p.id not in (S1, S2) and p.id not in PAD:
-                        segs[bi] = "R d=1"; ch = True; stat["duel"] += 1
+                        continue
+                    if is_first or is_last:
+                        hp = "cresc" if is_first else "stop"
+                        lines = segs[bi].splitlines()
+                        for k2, ln in enumerate(lines):
+                            s = ln.strip()
+                            if s and not s.startswith("R") and "hairpin=" not in s:
+                                lines[k2] = s + f" hairpin={hp}"
+                                ch = True
+                                break
+                        segs[bi] = "\n".join(lines)
                 elif sec == "Debate":
-                    # 逐 2 小节快辩
+                    # 2/3 交替快辩
                     if not sounding:
                         continue
-                    side = (gbar // 2) % 2 == 0
-                    me = (p.id == S1) if side else (p.id == S2)
-                    if p.id in (S1, S2) and not me:
+                    me_side, is_last, is_first = side(gbar, DEB_G, DEB_C)
+                    is_solo_side = (p.id == S1) if me_side else (p.id == S2)
+                    if p.id in (S1, S2) and not is_solo_side and not is_last:
+                        segs[bi] = "R d=1"; ch = True; stat["debate"] += 1
+                    elif p.id not in (S1, S2) and p.id not in PAD:
                         segs[bi] = "R d=1"; ch = True; stat["debate"] += 1
                 elif sec == "Union":
                     # 八度合题：vc 抬八度贴 vn1
