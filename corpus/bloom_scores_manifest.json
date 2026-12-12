@@ -1,0 +1,22 @@
+{
+ "bloom_scores_repo": "https://github.com/yimeng2026/bloom-scores",
+ "note": "Published score artifacts (MIDI/score PDF/report.json) of these compositions live in bloom-scores/suites/. report.json titles match suite names exactly (verified 14/14).",
+ "mapped": {
+  "承": "compositions/cheng.py",
+  "衡": "compositions/heng.py",
+  "回": "compositions/hui.py",
+  "流": "compositions/liu.py",
+  "点": "compositions/dian.py",
+  "衍": "compositions/yan.py",
+  "辩": "compositions/bian.py",
+  "山河四季": "compositions/shanhe.py",
+  "丝路行": "compositions/silkroad.py",
+  "协奏曲岳": "compositions/yue.py",
+  "节气八阕": "compositions/jieqi.py"
+ },
+ "probable_pending_verification": {
+  "电": "compositions/electro.py",
+  "编钟·华夏": "compositions/zhongming.py",
+  "大河": "compositions/river.py"
+ }
+}
