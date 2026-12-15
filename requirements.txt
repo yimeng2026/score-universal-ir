@@ -2,7 +2,7 @@
 numpy>=1.24
 scipy>=1.10
 soundfile>=0.12
-pyloudnorm>=0.1.1
+pyloudnorm>=0.2.0
 Pillow>=10.0
 # 测试依赖：python -m pytest tests -q
 pytest>=8.0
