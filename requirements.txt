@@ -1,6 +1,6 @@
 # 核心 CLI（A/A+/C/...）零第三方依赖；以下仅母带链、图像/音频与测试需要。
 numpy>=1.24
-scipy>=1.10
+scipy>=1.18.1
 soundfile>=0.12
 pyloudnorm>=0.1.1
 Pillow>=10.0
