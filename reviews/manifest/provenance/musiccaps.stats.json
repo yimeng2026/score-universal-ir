@@ -1,0 +1,13 @@
+{
+  "source": "musiccaps",
+  "generated_at": "2026-12-16T10:44:52Z",
+  "seed": 20261216,
+  "limit": 2000,
+  "rows_total": 5521,
+  "empty_caption": 0,
+  "too_short": 0,
+  "no_aspect": 75,
+  "duplicate": 0,
+  "eligible": 5446,
+  "selected": 2000
+}

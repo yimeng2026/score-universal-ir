@@ -1,0 +1,7 @@
+rater_id,trial_no,trial_type,clip_a,clip_b,choice,confidence,response_seconds,note
+R1,1,pairwise_preference,P1,P3,,,,
+R1,2,pairwise_preference,P1,P2,,,,
+R1,3,pairwise_preference,P4,P1,,,,
+R1,4,pairwise_preference,P2,P4,,,,
+R1,5,pairwise_preference,P3,P4,,,,
+R1,6,pairwise_preference,P3,P2,,,,

@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-12-16T10:47:38Z",
+  "user_agent": "ScoreUniversalIR-Pilot/0.1 (+https://github.com/yimeng2026/score-universal-ir; non-commercial research pilot; contact via repository issues)",
+  "note": "本文件由 tools/reviews/audit_sources.py 生成；法律/许可结论以 reviews/sources.json 中人工核实的 evidence URL 为准。",
+  "entries": [
+    {
+      "id": "wikipedia-zh",
+      "decision": "accepted-via-redistribution-snapshot",
+      "included_in_pilot": true,
+      "audited_at": "2026-12-16T10:44:52Z",
+      "robots": {
+        "url": "https://zh.wikipedia.org/robots.txt",
+        "status": null,
+        "error": "ConnectionError: HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Max retries exceeded with url: /robots.txt (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='zh.wikipedia.org', port=443): Read timed out. (read timeout=25)\"))"
+      },
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "wikipedia-en",
+      "decision": "accepted-but-unreachable-in-sandbox",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:46:11Z",
+      "robots": {
+        "url": "https://en.wikipedia.org/robots.txt",
+        "status": null,
+        "error": "ConnectionError: HTTPSConnectionPool(host='en.wikipedia.org', port=443): Max retries exceeded with url: /robots.txt (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='en.wikipedia.org', port=443): Read timed out. (read timeout=25)\"))"
+      },
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "musiccaps",
+      "decision": "accepted",
+      "included_in_pilot": true,
+      "audited_at": "2026-12-16T10:47:29Z",
+      "robots": null,
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "lp-musiccaps",
+      "decision": "hold-unverified-derived-provenance",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:29Z",
+      "robots": null,
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "mtg-jamendo",
+      "decision": "audit-only-excluded-by-license-and-content-fit",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:29Z",
+      "robots": null,
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "lastfm",
+      "decision": "unavailable-no-api-key-and-terms-gated",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:29Z",
+      "robots": null,
+      "robots_evaluation": null,
+      "endpoint_probes": [
+        {
+          "url": "https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=&format=json",
+          "status": 400,
+          "content_type": "application/json",
+          "bytes": 89,
+          "snippet": "{\"message\":\"Invalid parameters - Your request is missing a required parameter\",\"error\":6}",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "musicbrainz",
+      "decision": "metadata-only-permitted-but-not-needed-v1",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:29Z",
+      "robots": {
+        "url": "https://musicbrainz.org/robots.txt",
+        "status": 200,
+        "final_url": "https://musicbrainz.org/robots.txt",
+        "content_type": "text/plain",
+        "bytes": 1009,
+        "sha256": "9f9f276c36a2c4f2993f1bcc60892198af2ac7eae936d6ea68d6a730990cdb48",
+        "error": null
+      },
+      "robots_evaluation": {
+        "can_fetch": {
+          "/ws/2/release/?query=ok+computer": {
+            "score_pilot_ua": false,
+            "wildcard_ua": false
+          },
+          "/release/": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          }
+        },
+        "crawl_delay_wildcard": 2
+      },
+      "endpoint_probes": [
+        {
+          "url": "https://musicbrainz.org/ws/2/release/?query=okcomputer&fmt=json&limit=1",
+          "status": 200,
+          "content_type": "application/json",
+          "bytes": 73,
+          "snippet": "{\"created\":\"2026-12-16T10:47:31.732Z\",\"count\":0,\"offset\":0,\"releases\":[]}",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "jamendo-api",
+      "decision": "unavailable-no-client-id",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:31Z",
+      "robots": {
+        "url": "https://developer.jamendo.com/robots.txt",
+        "status": 200,
+        "final_url": "https://developer.jamendo.com/robots.txt",
+        "content_type": "text/plain",
+        "bytes": 80,
+        "sha256": "2d47ba471ebdc49addf75e45c673583601667286e7b550f9479439d8d2a6d1a7",
+        "error": null
+      },
+      "robots_evaluation": {
+        "can_fetch": {
+          "/v3.0/tracks/": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          }
+        },
+        "crawl_delay_wildcard": null
+      },
+      "endpoint_probes": [
+        {
+          "url": "https://api.jamendo.com/v3.0/tracks/?format=json",
+          "status": 200,
+          "content_type": "application/json",
+          "bytes": 176,
+          "snippet": "{\"headers\":{\"status\":\"failed\",\"code\":5,\"error_message\":\"Jamendo Api Invalid Client Id Error: Your credential is not authorized..\",\"warnings\":\"\",\"results_count\":0},\"results\":[]}",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "douban-music",
+      "decision": "excluded-no-explicit-content-license-and-terms-restrict-automation",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:33Z",
+      "robots": {
+        "url": "https://music.douban.com/robots.txt",
+        "status": 200,
+        "final_url": "https://music.douban.com/robots.txt",
+        "content_type": "text/plain",
+        "bytes": 295,
+        "sha256": "193a3b01f6bcdc490dd852af12eb753dd71b24c6f6324ffaf10d6fd32c581da4",
+        "error": null
+      },
+      "robots_evaluation": {
+        "can_fetch": {
+          "/review/1234567/": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          },
+          "/subject/1234567/": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          },
+          "/search?search_text=x": {
+            "score_pilot_ua": false,
+            "wildcard_ua": false
+          }
+        },
+        "crawl_delay_wildcard": null
+      },
+      "endpoint_probes": [
+        {
+          "url": "https://music.douban.com/",
+          "status": 200,
+          "content_type": "text/html; charset=utf-8",
+          "bytes": 33622,
+          "snippet": "<!DOCTYPE html> <html lang=\"zh-CN\" class=\"\"> <head>     <meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\">     <meta name=\"renderer\" content=\"webkit\">     <meta name=\"referrer\" content=\"always\">     <meta name=\"google-site-",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "netease-cloud-music",
+      "decision": "excluded-robots-blocks-training-crawlers-and-terms-prohibit-scraping",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:33Z",
+      "robots": {
+        "url": "https://music.163.com/robots.txt",
+        "status": 200,
+        "final_url": "https://music.163.com/robots.txt",
+        "content_type": "text/plain;charset=utf-8",
+        "bytes": 804,
+        "sha256": "6b5e0186a5b3a5fb26cae6cb03b2155740a73b926f776403e6723ba981dad300",
+        "error": null
+      },
+      "robots_evaluation": {
+        "can_fetch": {
+          "/song?id=1": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          },
+          "/api/v1/resource/comments/R_SO_4_1": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          }
+        },
+        "crawl_delay_wildcard": null
+      },
+      "endpoint_probes": [
+        {
+          "url": "https://music.163.com/",
+          "status": 200,
+          "content_type": "text/html; charset=utf8",
+          "bytes": 151779,
+          "snippet": "<!DOCTYPE html> <html lang=\"zh-CN\"> <head> <meta charset=\"utf-8\"> <meta name=\"baidu_ssp_verify\" content=\"39f14c78c537175eb4b5192c72d002c1\" /> <meta name=\"baidu-site-verification\" content=\"cNhJHKEzsD\" /> <meta name=\"360-site-verification\" co",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "qq-music",
+      "decision": "excluded-narrow-robots-allowlist-and-no-content-license",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:33Z",
+      "robots": {
+        "url": "https://y.qq.com/robots.txt",
+        "status": 200,
+        "final_url": "https://y.qq.com/robots.txt",
+        "content_type": "text/plain",
+        "bytes": 336,
+        "sha256": "f9de0078401064b8bc5170c1f98851a085b3fb05179499dcacb08aafc47d5771",
+        "error": null
+      },
+      "robots_evaluation": {
+        "can_fetch": {
+          "/n/ryqq_v2/search": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          },
+          "/n/ryqq_v2/playlist/1": {
+            "score_pilot_ua": true,
+            "wildcard_ua": true
+          }
+        },
+        "crawl_delay_wildcard": null
+      },
+      "endpoint_probes": [
+        {
+          "url": "https://y.qq.com/",
+          "status": 200,
+          "content_type": "text/html; charset=UTF-8",
+          "bytes": 8,
+          "snippet": "QQ音乐",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "kaggle-platform",
+      "decision": "per-dataset-review-required",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:34Z",
+      "robots": {
+        "url": "https://www.kaggle.com/robots.txt",
+        "status": 404,
+        "final_url": "https://www.kaggle.com/robots.txt",
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 5611,
+        "sha256": null,
+        "error": null
+      },
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    },
+    {
+      "id": "song-describer",
+      "decision": "identified-not-ingested-v1",
+      "included_in_pilot": false,
+      "audited_at": "2026-12-16T10:47:38Z",
+      "robots": null,
+      "robots_evaluation": null,
+      "endpoint_probes": []
+    }
+  ]
+}

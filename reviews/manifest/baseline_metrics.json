@@ -1,0 +1,293 @@
+{
+  "model": "per-language TF-IDF + OneVsRest logistic regression (CPU)",
+  "seed": 20261216,
+  "split": "GroupShuffleSplit(test_size=0.2); group=source+source_item_id",
+  "labels": [
+    "melody",
+    "harmony",
+    "rhythm",
+    "orchestration",
+    "mixing",
+    "timbre",
+    "emotion",
+    "vocals"
+  ],
+  "label_truth_note": "labels are weak rule annotations, not human gold",
+  "n_total": 3000,
+  "n_train": 2435,
+  "n_test": 565,
+  "overall": {
+    "macro_f1": 0.8197,
+    "micro_f1": 0.8532,
+    "samples_f1": 0.7974,
+    "exact_match": 0.4478,
+    "hamming_loss": 0.1049
+  },
+  "by_language": {
+    "en": {
+      "features": "word(1,2)+char_wb(2,4)",
+      "C": 1.0,
+      "train_n": 1587,
+      "test_n": 413,
+      "test_positive_rate": {
+        "melody": 0.5908,
+        "harmony": 0.3366,
+        "rhythm": 0.7337,
+        "orchestration": 0.1356,
+        "mixing": 0.4504,
+        "timbre": 0.2203,
+        "emotion": 0.5714,
+        "vocals": 0.5811
+      },
+      "scores": {
+        "macro_f1": 0.8352,
+        "micro_f1": 0.8684,
+        "samples_f1": 0.8453,
+        "exact_match": 0.4019,
+        "hamming_loss": 0.1153
+      },
+      "per_label": [
+        {
+          "aspect": "melody",
+          "support": 244,
+          "precision": 0.9369,
+          "recall": 0.8525,
+          "f1": 0.8927
+        },
+        {
+          "aspect": "harmony",
+          "support": 139,
+          "precision": 0.8243,
+          "recall": 0.8777,
+          "f1": 0.8502
+        },
+        {
+          "aspect": "rhythm",
+          "support": 303,
+          "precision": 0.9564,
+          "recall": 0.868,
+          "f1": 0.91
+        },
+        {
+          "aspect": "orchestration",
+          "support": 56,
+          "precision": 0.6,
+          "recall": 0.6964,
+          "f1": 0.6446
+        },
+        {
+          "aspect": "mixing",
+          "support": 186,
+          "precision": 0.9512,
+          "recall": 0.8387,
+          "f1": 0.8914
+        },
+        {
+          "aspect": "timbre",
+          "support": 91,
+          "precision": 0.7442,
+          "recall": 0.7033,
+          "f1": 0.7232
+        },
+        {
+          "aspect": "emotion",
+          "support": 236,
+          "precision": 0.8603,
+          "recall": 0.8347,
+          "f1": 0.8473
+        },
+        {
+          "aspect": "vocals",
+          "support": 240,
+          "precision": 0.9858,
+          "recall": 0.8667,
+          "f1": 0.9224
+        }
+      ]
+    },
+    "zh": {
+      "features": "jieba-word(1,2)",
+      "C": 4.0,
+      "train_n": 848,
+      "test_n": 152,
+      "test_positive_rate": {
+        "melody": 0.1645,
+        "harmony": 0.0263,
+        "rhythm": 0.1447,
+        "orchestration": 0.0921,
+        "mixing": 0.0132,
+        "timbre": 0.0395,
+        "emotion": 0.2368,
+        "vocals": 0.5197
+      },
+      "scores": {
+        "macro_f1": 0.6249,
+        "micro_f1": 0.7207,
+        "samples_f1": 0.6675,
+        "exact_match": 0.5724,
+        "hamming_loss": 0.0765
+      },
+      "per_label": [
+        {
+          "aspect": "melody",
+          "support": 25,
+          "precision": 0.9048,
+          "recall": 0.76,
+          "f1": 0.8261
+        },
+        {
+          "aspect": "harmony",
+          "support": 4,
+          "precision": 1.0,
+          "recall": 0.25,
+          "f1": 0.4
+        },
+        {
+          "aspect": "rhythm",
+          "support": 22,
+          "precision": 0.9091,
+          "recall": 0.4545,
+          "f1": 0.6061
+        },
+        {
+          "aspect": "orchestration",
+          "support": 14,
+          "precision": 0.8333,
+          "recall": 0.3571,
+          "f1": 0.5
+        },
+        {
+          "aspect": "mixing",
+          "support": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "aspect": "timbre",
+          "support": 6,
+          "precision": 1.0,
+          "recall": 0.1667,
+          "f1": 0.2857
+        },
+        {
+          "aspect": "emotion",
+          "support": 36,
+          "precision": 0.6538,
+          "recall": 0.4722,
+          "f1": 0.5484
+        },
+        {
+          "aspect": "vocals",
+          "support": 79,
+          "precision": 0.8442,
+          "recall": 0.8228,
+          "f1": 0.8333
+        }
+      ]
+    }
+  },
+  "by_source": {
+    "musiccaps": {
+      "test_n": 413,
+      "macro_f1": 0.8352,
+      "micro_f1": 0.8684,
+      "samples_f1": 0.8453,
+      "exact_match": 0.4019,
+      "hamming_loss": 0.1153
+    },
+    "wikipedia-zh": {
+      "test_n": 152,
+      "macro_f1": 0.6249,
+      "micro_f1": 0.7207,
+      "samples_f1": 0.6675,
+      "exact_match": 0.5724,
+      "hamming_loss": 0.0765
+    }
+  },
+  "per_label_pooled": [
+    {
+      "aspect": "melody",
+      "support": 269,
+      "precision": 0.9342,
+      "recall": 0.8439,
+      "f1": 0.8867
+    },
+    {
+      "aspect": "harmony",
+      "support": 143,
+      "precision": 0.8255,
+      "recall": 0.8601,
+      "f1": 0.8425
+    },
+    {
+      "aspect": "rhythm",
+      "support": 325,
+      "precision": 0.9545,
+      "recall": 0.84,
+      "f1": 0.8936
+    },
+    {
+      "aspect": "orchestration",
+      "support": 70,
+      "precision": 0.6197,
+      "recall": 0.6286,
+      "f1": 0.6241
+    },
+    {
+      "aspect": "mixing",
+      "support": 188,
+      "precision": 0.9518,
+      "recall": 0.8404,
+      "f1": 0.8927
+    },
+    {
+      "aspect": "timbre",
+      "support": 97,
+      "precision": 0.7471,
+      "recall": 0.6701,
+      "f1": 0.7065
+    },
+    {
+      "aspect": "emotion",
+      "support": 272,
+      "precision": 0.8392,
+      "recall": 0.7868,
+      "f1": 0.8121
+    },
+    {
+      "aspect": "vocals",
+      "support": 319,
+      "precision": 0.9479,
+      "recall": 0.8558,
+      "f1": 0.8995
+    }
+  ],
+  "baselines": {
+    "all_zero": {
+      "macro_f1": 0.0,
+      "micro_f1": 0.0,
+      "samples_f1": 0.0,
+      "exact_match": 0.0,
+      "hamming_loss": 0.3723
+    },
+    "train_prevalence_threshold_0.5": {
+      "macro_f1": 0.1815,
+      "micro_f1": 0.4579,
+      "samples_f1": 0.4476,
+      "exact_match": 0.0212,
+      "hamming_loss": 0.3374
+    },
+    "train_positive_rates": {
+      "melody": 0.46,
+      "harmony": 0.2275,
+      "rhythm": 0.5064,
+      "orchestration": 0.1388,
+      "mixing": 0.308,
+      "timbre": 0.1869,
+      "emotion": 0.4747,
+      "vocals": 0.547
+    }
+  },
+  "interpretation": "macro_f1 measures reproducibility of weak labels on held-out groups; it is NOT human-validated accuracy. zh rare aspects (harmony/mixing/timbre) have very low support and need human review."
+}

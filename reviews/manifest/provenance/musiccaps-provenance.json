@@ -1,0 +1,8 @@
+{
+  "source": "cache",
+  "url": "https://hf-mirror.com/datasets/google/MusicCaps/resolve/main/musiccaps-public.csv",
+  "path": "/workspace/score-universal-ir-zh3jtkyi/artifacts/review-corpus/raw/musiccaps-public.csv",
+  "sha256": "8cc109ac507b5e5aed8ea73a5c8f897a9d0793f7397427e000adf4c05f6021c7",
+  "bytes": 2939484,
+  "used_at": "2026-12-16T10:44:52Z"
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/yimeng2026/score-universal-ir/main/reviews/schema/review.schema.json",
+  "title": "MusicReviewExcerpt",
+  "description": "合规乐评语料试点的单条记录（artifacts/review-corpus/corpus.jsonl 中的一行）。提交进 git 的 reviews/manifest/review_manifest.csv 是本 schema 的去文本投影：不含 excerpt 正文，只含 excerpt_sha256 与字符数。aspect 为多标签数组，取值固定为 8 个方面。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_id",
+    "source",
+    "url",
+    "license",
+    "retrieved_at",
+    "artist",
+    "album",
+    "aspect",
+    "polarity",
+    "excerpt",
+    "language"
+  ],
+  "properties": {
+    "review_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{5,96}$",
+      "description": "全局稳定 ID：<source>-<来源行/页面哈希>"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["musiccaps", "wikipedia-zh", "wikipedia-en", "song-describer"],
+      "description": "源注册表 reviews/sources.json 中 included=true 的源 id"
+    },
+    "source_item_id": {
+      "type": ["string", "null"],
+      "description": "来源内稳定标识：MusicCaps=ytid，Wikipedia=页面 id"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "文本出处的规范 URL（数据集卡片或词条页锚点），不是被评论音频的地址"
+    },
+    "item_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "description": "可选：被评论对象的地址（如 YouTube 片段）"
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX 许可证标识；无法 SPDX 化时写许可证 URL",
+      "examples": ["CC-BY-SA-4.0"]
+    },
+    "license_evidence_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "attribution": {
+      "type": "string",
+      "description": "署名要求（CC BY-SA 必须保留）"
+    },
+    "retrieved_at": {
+      "type": "string",
+      "description": "采集时间，ISO 8601 UTC（秒）",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "dataset_version": {
+      "type": ["string", "null"],
+      "description": "数据集快照版本，如 wikimedia/wikipedia@20231101.zh"
+    },
+    "artist": {
+      "type": ["string", "null"],
+      "description": "艺术家；MusicCaps 按设计不含元数据，为 null"
+    },
+    "album": {
+      "type": ["string", "null"],
+      "description": "专辑/作品名；单曲片段可为 null"
+    },
+    "aspect": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "melody",
+          "harmony",
+          "rhythm",
+          "orchestration",
+          "mixing",
+          "timbre",
+          "emotion",
+          "vocals"
+        ]
+      },
+      "description": "多标签方面：旋律/和声/节奏/配器/混音/音色/情绪反应/人声"
+    },
+    "label_method": {
+      "type": "string",
+      "description": "aspect 标注来源，如 weak-rule-v1、musiccaps-aspect-list+weak-rule-v1、human-pilot-v1"
+    },
+    "polarity": {
+      "type": "string",
+      "enum": ["positive", "negative", "neutral", "mixed"],
+      "description": "评价极性；情绪词（sad/悲伤）归 emotion 方面，不等于 negative 极性"
+    },
+    "polarity_method": {
+      "type": "string"
+    },
+    "excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "正文摘录。语料正文不进 git，仅存于 artifacts/ 或共享盘"
+    },
+    "language": {
+      "type": "string",
+      "enum": ["zh", "en"]
+    },
+    "excerpt_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provenance": {
+      "type": "object",
+      "description": "可选溯源字段：源文件 sha256、章节、采集器版本等",
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+# robots.txt for https://y.qq.com
+
+# AI æ£ç´¢è¯´æï¼
+# https://y.qq.com/llms.txt
+# https://y.qq.com/llms-full.txt
+
+User-agent: *
+Allow: /n/ryqq_v2/
+Disallow: /n/ryqq_v2/profile
+Disallow: /n/ryqq_v2/msg_center
+Disallow: /n/ryqq_v2/playlist_edit
+Disallow: /n/ryqq_v2/player
+Disallow: /n/ryqq_v2/player_radio
+Disallow: /n/ryqq_v2/search

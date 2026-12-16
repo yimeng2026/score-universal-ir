@@ -1,0 +1,157 @@
+{
+  "purged_at": "2026-12-16T19:25:00+08:00",
+  "policy": "应用户口令：无明确许可的乐评原文全删；有许可的 MusicCaps(CC BY-SA 4.0) 与中文维基(CC BY-SA 4.0+GFDL) 也只保留 manifest/聚合统计/模型参数，不留正文。",
+  "git_history_verification": {
+    "method": "git rev-list --all --objects; git cat-file --batch-all-objects 全 Blob 标记扫描; git ls-files; 未引用 Blob 检查",
+    "body_paths_ever_committed": [],
+    "scanned_git_blobs": 566,
+    "unreferenced_blobs": 0,
+    "body_marker_hits": "命中的 musiccaps-public.csv / corpus.jsonl / is_balanced_subset / shard 名均位于代码、文档、溯源 URL 或去正文 manifest 的元数据字段；未发现 caption/excerpt 正文 Blob。",
+    "note": "reviews/ 仅在提交 3c8a377 中新增；该提交的 review_manifest.csv 无 excerpt 列，provenance_json 仅含章节名/命中词/分片哈希/原始字段名等元数据，不含摘录句。artifacts/ 始终被 .gitignore 忽略。"
+  },
+  "deleted": [
+    {
+      "path": "artifacts/review-corpus/corpus.jsonl",
+      "exists": true,
+      "bytes": 5459468,
+      "sha256": "7d804f476439490da81930fc9934d64a8a63645952916639e9ac9df9c30e556f",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/normalized/musiccaps.jsonl",
+      "exists": true,
+      "bytes": 3731616,
+      "sha256": "e333bf312afdf942036b5686f1d878e489af95c9f4a449bf8e7ec10ae8a24a2e",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/normalized/wikipedia-zh.jsonl",
+      "exists": true,
+      "bytes": 1727852,
+      "sha256": "6be040dfca281cd48acbfc83736a280f895198e84f5d96f41e80f815a760833a",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/musiccaps-public.csv",
+      "exists": true,
+      "bytes": 2939484,
+      "sha256": "8cc109ac507b5e5aed8ea73a5c8f897a9d0793f7397427e000adf4c05f6021c7",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/zhwiki-20231101.zh-train-00001-of-00006.parquet",
+      "exists": true,
+      "bytes": 263629009,
+      "sha256": "038b08e5aae38b5a1671794cee3fa0d4952c0d00fa0890a903d2de3f3fe5f703",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/zhwiki-20231101.zh-train-00002.parquet",
+      "exists": true,
+      "bytes": 126796358,
+      "sha256": "ec8f6c0dd1418b8fcd454278fb4f2bc7cd0ce8312f29c80b672533942601338f",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/zhwiki-20231101.zh-train-00003-of-00006.parquet",
+      "exists": true,
+      "bytes": 262039932,
+      "sha256": "4884e4933fa91f46dc9bf711db8be07f368da59b8cfc2e00e895a65a3284cbb1",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/zhwiki-20231101.zh-train-00004-of-00006.parquet",
+      "exists": true,
+      "bytes": 256719920,
+      "sha256": "415a5cd235a359a009c6bd6d488c3d9ee81ed3220b9f33fd04214558bc5150cd",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/zhwiki-20231101.zh-train-00005-of-00006.parquet",
+      "exists": true,
+      "bytes": 224856014,
+      "sha256": "803ae27118b1daf9be4403b57b679b8ce065fbffdfdea0c33c517255c17478df",
+      "status": "deleted-permanently"
+    },
+    {
+      "path": "artifacts/review-corpus/raw/dl.log",
+      "exists": true,
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "deleted-permanently"
+    }
+  ],
+  "retained": [
+    {
+      "path": "reviews/manifest/review_manifest.csv",
+      "what": "3000 行去正文 manifest（20 列，含 excerpt_chars/excerpt_sha256，无 excerpt 列）",
+      "in_git": true
+    },
+    {
+      "path": "reviews/manifest/summary.json",
+      "what": "聚合分布与 corpus 历史 sha256",
+      "in_git": true
+    },
+    {
+      "path": "reviews/manifest/baseline_metrics.json",
+      "what": "分类器聚合指标",
+      "in_git": true
+    },
+    {
+      "path": "reviews/manifest/provenance/",
+      "what": "两个采集器统计 + MusicCaps 原始 CSV 溯源（URL/字节/sha256）",
+      "in_git": true
+    },
+    {
+      "path": "reviews/licenses/CC-BY-SA-4.0.txt",
+      "what": "CC BY-SA 4.0 许可证全文",
+      "in_git": true
+    },
+    {
+      "path": "reviews/sources.json + reviews/SOURCES.md + reviews/audit/",
+      "what": "13 源审计、robots 快照、许可与署名信息",
+      "in_git": true
+    },
+    {
+      "path": "reviews/DATASET_CARD.md + reviews/PILOT_REPORT.md + reviews/RUBRIC.md",
+      "what": "文档（含许可、署名、指标、rubric）",
+      "in_git": true
+    },
+    {
+      "path": "tools/reviews/ + tests/test_reviews_pipeline.py",
+      "what": "采集/审计/manifest/训练/渲染代码与单测（不含语料正文）",
+      "in_git": true
+    },
+    {
+      "path": "artifacts/review-corpus/models/baseline_tfidf_logreg.joblib",
+      "what": "模型参数（TF-IDF 词表/权重 + LR 系数，非摘录正文）",
+      "in_git": false,
+      "note": "artifacts/ 被 gitignore；用户明确允许保留模型参数"
+    },
+    {
+      "path": "artifacts/review-corpus/metrics/baseline_metrics.json",
+      "what": "指标副本",
+      "in_git": false
+    },
+    {
+      "path": "artifacts/review-corpus/normalized/*.stats.json, raw/musiccaps-provenance.json",
+      "what": "聚合统计与源文件哈希（已复制进 git）",
+      "in_git": false
+    }
+  ],
+  "license_obligations_retained": {
+    "attribution": [
+      "MusicCaps: Agostinelli et al., arXiv:2301.11325 + Google Research；manifest.attribution 列、DATASET_CARD.md、SOURCES.md",
+      "Wikipedia 中文编者 / Wikimedia Foundation（CC BY-SA 4.0 + GFDL）；manifest.url 保留每条原文锚点 URL"
+    ],
+    "license_identifiers": [
+      "每条 manifest 记录的 license 列（CC-BY-SA-4.0）与 license_evidence_url",
+      "sources.json 逐源 license 块"
+    ],
+    "license_text": [
+      "reviews/licenses/CC-BY-SA-4.0.txt（CC BY-SA 4.0 全文，2026-12-16 自 creativecommons.org 官方 legalcode 下载；入库时规范末尾空行后为 20137 字节，正文与结尾条款完整）",
+      "GFDL 1.3 全文未随仓复制：当前不分发任何维基正文，保留 SPDX 标识、原文 URL 与许可链接即可；若未来再分发维基摘录，须同时附上 GFDL 全文（https://www.gnu.org/licenses/fdl-1.3.html）"
+    ],
+    "sa_note": "CC BY-SA 相同方式共享义务在对外分发摘录/派生语料包时触发；本次删除正文后仅保留事实性 manifest（sha/计数/标签）与模型参数。"
+  }
+}

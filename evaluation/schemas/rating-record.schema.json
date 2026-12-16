@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yimeng2026/score-universal-ir/evaluation/schemas/rating-record.schema.json",
+  "title": "Human listening rating record (long format, one row = one rater x clip x dimension)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rater_id", "clip_id", "dimension", "score"],
+  "properties": {
+    "rater_id": {"type": "string", "minLength": 1, "description": "评分者匿名编号，如 R1；不要写真实姓名"},
+    "clip_id": {"type": "string", "pattern": "^P[0-9]+$", "description": "盲听编号 P1..Pn，映射密封在 sealed_clip_key.json"},
+    "dimension": {
+      "type": "string",
+      "enum": ["melody_memorability", "harmonic_direction", "rhythmic_groove",
+               "orchestration_balance", "timbral_comfort", "dynamics_breath",
+               "emotion_communication", "overall_liking"]
+    },
+    "score": {"type": ["integer", "null"], "minimum": 1, "maximum": 5, "description": "未填写时为 null/空；禁止预填"},
+    "started_at": {"type": ["string", "null"], "description": "ISO-8601 开始时间（可选，用于异常过快检测）"},
+    "finished_at": {"type": ["string", "null"], "description": "ISO-8601 完成时间（可选）"},
+    "note": {"type": ["string", "null"], "maxLength": 2000}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"score": {"type": "integer"}}},
+      "then": {"properties": {"score": {"minimum": 1, "maximum": 5}}}
+    }
+  ]
+}

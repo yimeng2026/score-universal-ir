@@ -1,0 +1,28 @@
+{
+  "source": "wikipedia-zh",
+  "generated_at": "2026-12-16T10:45:05Z",
+  "shards": [
+    "zhwiki-20231101.zh-train-00001-of-00006.parquet",
+    "zhwiki-20231101.zh-train-00002.parquet",
+    "zhwiki-20231101.zh-train-00003-of-00006.parquet",
+    "zhwiki-20231101.zh-train-00004-of-00006.parquet",
+    "zhwiki-20231101.zh-train-00005-of-00006.parquet"
+  ],
+  "rows_scanned": 760973,
+  "music_articles": 17037,
+  "reception_blocks": 441,
+  "sentences": 5394,
+  "kept": 1000,
+  "dropped_no_aspect": 4331,
+  "dropped_duplicate": 1,
+  "dropped_narrative": 27,
+  "album_capped": 35,
+  "albums_represented": 295,
+  "shard_sha256": {
+    "zhwiki-20231101.zh-train-00001-of-00006.parquet": "038b08e5aae38b5a1671794cee3fa0d4952c0d00fa0890a903d2de3f3fe5f703",
+    "zhwiki-20231101.zh-train-00002.parquet": "ec8f6c0dd1418b8fcd454278fb4f2bc7cd0ce8312f29c80b672533942601338f",
+    "zhwiki-20231101.zh-train-00003-of-00006.parquet": "4884e4933fa91f46dc9bf711db8be07f368da59b8cfc2e00e895a65a3284cbb1",
+    "zhwiki-20231101.zh-train-00004-of-00006.parquet": "415a5cd235a359a009c6bd6d488c3d9ee81ed3220b9f33fd04214558bc5150cd",
+    "zhwiki-20231101.zh-train-00005-of-00006.parquet": "803ae27118b1daf9be4403b57b679b8ce065fbffdfdea0c33c517255c17478df"
+  }
+}

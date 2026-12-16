@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yimeng2026/score-universal-ir/evaluation/schemas/clip-manifest.schema.json",
+  "title": "SEALED pilot listening audio manifest (blind ids + provenance + audio processing)",
+  "description": "评分完成前不得向评分者公开；公共盲听清单见 blind-clip-manifest.schema.json。",
+  "type": "object",
+  "required": ["pack_version", "seed", "lufs_target", "min_segment_seconds", "clips"],
+  "properties": {
+    "pack_version": {"type": "string"},
+    "generated_at": {"type": "string"},
+    "warning": {"type": "string"},
+    "rater_id": {"type": "string"},
+    "seed": {"type": "integer"},
+    "lufs_target": {"type": "number", "description": "所有片段统一积分响度目标，默认 -16 LUFS"},
+    "true_peak_dbtp": {"type": "number", "description": "真峰值上限，默认 -1.0 dBTP"},
+    "min_segment_seconds": {"type": "number", "minimum": 30},
+    "clips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["blind_id", "slot", "title_hint", "audio_status"],
+        "properties": {
+          "blind_id": {"type": "string", "pattern": "^P[0-9]+$"},
+          "slot": {"type": "string", "description": "autumn-monologue | tape-a | tape-b | tape-c | ..."},
+          "title_hint": {"type": "string", "description": "仅用于评分者导入素材时核对；盲听表单中不出现"},
+          "source_path": {"type": ["string", "null"], "description": "来源仓库内的逻辑路径或原始素材标识"},
+          "source_import_path": {"type": ["string", "null"], "description": "生成盲听包时使用的本地导入路径（可能为临时目录）"},
+          "source_ref": {"type": ["string", "null"], "description": "来源 git ref 与 commit SHA"},
+          "source_uri": {"type": ["string", "null"], "description": "来源仓库浏览 URL 或其他可追溯 URI"},
+          "blind_audio": {"type": ["string", "null"], "description": "audio/blind/<blind_id>.wav，缺失时为 null"},
+          "audio_status": {"type": "string", "enum": ["ready", "missing_source", "processed"]},
+          "processor": {"type": ["string", "null"]},
+          "segment_start_s": {"type": ["number", "null"]},
+          "segment_end_s": {"type": ["number", "null"]},
+          "duration_seconds": {"type": ["number", "null"]},
+          "integrated_lufs_before": {"type": ["number", "null"]},
+          "integrated_lufs_after": {"type": ["number", "null"]},
+          "source_sha256": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

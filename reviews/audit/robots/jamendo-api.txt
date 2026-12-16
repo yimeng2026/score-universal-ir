@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /v3.0
+Allow: /wiki
+Allow: /contest
+Allow: /apps
+Disallow: /

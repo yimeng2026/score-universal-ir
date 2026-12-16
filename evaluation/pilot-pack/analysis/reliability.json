@@ -1,0 +1,111 @@
+{
+  "ratings": {
+    "status": "awaiting_data",
+    "n_records": 32,
+    "n_rated": 0,
+    "dimensions": {
+      "melody_memorability": {
+        "zh": "旋律记忆性",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "harmonic_direction": {
+        "zh": "和声方向感",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "rhythmic_groove": {
+        "zh": "节奏律动",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "orchestration_balance": {
+        "zh": "配器平衡",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "timbral_comfort": {
+        "zh": "音色舒适度",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "dynamics_breath": {
+        "zh": "动态与呼吸",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "emotion_communication": {
+        "zh": "情绪传达",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      },
+      "overall_liking": {
+        "zh": "整体喜好",
+        "n_ratings": 0,
+        "n_clips_rated": 0,
+        "n_raters": 0,
+        "raters": [],
+        "mean": null,
+        "krippendorff_alpha_ordinal": null,
+        "icc": null,
+        "clip_means": {}
+      }
+    },
+    "anomalies": [],
+    "interpretation_guide": {
+      "icc_2k": "ICC(2,k) 平均测量绝对一致；<0.5 信度不足，0.5-0.75 中等，0.75-0.9 良好，>0.9 优秀（样本少时置信区间宽）",
+      "alpha": "Krippendorff α（ordinal）；探索性研究建议 ≥0.667，常规结论建议 ≥0.80；低于阈值应扩评分者/校准锚点",
+      "anomalies": "异常标记是复核线索而非作弊结论；n<3 位评分者时大多数检测不会触发"
+    }
+  },
+  "pairs": {
+    "pairwise_trials": 0,
+    "abx_trials": 0,
+    "bradley_terry": {
+      "rank": [],
+      "reason": "有效成对比较仅 0 条，至少需要 2 条"
+    }
+  }
+}

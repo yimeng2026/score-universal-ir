@@ -1,0 +1,97 @@
+{
+  "generated_at": "2026-12-16T10:45:32Z",
+  "schema": "reviews/schema/review.schema.json",
+  "total_records": 3000,
+  "date_range": {
+    "min": "2026-12-16T10:44:52Z",
+    "max": "2026-12-16T10:45:05Z"
+  },
+  "corpus_jsonl": "artifacts/review-corpus/corpus.jsonl",
+  "corpus_sha256": "7d804f476439490da81930fc9934d64a8a63645952916639e9ac9df9c30e556f",
+  "corpus_note": "正文文件在 git 之外（artifacts/ 已忽略）；manifest 只存 sha256 与字符数。",
+  "inputs": [
+    "/workspace/score-universal-ir-zh3jtkyi/artifacts/review-corpus/normalized/musiccaps.jsonl",
+    "/workspace/score-universal-ir-zh3jtkyi/artifacts/review-corpus/normalized/wikipedia-zh.jsonl"
+  ],
+  "by_source": {
+    "musiccaps": 2000,
+    "wikipedia-zh": 1000
+  },
+  "by_language": {
+    "en": 2000,
+    "zh": 1000
+  },
+  "by_source_language": {
+    "musiccaps/en": 2000,
+    "wikipedia-zh/zh": 1000
+  },
+  "by_polarity": {
+    "mixed": 57,
+    "negative": 510,
+    "neutral": 2044,
+    "positive": 389
+  },
+  "aspect_counts": {
+    "melody": 1389,
+    "harmony": 697,
+    "rhythm": 1558,
+    "orchestration": 408,
+    "mixing": 938,
+    "timbre": 552,
+    "emotion": 1428,
+    "vocals": 1651
+  },
+  "aspect_by_source": {
+    "musiccaps": {
+      "melody": 1262,
+      "harmony": 671,
+      "rhythm": 1412,
+      "orchestration": 253,
+      "mixing": 892,
+      "timbre": 511,
+      "emotion": 1204,
+      "vocals": 1165
+    },
+    "wikipedia-zh": {
+      "melody": 127,
+      "harmony": 26,
+      "rhythm": 146,
+      "orchestration": 155,
+      "mixing": 46,
+      "timbre": 41,
+      "emotion": 224,
+      "vocals": 486
+    }
+  },
+  "license_counts": {
+    "CC-BY-SA-4.0": 3000
+  },
+  "unique_albums_with_name": 293,
+  "unique_artists_with_name": 31,
+  "label_methods": {
+    "musiccaps-aspect-list+weak-rule-v1": 2000,
+    "weak-rule-v1": 1000
+  },
+  "manifest_fields": [
+    "review_id",
+    "source",
+    "source_item_id",
+    "url",
+    "item_url",
+    "license",
+    "license_evidence_url",
+    "attribution",
+    "retrieved_at",
+    "dataset_version",
+    "artist",
+    "album",
+    "language",
+    "aspect",
+    "polarity",
+    "label_method",
+    "polarity_method",
+    "excerpt_chars",
+    "excerpt_sha256",
+    "provenance_json"
+  ]
+}

@@ -1,0 +1,41 @@
+User-agent: *
+Disallow: /prime/m/gift-receive
+
+# ── Training crawlers ──
+# Block all training crawlers to prevent feeding model weights
+# with our catalogue graph and entity relationships.
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: Meta-ExternalAgent
+Disallow: /
+
+User-agent: FacebookBot
+Disallow: /
+
+Sitemap: https://music.163.com/sitemaps/sitemap-song.xml
+Sitemap: https://music.163.com/sitemaps/sitemap-playlist.xml
+Sitemap: https://music.163.com/sitemaps/sitemap-album.xml
+Sitemap: https://music.163.com/sitemaps/sitemap-artist.xml

@@ -1,0 +1,56 @@
+{
+  "pack_version": "pilot-v0.1.0",
+  "generated_at": "2026-12-16",
+  "seed": 20261216,
+  "lufs_target": -16.0,
+  "true_peak_dbtp": -1.0,
+  "min_segment_seconds": 30.0,
+  "rater_id": "R1",
+  "blinding": "UNSEALED — 本文件只含盲编号与音频处理信息；真实作品映射在密封文件中。",
+  "clips": [
+    {
+      "blind_id": "P3",
+      "blind_audio": "audio/blind/P3.wav",
+      "audio_status": "processed",
+      "processor": "ffmpeg-loudnorm",
+      "duration_seconds": 45.0,
+      "segment_start_s": null,
+      "segment_end_s": 45.0,
+      "integrated_lufs_before": -15.270617599912699,
+      "integrated_lufs_after": -15.999999610098056
+    },
+    {
+      "blind_id": "P4",
+      "blind_audio": "audio/blind/P4.wav",
+      "audio_status": "processed",
+      "processor": "ffmpeg-loudnorm",
+      "duration_seconds": 45.0,
+      "segment_start_s": null,
+      "segment_end_s": 45.0,
+      "integrated_lufs_before": -15.491004599813804,
+      "integrated_lufs_after": -16.000000073426097
+    },
+    {
+      "blind_id": "P2",
+      "blind_audio": "audio/blind/P2.wav",
+      "audio_status": "processed",
+      "processor": "ffmpeg-loudnorm",
+      "duration_seconds": 45.0,
+      "segment_start_s": null,
+      "segment_end_s": 45.0,
+      "integrated_lufs_before": -15.28906531711901,
+      "integrated_lufs_after": -15.999999776447384
+    },
+    {
+      "blind_id": "P1",
+      "blind_audio": "audio/blind/P1.wav",
+      "audio_status": "processed",
+      "processor": "ffmpeg-loudnorm",
+      "duration_seconds": 45.0,
+      "segment_start_s": null,
+      "segment_end_s": 45.0,
+      "integrated_lufs_before": -14.913639641655871,
+      "integrated_lufs_after": -15.999999505001469
+    }
+  ]
+}

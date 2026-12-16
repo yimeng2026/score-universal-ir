@@ -1,0 +1,42 @@
+{
+  "warning": "SEALED — 评分全部完成前请勿打开。打开即破坏盲听。",
+  "seed": 20261216,
+  "mapping": [
+    {
+      "blind_id": "P3",
+      "slot": "autumn-monologue",
+      "title": "《秋日独白》",
+      "source_path": "sketches/autumn_monologue-master.flac",
+      "source_ref": "trae/agent-19431455b2eade0e@421e436eede455f0237149dde84e06465a2f874b",
+      "source_uri": "https://github.com/yimeng2026/score-universal-ir/blob/trae/agent-19431455b2eade0e/sketches/autumn_monologue-master.flac",
+      "source_sha256": "a10a47b49e14a7a326ac3dd585ecf0fd927603e9d8e504c871b1852396d3db62"
+    },
+    {
+      "blind_id": "P4",
+      "slot": "tape-a",
+      "title": "样带 A",
+      "source_path": "sketches/A-piano-master.flac",
+      "source_ref": "trae/agent-19431455b2eade0e@421e436eede455f0237149dde84e06465a2f874b",
+      "source_uri": "https://github.com/yimeng2026/score-universal-ir/blob/trae/agent-19431455b2eade0e/sketches/A-piano-master.flac",
+      "source_sha256": "fe3a5da6fd363c41e4876e9ab95d4c7e5f22ab634df0b00501044ad20296ca40"
+    },
+    {
+      "blind_id": "P2",
+      "slot": "tape-b",
+      "title": "样带 B",
+      "source_path": "sketches/B-strings-master.flac",
+      "source_ref": "trae/agent-19431455b2eade0e@421e436eede455f0237149dde84e06465a2f874b",
+      "source_uri": "https://github.com/yimeng2026/score-universal-ir/blob/trae/agent-19431455b2eade0e/sketches/B-strings-master.flac",
+      "source_sha256": "66927259fd152b5a7ba1d0303115db7d56ffbaed2ec0d50e0d5c3089b6d419a9"
+    },
+    {
+      "blind_id": "P1",
+      "slot": "tape-c",
+      "title": "样带 C",
+      "source_path": "sketches/C-lightorch-master.flac",
+      "source_ref": "trae/agent-19431455b2eade0e@421e436eede455f0237149dde84e06465a2f874b",
+      "source_uri": "https://github.com/yimeng2026/score-universal-ir/blob/trae/agent-19431455b2eade0e/sketches/C-lightorch-master.flac",
+      "source_sha256": "a43a95bcaad5a79a693524546f6ab5bbe6317ef4868338618b18fd0428aa4d38"
+    }
+  ]
+}
