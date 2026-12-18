@@ -767,6 +767,7 @@ def _svg_head(W: int, H: int, st: UnifiedScoreStyle, score: OScore, sha: str,
         f'    .inst {{ font-size: 15px; fill: {st.ink_primary}; text-anchor: end; }}',
         f'    .mnum {{ font-size: 13px; font-weight: 700; fill: {st.ink_secondary}; }}',
         f'    .mus {{ font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; fill: {st.ink_primary}; }}',
+        f'    .smufl {{ font-family: "Bravura", "Noto Music", "Segoe UI Symbol", serif; fill: {st.ink_primary}; }}',
         f'    .tsig {{ font-size: 26px; font-weight: 700; fill: {st.ink_primary}; }}',
         f'    .dyn {{ font-size: 19px; font-weight: 700; font-style: italic; fill: {st.ink_primary}; '
         f'font-family: "Times New Roman", serif; }}',

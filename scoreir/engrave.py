@@ -154,10 +154,12 @@ class _Pen:
             f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{extra}{fill}{r}{self._tag()}>'
             f'{html_escape(s)}</text>')
 
-    def glyph(self, x, y, s, size=22, anchor="middle", role=""):
+    def glyph(self, x, y, s, size=22, anchor="middle", role="", cls="mus"):
+        # 谱号/变音记号走 `.smufl`（Bravura 优先），数字与 tr 仍走 `.mus`：
+        # Bravura 不含 ASCII 数字，混用会把 4/4 拍号渲染成缺字方块。
         r = self._role(role)
         self.parts.append(
-            f'<text x="{x:.1f}" y="{y:.1f}" class="mus" font-size="{size}" '
+            f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" font-size="{size}" '
             f'text-anchor="{anchor}"{r}{self._tag()}>{html_escape(s)}</text>')
 
     def ellipse(self, cx, cy, rx, ry, filled=True, stroke=1.6, rot=-18.0, role="",
@@ -381,17 +383,17 @@ def _acc_dy(kind: str, size: float) -> float:
 
 def _draw_sharp(pen: _Pen, x: float, y: float, size=None):
     size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("#", size), "\u266f", size=size)
+    pen.glyph(x, y + _acc_dy("#", size), "\u266f", size=size, cls="smufl")
 
 
 def _draw_flat(pen: _Pen, x: float, y: float, size=None):
     size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("b", size), "\u266d", size=size)
+    pen.glyph(x, y + _acc_dy("b", size), "\u266d", size=size, cls="smufl")
 
 
 def _draw_natural(pen: _Pen, x: float, y: float, size=None):
     size = ACC_SIZE if size is None else size
-    pen.glyph(x, y + _acc_dy("", size), "\u266e", size=size)
+    pen.glyph(x, y + _acc_dy("", size), "\u266e", size=size, cls="smufl")
 
 
 def _key_signature(pen: _Pen, x: float, clef: str, fifths: int, bottom_y: float, lg: float) -> float:
@@ -424,7 +426,7 @@ def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0
         # 旋涡中心在基线上方 ~21px（68px 字号实测），且谱号整体略偏上
         spiral_above_baseline = 21.0 * scale
         baseline = (bottom_y - 2 * lg) + spiral_above_baseline + 2.0
-        pen.glyph(x, baseline, "\U0001D11E", size=size)
+        pen.glyph(x, baseline, "\U0001D11E", size=size, cls="smufl")
     elif clef in ("treble-8vb", "treble-8va", "bass-8vb", "bass-8va"):
         # 记谱与本行谱号相同，只在下方（8vb）或上方（8va）加一个小 8。
         base = "treble" if clef.startswith("treble") else "bass"
@@ -442,7 +444,7 @@ def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0
         # 位置由 tests/test_engrave.py 的渲染复核把关。
         size = lg * 5.6
         ref_y = bottom_y - (2.0 if clef == "alto" else 3.0) * lg
-        pen.glyph(x, ref_y + 0.25 * size, "\U0001D121", size=size)
+        pen.glyph(x, ref_y + 0.25 * size, "\U0001D121", size=size, cls="smufl")
     elif clef == "percussion":
         # 打击乐谱号不依赖字体：两根竖杠（粗 + 细）跨满五线。
         top = bottom_y - 4 * lg
@@ -453,7 +455,7 @@ def _draw_clef(pen: _Pen, x: float, clef: str, bottom_y: float, lg: float = 12.0
         scale = size / 68.0
         dots_above_baseline = 38.0 * scale
         baseline = (bottom_y - 2 * lg) + dots_above_baseline - 2.0
-        pen.glyph(x, baseline, "\U0001D122", size=size)
+        pen.glyph(x, baseline, "\U0001D122", size=size, cls="smufl")
 
 
 def _draw_time_sig(pen: _Pen, x: float, num: int, den: int, bottom_y: float, lg: float):

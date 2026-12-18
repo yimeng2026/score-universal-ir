@@ -346,6 +346,31 @@
       "file": "piano/morning-dew.txt",
       "source": "《晨露》B 大调 4/4 二声部模仿小品（80 小节）",
       "license": "CC0"
+    },
+    {
+      "file": "piano/zhuohua.txt",
+      "source": "《灼华》D 小调→D 大调 4/4 华丽小品（129 小节，三次推进）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/xingcha.txt",
+      "source": "《星槎》B 小调→B 大调 4/4 华丽小品（123 小节，三次推进）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/yanlun.txt",
+      "source": "《焰轮》C 小调→C 大调 4/4 华丽小品（136 小节，三次推进）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/zhuming.txt",
+      "source": "《朱明》E 小调→E 大调 4/4 华丽小品（127 小节，三次推进）",
+      "license": "CC0"
+    },
+    {
+      "file": "piano/rongjin.txt",
+      "source": "《熔金》G 小调→G 大调 4/4 华丽小品（131 小节，三次推进）",
+      "license": "CC0"
     }
   ],
   "external": {

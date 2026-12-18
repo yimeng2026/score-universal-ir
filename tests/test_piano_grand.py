@@ -229,7 +229,7 @@ class KeySignaturePlacementTest(unittest.TestCase):
         glyph = {"#": "\u266f", "b": "\u266d"}[kind]
         out = []
         for x, y, size in re.findall(
-                r'<text x="([-\d.]+)" y="([-\d.]+)" class="mus" font-size="([\d.]+)" '
+                r'<text x="([-\d.]+)" y="([-\d.]+)" class="(?:mus|smufl)" font-size="([\d.]+)" '
                 r'text-anchor="middle">' + glyph + "</text>", svg):
             out.append((float(x), float(y) - _acc_dy(kind, float(size))))
         return out
