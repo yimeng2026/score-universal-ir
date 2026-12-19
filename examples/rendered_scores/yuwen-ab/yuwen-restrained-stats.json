@@ -1,0 +1,403 @@
+{
+ "config": "express-restrained",
+ "notes": 372,
+ "durationSec": 317.64,
+ "ioi": {
+  "meanAbsMs": 7.52,
+  "stdMs": 3.54,
+  "maxMs": 14.0,
+  "p95Ms": 13.77
+ },
+ "velocity": {
+  "histogram": {
+   " 24- 31": 18,
+   " 32- 39": 18,
+   " 40- 47": 39,
+   " 48- 55": 62,
+   " 56- 63": 43,
+   " 64- 71": 44,
+   " 72- 79": 42,
+   " 80- 87": 32,
+   " 88- 95": 29,
+   " 96-103": 19,
+   "104-111": 26
+  },
+  "layers": 11,
+  "min": 28,
+  "max": 108,
+  "mean": 66.5
+ },
+ "pedal": {
+  "events": 45,
+  "halfPedal": 44,
+  "lifts": 1,
+  "depths": [
+   0,
+   64,
+   76
+  ],
+  "meanDuration": 6.95,
+  "log": [
+   {
+    "bar": 1,
+    "kind": "down",
+    "start": 0.0,
+    "depth": 64,
+    "duration": 7.898,
+    "half": true
+   },
+   {
+    "bar": 3,
+    "kind": "change",
+    "start": 7.898,
+    "depth": 64,
+    "duration": 7.671,
+    "half": true
+   },
+   {
+    "bar": 5,
+    "kind": "change",
+    "start": 15.57,
+    "depth": 64,
+    "duration": 7.461,
+    "half": true
+   },
+   {
+    "bar": 7,
+    "kind": "change",
+    "start": 23.031,
+    "depth": 64,
+    "duration": 7.37,
+    "half": true
+   },
+   {
+    "bar": 9,
+    "kind": "change",
+    "start": 30.401,
+    "depth": 76,
+    "duration": 7.237,
+    "half": true
+   },
+   {
+    "bar": 11,
+    "kind": "change",
+    "start": 37.638,
+    "depth": 76,
+    "duration": 7.152,
+    "half": true
+   },
+   {
+    "bar": 13,
+    "kind": "change",
+    "start": 44.789,
+    "depth": 76,
+    "duration": 7.093,
+    "half": true
+   },
+   {
+    "bar": 15,
+    "kind": "change",
+    "start": 51.883,
+    "depth": 76,
+    "duration": 7.168,
+    "half": true
+   },
+   {
+    "bar": 17,
+    "kind": "change",
+    "start": 59.051,
+    "depth": 76,
+    "duration": 7.129,
+    "half": true
+   },
+   {
+    "bar": 19,
+    "kind": "change",
+    "start": 66.18,
+    "depth": 76,
+    "duration": 7.047,
+    "half": true
+   },
+   {
+    "bar": 21,
+    "kind": "change",
+    "start": 73.227,
+    "depth": 76,
+    "duration": 6.946,
+    "half": true
+   },
+   {
+    "bar": 23,
+    "kind": "change",
+    "start": 80.173,
+    "depth": 76,
+    "duration": 6.918,
+    "half": true
+   },
+   {
+    "bar": 25,
+    "kind": "change",
+    "start": 87.091,
+    "depth": 76,
+    "duration": 6.912,
+    "half": true
+   },
+   {
+    "bar": 27,
+    "kind": "change",
+    "start": 94.002,
+    "depth": 76,
+    "duration": 7.034,
+    "half": true
+   },
+   {
+    "bar": 29,
+    "kind": "change",
+    "start": 101.037,
+    "depth": 76,
+    "duration": 7.116,
+    "half": true
+   },
+   {
+    "bar": 31,
+    "kind": "change",
+    "start": 108.153,
+    "depth": 76,
+    "duration": 7.246,
+    "half": true
+   },
+   {
+    "bar": 33,
+    "kind": "change",
+    "start": 115.398,
+    "depth": 76,
+    "duration": 7.098,
+    "half": true
+   },
+   {
+    "bar": 35,
+    "kind": "change",
+    "start": 122.497,
+    "depth": 76,
+    "duration": 6.724,
+    "half": true
+   },
+   {
+    "bar": 37,
+    "kind": "change",
+    "start": 129.22,
+    "depth": 76,
+    "duration": 6.459,
+    "half": true
+   },
+   {
+    "bar": 39,
+    "kind": "change",
+    "start": 135.679,
+    "depth": 76,
+    "duration": 6.393,
+    "half": true
+   },
+   {
+    "bar": 41,
+    "kind": "change",
+    "start": 142.072,
+    "depth": 76,
+    "duration": 6.363,
+    "half": true
+   },
+   {
+    "bar": 43,
+    "kind": "change",
+    "start": 148.435,
+    "depth": 76,
+    "duration": 6.468,
+    "half": true
+   },
+   {
+    "bar": 45,
+    "kind": "change",
+    "start": 154.903,
+    "depth": 76,
+    "duration": 6.536,
+    "half": true
+   },
+   {
+    "bar": 47,
+    "kind": "change",
+    "start": 161.439,
+    "depth": 76,
+    "duration": 6.647,
+    "half": true
+   },
+   {
+    "bar": 49,
+    "kind": "change",
+    "start": 168.086,
+    "depth": 76,
+    "duration": 6.89,
+    "half": true
+   },
+   {
+    "bar": 51,
+    "kind": "change",
+    "start": 174.975,
+    "depth": 76,
+    "duration": 7.445,
+    "half": true
+   },
+   {
+    "bar": 53,
+    "kind": "change",
+    "start": 182.42,
+    "depth": 76,
+    "duration": 7.81,
+    "half": true
+   },
+   {
+    "bar": 55,
+    "kind": "change",
+    "start": 190.23,
+    "depth": 76,
+    "duration": 7.964,
+    "half": true
+   },
+   {
+    "bar": 57,
+    "kind": "change",
+    "start": 198.193,
+    "depth": 76,
+    "duration": 7.926,
+    "half": true
+   },
+   {
+    "bar": 59,
+    "kind": "change",
+    "start": 206.12,
+    "depth": 76,
+    "duration": 7.76,
+    "half": true
+   },
+   {
+    "bar": 61,
+    "kind": "change",
+    "start": 213.88,
+    "depth": 76,
+    "duration": 7.403,
+    "half": true
+   },
+   {
+    "bar": 63,
+    "kind": "change",
+    "start": 221.282,
+    "depth": 76,
+    "duration": 6.945,
+    "half": true
+   },
+   {
+    "bar": 65,
+    "kind": "change",
+    "start": 228.227,
+    "depth": 76,
+    "duration": 6.637,
+    "half": true
+   },
+   {
+    "bar": 67,
+    "kind": "change",
+    "start": 234.864,
+    "depth": 76,
+    "duration": 6.567,
+    "half": true
+   },
+   {
+    "bar": 69,
+    "kind": "change",
+    "start": 241.432,
+    "depth": 76,
+    "duration": 6.575,
+    "half": true
+   },
+   {
+    "bar": 71,
+    "kind": "change",
+    "start": 248.007,
+    "depth": 76,
+    "duration": 6.781,
+    "half": true
+   },
+   {
+    "bar": 73,
+    "kind": "change",
+    "start": 254.788,
+    "depth": 76,
+    "duration": 6.912,
+    "half": true
+   },
+   {
+    "bar": 75,
+    "kind": "change",
+    "start": 261.7,
+    "depth": 76,
+    "duration": 7.034,
+    "half": true
+   },
+   {
+    "bar": 77,
+    "kind": "change",
+    "start": 268.734,
+    "depth": 76,
+    "duration": 7.163,
+    "half": true
+   },
+   {
+    "bar": 79,
+    "kind": "change",
+    "start": 275.897,
+    "depth": 76,
+    "duration": 7.406,
+    "half": true
+   },
+   {
+    "bar": 81,
+    "kind": "change",
+    "start": 283.303,
+    "depth": 76,
+    "duration": 7.671,
+    "half": true
+   },
+   {
+    "bar": 83,
+    "kind": "change",
+    "start": 290.974,
+    "depth": 64,
+    "duration": 8.082,
+    "half": true
+   },
+   {
+    "bar": 85,
+    "kind": "change",
+    "start": 299.056,
+    "depth": 64,
+    "duration": 8.739,
+    "half": true
+   },
+   {
+    "bar": 87,
+    "kind": "change",
+    "start": 307.795,
+    "depth": 64,
+    "duration": 4.821,
+    "half": true
+   },
+   {
+    "bar": 88,
+    "kind": "up",
+    "start": 312.616,
+    "depth": 0,
+    "duration": 0.0,
+    "half": false
+   }
+  ]
+ }
+}

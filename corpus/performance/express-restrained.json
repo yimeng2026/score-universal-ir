@@ -1,0 +1,37 @@
+{
+  "name": "express-restrained",
+  "extends": "express-default.json",
+  "note": "对照实验用的「克制」版：微时差与滚奏收小、乐句弧压平、力度细差减少、踏板浅而换得轻。只改演奏参数，谱面与采样不动。",
+  "timing": {
+    "melodyLeadMs": 12,
+    "lhLagMs": 2,
+    "innerBaseMs": 2,
+    "innerSwingMs": 4,
+    "chordRollMs": 5,
+    "chordRollMaxMs": 9,
+    "runDriftMs": 3,
+    "clampMinMs": -18,
+    "clampMaxMs": 12,
+    "durationAlternateMs": 8
+  },
+  "velocity": {
+    "phraseArcMin": 0.97,
+    "phraseArcSpan": 0.05,
+    "finePercent": 3.0,
+    "repeatAlternate": 4,
+    "cap": 108
+  },
+  "rubato": {
+    "phraseBars": 4,
+    "sighPercent": 0.5,
+    "pushPercent": 0.2
+  },
+  "pedal": {
+    "defaultDepth": 76,
+    "halfDepth": 64,
+    "lightDepth": 56,
+    "accentDepth": 88,
+    "changeRelease": 20,
+    "changeLeadMs": 20
+  }
+}

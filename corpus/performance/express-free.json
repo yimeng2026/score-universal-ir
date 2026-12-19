@@ -1,0 +1,37 @@
+{
+  "name": "express-free",
+  "extends": "express-default.json",
+  "note": "对照实验用的「自由」版：旋律更早进入、左手更拖、滚奏更大、乐句弧更宽、力度细差更多、踏板更深且换得切。只改演奏参数，谱面与采样不动。",
+  "timing": {
+    "melodyLeadMs": 28,
+    "lhLagMs": 8,
+    "innerBaseMs": 6,
+    "innerSwingMs": 12,
+    "chordRollMs": 14,
+    "chordRollMaxMs": 22,
+    "runDriftMs": 7,
+    "clampMinMs": -34,
+    "clampMaxMs": 20,
+    "durationAlternateMs": 16
+  },
+  "velocity": {
+    "phraseArcMin": 0.90,
+    "phraseArcSpan": 0.16,
+    "finePercent": 8.5,
+    "repeatAlternate": 8,
+    "cap": 112
+  },
+  "rubato": {
+    "phraseBars": 4,
+    "sighPercent": 2.2,
+    "pushPercent": 1.2
+  },
+  "pedal": {
+    "defaultDepth": 92,
+    "halfDepth": 80,
+    "lightDepth": 68,
+    "accentDepth": 104,
+    "changeRelease": 8,
+    "changeLeadMs": 40
+  }
+}

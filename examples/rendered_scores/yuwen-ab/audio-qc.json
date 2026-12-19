@@ -1,0 +1,22 @@
+{
+ "restrained": {
+  "durationSec": 317.3,
+  "lufs": -21.3,
+  "truePeakDbfs": -2.9,
+  "clippedSamples": 0,
+  "dropouts": 0,
+  "band2to8kDb": -23.3,
+  "spectralCentroidHz": 394,
+  "flacBytes": 11720599
+ },
+ "free": {
+  "durationSec": 320.75,
+  "lufs": -21.3,
+  "truePeakDbfs": -2.8,
+  "clippedSamples": 0,
+  "dropouts": 0,
+  "band2to8kDb": -23.2,
+  "spectralCentroidHz": 399,
+  "flacBytes": 11833393
+ }
+}
